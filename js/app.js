@@ -1,7 +1,8 @@
 // RIFF – Ausbaustufe 1: Bibliothek, Import, Song-Studio mit PDF und Player.
 import * as db from './db.js';
 import { Engine } from './audio.js';
-import { renderPdf, clampZoom } from './pdfview.js';
+import { renderPdf, clampZoom, loadDoc } from './pdfview.js';
+import { analyzeTabs, createFollowView, MAP_VERSION } from './tabview.js';
 import { bpmFromName, totalBars, position, formatTime, barToTime } from './grid.js';
 
 const app = document.getElementById('app');
@@ -221,6 +222,7 @@ async function showStudio(id) {
           <button id="zoomReset" aria-label="Zoom zurücksetzen">100 %</button>
           <button id="zoomIn" aria-label="Tab vergrößern">+</button>
         </div>
+        <button class="toggle" id="modeBtn" aria-pressed="false" hidden>Mitlaufen</button>
         <button class="toggle" id="trimBtn" aria-pressed="false">Ränder weg</button>
         <button class="toggle" id="sideBtn" aria-pressed="true">Seitenleiste</button>
         <button class="btn" id="edit">Bearbeiten</button>
@@ -269,8 +271,15 @@ async function showStudio(id) {
   let seeking = false;
 
   // Ansicht: Zoom, Ränder, Seitenleiste (pro Song gemerkt)
-  song.view = { zoom: 1, trim: true, side: true, ...(song.view || {}) };
+  song.view = { zoom: 1, trim: true, side: true, mode: 'follow', ...(song.view || {}) };
+  let pdfDoc = null;
+  let tabMap = null;
+  let follow = null;
+  const hasMap = () => !!(tabMap && tabMap.systems.length);
   function applyView() {
+    $('#modeBtn').hidden = !hasMap();
+    $('#modeBtn').setAttribute('aria-pressed', String(song.view.mode === 'follow'));
+    $('#trimBtn').hidden = hasMap() && song.view.mode === 'follow';
     $('#zoomReset').textContent = Math.round(song.view.zoom * 100) + ' %';
     $('#trimBtn').setAttribute('aria-pressed', String(song.view.trim));
     $('#sideBtn').setAttribute('aria-pressed', String(song.view.side));
@@ -281,6 +290,7 @@ async function showStudio(id) {
     applyView();
     save();
     if (pdfHandle) pdfHandle.update({ zoom: song.view.zoom });
+    if (follow) follow.update({ zoom: song.view.zoom });
   }
   applyView();
   $('#zoomIn').onclick = () => setZoom(song.view.zoom + 0.25);
@@ -293,12 +303,55 @@ async function showStudio(id) {
     if (pdfHandle) pdfHandle.update({ trim: song.view.trim });
   };
   $('#sideBtn').onclick = () => { song.view.side = !song.view.side; applyView(); save(); };
+  $('#modeBtn').onclick = () => {
+    song.view.mode = song.view.mode === 'follow' ? 'pages' : 'follow';
+    applyView();
+    save();
+    mountTab();
+  };
 
-  // PDF
+  // Tab: Mitlauf-Ansicht (Takte erkannt) oder Seitenansicht
+  async function mountTab() {
+    if (pdfHandle) { pdfHandle.destroy(); pdfHandle = null; }
+    if (follow) { follow.destroy(); follow = null; }
+    const box = $('#pdf');
+    box.innerHTML = '';
+    if (hasMap() && song.view.mode === 'follow') {
+      follow = createFollowView(box, pdfDoc, tabMap, { zoom: song.view.zoom, onSeek: (bar) => engine.seekBar(bar) });
+      follow.setLoop(engine.loop);
+    } else {
+      const h = await renderPdf(box, pdfDoc, { zoom: song.view.zoom, trim: song.view.trim, onZoom: setZoom });
+      if (alive) pdfHandle = h; else h.destroy();
+    }
+  }
   if (song.pdfId) {
-    db.get('files', song.pdfId).then((f) => f && alive ? renderPdf($('#pdf'), f.data, { zoom: song.view.zoom, trim: song.view.trim, onZoom: setZoom }) : null)
-      .then((h) => { if (!alive && h) h.destroy(); else pdfHandle = h; })
-      .catch((e) => { $('#pdf').innerHTML = `<div class="pdf-empty">${esc(e.message)}</div>`; });
+    (async () => {
+      try {
+        const f = await db.get('files', song.pdfId);
+        if (!f || !alive) return;
+        pdfDoc = await loadDoc(f.data);
+        if (!alive) return;
+        if (song.tabMap && song.tabMap.v === MAP_VERSION && song.tabMap.pdfId === song.pdfId) {
+          tabMap = song.tabMap;
+        } else {
+          $('#pdf').innerHTML = '<div class="pdf-empty">Takte werden erkannt …</div>';
+          tabMap = await analyzeTabs(pdfDoc);
+          tabMap.pdfId = song.pdfId;
+          song.tabMap = tabMap;
+          save();
+          if (hasMap()) {
+            const bars = tabMap.systems.reduce((n, sy) => n + sy.bars.length, 0);
+            toast(`${bars} Takte in ${tabMap.systems.length} Tab-Zeilen erkannt`);
+          }
+        }
+        if (!alive) return;
+        applyView();
+        await mountTab();
+      } catch (e) {
+        console.error(e);
+        $('#pdf').innerHTML = `<div class="pdf-empty">PDF konnte nicht geöffnet werden: ${esc(e.message || e)}</div>`;
+      }
+    })();
   }
 
   // Track wählen (BPM-Version)
@@ -359,6 +412,7 @@ async function showStudio(id) {
     b.setAttribute('aria-pressed', String(on));
     b.classList.toggle('on', on);
     b.textContent = on ? 'Loop aus' : 'Loop an';
+    if (follow) follow.setLoop(engine.loop);
     renderPassages();
   }
   $('#loopBtn').onclick = () => {
@@ -367,7 +421,7 @@ async function showStudio(id) {
     else { engine.setLoop(readLoop()); if (!engine.playing) engine.pausedPos = barToTime(engine.loop.from, engine.track, bpb); setLoopUI(true); }
   };
   ['#from', '#to'].forEach((sel) => {
-    $(sel).onchange = () => { if (engine.loop) { engine.setLoop(readLoop()); renderPassages(); } };
+    $(sel).onchange = () => { if (engine.loop) { engine.setLoop(readLoop()); if (follow) follow.setLoop(engine.loop); renderPassages(); } };
   });
 
   // Passagen
@@ -460,6 +514,7 @@ async function showStudio(id) {
     const label = engine.inCountIn() ? 'Einzählen …' : p.bar < 1 ? 'Vorlauf' : `Takt ${p.bar} · ${p.beat}/${bpb}`;
     $('#pos').innerHTML = `${label}<small>${formatTime(pos)} / ${formatTime(engine.duration)}</small>`;
     if (!seeking && p.bar >= 1) seek.value = String(p.bar);
+    if (follow) follow.setPosition(engine.inCountIn() ? null : engine.currentBar(), playing);
   }
   tick();
 
@@ -473,6 +528,8 @@ async function showStudio(id) {
     document.removeEventListener('keydown', onKey);
     engine.pause();
     if (pdfHandle) pdfHandle.destroy();
+    if (follow) follow.destroy();
+    if (pdfDoc) pdfDoc.destroy();
   };
 }
 

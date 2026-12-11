@@ -1,8 +1,9 @@
-// Offline-Fähigkeit: App-Dateien und PDF.js werden zwischengespeichert.
-const CACHE = 'riff-v2';
+// Offline-Fähigkeit: App-Dateien (inkl. PDF.js) werden zwischengespeichert.
+const CACHE = 'riff-v3';
 const SHELL = [
   './', './index.html', './styles.css', './manifest.webmanifest',
-  './js/app.js', './js/db.js', './js/audio.js', './js/pdfview.js', './js/grid.js',
+  './js/app.js', './js/db.js', './js/audio.js', './js/pdfview.js', './js/grid.js', './js/tabview.js',
+  './vendor/pdfjs/pdf.min.mjs', './vendor/pdfjs/pdf.worker.min.mjs',
   './icons/icon-180.png', './icons/icon-192.png', './icons/icon-512.png'
 ];
 
@@ -23,11 +24,10 @@ self.addEventListener('fetch', (event) => {
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
   const sameOrigin = url.origin === self.location.origin;
-  const isPdfJs = url.hostname === 'cdn.jsdelivr.net' && url.pathname.includes('pdfjs-dist');
-  if (!sameOrigin && !isPdfJs) return;
+  if (!sameOrigin) return;
 
-  // Eigene Dateien: erst Netz (neue Version), sonst Cache. PDF.js: erst Cache.
-  if (sameOrigin) {
+  // Erst Netz (neue Version), sonst Cache – so läuft RIFF auch offline.
+  {
     event.respondWith(
       fetch(req)
         .then((res) => {
@@ -36,14 +36,6 @@ self.addEventListener('fetch', (event) => {
           return res;
         })
         .catch(() => caches.match(req).then((r) => r || caches.match('./index.html')))
-    );
-  } else {
-    event.respondWith(
-      caches.match(req).then((cached) => cached || fetch(req).then((res) => {
-        const copy = res.clone();
-        caches.open(CACHE).then((c) => c.put(req, copy));
-        return res;
-      }))
     );
   }
 });

@@ -1,25 +1,12 @@
-// PDF-Anzeige mit PDF.js (wird beim ersten Öffnen geladen und danach offline zwischengespeichert).
-// Unterstützt Zoom und automatisches Abschneiden weißer Ränder.
-const VERSION = '3.11.174';
-const BASE = `https://cdn.jsdelivr.net/npm/pdfjs-dist@${VERSION}/build/`;
-const MAX_CANVAS_WIDTH = 3200; // Speicher schonen auf dem iPad
-let libPromise = null;
+// PDF-Anzeige mit PDF.js (mitgeliefert unter vendor/pdfjs, läuft offline).
+// Seitenansicht mit Zoom und automatischem Abschneiden weißer Ränder.
+import * as pdfjsLib from '../vendor/pdfjs/pdf.min.mjs';
 
-function loadLib() {
-  if (window.pdfjsLib) return Promise.resolve(window.pdfjsLib);
-  if (!libPromise) {
-    libPromise = new Promise((resolve, reject) => {
-      const s = document.createElement('script');
-      s.src = BASE + 'pdf.min.js';
-      s.onload = () => {
-        window.pdfjsLib.GlobalWorkerOptions.workerSrc = BASE + 'pdf.worker.min.js';
-        resolve(window.pdfjsLib);
-      };
-      s.onerror = () => { libPromise = null; reject(new Error('PDF.js konnte nicht geladen werden (offline?)')); };
-      document.head.appendChild(s);
-    });
-  }
-  return libPromise;
+pdfjsLib.GlobalWorkerOptions.workerSrc = new URL('../vendor/pdfjs/pdf.worker.min.mjs', import.meta.url).href;
+const MAX_CANVAS_WIDTH = 3200; // Speicher schonen auf dem iPad
+
+export function loadDoc(arrayBuffer) {
+  return pdfjsLib.getDocument({ data: new Uint8Array(arrayBuffer.slice(0)) }).promise;
 }
 
 // Bereich mit Inhalt finden (in PDF-Einheiten), weiße Ränder weg.
@@ -33,7 +20,7 @@ async function contentBox(page) {
   const ctx = c.getContext('2d', { willReadFrequently: true });
   ctx.fillStyle = '#fff';
   ctx.fillRect(0, 0, c.width, c.height);
-  await page.render({ canvasContext: ctx, viewport: vp }).promise;
+  await page.render({ canvas: c, viewport: vp }).promise;
   const { data, width, height } = ctx.getImageData(0, 0, c.width, c.height);
   let x0 = width, y0 = height, x1 = -1, y1 = -1;
   for (let y = 0; y < height; y++) {
@@ -52,9 +39,7 @@ async function contentBox(page) {
   return { x: x0 / scale, y: y0 / scale, w: (x1 - x0) / scale, h: (y1 - y0) / scale };
 }
 
-export async function renderPdf(container, arrayBuffer, options = {}) {
-  const lib = await loadLib();
-  const doc = await lib.getDocument({ data: new Uint8Array(arrayBuffer.slice(0)) }).promise;
+export async function renderPdf(container, doc, options = {}) {
   const boxes = new Map();
   let opts = { zoom: 1, trim: true, ...options };
   let observer = null;
@@ -84,7 +69,7 @@ export async function renderPdf(container, arrayBuffer, options = {}) {
     canvas.height = Math.floor(box.h * scale);
     canvas.style.width = width + 'px';
     canvas.style.aspectRatio = `${box.w} / ${box.h}`;
-    await page.render({ canvasContext: canvas.getContext('2d'), viewport: vp }).promise;
+    await page.render({ canvas, viewport: vp }).promise;
   }
 
   async function build() {
@@ -153,7 +138,6 @@ export async function renderPdf(container, arrayBuffer, options = {}) {
       container.removeEventListener('gesturestart', onStart);
       container.removeEventListener('gesturechange', onChange);
       container.removeEventListener('gestureend', onEnd);
-      doc.destroy();
     }
   };
 }
