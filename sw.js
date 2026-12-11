@@ -1,5 +1,5 @@
 // Offline-Fähigkeit: App-Dateien und PDF.js werden zwischengespeichert.
-const CACHE = 'riff-v1';
+const CACHE = 'riff-v2';
 const SHELL = [
   './', './index.html', './styles.css', './manifest.webmanifest',
   './js/app.js', './js/db.js', './js/audio.js', './js/pdfview.js', './js/grid.js',

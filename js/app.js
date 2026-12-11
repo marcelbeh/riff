@@ -1,7 +1,7 @@
 // RIFF – Ausbaustufe 1: Bibliothek, Import, Song-Studio mit PDF und Player.
 import * as db from './db.js';
 import { Engine } from './audio.js';
-import { renderPdf } from './pdfview.js';
+import { renderPdf, clampZoom } from './pdfview.js';
 import { bpmFromName, totalBars, position, formatTime, barToTime } from './grid.js';
 
 const app = document.getElementById('app');
@@ -216,6 +216,13 @@ async function showStudio(id) {
       <header class="st-head">
         <a href="#/" class="icon-btn" aria-label="Zur Bibliothek">${ICON_BACK}</a>
         <div class="st-title"><h1>${esc(song.title)}</h1><div>${esc(song.artist || '')}${song.artist ? ' · ' : ''}${tracks.length === 1 ? '1 Tempo-Version' : tracks.length + ' Tempo-Versionen'} · ${bpb}/4</div></div>
+        <div class="seg" role="group" aria-label="Zoom">
+          <button id="zoomOut" aria-label="Tab verkleinern">−</button>
+          <button id="zoomReset" aria-label="Zoom zurücksetzen">100 %</button>
+          <button id="zoomIn" aria-label="Tab vergrößern">+</button>
+        </div>
+        <button class="toggle" id="trimBtn" aria-pressed="false">Ränder weg</button>
+        <button class="toggle" id="sideBtn" aria-pressed="true">Seitenleiste</button>
         <button class="btn" id="edit">Bearbeiten</button>
       </header>
       <div class="st-body">
@@ -261,9 +268,35 @@ async function showStudio(id) {
   let alive = true;
   let seeking = false;
 
+  // Ansicht: Zoom, Ränder, Seitenleiste (pro Song gemerkt)
+  song.view = { zoom: 1, trim: true, side: true, ...(song.view || {}) };
+  function applyView() {
+    $('#zoomReset').textContent = Math.round(song.view.zoom * 100) + ' %';
+    $('#trimBtn').setAttribute('aria-pressed', String(song.view.trim));
+    $('#sideBtn').setAttribute('aria-pressed', String(song.view.side));
+    app.querySelector('.side').hidden = !song.view.side;
+  }
+  function setZoom(z) {
+    song.view.zoom = clampZoom(z);
+    applyView();
+    save();
+    if (pdfHandle) pdfHandle.update({ zoom: song.view.zoom });
+  }
+  applyView();
+  $('#zoomIn').onclick = () => setZoom(song.view.zoom + 0.25);
+  $('#zoomOut').onclick = () => setZoom(song.view.zoom - 0.25);
+  $('#zoomReset').onclick = () => setZoom(1);
+  $('#trimBtn').onclick = () => {
+    song.view.trim = !song.view.trim;
+    applyView();
+    save();
+    if (pdfHandle) pdfHandle.update({ trim: song.view.trim });
+  };
+  $('#sideBtn').onclick = () => { song.view.side = !song.view.side; applyView(); save(); };
+
   // PDF
   if (song.pdfId) {
-    db.get('files', song.pdfId).then((f) => f && alive ? renderPdf($('#pdf'), f.data) : null)
+    db.get('files', song.pdfId).then((f) => f && alive ? renderPdf($('#pdf'), f.data, { zoom: song.view.zoom, trim: song.view.trim, onZoom: setZoom }) : null)
       .then((h) => { if (!alive && h) h.destroy(); else pdfHandle = h; })
       .catch((e) => { $('#pdf').innerHTML = `<div class="pdf-empty">${esc(e.message)}</div>`; });
   }
