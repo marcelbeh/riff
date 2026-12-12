@@ -6,7 +6,7 @@ import { analyzeTabs, createFollowView, MAP_VERSION } from './tabview.js';
 import { bpmFromName, totalBars, position, formatTime, barToTime } from './grid.js';
 import * as stats from './stats.js';
 
-export const APP_VERSION = '8';
+export const APP_VERSION = '9';
 const app = document.getElementById('app');
 const dialog = document.getElementById('songDialog');
 const engine = new Engine();
@@ -26,6 +26,11 @@ const pref = {
   set countIn(v) { localStorage.setItem('riff.countin', v ? '1' : '0'); }
 };
 engine.countIn = pref.countIn;
+const wideMQ = matchMedia('(min-width: 1100px) and (min-height: 640px)');
+const setlists = {
+  load() { try { return JSON.parse(localStorage.getItem('riff.sets')) || []; } catch (e) { return []; } },
+  save(v) { localStorage.setItem('riff.sets', JSON.stringify(v)); }
+};
 
 // Fortschritt je Passage: sicheres Tempo im Verhältnis zum Original
 function passagePct(song, p) {
@@ -73,6 +78,8 @@ const I = {
   gear: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg>',
   plus: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>',
   search: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#8D989E" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>',
+  lock: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>',
+  stage: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4M8 22h8"/></svg>',
   upload: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#D99A45" stroke-width="2" aria-hidden="true"><path d="M12 15V3M7 8l5-5 5 5M5 21h14"/></svg>'
 };
 
@@ -92,13 +99,21 @@ async function route() {
     await showShell('songs', (main, songs) => renderDetail(main, songs, id));
     return;
   }
+  if (page === 'buehne' && parts[1]) {
+    const set = setlists.load().find((x) => x.id === decodeURIComponent(parts[1]));
+    const idx = Number(parts[2] || 0);
+    const songId = set && set.songIds[idx];
+    if (!songId || !(await db.get('songs', songId))) { location.replace('#/buehne'); return; }
+    await showStudio(songId, 'songbook', null, { set, idx });
+    return;
+  }
   if (page === 'studio') {
     const songs = await db.getAll('songs');
     const last = songs.filter((s) => s.lastOpenedAt).sort((a, b) => b.lastOpenedAt - a.lastOpenedAt)[0] || songs[0];
     location.replace(last ? `#/song/${encodeURIComponent(last.id)}/ueben` : '#/songs');
     return;
   }
-  const views = { home: renderHome, songs: renderSongs, fortschritt: renderProgress, tools: renderTools, einstellungen: renderSettings };
+  const views = { home: renderHome, songs: renderSongs, buehne: renderStage, fortschritt: renderProgress, tools: renderTools, einstellungen: renderSettings };
   if (!views[page]) page = 'home';
   await showShell(page, views[page]);
 }
@@ -107,7 +122,7 @@ window.addEventListener('hashchange', route);
 // ---------- Grundgerüst: Seitenleiste (iPad) / Tab-Leiste mit Studio-Taste (iPhone) ----------
 async function showShell(page, render) {
   const songs = await db.getAll('songs');
-  const nav = [['home', 'Home', I.home], ['songs', 'Songs', I.songs], ['fortschritt', 'Fortschritt', I.progress], ['tools', 'Tools', I.tools]];
+  const nav = [['home', 'Home', I.home], ['songs', 'Songs', I.songs], ['buehne', 'Bühne', I.stage], ['fortschritt', 'Fortschritt', I.progress], ['tools', 'Tools', I.tools]];
   const cur = (k) => (k === page ? 'aria-current="page"' : '');
   app.innerHTML = `
     <div class="shell">
@@ -125,7 +140,7 @@ async function showShell(page, render) {
       <nav class="tabbar" aria-label="Hauptnavigation">
         ${nav.slice(0, 2).map(([k, n, ic]) => `<a href="#/${k}" ${cur(k)}>${ic}${n}</a>`).join('')}
         <a class="studio-link" href="#/studio" aria-label="Practice Studio"><span>${I.play('#101214', 22)}</span></a>
-        ${nav.slice(2).map(([k, n, ic]) => `<a href="#/${k}" ${cur(k)}>${ic}${n}</a>`).join('')}
+        ${nav.slice(2, 4).map(([k, n, ic]) => `<a href="#/${k}" ${cur(k)}>${ic}${n}</a>`).join('')}
       </nav>
     </div>`;
   await render(app.querySelector('#main'), songs);
@@ -412,6 +427,84 @@ function renderTools(main) {
   cleanup = () => clearInterval(timer);
 }
 
+// ---------- Bühne: Setlisten ----------
+function renderStage(main, songs) {
+  const byId = Object.fromEntries(songs.map((s) => [s.id, s]));
+  let list = setlists.load().map((x) => ({ ...x, songIds: x.songIds.filter((id) => byId[id]) }));
+  const store = () => setlists.save(list);
+  function draw() {
+    main.innerHTML = `<div class="wrap">
+      <div class="page-head">
+        <div><div class="sub">Setlisten für den Auftritt · gedacht fürs iPad</div><h1>Bühne</h1></div>
+        <button class="btn amber" data-new>${I.plus}Neue Setliste</button>
+      </div>
+      ${list.length ? '' : `<section class="card"><p class="muted" style="margin:0;font-size:15px;line-height:1.55">Noch keine Setliste. Leg eine an, füge deine Songs in der Reihenfolge des Auftritts hinzu und starte sie auf dem iPad. Auf der Bühne zeigt RIFF jeden Song groß mit Songstruktur und Tabs – umblättern per Fußpedal oder Tipp an den Rand.</p></section>`}
+      ${list.map((set) => `<section class="card set-card" data-set="${set.id}">
+        <div class="set-hd">
+          <div style="min-width:0"><h2>${esc(set.name)}</h2><div class="muted" style="font-size:13px;margin-top:2px">${set.songIds.length === 1 ? '1 Song' : set.songIds.length + ' Songs'}</div></div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end">
+            <button class="btn soft" data-rename>Umbenennen</button>
+            <button class="btn danger" data-del>Löschen</button>
+            ${set.songIds.length ? `<a class="btn amber" href="#/buehne/${encodeURIComponent(set.id)}/0">${I.play('#101214', 16)}Auftritt starten</a>` : ''}
+          </div>
+        </div>
+        <div>${set.songIds.map((id, i) => `<div class="row">
+          <span class="nr">${pad2(i + 1)}</span>
+          <a class="nm" href="#/buehne/${encodeURIComponent(set.id)}/${i}" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(byId[id].title)}</a>
+          <span class="r wide-only">${esc(byId[id].artist || '')}</span>
+          <button class="ib" data-up="${i}" ${i === 0 ? 'disabled' : ''} aria-label="Nach oben">↑</button>
+          <button class="ib" data-down="${i}" ${i === set.songIds.length - 1 ? 'disabled' : ''} aria-label="Nach unten">↓</button>
+          <button class="ib" data-rm="${i}" aria-label="Aus Setliste entfernen">×</button>
+        </div>`).join('')}</div>
+        <select class="add-song" data-add aria-label="Song zur Setliste hinzufügen">
+          <option value="">+ Song hinzufügen …</option>
+          ${songs.map((s) => `<option value="${s.id}">${esc(s.title)}${s.artist ? ' – ' + esc(s.artist) : ''}</option>`).join('')}
+        </select>
+      </section>`).join('')}
+      <section class="card">
+        <div class="label">Auf der Bühne</div>
+        <ul class="tips">
+          <li><b>Fußpedal:</b> Bluetooth-Pedal (z. B. AirTurn, PageFlip) im Tastaturmodus. Rechts/„Bild ab“ blättert weiter, links/„Bild auf“ zurück. Am Ende eines Songs geht es zum nächsten.</li>
+          <li><b>Ohne Pedal:</b> Tipp an den rechten oder linken Rand der Tabs.</li>
+          <li><b>Sperre:</b> Das Schloss oben rechts verhindert versehentliches Tippen. Zum Entsperren zweimal tippen.</li>
+          <li><b>Display:</b> Bleibt während des Auftritts an.</li>
+          <li><b>Vollbild:</b> Auf dem iPad in Safari „Teilen → Zum Home-Bildschirm“, dann startet RIFF ohne Browserleiste.</li>
+          <li><b>Hinweis:</b> Songs liegen noch je Gerät. Bis der Sync kommt, die Songs auch auf dem iPad anlegen.</li>
+        </ul>
+      </section>
+    </div>`;
+  }
+  main.onclick = (e) => {
+    if (e.target.closest('[data-new]')) {
+      const name = prompt('Name der Setliste', `Auftritt ${new Date().toLocaleDateString('de-DE')}`);
+      if (name && name.trim()) { list.push({ id: db.uid(), name: name.trim(), songIds: [] }); store(); draw(); }
+      return;
+    }
+    const card = e.target.closest('[data-set]');
+    if (!card) return;
+    const set = list.find((x) => x.id === card.dataset.set);
+    const b = e.target.closest('button');
+    if (!set || !b) return;
+    if (b.hasAttribute('data-rename')) { const n = prompt('Neuer Name', set.name); if (n && n.trim()) set.name = n.trim(); }
+    else if (b.hasAttribute('data-del')) { if (!confirm(`Setliste „${set.name}“ löschen? Die Songs bleiben erhalten.`)) return; list = list.filter((x) => x !== set); }
+    else if (b.dataset.up) { const i = Number(b.dataset.up); [set.songIds[i - 1], set.songIds[i]] = [set.songIds[i], set.songIds[i - 1]]; }
+    else if (b.dataset.down) { const i = Number(b.dataset.down); [set.songIds[i + 1], set.songIds[i]] = [set.songIds[i], set.songIds[i + 1]]; }
+    else if (b.dataset.rm) set.songIds.splice(Number(b.dataset.rm), 1);
+    else return;
+    store();
+    draw();
+  };
+  main.onchange = (e) => {
+    const sel = e.target.closest('[data-add]');
+    if (!sel || !sel.value) return;
+    const set = list.find((x) => x.id === sel.closest('[data-set]').dataset.set);
+    set.songIds.push(sel.value);
+    store();
+    draw();
+  };
+  draw();
+}
+
 // ---------- Einstellungen ----------
 async function renderSettings(main) {
   let usage = '–';
@@ -428,12 +521,20 @@ async function renderSettings(main) {
         <div class="set-row"><span class="nm">Tab-Darstellung</span><div class="seg"><button data-paper="0" aria-pressed="${!pref.paper}">Nacht</button><button data-paper="1" aria-pressed="${pref.paper}">Papier</button></div></div>
         <div class="set-row"><span class="nm">Einzähler (Standard)</span><button class="switch" role="switch" id="ci" aria-checked="${pref.countIn}" aria-label="Einzähler"></button></div>
       </div></div>
-    <div><div class="label" style="margin:0 4px 6px">Fußpedal &amp; Tastatur</div>
+    <div><div class="label" style="margin:0 4px 6px">Tastatur am Mac (Üben)</div>
       <div class="set-group">
-        <div class="set-row"><span class="nm">Leertaste / →</span><span class="v">Play / Pause</span></div>
-        <div class="set-row"><span class="nm">←</span><span class="v">Zurück zum Loop-Anfang</span></div>
+        <div class="set-row"><span class="nm">Leertaste</span><span class="v">Play / Pause</span></div>
+        <div class="set-row"><span class="nm">← →</span><span class="v">Takt zurück / vor</span></div>
+        <div class="set-row"><span class="nm">A · B</span><span class="v">Loop-Start / -Ende auf aktuellen Takt</span></div>
+        <div class="set-row"><span class="nm">L · R</span><span class="v">Loop an/aus · zum Loop-Anfang</span></div>
+        <div class="set-row"><span class="nm">+ −</span><span class="v">Nächste Tempo-Version</span></div>
         <div class="set-row"><span class="nm">1 · 2 · 3</span><span class="v">Sauber · Fast · Wackelig</span></div>
         <div class="set-row"><span class="nm">F</span><span class="v">Vollbild</span></div>
+      </div></div>
+    <div><div class="label" style="margin:0 4px 6px">Fußpedal (Bühne &amp; Üben)</div>
+      <div class="set-group">
+        <div class="set-row"><span class="nm">Bühne: rechts / links</span><span class="v">Weiter- / zurückblättern</span></div>
+        <div class="set-row"><span class="nm">Üben: Bild ab / Bild auf</span><span class="v">Play-Pause / zum Loop-Anfang</span></div>
       </div></div>
     <div><div class="label" style="margin:0 4px 6px">Daten</div>
       <div class="set-group">
@@ -587,7 +688,7 @@ function openSongDialog(song) {
 }
 
 // ---------- Practice Studio (Üben) und Songbook ----------
-async function showStudio(id, mode, passageId) {
+async function showStudio(id, mode, passageId, stage = null) {
   const song = await db.get('songs', id);
   if (!song) { location.hash = '#/songs'; return; }
   song.passages = song.passages || [];
@@ -598,6 +699,8 @@ async function showStudio(id, mode, passageId) {
   const target = targetOf(song);
   const isBook = mode === 'songbook';
   const trackOn = () => !isBook || song.view.backing;
+  const maxOn = () => !stage && !!song.view.max;
+  const nextSong = stage && stage.set.songIds[stage.idx + 1] ? await db.get('songs', stage.set.songIds[stage.idx + 1]) : null;
 
   engine.pause();
   engine.track = null;
@@ -629,20 +732,30 @@ async function showStudio(id, mode, passageId) {
   const zoom = (lbl) => `<div class="zoom"><button data-act="zoom-" aria-label="Tab verkleinern">−</button><span id="${lbl}">100%</span><button data-act="zoom+" aria-label="Tab vergrößern">+</button></div>`;
 
   app.innerHTML = `
-    <div class="studio ${isBook ? 'book' : ''}">
-      <header class="s-head">
+    <div class="studio ${isBook ? 'book' : ''} ${stage ? 'stage' : ''}">
+      ${stage ? `<header class="s-head">
+        <a class="round" href="#/buehne" aria-label="Auftritt beenden">${I.back}</a>
+        <div class="s-title"><div class="t">${esc(song.title)}</div><div class="m"><span class="amber mono">${stage.idx + 1} / ${stage.set.songIds.length}</span> · ${nextSong ? `Nächster: ${esc(nextSong.title)}` : 'Letzter Song'}</div></div>
+        <span class="grow"></span>
+        <button class="round" data-act="song-prev" ${stage.idx === 0 ? 'disabled' : ''} aria-label="Vorheriger Song">${I.prev}</button>
+        <button class="round" data-act="song-next" ${nextSong ? '' : 'disabled'} aria-label="Nächster Song">${I.next}</button>
+        ${tracks.length ? `<span class="wide-only" style="display:flex;align-items:center;gap:10px;font-size:14px;font-weight:600">Backing ${backing}</span>` : ''}
+        <span class="wide-only">${zoom('zoomLabel')}</span>
+        <button class="round lock-btn" data-act="lock" aria-label="Bildschirm sperren" aria-pressed="false">${I.lock}</button>
+      </header>` : `<header class="s-head">
         <a class="round" href="#/song/${encodeURIComponent(song.id)}" aria-label="Zum Song">${I.back}</a>
         <div class="s-title"><div class="t">${esc(song.title)}</div><div class="m" id="meta"></div></div>
         <span class="grow wide-only"></span>
         <span class="wide-only">${modeSeg}</span>
         ${isBook ? `<span class="wide-only" style="display:flex;align-items:center;gap:10px;font-size:14px;font-weight:600">Backing-Track ${backing}</span>` : `<span class="wide-only">${zoom('zoomLabel')}</span>`}
         <button class="round" data-act="max" aria-label="Tab im Vollbild">${I.full}</button>
-      </header>
+      </header>`}
       <div class="s-main">
-        <div class="s-modebar">${modeSeg}${isBook ? `<div class="chips" id="chips"></div><div class="bk">Backing-Track ${backing}</div>` : ''}</div>
+        <div class="s-modebar">${stage ? '' : modeSeg}${isBook ? `<div class="chips" id="chips"></div><div class="bk">Backing-Track ${backing}</div>` : ''}</div>
         <div class="s-body">
           ${isBook ? '<nav class="sections" id="secList" aria-label="Songablauf"></nav>' : ''}
-          <section class="tab ${pref.paper ? '' : 'dark'}" id="tab" aria-label="Tab">${song.pdfId ? '<div class="tab-empty">PDF wird geladen …</div>' : '<div class="tab-empty">Kein Tab-PDF.<br>Über „Song bearbeiten“ hinzufügen.</div>'}</section>
+          <div class="tab-wrap"><section class="tab ${pref.paper ? '' : 'dark'}" id="tab" aria-label="Tab">${song.pdfId ? '<div class="tab-empty">PDF wird geladen …</div>' : '<div class="tab-empty">Kein Tab-PDF.<br>Über „Song bearbeiten“ hinzufügen.</div>'}</section>
+          ${stage ? '<button class="edge l" data-act="page-back" aria-label="Zurückblättern"></button><button class="edge r" data-act="page-fwd" aria-label="Weiterblättern"></button>' : ''}</div>
         </div>
         ${isBook ? '' : '<div class="ribbon" id="ribbon" aria-label="Songstruktur – tippen zum Springen"></div>'}
       </div>
@@ -662,9 +775,7 @@ async function showStudio(id, mode, passageId) {
         <div class="rate"><div class="hd"><b id="roundLbl">Durchgang 1 · Wie war’s?</b><span id="rateStatus"></span></div>
           <div class="btns"><button class="ok" data-act="rate" data-r="clean">Sauber</button><button data-act="rate" data-r="almost">Fast</button><button data-act="rate" data-r="shaky">Wackelig</button></div></div>
         <span class="loading" id="loading"></span>
-      </aside>
-      <div class="sheet-bg" id="sheetBg" data-act="sheet-close" hidden></div>
-      <aside class="sheet" id="sheet" aria-label="Loop, Passagen und Taktraster" hidden>
+      <section class="sheet" id="sheet" aria-label="Loop, Passagen und Taktraster" hidden>
         <div class="hd"><strong>Loop &amp; Passagen</strong><button class="btn soft" style="min-height:44px" data-act="sheet-close">Fertig</button></div>
         <div>
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><span class="label">Loop A–B</span><button class="switch" role="switch" data-act="loop" aria-checked="false" aria-label="Loop an"></button></div>
@@ -679,7 +790,10 @@ async function showStudio(id, mode, passageId) {
           <div style="display:flex;gap:8px;margin-top:8px"><button class="btn soft mono" style="flex:1;min-height:44px" data-act="off-">−0,02 s</button><button class="btn soft mono" style="flex:1;min-height:44px" data-act="off+">+0,02 s</button></div>
           <div class="grid-info" id="gridInfo">Noch kein Track geladen.</div></div>
         <button class="btn soft" data-act="edit">Song bearbeiten</button>
-      </aside>`}
+      </section>
+        <div class="keys"><kbd>Leertaste</kbd> Play · <kbd>←</kbd><kbd>→</kbd> Takt · <kbd>A</kbd><kbd>B</kbd> Loop setzen · <kbd>L</kbd> Loop an/aus · <kbd>R</kbd> Loop-Anfang · <kbd>+</kbd><kbd>−</kbd> Tempo · <kbd>1</kbd><kbd>2</kbd><kbd>3</kbd> Bewerten · <kbd>F</kbd> Vollbild</div>
+      </aside>
+      <div class="sheet-bg" id="sheetBg" data-act="sheet-close" hidden></div>`}
       <div class="mini" aria-label="Spielleiste">
         <button class="play" data-act="play" aria-label="Abspielen">${I.play('#101214', 22)}</button>
         <div><div class="pos" id="miniPos">T.01</div><div class="sub" id="miniSub"></div></div>
@@ -687,9 +801,12 @@ async function showStudio(id, mode, passageId) {
         ${zoom('zoomLabel2')}
         <button class="round" data-act="max" id="miniExit" aria-label="Vollbild beenden">${I.shrink}</button>
       </div>
+      ${stage ? '<div class="lock-layer" hidden></div>' : ''}
     </div>`;
 
   const root = app.querySelector('.studio');
+  const onWide = () => syncUI();
+  wideMQ.addEventListener('change', onWide);
   const $ = (sel) => root.querySelector(sel);
   const $$ = (sel) => root.querySelectorAll(sel);
   const save = () => { song.updatedAt = Date.now(); return db.put('songs', song); };
@@ -755,7 +872,7 @@ async function showStudio(id, mode, passageId) {
     const secs = (tabMap && tabMap.sections) || [];
     $('#secList').innerHTML = '<span class="label" style="padding:4px 12px 8px">Songablauf</span>' + (secs.map((s, i) => `<button data-act="section" data-i="${i}"><span class="mono">${pad2(i + 1)}</span>${esc(s.name)}<span class="r">T. ${s.from}–${s.to}</span></button>`).join('')
       || `<p class="muted" style="padding:0 12px;font-size:13px">${tabMap ? 'Keine Songteile im PDF gefunden.' : '…'}</p>`);
-    $('#chips').innerHTML = secs.map((s, i) => `<button class="chip" data-act="section" data-i="${i}">${esc(s.name)}</button>`).join('');
+    if ($('#chips')) $('#chips').innerHTML = secs.map((s, i) => `<button class="chip" data-act="section" data-i="${i}">${esc(s.name)}</button>`).join('');
   }
   function highlightSection(i) {
     $$('[data-act=section]').forEach((b) => b.classList.toggle(b.classList.contains('chip') ? 'on' : 'now', Number(b.dataset.i) === i));
@@ -770,9 +887,9 @@ async function showStudio(id, mode, passageId) {
     $$('[data-act=backing]').forEach((b) => b.setAttribute('aria-checked', String(!!song.view.backing)));
     const zl = `${Math.round(song.view.zoom * 100)}%`;
     $$('#zoomLabel, #zoomLabel2').forEach((el) => { el.textContent = zl; });
-    root.classList.toggle('max', !!song.view.max);
-    root.classList.toggle('with-mini', !!song.view.max || (isBook && !!song.view.backing));
-    $('#miniExit').hidden = !song.view.max;
+    root.classList.toggle('max', maxOn());
+    root.classList.toggle('with-mini', maxOn() || (isBook && !!song.view.backing));
+    $('#miniExit').hidden = !maxOn();
     $('#miniSub').textContent = [engine.track ? `${engine.track.bpm} BPM` : null, engine.loop ? `Loop ${engine.loop.from}–${engine.loop.to}` : null].filter(Boolean).join(' · ');
     if (!isBook) {
       $('#bpmR').innerHTML = `${engine.track ? engine.track.bpm : '–'}<small>BPM</small>`;
@@ -781,7 +898,7 @@ async function showStudio(id, mode, passageId) {
       $('#liA').textContent = `T.${pad2(loopFrom)}`;
       $('#liB').textContent = `T.${pad2(loopTo)}`;
       $('#loopInfo').classList.toggle('on', !!engine.loop);
-      $('#sheet').hidden = !sheetOpen;
+      $('#sheet').hidden = !sheetOpen && !wideMQ.matches;
       $('#sheetBg').hidden = !sheetOpen;
       $('#roundLbl').textContent = `Durchgang ${round} · Wie war’s?`;
       $('#rateStatus').textContent = rateStatus;
@@ -887,6 +1004,7 @@ async function showStudio(id, mode, passageId) {
   root.addEventListener('click', (e) => {
     const b = e.target.closest('[data-act]');
     if (!b || b.tagName === 'INPUT') return;
+    if (b.tagName === 'BUTTON') b.blur();
     const act = b.dataset.act;
     const passage = () => song.passages.find((x) => x.id === b.dataset.id);
     const bar = () => Math.max(1, Math.floor(engine.currentBar() + 1e-6));
@@ -941,6 +1059,15 @@ async function showStudio(id, mode, passageId) {
         break;
       case 'section': { const i = Number(b.dataset.i); if (follow) follow.showSection(i); currentSection = i; highlightSection(i); break; }
       case 'edit': engine.pause(); sheetOpen = false; syncUI(); openSongDialog(song); break;
+      case 'page-fwd': turnPage(1); break;
+      case 'page-back': turnPage(-1); break;
+      case 'song-prev': gotoSong(stage.idx - 1); break;
+      case 'song-next': gotoSong(stage.idx + 1); break;
+      case 'lock':
+        if (!locked) { setLock(true); toast('Gesperrt – Pedal funktioniert weiter. Zum Entsperren zweimal aufs Schloss tippen.'); }
+        else if (Date.now() - unlockArmed < 2500) { setLock(false); unlockArmed = 0; }
+        else { unlockArmed = Date.now(); toast('Nochmal tippen zum Entsperren'); }
+        break;
       default: break;
     }
   });
@@ -964,17 +1091,81 @@ async function showStudio(id, mode, passageId) {
     }
   });
 
+  // Bühne: blättern, Songwechsel, Sperre, Display an
+  let locked = false;
+  let unlockArmed = 0;
+  let wake = null;
+  function gotoSong(i) {
+    if (!stage) return;
+    if (i < 0) { toast('Das ist der erste Song.'); return; }
+    if (i >= stage.set.songIds.length) { toast('Ende der Setliste.'); return; }
+    location.hash = `#/buehne/${encodeURIComponent(stage.set.id)}/${i}`;
+  }
+  function turnPage(dir) {
+    const box = $('#tab');
+    const atEnd = box.scrollTop + box.clientHeight >= box.scrollHeight - 8;
+    const atTop = box.scrollTop <= 4;
+    if (dir > 0 && atEnd) { gotoSong(stage.idx + 1); return; }
+    if (dir < 0 && atTop) { gotoSong(stage.idx - 1); return; }
+    box.scrollBy({ top: dir * box.clientHeight * 0.85, behavior: 'smooth' });
+  }
+  function setLock(v) {
+    locked = v;
+    root.classList.toggle('locked', v);
+    $('.lock-layer').hidden = !v;
+    $('.lock-btn').setAttribute('aria-pressed', String(v));
+    $('.lock-btn').setAttribute('aria-label', v ? 'Entsperren (zweimal tippen)' : 'Bildschirm sperren');
+  }
+  async function keepAwake() {
+    try {
+      if (alive && 'wakeLock' in navigator && document.visibilityState === 'visible') wake = await navigator.wakeLock.request('screen');
+    } catch (e) { /* nicht unterstützt */ }
+  }
+  const onVisible = () => { if (document.visibilityState === 'visible') keepAwake(); };
+  if (stage) { keepAwake(); document.addEventListener('visibilitychange', onVisible); }
+
+  const curBar = () => Math.max(1, Math.floor(engine.currentBar() + 1e-6));
+  function stepTempo(dir) {
+    if (!engine.track || tracks.length < 2) return;
+    const i = tracks.findIndex((t) => t.id === engine.track.id);
+    const t = tracks[Math.max(0, Math.min(tracks.length - 1, i + dir))];
+    if (t && t !== engine.track) selectTrack(t);
+  }
   function onKey(e) {
-    if (dialog.open || /INPUT|SELECT|TEXTAREA/.test(document.activeElement?.tagName || '')) return;
-    if (e.key === 'f' || e.key === 'F') { song.view.max = !song.view.max; save(); syncUI(); return; }
-    if (e.key === 'Escape') { if (sheetOpen) { sheetOpen = false; syncUI(); } else if (song.view.max) { song.view.max = false; save(); syncUI(); } return; }
-    if (!isBook && ['1', '2', '3'].includes(e.key)) { rate({ 1: 'clean', 2: 'almost', 3: 'shaky' }[e.key]); return; }
+    if (dialog.open || e.metaKey || e.ctrlKey || e.altKey) return;
+    const ae = document.activeElement;
+    if (ae && (/SELECT|TEXTAREA/.test(ae.tagName) || (ae.tagName === 'INPUT' && ae.type !== 'range'))) return;
+    const k = e.key;
+    if (stage) {
+      if (['PageDown', 'ArrowRight', 'ArrowDown'].includes(k)) { e.preventDefault(); turnPage(1); }
+      else if (['PageUp', 'ArrowLeft', 'ArrowUp'].includes(k)) { e.preventDefault(); turnPage(-1); }
+      else if (k === ' ' && engine.track && trackOn()) { e.preventDefault(); engine.toggle(); }
+      return;
+    }
+    if (k === 'f' || k === 'F') { song.view.max = !song.view.max; save(); syncUI(); return; }
+    if (k === 'Escape') { if (sheetOpen) { sheetOpen = false; syncUI(); } else if (song.view.max) { song.view.max = false; save(); syncUI(); } return; }
+    if (!isBook && ['1', '2', '3'].includes(k)) { rate({ 1: 'clean', 2: 'almost', 3: 'shaky' }[k]); return; }
     if (!trackOn() || !engine.track) return;
-    if (e.key === ' ' || e.key === 'ArrowRight' || e.key === 'PageDown') { e.preventDefault(); engine.toggle(); }
-    else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
-      e.preventDefault();
-      const tgt = engine.loop ? engine.loop.from : Math.max(1, Math.floor(engine.currentBar()));
+    const restart = () => {
+      const tgt = engine.loop ? engine.loop.from : curBar();
       engine.restartFrom(barToTime(tgt, engine.track, bpb), { countIn: engine.countIn });
+    };
+    if (isBook) {
+      if (k === ' ' || k === 'ArrowRight' || k === 'PageDown') { e.preventDefault(); engine.toggle(); }
+      else if (k === 'ArrowLeft' || k === 'PageUp') { e.preventDefault(); restart(); }
+      return;
+    }
+    switch (k) {
+      case ' ': case 'PageDown': e.preventDefault(); engine.toggle(); break;
+      case 'PageUp': case 'r': case 'R': e.preventDefault(); restart(); break;
+      case 'ArrowLeft': e.preventDefault(); engine.seekBar(Math.max(1, curBar() - 1)); break;
+      case 'ArrowRight': e.preventDefault(); engine.seekBar(Math.min(totalBarCount() || 999, curBar() + 1)); break;
+      case 'a': case 'A': loopFrom = curBar(); if (loopTo < loopFrom) loopTo = loopFrom; applyLoop(true); toast(`Loop-Start: Takt ${loopFrom}`); break;
+      case 'b': case 'B': loopTo = Math.max(loopFrom, curBar()); applyLoop(true); toast(`Loop-Ende: Takt ${loopTo}`); break;
+      case 'l': case 'L': applyLoop(!engine.loop); break;
+      case '+': case '=': stepTempo(1); break;
+      case '-': case '_': stepTempo(-1); break;
+      default: break;
     }
   }
   document.addEventListener('keydown', onKey);
@@ -1072,6 +1263,9 @@ async function showStudio(id, mode, passageId) {
     cancelAnimationFrame(raf);
     stats.flush();
     document.removeEventListener('keydown', onKey);
+    document.removeEventListener('visibilitychange', onVisible);
+    wideMQ.removeEventListener('change', onWide);
+    if (wake) { wake.release().catch(() => {}); wake = null; }
     engine.pause();
     try {
       if (pdfHandle) pdfHandle.destroy();
