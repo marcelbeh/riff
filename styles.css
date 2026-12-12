@@ -418,3 +418,50 @@ dialog::backdrop { background: rgba(0, 0, 0, .65); }
 .ib[disabled] { opacity: .3; }
 .add-song { min-height: 48px; border-radius: 12px; border: 1px dashed var(--line-2); background: transparent; color: var(--amber); font: inherit; font-weight: 700; padding: 0 14px; }
 .tips { margin: 10px 0 0; padding-left: 18px; display: flex; flex-direction: column; gap: 8px; font-size: 14px; line-height: 1.5; color: var(--ivory-2); }
+
+/* ---------- Version 11: Stimmgerät & Bending-Check ---------- */
+.mic-bar { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+.mic-dot { width: 12px; height: 12px; border-radius: 6px; background: var(--steel); flex: none; }
+.mic-dot.on { background: #E07A5F; box-shadow: 0 0 0 5px rgba(224, 122, 95, .18); animation: micpulse 1.6s infinite; }
+@keyframes micpulse { 50% { box-shadow: 0 0 0 9px rgba(224, 122, 95, .05); } }
+.mic-sel { min-height: 44px; max-width: 260px; border-radius: 12px; border: 1px solid var(--line-2); background: var(--panel-2); color: var(--ivory); font: inherit; font-size: 14px; padding: 0 12px; }
+.tools-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr); }
+.tuner, .bend { display: flex; flex-direction: column; gap: 16px; }
+.a4 { background: var(--panel-2); }
+.a4 span { width: auto; padding: 0 6px; }
+.tn-note { text-align: center; line-height: 1; margin-top: 8px; color: var(--muted); }
+.tn-note b { font-family: var(--mono); font-size: 96px; font-weight: 700; letter-spacing: -4px; }
+.tn-note small { font-family: var(--mono); font-size: 24px; margin-left: 4px; }
+.tuner.live .tn-note { color: var(--amber); }
+.tuner.in .tn-note { color: var(--olive-text); }
+.tn-meter { position: relative; height: 54px; }
+.tn-scale { position: absolute; inset: 14px 0; display: flex; justify-content: space-between; align-items: center; }
+.tn-scale i { width: 2px; height: 14px; background: #3A4248; border-radius: 1px; }
+.tn-scale i.mid { height: 26px; background: var(--ivory-2); }
+.tn-needle { position: absolute; top: 0; bottom: 0; left: 50%; width: 4px; margin-left: -2px; border-radius: 2px; background: var(--steel); transition: left .08s linear; }
+.tuner.live .tn-needle { background: var(--amber); }
+.tuner.in .tn-needle { background: var(--olive-text); box-shadow: 0 0 14px rgba(143, 160, 131, .6); }
+.tn-read { display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: var(--muted); }
+.tn-read .mono { font-size: 18px; font-weight: 700; color: var(--ivory); }
+.tn-strings { display: flex; justify-content: space-between; gap: 6px; }
+.tn-strings span { flex: 1; height: 44px; border-radius: 12px; background: var(--panel-2); display: flex; align-items: center; justify-content: center; font-family: var(--mono); font-weight: 700; color: var(--muted); }
+.tn-strings span.on { background: rgba(217, 154, 69, .16); color: var(--amber); }
+.tuner.in .tn-strings span.on { background: rgba(101, 116, 92, .3); color: var(--olive-text); }
+.bd-head { display: flex; align-items: flex-end; gap: 14px; flex-wrap: wrap; }
+.bd-head small { display: block; font-family: var(--mono); font-size: 10px; letter-spacing: 1.5px; color: var(--steel); margin-bottom: 4px; }
+.bd-head b { font-family: var(--mono); font-size: 32px; font-weight: 700; line-height: 1; }
+.bd-arrow { color: var(--steel); font-size: 22px; padding-bottom: 4px; }
+.bd-live { margin-left: auto; align-self: center; font-family: var(--mono); font-size: 14px; font-weight: 600; color: var(--muted); padding: 8px 12px; border-radius: 10px; background: var(--panel-2); }
+.bd-live.ok { color: var(--olive-text); background: rgba(101, 116, 92, .25); }
+.bd-live.near { color: var(--amber); }
+.bd-live.off { color: #E07A5F; }
+.bd-graph { width: 100%; height: 220px; border-radius: 14px; background: var(--bg); display: block; }
+.bd-sum { font-size: 14px; color: var(--ivory-2); }
+.bd-sum:empty { display: none; }
+.bd-row { display: grid; grid-template-columns: auto 1fr auto; gap: 12px; align-items: center; min-height: 44px; border-bottom: 1px solid var(--line); font-size: 13px; }
+.bd-row span { color: var(--muted); }
+.bd-row .v { font-weight: 700; font-family: var(--mono); }
+.bd-row.ok .v { color: var(--olive-text); }
+.bd-row.near .v { color: var(--amber); }
+.bd-row.off .v { color: #E07A5F; }
+@media (max-width: 900px) { .tools-grid { grid-template-columns: minmax(0, 1fr); } }

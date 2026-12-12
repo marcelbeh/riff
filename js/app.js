@@ -5,8 +5,9 @@ import { renderPdf, clampZoom, loadDoc } from './pdfview.js';
 import { analyzeTabs, createFollowView, MAP_VERSION } from './tabview.js';
 import { bpmFromName, totalBars, position, formatTime, barToTime } from './grid.js';
 import * as stats from './stats.js';
+import { MicPitch, BendTracker, freqToMidi, noteName } from './pitch.js';
 
-export const APP_VERSION = '10';
+export const APP_VERSION = '11';
 const app = document.getElementById('app');
 const dialog = document.getElementById('songDialog');
 const engine = new Engine();
@@ -370,9 +371,41 @@ function renderTools(main) {
   let next = 0;
   let beat = 0;
   const taps = [];
-  main.innerHTML = `<div class="wrap" style="max-width:640px">
-    <div class="page-head"><h1>Tools</h1></div>
-    <section class="card">
+  let a4 = Number(localStorage.getItem('riff.a4')) || 440;
+  const STRINGS = [['E', 40], ['A', 45], ['D', 50], ['G', 55], ['H', 59], ['e', 64]];
+  main.innerHTML = `<div class="wrap">
+    <div class="page-head"><div><div class="sub">Stimmgerät · Bending-Check · Metronom</div><h1>Tools</h1></div></div>
+    <section class="card mic-bar">
+      <span class="mic-dot" id="micDot"></span>
+      <div style="flex:1;min-width:0"><div style="font-weight:700" id="micState">Mikrofon aus</div>
+        <div class="muted" style="font-size:12px;margin-top:2px" id="micHint">Für Stimmgerät und Bending-Check. Am Mac am besten ToneX per USB als Eingang wählen – dann stören keine Raumgeräusche.</div></div>
+      <select id="micSel" class="mic-sel" aria-label="Audio-Eingang" hidden></select>
+      <button class="btn amber" id="micGo">Mikrofon starten</button>
+    </section>
+    <div class="two-col tools-grid">
+      <section class="card tuner">
+        <div style="display:flex;justify-content:space-between;align-items:center"><span class="label">Stimmgerät</span>
+          <div class="zoom a4"><button id="a4dn" aria-label="Kammerton tiefer">−</button><span id="a4">A = ${a4} Hz</span><button id="a4up" aria-label="Kammerton höher">+</button></div></div>
+        <div class="tn-note"><b id="tnNote">–</b><small id="tnOct"></small></div>
+        <div class="tn-meter" aria-hidden="true"><div class="tn-scale">${Array.from({ length: 11 }, (_, i) => `<i class="${i === 5 ? 'mid' : ''}"></i>`).join('')}</div><span class="tn-needle" id="tnNeedle"></span></div>
+        <div class="tn-read"><span>zu tief</span><span class="mono" id="tnCents">— ct</span><span>zu hoch</span></div>
+        <div class="tn-strings" id="tnStrings">${STRINGS.map(([n, m]) => `<span data-m="${m}">${n}</span>`).join('')}</div>
+        <div class="mono muted" style="font-size:12px;text-align:center" id="tnHz">— Hz</div>
+      </section>
+      <section class="card bend">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><span class="label">Bending-Check</span>
+          <div class="seg" role="group" aria-label="Bending-Weite">${[[1, '½ Ton'], [2, '1 Ton'], [3, '1½ Töne']].map(([v, l]) => `<button data-steps="${v}" aria-pressed="${v === 2}">${l}</button>`).join('')}</div></div>
+        <div class="bd-head">
+          <div><small>START</small><b id="bdFrom">–</b></div><span class="bd-arrow">→</span><div><small>ZIEL</small><b id="bdTo" class="amber">–</b></div>
+          <div class="bd-live" id="bdLive">Ton anspielen, dann ziehen</div>
+        </div>
+        <canvas id="bdGraph" class="bd-graph" aria-label="Tonhöhenverlauf"></canvas>
+        <div class="bd-sum" id="bdSum"></div>
+        <div id="bdRes"></div>
+        <p class="muted" style="font-size:13px;line-height:1.5;margin:0">So geht’s: Den Ausgangston kurz sauber anspielen, dann ziehen und oben halten. RIFF erkennt den Startton selbst und misst, wie nah du am Zielton landest. Typisch bei John Mayer: Ganzton-Bending auf der H- oder G-Saite mit dem 3. Finger – 1. und 2. Finger schieben mit.</p>
+      </section>
+    </div>
+    <section class="card" style="max-width:520px">
       <div style="display:flex;justify-content:space-between"><span class="label">Metronom</span><span class="mono muted" style="font-size:12px">4/4</span></div>
       <div style="display:flex;align-items:center;justify-content:space-between;margin-top:12px">
         <button class="circle-btn" id="dn" aria-label="Langsamer">−</button>
@@ -382,12 +415,10 @@ function renderTools(main) {
       <div class="beats" id="beats"><i></i><i></i><i></i><i></i></div>
       <div style="display:flex;gap:10px;margin-top:16px"><button class="btn" style="flex:1" id="tap">Tap-Tempo</button><button class="btn amber" style="flex:1" id="go">Start</button></div>
     </section>
-    <section class="card">
-      <div class="label">Stimmgerät</div>
-      <p class="muted" style="font-size:14px;line-height:1.5;margin:8px 0 0">Kommt in einer der nächsten Versionen (braucht das Mikrofon). Bis dahin: ToneX hat ein eingebautes Stimmgerät.</p>
-    </section>
   </div>`;
   const $ = (s) => main.querySelector(s);
+
+  // ----- Metronom -----
   const dots = [...main.querySelectorAll('#beats i')];
   const show = () => { $('#bpm').textContent = bpm; localStorage.setItem('riff.metro', String(bpm)); };
   const set = (v) => { bpm = Math.max(30, Math.min(260, Math.round(v))); show(); };
@@ -424,7 +455,186 @@ function renderTools(main) {
       dots.forEach((d) => d.classList.remove('on'));
     }
   };
-  cleanup = () => clearInterval(timer);
+
+  // ----- Stimmgerät -----
+  const setA4 = (v) => { a4 = Math.max(430, Math.min(450, v)); localStorage.setItem('riff.a4', String(a4)); $('#a4').textContent = `A = ${a4} Hz`; };
+  $('#a4dn').onclick = () => setA4(a4 - 1);
+  $('#a4up').onclick = () => setA4(a4 + 1);
+  const hist = [];
+  let lastHeard = 0;
+  function showTuner(freq, t) {
+    if (freq) {
+      hist.push(freq);
+      if (hist.length > 5) hist.shift();
+      lastHeard = t;
+    } else if (t - lastHeard > 600) {
+      hist.length = 0;
+      $('#tnNote').textContent = '–';
+      $('#tnOct').textContent = '';
+      $('#tnCents').textContent = '— ct';
+      $('#tnHz').textContent = '— Hz';
+      $('.tuner').classList.remove('in', 'live');
+      $$('#tnStrings span').forEach((s) => s.classList.remove('on'));
+      return;
+    } else return;
+    const f = [...hist].sort((a, b) => a - b)[Math.floor(hist.length / 2)];
+    const midi = freqToMidi(f, a4);
+    const m = Math.round(midi);
+    const c = Math.round((midi - m) * 100);
+    const n = noteName(m);
+    $('#tnNote').textContent = n.name;
+    $('#tnOct').textContent = n.octave;
+    $('#tnCents').textContent = `${c > 0 ? '+' : ''}${c} ct`;
+    $('#tnHz').textContent = `${f.toFixed(1).replace('.', ',')} Hz`;
+    $('#tnNeedle').style.left = `${50 + Math.max(-50, Math.min(50, c))}%`;
+    $('.tuner').classList.add('live');
+    $('.tuner').classList.toggle('in', Math.abs(c) <= 5);
+    $$('#tnStrings span').forEach((s) => s.classList.toggle('on', Number(s.dataset.m) === m));
+  }
+  const $$ = (s) => main.querySelectorAll(s);
+
+  // ----- Bending-Check -----
+  const results = [];
+  const bend = new BendTracker({
+    onResult(r) {
+      results.unshift(r);
+      if (results.length > 6) results.pop();
+      drawResults();
+    }
+  });
+  bend.steps = Number(localStorage.getItem('riff.bendSteps')) || 2;
+  $$('[data-steps]').forEach((b) => {
+    b.setAttribute('aria-pressed', String(Number(b.dataset.steps) === bend.steps));
+    b.onclick = () => {
+      bend.steps = Number(b.dataset.steps);
+      localStorage.setItem('riff.bendSteps', String(bend.steps));
+      $$('[data-steps]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+    };
+  });
+  const nn = (cents) => { const n = noteName(cents / 100); return `${n.name}${n.octave}`; };
+  const stepName = (s) => ({ 1: '½ Ton', 2: 'Ganzton', 3: '1½ Töne' }[s]);
+  function verdict(dev) {
+    if (Math.abs(dev) <= 15) return ['ok', 'Getroffen ✓'];
+    return [Math.abs(dev) <= 35 ? 'near' : 'off', `${Math.abs(dev)} ct zu ${dev < 0 ? 'tief' : 'hoch'}`];
+  }
+  function drawResults() {
+    $('#bdRes').innerHTML = results.map((r) => {
+      const [cls, txt] = verdict(r.dev);
+      return `<div class="bd-row ${cls}"><b class="mono">${nn(r.ref)} → ${nn(r.ref + r.steps * 100)}</b><span>${stepName(r.steps)} · erreicht +${r.reached} ct${r.heldMs < 150 ? ' · kaum gehalten' : ''}</span><span class="v">${txt}</span></div>`;
+    }).join('');
+    const hits = results.filter((r) => Math.abs(r.dev) <= 15).length;
+    $('#bdSum').innerHTML = results.length ? `<b>${hits} von ${results.length}</b> getroffen · Ø ${Math.round(results.reduce((n, r) => n + r.dev, 0) / results.length)} ct` : '';
+  }
+  const cv = $('#bdGraph');
+  const g = cv.getContext('2d');
+  function drawGraph(now) {
+    const dpr = window.devicePixelRatio || 1;
+    const w = cv.clientWidth;
+    const h = cv.clientHeight;
+    if (cv.width !== Math.round(w * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); }
+    g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    g.clearRect(0, 0, w, h);
+    const last = bend.trace[bend.trace.length - 1];
+    const ref = bend.ref ?? (last ? Math.round(last.cents / 100) * 100 : null);
+    if (ref == null) {
+      g.fillStyle = '#68747B';
+      g.font = '13px Manrope, sans-serif';
+      g.textAlign = 'center';
+      g.fillText('Hier erscheint dein Bending als Kurve', w / 2, h / 2);
+      return;
+    }
+    const lo = -60;
+    const hi = bend.steps * 100 + 80;
+    const y = (c) => h - 10 - ((c - lo) / (hi - lo)) * (h - 20);
+    const tgt = bend.steps * 100;
+    g.fillStyle = 'rgba(101, 116, 92, .28)';
+    g.fillRect(0, y(tgt + 15), w, y(tgt - 15) - y(tgt + 15));
+    g.setLineDash([4, 5]);
+    g.lineWidth = 1;
+    g.strokeStyle = '#68747B';
+    g.beginPath(); g.moveTo(0, y(0)); g.lineTo(w, y(0)); g.stroke();
+    g.strokeStyle = '#D99A45';
+    g.beginPath(); g.moveTo(0, y(tgt)); g.lineTo(w, y(tgt)); g.stroke();
+    g.setLineDash([]);
+    g.font = '600 11px "JetBrains Mono", monospace';
+    g.textAlign = 'left';
+    g.fillStyle = '#8D989E';
+    g.fillText(`START ${nn(ref)}`, 8, y(0) - 6);
+    g.fillStyle = '#D99A45';
+    g.fillText(`ZIEL ${nn(ref + tgt)}`, 8, y(tgt) - 6);
+    g.strokeStyle = '#E8E4DC';
+    g.lineWidth = 2.5;
+    g.lineJoin = 'round';
+    g.beginPath();
+    let prevT = null;
+    for (const p of bend.trace) {
+      const x = w - ((now - p.t) / 5000) * w;
+      const c = Math.max(lo - 40, Math.min(hi + 40, p.cents - ref));
+      if (prevT == null || p.t - prevT > 120) g.moveTo(x, y(c)); else g.lineTo(x, y(c));
+      prevT = p.t;
+    }
+    g.stroke();
+  }
+  function showBendLive(cents) {
+    if (bend.ref != null) {
+      $('#bdFrom').textContent = nn(bend.ref);
+      $('#bdTo').textContent = nn(bend.target);
+    }
+    if (bend.ref == null || cents == null) { $('#bdLive').textContent = bend.ref == null ? 'Ton anspielen, dann ziehen' : '…'; $('#bdLive').className = 'bd-live'; return; }
+    const rel = Math.round(cents - bend.ref);
+    if (rel < 40) { $('#bdLive').textContent = 'Startton erkannt – jetzt ziehen'; $('#bdLive').className = 'bd-live'; return; }
+    const [cls, txt] = verdict(rel - bend.steps * 100);
+    $('#bdLive').textContent = `+${rel} ct · ${txt}`;
+    $('#bdLive').className = `bd-live ${cls}`;
+  }
+
+  // ----- Mikrofon -----
+  const mic = new MicPitch((res, t) => {
+    const ok = res && res.clarity > 0.75;
+    const cents = ok ? freqToMidi(res.freq, a4) * 100 : null;
+    showTuner(ok ? res.freq : null, t);
+    bend.push(cents, t);
+    showBendLive(cents);
+    drawGraph(t);
+  });
+  async function fillInputs(label) {
+    const list = await MicPitch.inputs();
+    const sel = $('#micSel');
+    if (list.length < 2) { sel.hidden = true; return; }
+    const cur = localStorage.getItem('riff.mic') || '';
+    sel.innerHTML = list.map((d, i) => `<option value="${esc(d.deviceId)}" ${d.deviceId === cur || (!cur && d.label === label) ? 'selected' : ''}>${esc(d.label || `Eingang ${i + 1}`)}</option>`).join('');
+    sel.hidden = false;
+  }
+  async function startMic() {
+    $('#micGo').disabled = true;
+    try {
+      const label = await mic.start(localStorage.getItem('riff.mic') || undefined);
+      $('#micState').textContent = 'Hört zu';
+      $('#micHint').textContent = label || 'Mikrofon aktiv';
+      $('#micDot').classList.add('on');
+      $('#micGo').textContent = 'Stoppen';
+      fillInputs(label);
+    } catch (e) {
+      console.warn(e);
+      localStorage.removeItem('riff.mic');
+      $('#micState').textContent = 'Kein Zugriff aufs Mikrofon';
+      $('#micHint').textContent = e && e.name === 'NotAllowedError'
+        ? 'Zugriff wurde abgelehnt. Safari: Einstellungen für diese Website → Mikrofon → Erlauben. Chrome: Schloss-Symbol links in der Adresszeile.'
+        : String((e && e.message) || e);
+    }
+    $('#micGo').disabled = false;
+  }
+  function stopMic() {
+    mic.stop();
+    $('#micState').textContent = 'Mikrofon aus';
+    $('#micDot').classList.remove('on');
+    $('#micGo').textContent = 'Mikrofon starten';
+    showTuner(null, Infinity);
+  }
+  $('#micGo').onclick = () => (mic.running ? stopMic() : startMic());
+  $('#micSel').onchange = (e) => { localStorage.setItem('riff.mic', e.target.value); if (mic.running) startMic(); };
+  drawGraph(performance.now());
+  cleanup = () => { clearInterval(timer); mic.stop(); };
 }
 
 // ---------- Bühne: Setlisten ----------
