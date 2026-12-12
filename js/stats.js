@@ -50,3 +50,18 @@ export function formatMinutes(min) {
   const m = min % 60;
   return m ? `${h} h ${m}` : `${h} h`;
 }
+
+// Die letzten n Tage (älteste zuerst): [{ key, minutes, date }]
+export function days(n) {
+  flush();
+  const data = load();
+  const out = [];
+  const now = new Date();
+  for (let i = n - 1; i >= 0; i--) {
+    const d = new Date(now);
+    d.setDate(now.getDate() - i);
+    const k = dayKey(d);
+    out.push({ key: k, date: d, minutes: Math.round((data[k] || 0) / 60) });
+  }
+  return out;
+}
