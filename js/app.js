@@ -23,6 +23,8 @@ function toast(msg) {
 
 const ICON_PLAY = '<svg width="22" height="22" viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M7 4.5v15l12-7.5z"/></svg>';
 const ICON_PAUSE = '<svg width="22" height="22" viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>';
+const ICON_MAX = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg>';
+const ICON_MIN = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"/></svg>';
 const ICON_BACK = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>';
 
 // ---------- Router ----------
@@ -226,6 +228,7 @@ async function showStudio(id) {
         <button class="toggle" id="trimBtn" aria-pressed="false">Ränder weg</button>
         <button class="toggle" id="sideBtn" aria-pressed="true">Seitenleiste</button>
         <button class="btn" id="edit">Bearbeiten</button>
+        <button class="icon-btn" id="maxBtn" aria-label="Tab maximieren" title="Tab maximieren">${ICON_MAX}</button>
       </header>
       <div class="st-body">
         <section class="pdf" id="pdf" aria-label="Tab">${song.pdfId ? '<div class="pdf-empty">PDF wird geladen …</div>' : '<div class="pdf-empty">Kein Tab-PDF.<br>Über „Bearbeiten“ hinzufügen.</div>'}</section>
@@ -256,6 +259,7 @@ async function showStudio(id) {
             ${tracks.map((t) => `<button data-track="${t.id}" aria-pressed="false" title="${esc(t.name)}">${t.bpm}</button>`).join('') || '<span class="loading" style="padding:0 12px">keine Tracks</span>'}
           </div>
           <span class="loading" id="loading"></span>
+          <button class="icon-btn" id="minBtn" aria-label="Maximierung beenden" title="Maximierung beenden">${ICON_MIN}</button>
           <span class="spacer"></span>
           <button class="toggle" id="countIn" aria-pressed="${engine.countIn}">Einzähler</button>
           <button class="toggle" id="metro" aria-pressed="${engine.metronome}">Metronom</button>
@@ -303,6 +307,24 @@ async function showStudio(id) {
     if (pdfHandle) pdfHandle.update({ trim: song.view.trim });
   };
   $('#sideBtn').onclick = () => { song.view.side = !song.view.side; applyView(); save(); };
+
+  // Maximieren: nur Tab und schmale Spielleiste
+  function setMax(on) {
+    song.view.max = on;
+    app.querySelector('.studio').classList.toggle('max', on);
+    save();
+    try {
+      const standalone = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+      const el = document.documentElement;
+      if (!standalone) {
+        if (on && !document.fullscreenElement && !document.webkitFullscreenElement) (el.requestFullscreen || el.webkitRequestFullscreen || (() => {})).call(el);
+        if (!on && (document.fullscreenElement || document.webkitFullscreenElement)) (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+      }
+    } catch (e) { /* Vollbild nicht verfügbar */ }
+  }
+  $('#maxBtn').onclick = () => setMax(true);
+  $('#minBtn').onclick = () => setMax(false);
+  if (song.view.max) app.querySelector('.studio').classList.add('max');
   $('#modeBtn').onclick = () => {
     song.view.mode = song.view.mode === 'follow' ? 'pages' : 'follow';
     applyView();
@@ -487,6 +509,8 @@ async function showStudio(id) {
   // Pedal / Tastatur: Leertaste und → = Start/Stopp, ← = zurück zum Loop-Anfang bzw. Taktanfang
   function onKey(e) {
     if (dialog.open || /INPUT|SELECT|TEXTAREA/.test(document.activeElement?.tagName || '')) return;
+    if (e.key === 'f' || e.key === 'F') { setMax(!song.view.max); return; }
+    if (e.key === 'Escape' && song.view.max) { setMax(false); return; }
     if (e.key === ' ' || e.key === 'ArrowRight' || e.key === 'PageDown') { e.preventDefault(); engine.toggle(); }
     else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
       e.preventDefault();

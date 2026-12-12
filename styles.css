@@ -126,3 +126,13 @@ dialog::backdrop { background: rgba(0,0,0,.55); }
 .loop-bar { position: absolute; background: rgba(31, 79, 255, .07); border-top: 4px solid rgba(31, 79, 255, .5); }
 .bar-hi { position: absolute; background: rgba(31, 79, 255, .13); border: 2px solid #1F4FFF; border-radius: 4px; pointer-events: none; }
 .playhead { position: absolute; width: 3px; margin-left: -1px; background: #1F4FFF; border-radius: 2px; pointer-events: none; box-shadow: 0 0 0 1px rgba(255,255,255,.6); }
+
+/* Maximierte Tab-Ansicht */
+#minBtn { display: none; color: var(--stage-ink); }
+#maxBtn { color: var(--stage-ink); }
+.studio.max .st-head, .studio.max .side, .studio.max .seek, .studio.max #bpmSeg,
+.studio.max #countIn, .studio.max #metro, .studio.max .vol, .studio.max .spacer { display: none; }
+.studio.max #minBtn { display: inline-flex; margin-left: auto; }
+.studio.max .pdf { padding-top: calc(10px + var(--safe-top)); padding-left: calc(10px + var(--safe-left)); padding-right: calc(10px + var(--safe-right)); }
+.studio.max .transport { padding-top: 8px; padding-bottom: calc(8px + var(--safe-bottom)); }
+.studio.max .play { width: 48px; height: 48px; }
