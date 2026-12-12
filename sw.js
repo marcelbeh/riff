@@ -1,8 +1,8 @@
 // Offline-Fähigkeit: App-Dateien (inkl. PDF.js) werden zwischengespeichert.
-const CACHE = 'riff-v12';
+const CACHE = 'riff-v13';
 const SHELL = [
   './', './index.html', './styles.css', './manifest.webmanifest',
-  './js/app.js', './js/db.js', './js/audio.js', './js/pdfview.js', './js/grid.js', './js/tabview.js', './js/stats.js', './js/pitch.js', './js/lyrics.js', './js/polyfills.js', './js/pdf-worker.mjs',
+  './js/app.js', './js/db.js', './js/audio.js', './js/pdfview.js', './js/grid.js', './js/tabview.js', './js/stats.js', './js/pitch.js', './js/lyrics.js', './js/school.js', './js/lessons.js', './js/polyfills.js', './js/pdf-worker.mjs',
   './vendor/pdfjs/pdf.min.mjs', './vendor/pdfjs/pdf.worker.min.mjs',
   './icons/icon-180.png', './icons/icon-192.png', './icons/icon-512.png', './icons/favicon.svg'
 ];

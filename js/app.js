@@ -7,8 +7,9 @@ import { bpmFromName, totalBars, position, formatTime, barToTime } from './grid.
 import * as stats from './stats.js';
 import { MicPitch, BendTracker, freqToMidi, noteName } from './pitch.js';
 import { renderSheet } from './lyrics.js';
+import { renderSchool, renderLesson, nextLesson } from './school.js';
 
-export const APP_VERSION = '12';
+export const APP_VERSION = '13';
 const app = document.getElementById('app');
 const dialog = document.getElementById('songDialog');
 const engine = new Engine();
@@ -81,6 +82,7 @@ const I = {
   plus: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>',
   search: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#8D989E" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>',
   lock: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>',
+  school: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c3 2.5 9 2.5 12 0v-5M22 9v6"/></svg>',
   stage: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4M8 22h8"/></svg>',
   upload: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#D99A45" stroke-width="2" aria-hidden="true"><path d="M12 15V3M7 8l5-5 5 5M5 21h14"/></svg>'
 };
@@ -109,13 +111,23 @@ async function route() {
     await showStudio(songId, 'songbook', null, { set, idx });
     return;
   }
+  if (page === 'schule' && parts[1]) {
+    await showShell('schule', (main) => {
+      cleanup = renderLesson(main, decodeURIComponent(parts[1]), {
+        getCtx: () => { engine.ensure(); return engine.ctx; },
+        click: (t, accent) => engine.click(t, accent),
+        toast
+      });
+    });
+    return;
+  }
   if (page === 'studio') {
     const songs = await db.getAll('songs');
     const last = songs.filter((s) => s.lastOpenedAt).sort((a, b) => b.lastOpenedAt - a.lastOpenedAt)[0] || songs[0];
     location.replace(last ? `#/song/${encodeURIComponent(last.id)}/ueben` : '#/songs');
     return;
   }
-  const views = { home: renderHome, songs: renderSongs, buehne: renderStage, fortschritt: renderProgress, tools: renderTools, einstellungen: renderSettings };
+  const views = { home: renderHome, songs: renderSongs, buehne: renderStage, schule: renderSchool, fortschritt: renderProgress, tools: renderTools, einstellungen: renderSettings };
   if (!views[page]) page = 'home';
   await showShell(page, views[page]);
 }
@@ -124,7 +136,7 @@ window.addEventListener('hashchange', route);
 // ---------- Grundgerüst: Seitenleiste (iPad) / Tab-Leiste mit Studio-Taste (iPhone) ----------
 async function showShell(page, render) {
   const songs = await db.getAll('songs');
-  const nav = [['home', 'Home', I.home], ['songs', 'Songs', I.songs], ['buehne', 'Bühne', I.stage], ['fortschritt', 'Fortschritt', I.progress], ['tools', 'Tools', I.tools]];
+  const nav = [['home', 'Home', I.home], ['songs', 'Songs', I.songs], ['buehne', 'Bühne', I.stage], ['schule', 'Schule', I.school], ['fortschritt', 'Fortschritt', I.progress], ['tools', 'Tools', I.tools]];
   const cur = (k) => (k === page ? 'aria-current="page"' : '');
   app.innerHTML = `
     <div class="shell">
@@ -179,6 +191,7 @@ function renderHome(main, songs) {
   const last = songs.filter((s) => s.lastOpenedAt).sort((a, b) => b.lastOpenedAt - a.lastOpenedAt)[0] || songs[0];
   const lp = last && (last.passages || []).slice().sort((a, b) => (b.lastAt || 0) - (a.lastAt || 0))[0];
 
+  const school = nextLesson();
   function draw() {
     const plan = planFor(songs, minutes);
     const wk = stats.week();
@@ -214,6 +227,7 @@ function renderHome(main, songs) {
           </section>
         </div>
         <div style="display:flex;flex-direction:column;gap:18px">
+          ${school ? `<a class="card home-school" href="#/schule/${school.id}"><span class="ic">${I.school}</span><div style="min-width:0"><div class="label">Musikschule</div><div style="font-weight:700;margin-top:4px">${esc(school.title)}</div><div class="muted" style="font-size:12px;margin-top:2px">ca. ${school.minutes} Min · Erklären bis Üben</div></div></a>` : ''}
           <section class="card">
             <div style="display:flex;justify-content:space-between;align-items:baseline"><span class="label">Diese Woche</span><span class="mono olive" style="font-size:13px">${stats.formatMinutes(total)} · ${played} ${played === 1 ? 'Tag' : 'Tage'}</span></div>
             <div class="week">${wk.map((d) => `<div class="col"><div class="b ${d.today ? 'is-today' : d.minutes ? '' : 'zero'}" style="height:${d.minutes ? Math.max(8, (d.minutes / max) * 100) : 5}%"></div><span class="${d.today ? 'is-today' : ''}">${d.label}</span></div>`).join('')}</div>
