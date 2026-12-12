@@ -1,8 +1,8 @@
 // Offline-Fähigkeit: App-Dateien (inkl. PDF.js) werden zwischengespeichert.
-const CACHE = 'riff-v5';
+const CACHE = 'riff-v7';
 const SHELL = [
   './', './index.html', './styles.css', './manifest.webmanifest',
-  './js/app.js', './js/db.js', './js/audio.js', './js/pdfview.js', './js/grid.js', './js/tabview.js', './js/polyfills.js', './js/pdf-worker.mjs',
+  './js/app.js', './js/db.js', './js/audio.js', './js/pdfview.js', './js/grid.js', './js/tabview.js', './js/stats.js', './js/polyfills.js', './js/pdf-worker.mjs',
   './vendor/pdfjs/pdf.min.mjs', './vendor/pdfjs/pdf.worker.min.mjs',
   './icons/icon-180.png', './icons/icon-192.png', './icons/icon-512.png'
 ];
@@ -24,12 +24,21 @@ self.addEventListener('fetch', (event) => {
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
   const sameOrigin = url.origin === self.location.origin;
+  // Schrift (IBM Plex Mono): einmal laden, dann aus dem Zwischenspeicher
+  if (/fonts\.(googleapis|gstatic)\.com$/.test(url.hostname)) {
+    event.respondWith(caches.match(req).then((hit) => hit || fetch(req).then((res) => {
+      const copy = res.clone();
+      caches.open(CACHE).then((c) => c.put(req, copy));
+      return res;
+    })));
+    return;
+  }
   if (!sameOrigin) return;
 
   // Erst Netz (neue Version), sonst Cache – so läuft RIFF auch offline.
   {
     event.respondWith(
-      fetch(req)
+      fetch(req, { cache: 'no-cache' })
         .then((res) => {
           const copy = res.clone();
           caches.open(CACHE).then((c) => c.put(req, copy));

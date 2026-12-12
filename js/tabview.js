@@ -5,11 +5,12 @@
 //  2. Darunter werden im Bild die Notenlinien (5er-Gruppe) und Tab-Linien (6er-Gruppe) gesucht.
 //  3. Taktstriche = senkrechte Linien über die ganze Höhe der Tab-Linien.
 
-export const MAP_VERSION = 1;
+export const MAP_VERSION = 2;
 const ANALYSIS_WIDTH = 1200; // Pixelbreite für die Bildanalyse
 const DARK = 230;            // Grauwert, ab dem ein Pixel als „Linie“ zählt
 
 const LABEL_RE = /^(\d{1,3})\s*[–—-]\s*(\d{1,3})$/;
+const SECTION_RE = /Takt\s*(\d{1,3})\s*[–—-]\s*(\d{1,3})/;
 
 export async function analyzeTabs(doc) {
   // Schritt 1: Beschriftungen aller Seiten sammeln
@@ -19,9 +20,22 @@ export async function analyzeTabs(doc) {
     const base = page.getViewport({ scale: 1 });
     const scale = ANALYSIS_WIDTH / base.width;
     const vp = page.getViewport({ scale });
-    const text = await page.getTextContent();
+    const items = await readTextItems(page);
     const labels = [];
-    for (const item of text.items) {
+    const sections = [];
+    const placed = items.map((it) => {
+      const [x, y] = vp.convertToViewportPoint(it.transform[4], it.transform[5]);
+      return { str: (it.str || '').trim(), x, y, h: (it.height || Math.abs(it.transform[3]) || 8) * scale };
+    });
+    // Songteile: „… Takt 1–13“, Name = größte Schrift kurz darüber (z. B. „Intro“)
+    for (const it of placed) {
+      const m = it.str.match(SECTION_RE);
+      if (!m) continue;
+      const near = placed.filter((o) => o.y < it.y - 1 && o.y > it.y - 70 * scale && /[A-Za-zÄÖÜäöüß]/.test(o.str) && !SECTION_RE.test(o.str))
+        .sort((u, v) => v.h - u.h)[0];
+      sections.push({ name: near ? near.str : '', from: Number(m[1]), to: Number(m[2]) });
+    }
+    for (const item of items) {
       const m = (item.str || '').trim().match(LABEL_RE);
       if (!m) continue;
       const a = Number(m[1]);
@@ -31,11 +45,17 @@ export async function analyzeTabs(doc) {
       const h = (item.height || Math.abs(item.transform[3]) || 8) * scale;
       labels.push({ a, b, x, base: y, top: y - h });
     }
-    pages.push({ n, page, base, scale, vp, labels });
+    pages.push({ n, page, base, scale, vp, labels, sections });
   }
   // Nur Beschriftungen am linken Rand (nicht „Gain 3–4“ o. Ä. im Fließtext)
   const all = pages.flatMap((p) => p.labels);
-  if (!all.length) return { v: MAP_VERSION, systems: [] };
+  const sections = [];
+  for (const sec of pages.flatMap((p) => p.sections)) {
+    if (!sections.some((o) => o.from === sec.from && o.to === sec.to)) sections.push(sec);
+  }
+  sections.sort((a, b) => a.from - b.from);
+  sections.forEach((sec, i) => { if (!sec.name) sec.name = `Teil ${i + 1}`; });
+  if (!all.length) return { v: MAP_VERSION, systems: [], sections };
   const minX = Math.min(...all.map((l) => l.x));
   for (const p of pages) p.labels = p.labels.filter((l) => l.x < minX + 10 * p.scale).sort((u, v) => u.base - v.base);
 
@@ -86,7 +106,19 @@ export async function analyzeTabs(doc) {
     }
     canvas.width = canvas.height = 0;
   }
-  return { v: MAP_VERSION, systems };
+  return { v: MAP_VERSION, systems, sections };
+}
+
+// Text einer Seite lesen, ohne „for await“ (in Safari nicht für Streams verfügbar)
+async function readTextItems(page) {
+  const reader = page.streamTextContent().getReader();
+  const items = [];
+  for (;;) {
+    const { value, done } = await reader.read();
+    if (done) break;
+    if (value && value.items) items.push(...value.items);
+  }
+  return items;
 }
 
 function findSystem(dark, W, top, bot) {
@@ -147,10 +179,11 @@ function findSystem(dark, W, top, bot) {
 
 // ---------- Anzeige ----------
 
-export function createFollowView(container, doc, map, { zoom = 1, onSeek } = {}) {
+export function createFollowView(container, doc, map, { zoom = 1, onSeek, showSections = false } = {}) {
   const ratioCap = 2;
   let opts = { zoom };
   let strips = [];
+  let sectionEls = [];
   let observer = null;
   let current = { sys: -1, bar: -1 };
   let loop = null;
@@ -191,7 +224,20 @@ export function createFollowView(container, doc, map, { zoom = 1, onSeek } = {})
         if (e.isIntersecting && !s.drawn) { s.drawn = true; draw(s); }
       }
     }, { root: container, rootMargin: '1200px 0px' });
+    const secs = showSections ? (map.sections || []) : [];
+    let nextSec = 0;
+    sectionEls = [];
     strips = map.systems.map((sys, i) => {
+      while (nextSec < secs.length && secs[nextSec].from <= sys.to) {
+        const sec = secs[nextSec];
+        const h = document.createElement('div');
+        h.className = 'section-head';
+        h.innerHTML = `<span class="mono">${String(nextSec + 1).padStart(2, '0')}</span><strong></strong><span class="mono">T. ${sec.from}–${sec.to}</span>`;
+        h.querySelector('strong').textContent = sec.name;
+        container.appendChild(h);
+        sectionEls.push(h);
+        nextSec++;
+      }
       const crop = cropOf(sys);
       const el = document.createElement('div');
       el.className = 'strip';
@@ -310,6 +356,13 @@ export function createFollowView(container, doc, map, { zoom = 1, onSeek } = {})
     setPosition,
     setLoop(next) { loop = next ? { ...next } : null; renderLoop(); },
     showBar(barNo) { const hit = locate(barNo); if (hit) scrollToStrip(hit.i); },
+    showSection(i) {
+      const el = sectionEls[i];
+      if (!el) return;
+      autoScrolling = true;
+      container.scrollTo({ top: Math.max(0, el.offsetTop - 8), behavior: 'smooth' });
+      setTimeout(() => { autoScrolling = false; }, 700);
+    },
     update(next) { opts = { ...opts, ...next }; build(); },
     destroy() {
       if (observer) observer.disconnect();

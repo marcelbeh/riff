@@ -1,13 +1,13 @@
 # RIFF – persönliches Gitarren-Übungsstudio
 
-Web-App für das iPad (10. Generation, Querformat). Ausbaustufe 1 „Spielbar“:
+Web-App für iPad und iPhone, Designsprache „Raster“ (Studio hell, Bühne dunkel, Blau = aktiv).
 
-- **Bibliothek:** Songs anlegen mit Tab-PDF und Backing-Tracks in mehreren Tempo-Versionen.
-- **Import:** Das Tempo wird aus dem Dateinamen gelesen (`Intro_70bpm.mp3`, `Song 65 BPM.wav`), sonst von Hand eingetragen.
-- **Song-Studio:** PDF-Anzeige, Player, Wechsel der Tempo-Version **an derselben Stelle im Song**.
-- **Loop nach Takten** mit Einzähler und Metronom, Passagen speichern.
-- **Taktraster:** pro Track festlegen, wo Takt 1 beginnt („Jetzt = Takt 1“ beim Abspielen, dann fein nachstellen).
-- **Pedal/Tastatur:** Leertaste oder → = Start/Stopp, ← = zurück zum Loop- bzw. Taktanfang.
+- **Heute:** Zeitwahl (15/30/60 Min), Übungsplan aus deinen Passagen (Aufwärmen, Wiederholung, Baustelle, Durchlauf), Übungszeit der Woche.
+- **Bibliothek:** Songs als Kacheln (iPad) bzw. Liste (iPhone); „Song hinzufügen“ mit Tab-PDF und Backing-Tracks, Tempo aus dem Dateinamen (`Intro_70bpm.mp3`).
+- **Song-Studio (Üben):** mitlaufendes Tab (Takte werden im PDF erkannt), Loop von–bis, Passagen, Taktraster, Tempo-Versionen, Einzähler, Metronom, Taktleiste; iPhone mit Bottom Sheet; maximierbar.
+- **Songbook:** ganzer Song mit Songablauf (Songteile aus dem PDF), Backing-Track optional.
+- **Fortschritt / Tagebuch:** Vorstufe – Tempo-Kurven und Aufnahmen folgen mit dem Fokus-Modus.
+- **Pedal/Tastatur:** Leertaste oder → = Start/Stopp, ← = zurück zum Loop- bzw. Taktanfang, F = maximieren.
 
 Alle Daten (Songs, PDFs, Audio) bleiben lokal auf dem Gerät (IndexedDB). Kein Konto, kein Server.
 
