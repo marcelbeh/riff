@@ -6,8 +6,9 @@ import { analyzeTabs, createFollowView, MAP_VERSION } from './tabview.js';
 import { bpmFromName, totalBars, position, formatTime, barToTime } from './grid.js';
 import * as stats from './stats.js';
 import { MicPitch, BendTracker, freqToMidi, noteName } from './pitch.js';
+import { renderSheet } from './lyrics.js';
 
-export const APP_VERSION = '11';
+export const APP_VERSION = '12';
 const app = document.getElementById('app');
 const dialog = document.getElementById('songDialog');
 const engine = new Engine();
@@ -301,7 +302,7 @@ function renderDetail(main, songs, id) {
     <section>
       <div class="muted" style="font-size:13px">${esc(song.artist || '–')}</div>
       <h1 class="detail-title">${esc(song.title)}</h1>
-      <div class="facts">${[target ? `${target} BPM` : null, `${song.beatsPerBar || 4}/4`, bars ? `${bars} T.` : null, `${(song.tracks || []).length} Tempi`, song.pdfId ? 'Tab-PDF' : 'kein PDF'].filter(Boolean).map((f) => `<span>${f}</span>`).join('')}</div>
+      <div class="facts">${[target ? `${target} BPM` : null, `${song.beatsPerBar || 4}/4`, bars ? `${bars} T.` : null, `${(song.tracks || []).length} Tempi`, song.pdfId ? 'Tab-PDF' : 'kein PDF', song.lyrics ? 'Songtext' : null].filter(Boolean).map((f) => `<span>${f}</span>`).join('')}</div>
     </section>
     <div class="cta">
       <a class="btn amber" href="#/song/${encodeURIComponent(song.id)}/ueben">${I.play('#101214', 16)}Üben starten</a>
@@ -762,7 +763,7 @@ function openSongDialog(song) {
   const isNew = !song;
   const st = {
     title: song?.title || '', artist: song?.artist || '', beatsPerBar: song?.beatsPerBar || 4,
-    tracks: (song?.tracks || []).map((t) => ({ ...t })), newTracks: [], removed: [], pdfFile: null
+    tracks: (song?.tracks || []).map((t) => ({ ...t })), newTracks: [], removed: [], pdfFile: null, lyrics: song?.lyrics || ''
   };
   const BPB = [[4, '4/4'], [3, '3/4'], [6, '6/8'], [12, '12/8']];
 
@@ -798,6 +799,10 @@ function openSongDialog(song) {
               <label class="btn">${st.pdfFile || song?.pdfId ? 'Ändern' : 'Wählen'}<input type="file" accept="application/pdf,.pdf" name="pdf" hidden></label>
             </div>
           </div>
+          <div><span class="f-label">SONGTEXT &amp; AKKORDE · FÜR SONGBOOK UND BÜHNE</span>
+            <textarea class="f-input f-text" name="lyrics" rows="7" spellcheck="false" placeholder="Optional. Einfach einfügen, z. B.&#10;&#10;[Strophe 1]&#10;G        D&#10;Erste Zeile des Textes&#10;&#10;Refrain:&#10;[C]Akkorde auch [G]so im Text">${esc(st.lyrics)}</textarea>
+            <div class="muted" style="font-size:12px;margin-top:6px;line-height:1.5">Akkordzeilen über dem Text, Akkorde in [eckigen Klammern] und Abschnitte wie „[Refrain]“ oder „Strophe 1:“ werden erkannt.</div>
+          </div>
           <div>
             <div class="audio-head"><span class="f-label" style="margin:0">AUDIODATEIEN</span><span>Tempo aus dem Dateinamen, z. B. Intro_70bpm.mp3</span></div>
             ${rows.map(([kind, i, t]) => {
@@ -823,6 +828,7 @@ function openSongDialog(song) {
     const el = f.elements;
     el.namedItem('songTitle').oninput = (e) => { st.title = e.target.value; refreshValid(); };
     el.namedItem('songArtist').oninput = (e) => { st.artist = e.target.value; };
+    el.namedItem('lyrics').oninput = (e) => { st.lyrics = e.target.value; };
     dialog.querySelectorAll('[data-bpb]').forEach((b) => { b.onclick = () => { st.beatsPerBar = Number(b.dataset.bpb); render(); }; });
     dialog.querySelectorAll('[data-kind]').forEach((inp) => {
       inp.oninput = () => {
@@ -868,6 +874,7 @@ function openSongDialog(song) {
         out.title = st.title.trim();
         out.artist = st.artist.trim();
         out.beatsPerBar = st.beatsPerBar;
+        out.lyrics = st.lyrics.trim() ? st.lyrics : '';
         out.updatedAt = now;
         if (st.pdfFile) {
           const old = out.pdfId;
@@ -910,6 +917,10 @@ async function showStudio(id, mode, passageId, stage = null) {
   const isBook = mode === 'songbook';
   const trackOn = () => !isBook || song.view.backing;
   const maxOn = () => !stage && !!song.view.max;
+  const hasText = !!(song.lyrics && song.lyrics.trim());
+  const canToggle = isBook && hasText && !!song.pdfId;
+  let textView = isBook && hasText && (!song.pdfId || !!song.view.text);
+  const viewSeg = canToggle ? `<div class="seg" role="group" aria-label="Ansicht"><button data-act="view" data-v="tabs" aria-pressed="false">Tabs</button><button data-act="view" data-v="text" aria-pressed="false">Text</button></div>` : '';
   const nextSong = stage && stage.set.songIds[stage.idx + 1] ? await db.get('songs', stage.set.songIds[stage.idx + 1]) : null;
 
   engine.pause();
@@ -949,6 +960,7 @@ async function showStudio(id, mode, passageId, stage = null) {
         <span class="grow"></span>
         <button class="round" data-act="song-prev" ${stage.idx === 0 ? 'disabled' : ''} aria-label="Vorheriger Song">${I.prev}</button>
         <button class="round" data-act="song-next" ${nextSong ? '' : 'disabled'} aria-label="Nächster Song">${I.next}</button>
+        ${viewSeg}
         ${tracks.length ? `<span class="wide-only" style="display:flex;align-items:center;gap:10px;font-size:14px;font-weight:600">Backing ${backing}</span>` : ''}
         <span class="wide-only">${zoom('zoomLabel')}</span>
         <button class="round lock-btn" data-act="lock" aria-label="Bildschirm sperren" aria-pressed="false">${I.lock}</button>
@@ -956,15 +968,16 @@ async function showStudio(id, mode, passageId, stage = null) {
         <a class="round" href="#/song/${encodeURIComponent(song.id)}" aria-label="Zum Song">${I.back}</a>
         <div class="s-title"><div class="t">${esc(song.title)}</div><div class="m" id="meta"></div></div>
         <span class="grow wide-only"></span>
+        ${isBook && canToggle ? `<span class="wide-only">${viewSeg}</span>` : ''}
         <span class="wide-only">${modeSeg}</span>
         ${isBook ? `<span class="wide-only" style="display:flex;align-items:center;gap:10px;font-size:14px;font-weight:600">Backing-Track ${backing}</span>` : `<span class="wide-only">${zoom('zoomLabel')}</span>`}
         <button class="round" data-act="max" aria-label="Tab im Vollbild">${I.full}</button>
       </header>`}
       <div class="s-main">
-        <div class="s-modebar">${stage ? '' : modeSeg}${isBook ? `<div class="chips" id="chips"></div><div class="bk">Backing-Track ${backing}</div>` : ''}</div>
+        <div class="s-modebar">${stage ? '' : modeSeg}${canToggle && !stage ? viewSeg : ''}${isBook ? `<div class="chips" id="chips"></div><div class="bk">Backing-Track ${backing}</div>` : ''}</div>
         <div class="s-body">
           ${isBook ? '<nav class="sections" id="secList" aria-label="Songablauf"></nav>' : ''}
-          <div class="tab-wrap"><section class="tab ${pref.paper ? '' : 'dark'}" id="tab" aria-label="Tab">${song.pdfId ? '<div class="tab-empty">PDF wird geladen …</div>' : '<div class="tab-empty">Kein Tab-PDF.<br>Über „Song bearbeiten“ hinzufügen.</div>'}</section>
+          <div class="tab-wrap">${hasText && isBook ? `<section class="lyrics" id="lyrics" aria-label="Songtext">${renderSheet(song.lyrics)}</section>` : ''}<section class="tab ${pref.paper ? '' : 'dark'}" id="tab" aria-label="Tab">${song.pdfId ? '<div class="tab-empty">PDF wird geladen …</div>' : '<div class="tab-empty">Kein Tab-PDF.<br>Über „Song bearbeiten“ hinzufügen.</div>'}</section>
           ${stage ? '<button class="edge l" data-act="page-back" aria-label="Zurückblättern"></button><button class="edge r" data-act="page-fwd" aria-label="Weiterblättern"></button>' : ''}</div>
         </div>
         ${isBook ? '' : '<div class="ribbon" id="ribbon" aria-label="Songstruktur – tippen zum Springen"></div>'}
@@ -1098,6 +1111,10 @@ async function showStudio(id, mode, passageId, stage = null) {
     const zl = `${Math.round(song.view.zoom * 100)}%`;
     $$('#zoomLabel, #zoomLabel2').forEach((el) => { el.textContent = zl; });
     root.classList.toggle('max', maxOn());
+    root.classList.toggle('text-view', textView);
+    $$('[data-act=view]').forEach((b) => b.setAttribute('aria-pressed', String((b.dataset.v === 'text') === textView)));
+    if ($('#lyrics')) { $('#lyrics').hidden = !textView; $('#lyrics').style.setProperty('--lyz', song.view.zoom); }
+    $('#tab').hidden = textView;
     root.classList.toggle('with-mini', maxOn() || (isBook && !!song.view.backing));
     $('#miniExit').hidden = !maxOn();
     $('#miniSub').textContent = [engine.track ? `${engine.track.bpm} BPM` : null, engine.loop ? `Loop ${engine.loop.from}–${engine.loop.to}` : null].filter(Boolean).join(' · ');
@@ -1269,6 +1286,7 @@ async function showStudio(id, mode, passageId, stage = null) {
         break;
       case 'section': { const i = Number(b.dataset.i); if (follow) follow.showSection(i); currentSection = i; highlightSection(i); break; }
       case 'edit': engine.pause(); sheetOpen = false; syncUI(); openSongDialog(song); break;
+      case 'view': textView = b.dataset.v === 'text'; song.view.text = textView; save(); syncUI(); break;
       case 'page-fwd': turnPage(1); break;
       case 'page-back': turnPage(-1); break;
       case 'song-prev': gotoSong(stage.idx - 1); break;
@@ -1312,7 +1330,7 @@ async function showStudio(id, mode, passageId, stage = null) {
     location.hash = `#/buehne/${encodeURIComponent(stage.set.id)}/${i}`;
   }
   function turnPage(dir) {
-    const box = $('#tab');
+    const box = textView ? $('#lyrics') : $('#tab');
     const atEnd = box.scrollTop + box.clientHeight >= box.scrollHeight - 8;
     const atTop = box.scrollTop <= 4;
     if (dir > 0 && atEnd) { gotoSong(stage.idx + 1); return; }

@@ -465,3 +465,19 @@ dialog::backdrop { background: rgba(0, 0, 0, .65); }
 .bd-row.near .v { color: var(--amber); }
 .bd-row.off .v { color: #E07A5F; }
 @media (max-width: 900px) { .tools-grid { grid-template-columns: minmax(0, 1fr); } }
+
+/* ---------- Version 12: Songtexte ---------- */
+.f-text { min-height: 150px; padding: 12px 14px; font-family: var(--mono); font-size: 13px; line-height: 1.5; resize: vertical; white-space: pre; overflow-x: auto; }
+.lyrics { --lyz: 1; flex: 1; min-width: 0; overflow: auto; -webkit-overflow-scrolling: touch; background: var(--tabbg); border-radius: 20px; padding: 28px 36px 120px; }
+.studio.text-view .sections, .studio.text-view .s-modebar .chips { display: none; }
+.ly { font-size: calc(22px * var(--lyz)); line-height: 1.45; color: var(--ivory); max-width: 46em; margin: 0 auto; }
+.ly.mono .ly-line, .ly.mono .ly-chords { font-family: var(--mono); font-size: .86em; white-space: pre; }
+.ly-sec { margin: 0 0 1.4em; break-inside: avoid; }
+.ly-sec h3 { margin: 0 0 .5em; font-family: var(--mono); font-size: .55em; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--steel); padding-bottom: .35em; border-bottom: 1px solid var(--line); }
+.ly-chords { color: var(--amber); font-weight: 700; line-height: 1.2; margin-top: .35em; }
+.ly-line { min-height: 1.2em; }
+.ly-gap { height: .8em; }
+.ly-inline { display: flex; flex-wrap: wrap; align-items: flex-end; margin-top: .3em; }
+.ly-seg { display: inline-flex; flex-direction: column; white-space: pre; }
+.ly-seg b { font-family: var(--mono); font-size: .8em; color: var(--amber); font-weight: 700; line-height: 1.2; padding-right: .5em; }
+@media (max-width: 760px) { .lyrics { padding: 18px 16px 80px; border-radius: 16px; } .ly { font-size: calc(18px * var(--lyz)); } }
