@@ -1,8 +1,9 @@
 // PDF-Anzeige mit PDF.js (mitgeliefert unter vendor/pdfjs, läuft offline).
 // Seitenansicht mit Zoom und automatischem Abschneiden weißer Ränder.
+import './polyfills.js';
 import * as pdfjsLib from '../vendor/pdfjs/pdf.min.mjs';
 
-pdfjsLib.GlobalWorkerOptions.workerSrc = new URL('../vendor/pdfjs/pdf.worker.min.mjs', import.meta.url).href;
+pdfjsLib.GlobalWorkerOptions.workerSrc = new URL('./pdf-worker.mjs', import.meta.url).href;
 const MAX_CANVAS_WIDTH = 3200; // Speicher schonen auf dem iPad
 
 export function loadDoc(arrayBuffer) {
