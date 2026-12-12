@@ -62,7 +62,7 @@ a { color: inherit; text-decoration: none; }
 /* ---------- Grundgerüst ---------- */
 .shell { display: flex; height: 100%; }
 .sidebar { width: 210px; flex: none; border-right: 1px solid var(--line); display: flex; flex-direction: column; padding: calc(26px + var(--st)) 12px calc(18px + var(--sb)) calc(12px + var(--sl)); gap: 4px; }
-.brand { font-size: 24px; font-weight: 800; letter-spacing: -.5px; padding: 4px 12px 22px; }
+.brand { display: flex; align-items: center; gap: 10px; font-size: 24px; font-weight: 800; letter-spacing: -.5px; padding: 4px 12px 22px; }
 .sidebar a.nav { display: flex; align-items: center; gap: 14px; height: 48px; padding: 0 12px; border-radius: 14px; font-size: 15px; font-weight: 600; color: var(--muted); }
 .sidebar a.nav[aria-current=page] { background: var(--panel); color: var(--ivory); }
 .sidebar a.nav.studio-link { color: var(--bg); background: var(--amber); font-weight: 800; margin: 6px 0; }
