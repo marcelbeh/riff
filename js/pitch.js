@@ -1,6 +1,6 @@
 // Tonhöhenerkennung fürs Stimmgerät und den Bending-Check (YIN-Verfahren).
 
-const NAMES = ['C', 'C♯', 'D', 'D♯', 'E', 'F', 'F♯', 'G', 'G♯', 'A', 'B', 'H'];
+const NAMES = ['C', 'C♯', 'D', 'D♯', 'E', 'F', 'F♯', 'G', 'G♯', 'A', 'A♯', 'B'];
 
 export function noteName(midi) {
   const m = Math.round(midi);

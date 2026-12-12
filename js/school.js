@@ -138,7 +138,7 @@ export function fretboardSVG(step) {
   // Saiten
   for (let s = 1; s <= 6; s++) {
     svg += `<line x1="${showOpen ? left - 40 : left}" y1="${sy(s)}" x2="${left + cols * fw}" y2="${sy(s)}" class="fb-string" style="stroke-width:${0.8 + s * 0.35}"/>`;
-    svg += `<text x="${showOpen ? 12 : 14}" y="${sy(s) + 4}" class="fb-sname">${['e', 'H', 'G', 'D', 'A', 'E'][s - 1]}</text>`;
+    svg += `<text x="${showOpen ? 12 : 14}" y="${sy(s) + 4}" class="fb-sname">${['e', 'B', 'G', 'D', 'A', 'E'][s - 1]}</text>`;
   }
   // Bundnummern
   for (let f = first; f <= to; f++) svg += `<text x="${fx(f)}" y="${H - 12}" class="fb-num">${f}</text>`;

@@ -9,7 +9,7 @@ import { MicPitch, BendTracker, freqToMidi, noteName } from './pitch.js';
 import { renderSheet } from './lyrics.js';
 import { renderSchool, renderLesson, nextLesson } from './school.js';
 
-export const APP_VERSION = '13';
+export const APP_VERSION = '14';
 const app = document.getElementById('app');
 const dialog = document.getElementById('songDialog');
 const engine = new Engine();
@@ -387,7 +387,7 @@ function renderTools(main) {
   let beat = 0;
   const taps = [];
   let a4 = Number(localStorage.getItem('riff.a4')) || 440;
-  const STRINGS = [['E', 40], ['A', 45], ['D', 50], ['G', 55], ['H', 59], ['e', 64]];
+  const STRINGS = [['E', 40], ['A', 45], ['D', 50], ['G', 55], ['B', 59], ['e', 64]];
   main.innerHTML = `<div class="wrap">
     <div class="page-head"><div><div class="sub">Stimmgerät · Bending-Check · Metronom</div><h1>Tools</h1></div></div>
     <section class="card mic-bar">
@@ -417,7 +417,7 @@ function renderTools(main) {
         <canvas id="bdGraph" class="bd-graph" aria-label="Tonhöhenverlauf"></canvas>
         <div class="bd-sum" id="bdSum"></div>
         <div id="bdRes"></div>
-        <p class="muted" style="font-size:13px;line-height:1.5;margin:0">So geht’s: Den Ausgangston kurz sauber anspielen, dann ziehen und oben halten. RIFF erkennt den Startton selbst und misst, wie nah du am Zielton landest. Typisch bei John Mayer: Ganzton-Bending auf der H- oder G-Saite mit dem 3. Finger – 1. und 2. Finger schieben mit.</p>
+        <p class="muted" style="font-size:13px;line-height:1.5;margin:0">So geht’s: Den Ausgangston kurz sauber anspielen, dann ziehen und oben halten. RIFF erkennt den Startton selbst und misst, wie nah du am Zielton landest. Typisch bei John Mayer: Ganzton-Bending auf der B- oder G-Saite mit dem 3. Finger – 1. und 2. Finger schieben mit.</p>
       </section>
     </div>
     <section class="card" style="max-width:520px">

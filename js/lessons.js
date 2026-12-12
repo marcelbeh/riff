@@ -26,11 +26,11 @@ export const LESSONS = {
     minutes: 15,
     steps: [
       { phase: 'erklaeren', type: 'explain', title: 'Das musikalische Alphabet',
-        what: 'Es gibt nur sieben Stammtöne: <b>C D E F G A H</b>. Danach geht es wieder von vorn los. Zwischen den meisten Stammtönen liegt noch ein Zwischenton – insgesamt sind es <b>12 Töne</b>.',
-        how: 'Auf der Gitarre ist <b>ein Bund = ein Halbton</b>. Zwischen zwei Stammtönen liegen meistens zwei Bünde. Ausnahme: <b>E–F</b> und <b>H–C</b> liegen direkt nebeneinander, nur ein Bund.',
+        what: 'Es gibt nur sieben Stammtöne: <b>C D E F G A B</b>. Danach geht es wieder von vorn los. Zwischen den meisten Stammtönen liegt noch ein Zwischenton – insgesamt sind es <b>12 Töne</b>.',
+        how: 'Auf der Gitarre ist <b>ein Bund = ein Halbton</b>. Zwischen zwei Stammtönen liegen meistens zwei Bünde. Ausnahme: <b>E–F</b> und <b>B–C</b> liegen direkt nebeneinander, nur ein Bund.',
         why: 'Wenn du weißt, wo die Töne liegen, musst du Licks nicht mehr auswendig lernen wie Telefonnummern. Du siehst plötzlich, <i>warum</i> ein Griff dort liegt, wo er liegt.' },
       { phase: 'hoeren', type: 'listen', title: 'So klingen die Töne nacheinander',
-        text: 'Hör dir zuerst alle 12 Halbtöne auf der tiefen E-Saite an, dann nur die Stammtöne. Achte darauf: Von E nach F und von H nach C ist der Schritt kleiner.',
+        text: 'Hör dir zuerst alle 12 Halbtöne auf der tiefen E-Saite an, dann nur die Stammtöne. Achte darauf: Von E nach F und von B nach C ist der Schritt kleiner.',
         items: [
           { label: 'Alle 12 Halbtöne (E bis E)', seq: [40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52], gap: 0.32 },
           { label: 'Nur die Stammtöne', seq: [40, 41, 43, 45, 47, 48, 50, 52], gap: 0.45 },
@@ -41,18 +41,18 @@ export const LESSONS = {
         text: 'Amber = Stammtöne, grau = Zwischentöne. Merk dir zuerst die Anker: <b>G im 3.</b>, <b>A im 5.</b> und <b>C im 8. Bund</b> der tiefen E-Saite. Auf der A-Saite: <b>C im 3.</b>, <b>D im 5.</b>, <b>E im 7. Bund</b>.',
         frets: [0, 12],
         dots: [
-          ...[[0, 'E'], [1, 'F'], [3, 'G'], [5, 'A'], [7, 'H'], [8, 'C'], [10, 'D'], [12, 'E']].map(([f, t]) => ({ s: 6, f, t, c: 'root' })),
+          ...[[0, 'E'], [1, 'F'], [3, 'G'], [5, 'A'], [7, 'B'], [8, 'C'], [10, 'D'], [12, 'E']].map(([f, t]) => ({ s: 6, f, t, c: 'root' })),
           ...[2, 4, 6, 9, 11].map((f) => ({ s: 6, f, c: 'ghost' })),
-          ...[[0, 'A'], [2, 'H'], [3, 'C'], [5, 'D'], [7, 'E'], [8, 'F'], [10, 'G'], [12, 'A']].map(([f, t]) => ({ s: 5, f, t, c: 'note' })),
+          ...[[0, 'A'], [2, 'B'], [3, 'C'], [5, 'D'], [7, 'E'], [8, 'F'], [10, 'G'], [12, 'A']].map(([f, t]) => ({ s: 5, f, t, c: 'note' })),
           ...[1, 4, 6, 9, 11].map((f) => ({ s: 5, f, c: 'ghost' }))
         ],
         playable: true,
-        note: 'Die Zwischentöne haben zwei Namen: F♯ (Fis) ist dasselbe wie G♭ (Ges). Der Ton zwischen A und H heißt bei uns „B“.' },
+        note: 'Die Zwischentöne haben zwei Namen: F♯ (Fis) ist dasselbe wie G♭ (Ges). Der Ton zwischen A und B heißt A♯ bzw. B♭. (In alten deutschen Notenbüchern heißt B übrigens „H“.)' },
       { phase: 'verstehen', type: 'quiz', title: 'Kurzer Check', questions: [
-        { q: 'Welcher Ton liegt im 5. Bund der tiefen E-Saite?', options: ['G', 'A', 'H', 'C'], correct: 1, why: 'E (0) → F (1) → F♯ (2) → G (3) → G♯ (4) → A (5).' },
-        { q: 'Zwischen welchen Stammtönen liegt nur ein Halbton?', options: ['E–F und H–C', 'C–D und F–G', 'A–H und D–E'], correct: 0, why: 'E–F und H–C sind die beiden Stellen ohne Zwischenton – auf der Gitarre direkt benachbarte Bünde.' },
-        { q: 'Wo liegt das C auf der A-Saite?', options: ['1. Bund', '3. Bund', '5. Bund', '8. Bund'], correct: 1, why: 'A (0) → B (1) → H (2) → C (3). H–C ist nur ein Halbton.' },
-        { q: 'Hör genau: Welcher Schritt ist das?', audio: { seq: [47, 48], gap: 0.7 }, options: ['Halbton (1 Bund)', 'Ganzton (2 Bünde)'], correct: 0, why: 'Das war H → C, nur ein Bund Abstand.' }
+        { q: 'Welcher Ton liegt im 5. Bund der tiefen E-Saite?', options: ['G', 'A', 'B', 'C'], correct: 1, why: 'E (0) → F (1) → F♯ (2) → G (3) → G♯ (4) → A (5).' },
+        { q: 'Zwischen welchen Stammtönen liegt nur ein Halbton?', options: ['E–F und B–C', 'C–D und F–G', 'A–B und D–E'], correct: 0, why: 'E–F und B–C sind die beiden Stellen ohne Zwischenton – auf der Gitarre direkt benachbarte Bünde.' },
+        { q: 'Wo liegt das C auf der A-Saite?', options: ['1. Bund', '3. Bund', '5. Bund', '8. Bund'], correct: 1, why: 'A (0) → A♯ (1) → B (2) → C (3). B–C ist nur ein Halbton.' },
+        { q: 'Hör genau: Welcher Schritt ist das?', audio: { seq: [47, 48], gap: 0.7 }, options: ['Halbton (1 Bund)', 'Ganzton (2 Bünde)'], correct: 0, why: 'Das war B → C, nur ein Bund Abstand.' }
       ] },
       { phase: 'nachmachen', type: 'play', title: 'Spiel die Anker-Töne',
         text: 'Mikrofon an und spiel nacheinander diese Töne auf der <b>tiefen E-Saite</b>. RIFF hört zu und hakt ab.',
@@ -85,20 +85,20 @@ export const LESSONS = {
           { label: 'Ganzton-Bending G → A (richtig)', bend: [67, 2] },
           { label: 'Bending zu tief (falsch)', bend: [67, 1.55] }
         ] },
-      { phase: 'sehen', type: 'fretboard', title: 'Bending auf der H-Saite',
-        text: 'Du greifst das <b>G im 8. Bund</b> der H-Saite (Amber) und ziehst es so weit, bis es klingt wie das <b>A im 10. Bund</b> (grün). Der Pfeil zeigt: Ganzton = 1.',
+      { phase: 'sehen', type: 'fretboard', title: 'Bending auf der B-Saite',
+        text: 'Du greifst das <b>G im 8. Bund</b> der B-Saite (Amber) und ziehst es so weit, bis es klingt wie das <b>A im 10. Bund</b> (grün). Der Pfeil zeigt: Ganzton = 1.',
         frets: [5, 12],
         dots: [{ s: 2, f: 8, t: 'G', c: 'root', bend: '1' }, { s: 2, f: 9, c: 'ghost' }, { s: 2, f: 10, t: 'A', c: 'target' }],
         playable: true },
       { phase: 'verstehen', type: 'quiz', title: 'Kurzer Check', questions: [
         { q: 'Wie viele Bünde entsprechen einem Ganzton?', options: ['1', '2', '3'], correct: 1, why: 'Ganzton = 2 Halbtöne = 2 Bünde.' },
-        { q: 'Du ziehst die H-Saite im 8. Bund einen Ganzton. Wie soll es klingen?', options: ['Wie der 9. Bund', 'Wie der 10. Bund', 'Wie der 12. Bund'], correct: 1, why: '8 + 2 Bünde = 10. Bund.' },
+        { q: 'Du ziehst die B-Saite im 8. Bund einen Ganzton. Wie soll es klingen?', options: ['Wie der 9. Bund', 'Wie der 10. Bund', 'Wie der 12. Bund'], correct: 1, why: '8 + 2 Bünde = 10. Bund.' },
         { q: 'Hör hin: Halbton oder Ganzton?', audio: { seq: [64, 66], gap: 0.7 }, options: ['Halbton', 'Ganzton'], correct: 1, why: 'E → F♯ sind zwei Bünde: ein Ganzton.' },
         { q: 'Hör hin: War das Bending sauber?', audio: { bend: [67, 1.55] }, options: ['Ja, sauber auf dem Zielton', 'Nein, zu tief'], correct: 1, why: 'Es fehlte fast ein Viertelton – typischer Anfängerfehler. Lösung: mehr Finger zum Schieben nehmen.' }
       ] },
       { phase: 'nachmachen', type: 'play', title: 'Erst greifen, dann ziehen',
         text: 'Spiel zuerst beide Töne gegriffen, dann das Bending. Für das Bending: <b>Ringfinger</b> im 8. Bund, Zeige- und Mittelfinger liegen dahinter und schieben mit. Zieh, bis RIFF das A erkennt.',
-        targets: [{ midi: 67, label: 'G · H-Saite 8. Bund' }, { midi: 69, label: 'A · H-Saite 10. Bund' }, { midi: 69, label: 'Bending: 8. Bund auf A ziehen' }] },
+        targets: [{ midi: 67, label: 'G · B-Saite 8. Bund' }, { midi: 69, label: 'A · B-Saite 10. Bund' }, { midi: 69, label: 'Bending: 8. Bund auf A ziehen' }] },
       { phase: 'ueben', type: 'practice', title: 'Bending-Training', bpm: 60,
         text: 'Kurz, aber jeden Tag. Zehn saubere Bendings bringen mehr als hundert schiefe.',
         tasks: [
@@ -117,7 +117,7 @@ export const LESSONS = {
     steps: [
       { phase: 'erklaeren', type: 'explain', title: 'Gleicher Ton, eine Etage höher',
         what: 'Eine <b>Oktave</b> ist derselbe Ton, nur höher (genau 12 Halbtöne). A und das nächste A klingen fast wie ein Ton.',
-        how: '<b>Muster 1</b> (von E- oder A-Saite): zwei Saiten höher, <b>zwei Bünde</b> weiter. <b>Muster 2</b> (von D- oder G-Saite): zwei Saiten höher, <b>drei Bünde</b> weiter – weil die H-Saite einen Halbton tiefer gestimmt ist als die anderen Abstände.',
+        how: '<b>Muster 1</b> (von E- oder A-Saite): zwei Saiten höher, <b>zwei Bünde</b> weiter. <b>Muster 2</b> (von D- oder G-Saite): zwei Saiten höher, <b>drei Bünde</b> weiter – weil die B-Saite einen Halbton tiefer gestimmt ist als die anderen Abstände.',
         why: 'Mit Oktaven findest du jeden Ton an mehreren Stellen. Und Oktav-Licks klingen dick und warm – ein Klassiker im Jazz und auch bei Mayer.' },
       { phase: 'hoeren', type: 'listen', title: 'So klingt eine Oktave',
         text: 'Erst nacheinander, dann zusammen. Fast wie ein einziger, voller Ton.',
@@ -139,7 +139,7 @@ export const LESSONS = {
       { phase: 'verstehen', type: 'quiz', title: 'Kurzer Check', questions: [
         { q: 'G liegt im 3. Bund der tiefen E-Saite. Wo ist die Oktave auf der D-Saite?', options: ['3. Bund', '5. Bund', '7. Bund'], correct: 1, why: 'Muster 1: zwei Saiten höher, zwei Bünde weiter → 3 + 2 = 5.' },
         { q: 'Wie viele Halbtöne hat eine Oktave?', options: ['7', '8', '12'], correct: 2, why: 'Alle 12 Töne, dann ist man wieder beim selben Ton.' },
-        { q: 'Warum ist Muster 2 (ab G-Saite) um einen Bund verschoben?', options: ['Die H-Saite ist eine große Terz statt einer Quarte über der G-Saite gestimmt', 'Die G-Saite ist dicker', 'Das ist reine Geschmackssache'], correct: 0, why: 'Alle Saiten sind im Quartabstand gestimmt – außer G → H. Dieser eine Halbton Unterschied verschiebt jedes Muster, das über die H-Saite geht.' }
+        { q: 'Warum ist Muster 2 (ab G-Saite) um einen Bund verschoben?', options: ['Die B-Saite ist eine große Terz statt einer Quarte über der G-Saite gestimmt', 'Die G-Saite ist dicker', 'Das ist reine Geschmackssache'], correct: 0, why: 'Alle Saiten sind im Quartabstand gestimmt – außer G → B. Dieser eine Halbton Unterschied verschiebt jedes Muster, das über die B-Saite geht.' }
       ] },
       { phase: 'nachmachen', type: 'play', title: 'Oktaven spielen',
         text: 'Spiel die Töne einzeln nacheinander. Tipp für später: Beim Oktavgriff dämpft die Unterseite des Zeigefingers die Saite dazwischen ab.',
@@ -184,8 +184,8 @@ export const LESSONS = {
         playable: true, order: 'scale' },
       { phase: 'verstehen', type: 'quiz', title: 'Kurzer Check', questions: [
         { q: 'Wie viele Töne hat eine Pentatonik?', options: ['5', '7', '12'], correct: 0, why: 'Penta = fünf. Die normale Tonleiter hat sieben.' },
-        { q: 'Welche Töne gehören zur A-Moll-Pentatonik?', options: ['A C D E G', 'A H C D E', 'A C E G H'], correct: 0, why: 'A C D E G – Grundton, kleine Terz, Quarte, Quinte, kleine Septime.' },
-        { q: 'Wo liegen die Grundtöne A in Box 1?', options: ['E-Saite 5, D-Saite 7, e-Saite 5', 'A-Saite 5, G-Saite 5', 'Nur auf der H-Saite'], correct: 0, why: 'Drei A in der Box: tief, mittel, hoch. Solos klingen „fertig“, wenn sie auf einem davon landen.' },
+        { q: 'Welche Töne gehören zur A-Moll-Pentatonik?', options: ['A C D E G', 'A B C D E', 'A C E G B'], correct: 0, why: 'A C D E G – Grundton, kleine Terz, Quarte, Quinte, kleine Septime.' },
+        { q: 'Wo liegen die Grundtöne A in Box 1?', options: ['E-Saite 5, D-Saite 7, e-Saite 5', 'A-Saite 5, G-Saite 5', 'Nur auf der B-Saite'], correct: 0, why: 'Drei A in der Box: tief, mittel, hoch. Solos klingen „fertig“, wenn sie auf einem davon landen.' },
         { q: 'Hör hin: Endet dieses Lick auf dem Grundton?', audio: { seq: [64, 67, 64, 62, 57], gap: 0.35 }, options: ['Ja', 'Nein'], correct: 0, why: 'Der letzte Ton ist das A auf der D-Saite (7. Bund) – deshalb klingt es abgeschlossen.' }
       ] },
       { phase: 'nachmachen', type: 'play', title: 'Die ersten sechs Töne',
@@ -211,14 +211,14 @@ export const LESSONS = {
     minutes: 20,
     steps: [
       { phase: 'erklaeren', type: 'explain', title: 'Ziehen mit Ziel',
-        what: 'Ein Bending landet idealerweise auf einem <b>Ton der Tonleiter</b>. In Box 1 sind die Klassiker: <b>D → E</b> (G-Saite, 7. Bund) und <b>G → A</b> (H-Saite, 8. Bund) – beides Ganzton-Bendings.',
+        what: 'Ein Bending landet idealerweise auf einem <b>Ton der Tonleiter</b>. In Box 1 sind die Klassiker: <b>D → E</b> (G-Saite, 7. Bund) und <b>G → A</b> (B-Saite, 8. Bund) – beides Ganzton-Bendings.',
         how: 'Zielton zuerst gegriffen anspielen, dann ziehen, oben <b>halten</b>, erst dann Vibrato. Bonus: Das C (hohe e-Saite, 8. Bund) nur einen Hauch ziehen – der „Blues-Curl“, ein Viertelton.',
         why: 'G → A landet auf dem <b>Grundton</b> – das Ohr hört eine Auflösung, wie ein Satz mit Punkt. Genau dieses „Ankommen“ macht Mayers Phrasing so singend.' },
       { phase: 'hoeren', type: 'listen', title: 'Drei Bendings',
         text: 'Hör, wie unterschiedlich sich die Ziele anfühlen. Das letzte ist wieder absichtlich zu tief.',
         items: [
           { label: 'D → E (G-Saite, 7. Bund)', bend: [62, 2] },
-          { label: 'G → A (H-Saite, 8. Bund) – Auflösung', bend: [67, 2] },
+          { label: 'G → A (B-Saite, 8. Bund) – Auflösung', bend: [67, 2] },
           { label: 'Blues-Curl auf C (¼ Ton)', bend: [72, 0.5] },
           { label: 'G → A, aber zu tief', bend: [67, 1.5] }
         ] },
@@ -234,19 +234,19 @@ export const LESSONS = {
         playable: true },
       { phase: 'verstehen', type: 'quiz', title: 'Kurzer Check', questions: [
         { q: 'Ein Ganzton-Bending von D (G-Saite, 7. Bund) landet auf …', options: ['E', 'F', 'F♯'], correct: 0, why: 'D + 2 Halbtöne = E – ein Ton der Pentatonik.' },
-        { q: 'Warum klingt das Bending G → A so „fertig“?', options: ['A ist der Grundton – das Ohr hört eine Auflösung', 'Weil es der höchste Ton ist', 'Weil die H-Saite dünner ist'], correct: 0, why: 'Wer auf dem Grundton landet, beendet den musikalischen Satz.' },
+        { q: 'Warum klingt das Bending G → A so „fertig“?', options: ['A ist der Grundton – das Ohr hört eine Auflösung', 'Weil es der höchste Ton ist', 'Weil die B-Saite dünner ist'], correct: 0, why: 'Wer auf dem Grundton landet, beendet den musikalischen Satz.' },
         { q: 'Hör hin: Sauber oder zu tief?', audio: { bend: [67, 2] }, options: ['Sauber', 'Zu tief'], correct: 0, why: 'Genau auf dem A gelandet.' },
         { q: 'Und dieses?', audio: { bend: [62, 1.6] }, options: ['Sauber', 'Zu tief'], correct: 1, why: 'Knapp daneben ist auch daneben – das Ohr merkt es sofort.' }
       ] },
       { phase: 'nachmachen', type: 'play', title: 'Zieh auf den Zielton',
         text: 'Greif den amberfarbenen Ton und zieh, bis RIFF den Zielton erkennt. Dann oben halten.',
-        targets: [{ midi: 64, label: 'G-Saite 7. Bund → auf E ziehen' }, { midi: 69, label: 'H-Saite 8. Bund → auf A ziehen' }] },
+        targets: [{ midi: 64, label: 'G-Saite 7. Bund → auf E ziehen' }, { midi: 69, label: 'B-Saite 8. Bund → auf A ziehen' }] },
       { phase: 'ueben', type: 'practice', title: 'Ziehen, halten, singen lassen', bpm: 60,
         text: 'Das Ziel ist nicht Geschwindigkeit, sondern dass jeder gezogene Ton „singt“.',
         tasks: [
           'Je 5× D → E und G → A: Zielton gegriffen vorspielen, dann ziehen.',
           'Bending oben 2 Klicks halten, dann leichtes Vibrato (das Bending ein wenig nachlassen und wieder ziehen).',
-          'Mini-Lick: e-Saite 5 (A) → H-Saite 8 auf A ziehen → loslassen → G-Saite 7 → D-Saite 7 (A). Langsam, mit Pausen.',
+          'Mini-Lick: e-Saite 5 (A) → B-Saite 8 auf A ziehen → loslassen → G-Saite 7 → D-Saite 7 (A). Langsam, mit Pausen.',
           'Kontrolle im Bending-Check: 7 von 10 getroffen.'
         ],
         link: { href: '#/tools', label: 'Bending-Check öffnen' } }
