@@ -9,7 +9,7 @@ import { MicPitch, BendTracker, freqToMidi, noteName } from './pitch.js';
 import { renderSheet } from './lyrics.js';
 import { renderSchool, renderLesson, nextLesson } from './school.js';
 
-export const APP_VERSION = '14';
+export const APP_VERSION = '15';
 const app = document.getElementById('app');
 const dialog = document.getElementById('songDialog');
 const engine = new Engine();
@@ -227,7 +227,7 @@ function renderHome(main, songs) {
           </section>
         </div>
         <div style="display:flex;flex-direction:column;gap:18px">
-          ${school ? `<a class="card home-school" href="#/schule/${school.id}"><span class="ic">${I.school}</span><div style="min-width:0"><div class="label">Musikschule</div><div style="font-weight:700;margin-top:4px">${esc(school.title)}</div><div class="muted" style="font-size:12px;margin-top:2px">ca. ${school.minutes} Min · Erklären bis Üben</div></div></a>` : ''}
+          ${school ? `<a class="card home-school" href="#/schule/${school.id}"><span class="ic">${I.school}</span><div style="min-width:0"><div class="label">Gitarrenschule</div><div style="font-weight:700;margin-top:4px">${esc(school.title)}</div><div class="muted" style="font-size:12px;margin-top:2px">${esc(school.teaser)} · ca. ${school.minutes} Min</div></div></a>` : ''}
           <section class="card">
             <div style="display:flex;justify-content:space-between;align-items:baseline"><span class="label">Diese Woche</span><span class="mono olive" style="font-size:13px">${stats.formatMinutes(total)} · ${played} ${played === 1 ? 'Tag' : 'Tage'}</span></div>
             <div class="week">${wk.map((d) => `<div class="col"><div class="b ${d.today ? 'is-today' : d.minutes ? '' : 'zero'}" style="height:${d.minutes ? Math.max(8, (d.minutes / max) * 100) : 5}%"></div><span class="${d.today ? 'is-today' : ''}">${d.label}</span></div>`).join('')}</div>

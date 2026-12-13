@@ -1,16 +1,28 @@
-// RIFF.-Musikschule: Lehrplan-Übersicht und Lektions-Player
-import { MODULES, LESSONS, PHASES, OPEN } from './lessons.js';
+// RIFF.-Gitarrenschule: Musik zuerst, Theorie in Häppchen, Spiele statt Prüfungen.
+import { MODULES, LESSONS, STATIONS, LEVELS, OPEN } from './lessons.js';
 import { MicPitch, freqToMidi, noteName } from './pitch.js';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const nn = (m) => { const x = noteName(m); return `${x.name}${x.octave}`; };
+const pick = (a) => a[Math.floor(Math.random() * a.length)];
+const posMidi = (s, f) => OPEN[s] + f;
 
-// ---------- Fortschritt ----------
+// ---------- Fortschritt, XP, Level ----------
 const KEY = 'riff.school';
 export const progress = {
   all() { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } },
   get(id) { return this.all()[id] || {}; },
   set(id, patch) { const a = this.all(); a[id] = { ...(a[id] || {}), ...patch }; localStorage.setItem(KEY, JSON.stringify(a)); }
 };
+export function xp() { return Number(localStorage.getItem('riff.xp')) || 0; }
+function addXp(n) { localStorage.setItem('riff.xp', String(xp() + n)); return xp(); }
+export function level(x = xp()) {
+  let i = 0;
+  while (i + 1 < LEVELS.length && x >= LEVELS[i + 1][0]) i++;
+  const [from, name] = LEVELS[i];
+  const next = LEVELS[i + 1];
+  return { nr: i + 1, name, from, to: next ? next[0] : null, pct: next ? (x - from) / (next[0] - from) : 1 };
+}
 const order = MODULES.flatMap((m) => m.lessons);
 export function nextLesson() {
   const p = progress.all();
@@ -24,28 +36,23 @@ function pluckBuffer(ctx, midi) {
   const key = `${ctx.sampleRate}:${midi}`;
   if (cache.has(key)) return cache.get(key);
   const sr = ctx.sampleRate;
-  const freq = 440 * 2 ** ((midi - 69) / 12);
+  const period = sr / (440 * 2 ** ((midi - 69) / 12));
   const len = Math.floor(sr * 2.2);
   const buf = ctx.createBuffer(1, len, sr);
   const d = buf.getChannelData(0);
-  const period = sr / freq;
   const N = Math.floor(period);
-  const frac = period - N + 0.5; // Allpass gleicht die Verzögerung des Tiefpasses aus → exakte Tonhöhe
+  const frac = period - N + 0.5; // Allpass gleicht die Tiefpass-Verzögerung aus → exakte Tonhöhe
   const c = (1 - frac) / (1 + frac);
   const ring = new Float32Array(N);
   let prev = 0;
   for (let i = 0; i < N; i++) { const r = Math.random() * 2 - 1; ring[i] = 0.55 * r + 0.45 * prev; prev = ring[i]; }
-  const decay = Math.min(0.9985, 0.994 + (midi - 40) * -0.00004 + 0.0045);
-  let idx = 0;
-  let apIn = 0;
-  let apOut = 0;
+  const decay = midi < 40 ? 0.9992 : 0.9985;
+  let idx = 0, apIn = 0, apOut = 0;
   for (let i = 0; i < len; i++) {
     const a = ring[idx];
-    const b = ring[(idx + 1) % N];
-    const lp = decay * 0.5 * (a + b);
-    const out = c * lp + apIn - c * apOut; // Allpass-Feinstimmung
-    apIn = lp;
-    apOut = out;
+    const lp = decay * 0.5 * (a + ring[(idx + 1) % N]);
+    const out = c * lp + apIn - c * apOut;
+    apIn = lp; apOut = out;
     ring[idx] = out;
     d[i] = a;
     idx = (idx + 1) % N;
@@ -57,10 +64,14 @@ function pluckBuffer(ctx, midi) {
 }
 
 export class Guitar {
-  constructor(getCtx) { this.getCtx = getCtx; this.nodes = []; }
+  constructor(getCtx) { this.getCtx = getCtx; this.nodes = []; this.timers = []; }
   get ctx() { return this.getCtx(); }
-  stop() { this.nodes.forEach((n) => { try { n.stop(); } catch (e) { /* schon beendet */ } }); this.nodes = []; }
-  note(midi, t, { dur = 1.6, gain = 0.5, bend = 0, bendAt = 0.35, bendTime = 0.28 } = {}) {
+  stop() {
+    this.nodes.forEach((n) => { try { n.stop(); } catch (e) { /* schon beendet */ } });
+    this.timers.forEach(clearTimeout);
+    this.nodes = []; this.timers = [];
+  }
+  note(midi, t, { dur = 1.6, gain = 0.5, bend = 0, bendAt = 0.35, bendTime = 0.28, dest } = {}) {
     const ctx = this.ctx;
     const src = ctx.createBufferSource();
     src.buffer = pluckBuffer(ctx, midi);
@@ -71,361 +82,566 @@ export class Guitar {
       src.playbackRate.setValueAtTime(1, t + bendAt);
       src.playbackRate.linearRampToValueAtTime(2 ** (bend / 12), t + bendAt + bendTime);
     }
-    src.connect(g).connect(ctx.destination);
+    src.connect(g).connect(dest || ctx.destination);
     src.start(t);
     src.stop(t + dur + 0.6);
     this.nodes.push(src);
+    if (this.nodes.length > 200) this.nodes.splice(0, 100);
   }
-  // spielt ein Beispiel; onNote(i, zeit) zum Mitleuchten
-  play(item, onNote) {
-    this.stop();
-    const ctx = this.ctx;
-    let t = ctx.currentTime + 0.06;
-    const fire = (i, at) => { if (onNote) setTimeout(() => onNote(i), Math.max(0, (at - ctx.currentTime) * 1000)); };
+  at(t, fn) { this.timers.push(setTimeout(fn, Math.max(0, (t - this.ctx.currentTime) * 1000))); }
+  // plant ein Beispiel ab Zeitpunkt t, liefert das Ende; onNote(index) zum Mitleuchten
+  sched(item, t, onNote) {
+    const gapOf = (k) => (Array.isArray(item.gap) ? item.gap[k] ?? 0.4 : item.gap || 0.4);
     let end = t;
-    if (item.bend) {
-      this.note(item.bend[0], t, { bend: item.bend[1], dur: 2.2 });
-      fire(0, t);
-      end = t + 2.2;
-    } else if (item.chord) {
-      item.chord.forEach((m, i) => this.note(m, t + i * 0.03, { gain: 0.4, dur: 2 }));
-      fire(0, t);
-      end = t + 2;
-    } else if (item.chords) {
-      item.chords.forEach((ch, k) => {
-        ch.forEach((m, i) => this.note(m, t + i * 0.025, { gain: 0.38, dur: 0.9 }));
-        fire(k, t);
-        t += Array.isArray(item.gap) ? item.gap[k] : item.gap || 0.6;
-      });
-      end = t + 0.6;
+    if (item.bend) { this.note(item.bend[0], t, { bend: item.bend[1], dur: 2 }); if (onNote) this.at(t, () => onNote(0)); end = t + 2.1; }
+    else if (item.bends) { item.bends.forEach(([m, b], k) => { this.note(m, t + k * 2.4, { bend: b, dur: 2 }); if (onNote) this.at(t + k * 2.4, () => onNote(k)); }); end = t + item.bends.length * 2.4; }
+    else if (item.chord) { item.chord.forEach((m, i) => this.note(m, t + i * 0.03, { gain: 0.4, dur: 2 })); if (onNote) this.at(t, () => onNote(0)); end = t + 1.6; }
+    else if (item.chords) {
+      let x = t;
+      item.chords.forEach((ch, k) => { ch.forEach((m, i) => this.note(m, x + i * 0.025, { gain: 0.36, dur: 0.9 })); if (onNote) this.at(x, () => onNote(k)); x += gapOf(k); });
+      end = x;
     } else if (item.seq) {
-      item.seq.forEach((m, k) => {
-        const gap = Array.isArray(item.gap) ? item.gap[k] ?? 0.4 : item.gap || 0.4;
-        this.note(m, t, { dur: Math.max(0.5, gap * 1.6) });
-        fire(k, t);
-        t += gap;
-      });
-      end = t + 0.5;
+      let x = t;
+      item.seq.forEach((m, k) => { this.note(m, x, { dur: Math.max(0.5, gapOf(k) * 1.6) }); if (onNote) this.at(x, () => onNote(k)); x += gapOf(k); });
+      end = x;
     }
-    if (onNote) setTimeout(() => onNote(-1), Math.max(0, (end - ctx.currentTime) * 1000));
+    if (item.then) end = this.sched(item.then, end + 0.15, null);
+    return end;
   }
+  play(item, onNote, onEnd) {
+    this.stop();
+    const end = this.sched(item, this.ctx.currentTime + 0.06, onNote);
+    if (onEnd) this.at(end + 0.2, onEnd);
+    return end;
+  }
+  ding() { const t = this.ctx.currentTime + 0.02; [72, 76, 79].forEach((m, i) => this.note(m, t + i * 0.06, { gain: 0.22, dur: 0.6 })); }
 }
 
-// ---------- Griffbrett-Diagramm ----------
-export function fretboardSVG(step) {
-  const [from, to] = step.frets;
+// ---------- Groove (Drums, Bass, Akkorde) für die Jam-Station ----------
+class Groove {
+  constructor(guitar) { this.g = guitar; this.on = false; }
+  get ctx() { return this.g.ctx; }
+  noise() {
+    if (!this._noise) {
+      const ctx = this.ctx;
+      const b = ctx.createBuffer(1, ctx.sampleRate * 0.5, ctx.sampleRate);
+      const d = b.getChannelData(0);
+      for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+      this._noise = b;
+    }
+    return this._noise;
+  }
+  kick(t) {
+    const ctx = this.ctx; const o = ctx.createOscillator(); const g = ctx.createGain();
+    o.frequency.setValueAtTime(140, t); o.frequency.exponentialRampToValueAtTime(45, t + 0.14);
+    g.gain.setValueAtTime(0.9, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.3);
+    o.connect(g).connect(this.out); o.start(t); o.stop(t + 0.32);
+  }
+  hit(t, freq, len, gain) {
+    const ctx = this.ctx; const s = ctx.createBufferSource(); s.buffer = this.noise();
+    const f = ctx.createBiquadFilter(); f.type = 'highpass'; f.frequency.value = freq;
+    const g = ctx.createGain(); g.gain.setValueAtTime(gain, t); g.gain.exponentialRampToValueAtTime(0.001, t + len);
+    s.connect(f).connect(g).connect(this.out); s.start(t); s.stop(t + len + 0.02);
+  }
+  start(spec, onBeat) {
+    this.stop();
+    const ctx = this.ctx;
+    this.out = ctx.createGain(); this.out.gain.value = 0.55; this.out.connect(ctx.destination);
+    this.on = true; this.beat = 0; this.next = ctx.currentTime + 0.1;
+    const spb = 60 / spec.bpm;
+    this.timer = setInterval(() => {
+      while (this.on && this.next < ctx.currentTime + 0.15) {
+        const t = this.next;
+        const bar = spec.bars[Math.floor(this.beat / 4) % spec.bars.length];
+        const b = this.beat % 4;
+        if (b === 0 || b === 2) this.kick(t);
+        if (b === 1 || b === 3) this.hit(t, 1800, 0.14, 0.45);
+        this.hit(t, 7000, 0.04, 0.16); this.hit(t + spb / 2, 7000, 0.03, 0.09);
+        if (b === 0) bar.chord.forEach((m, i) => this.g.note(m, t + i * 0.02, { gain: 0.12, dur: spb * 3.5, dest: this.out }));
+        bar.bass.filter(([pos]) => Math.floor(pos) === b).forEach(([pos, m]) => this.g.note(m, t + (pos - b) * spb, { gain: 0.75, dur: spb * 0.9, dest: this.out }));
+        if (onBeat) this.g.at(t, () => onBeat(b));
+        this.beat++;
+        this.next += spb;
+      }
+    }, 25);
+  }
+  stop() { this.on = false; clearInterval(this.timer); if (this.out) { try { this.out.disconnect(); } catch (e) { /* ok */ } this.out = null; } }
+}
+
+// ---------- Griffbrett ----------
+function board(el, { frets: [from, to], dots = [], tap = false, strings }) {
   const showOpen = from === 0;
   const first = showOpen ? 1 : from;
   const cols = to - first + 1;
   const left = showOpen ? 64 : 40;
   const fw = Math.max(48, Math.min(78, 760 / cols));
-  const W = left + cols * fw + 20;
-  const top = 26;
-  const sg = 30;
+  const W = left + cols * fw + 24;
+  const top = 26, sg = 30;
   const H = top + sg * 5 + 46;
   const sy = (s) => top + (s - 1) * sg;
   const fx = (f) => (f === 0 ? left - 26 : left + (f - first) * fw + fw / 2);
-  let svg = `<svg class="fb" viewBox="0 0 ${W} ${H}" role="img" aria-label="Griffbrett, Bund ${from} bis ${to}">`;
-  // Einlagen
-  [3, 5, 7, 9, 15, 17].forEach((f) => { if (f >= first && f <= to) svg += `<circle cx="${fx(f)}" cy="${sy(3.5)}" r="6" class="fb-inlay"/>`; });
+  let svg = `<svg class="fb" viewBox="0 0 ${W} ${H}" role="img" aria-label="Griffbrett">`;
+  [3, 5, 7, 9, 15].forEach((f) => { if (f >= first && f <= to) svg += `<circle cx="${fx(f)}" cy="${sy(3.5)}" r="6" class="fb-inlay"/>`; });
   if (12 >= first && 12 <= to) svg += `<circle cx="${fx(12)}" cy="${sy(2.5)}" r="6" class="fb-inlay"/><circle cx="${fx(12)}" cy="${sy(4.5)}" r="6" class="fb-inlay"/>`;
-  // Bundstäbe
-  for (let i = 0; i <= cols; i++) {
-    const x = left + i * fw;
-    const nut = showOpen && i === 0;
-    svg += `<line x1="${x}" y1="${sy(1) - 4}" x2="${x}" y2="${sy(6) + 4}" class="${nut ? 'fb-nut' : 'fb-fret'}"/>`;
-  }
-  // Saiten
+  for (let i = 0; i <= cols; i++) { const x = left + i * fw; svg += `<line x1="${x}" y1="${sy(1) - 4}" x2="${x}" y2="${sy(6) + 4}" class="${showOpen && i === 0 ? 'fb-nut' : 'fb-fret'}"/>`; }
   for (let s = 1; s <= 6; s++) {
-    svg += `<line x1="${showOpen ? left - 40 : left}" y1="${sy(s)}" x2="${left + cols * fw}" y2="${sy(s)}" class="fb-string" style="stroke-width:${0.8 + s * 0.35}"/>`;
+    const dim = strings && !strings.includes(s);
+    svg += `<line x1="${showOpen ? left - 40 : left}" y1="${sy(s)}" x2="${left + cols * fw}" y2="${sy(s)}" class="fb-string${dim ? ' dim' : ''}" style="stroke-width:${0.8 + s * 0.35}"/>`;
     svg += `<text x="${showOpen ? 12 : 14}" y="${sy(s) + 4}" class="fb-sname">${['e', 'B', 'G', 'D', 'A', 'E'][s - 1]}</text>`;
   }
-  // Bundnummern
   for (let f = first; f <= to; f++) svg += `<text x="${fx(f)}" y="${H - 12}" class="fb-num">${f}</text>`;
-  // Punkte
-  step.dots.forEach((d, i) => {
-    const x = fx(d.f);
-    const y = sy(d.s);
-    if (d.bend) {
-      svg += `<path d="M${x + 12} ${y - 6} q 12 -3 13 -15" class="fb-bend" marker-end="url(#arr)"/><text x="${x + 30}" y="${y - 16}" class="fb-bendlbl">${esc(d.bend)}</text>`;
+  if (tap) {
+    for (let s = 1; s <= 6; s++) {
+      if (strings && !strings.includes(s)) continue;
+      for (let f = from; f <= to; f++) {
+        const x = f === 0 ? left - 44 : left + (f - first) * fw;
+        svg += `<rect class="fb-hit" data-s="${s}" data-f="${f}" x="${x}" y="${sy(s) - sg / 2}" width="${f === 0 ? 40 : fw}" height="${sg}"/>`;
+      }
     }
-    const r = d.c === 'ghost' ? 6 : 13;
-    svg += `<g class="fb-dot ${d.c || 'note'}" data-i="${i}"><circle cx="${x}" cy="${y}" r="${r}"/>${d.t && d.c !== 'ghost' ? `<text x="${x}" y="${y + 4.5}">${esc(d.t)}</text>` : ''}</g>`;
-  });
-  svg += '<defs><marker id="arr" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#D99A45"/></marker></defs></svg>';
-  return svg;
+  }
+  svg += '<g class="fb-layer"></g><defs><marker id="arr" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#D99A45"/></marker></defs></svg>';
+  el.innerHTML = svg;
+  const layer = el.querySelector('.fb-layer');
+  const items = [];
+  function add(d) {
+    const x = fx(d.f), y = sy(d.s);
+    const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+    g.setAttribute('class', `fb-dot ${d.c || 'note'}`);
+    let inner = '';
+    if (d.bend) inner += `<path d="M${x + 12} ${y - 6} q 12 -3 13 -15" class="fb-bend" marker-end="url(#arr)"/><text x="${x + 30}" y="${y - 16}" class="fb-bendlbl">${esc(d.bend)}</text>`;
+    inner += `<circle cx="${x}" cy="${y}" r="${d.c === 'ghost' ? 6 : 13}"/>${d.t && d.c !== 'ghost' ? `<text x="${x}" y="${y + 4.5}">${esc(d.t)}</text>` : ''}`;
+    g.innerHTML = inner;
+    layer.appendChild(g);
+    const it = { d, g, midi: posMidi(d.s, d.f) };
+    items.push(it);
+    return it;
+  }
+  dots.forEach(add);
+  return {
+    el, items, add,
+    clear() { layer.innerHTML = ''; items.length = 0; },
+    hot(fn) { items.forEach((it) => it.g.classList.toggle('hot', !!fn(it))); },
+    pulse(it) { it.g.classList.remove('pop'); void it.g.getBBox(); it.g.classList.add('pop'); }
+  };
 }
-const dotMidi = (d) => OPEN[d.s] + d.f;
 
-// ---------- Lehrplan-Übersicht ----------
+// ---------- Konfetti ----------
+function confetti() {
+  const c = document.createElement('canvas');
+  c.className = 'confetti';
+  document.body.appendChild(c);
+  const dpr = window.devicePixelRatio || 1;
+  c.width = innerWidth * dpr; c.height = innerHeight * dpr;
+  const g = c.getContext('2d');
+  g.scale(dpr, dpr);
+  const cols = ['#D99A45', '#E8E4DC', '#8FA083', '#B87C33'];
+  const ps = Array.from({ length: 130 }, () => ({ x: innerWidth / 2 + (Math.random() - 0.5) * 200, y: innerHeight * 0.35, vx: (Math.random() - 0.5) * 14, vy: -Math.random() * 14 - 4, r: Math.random() * 6 + 3, c: pick(cols), a: Math.random() * 6 }));
+  const t0 = performance.now();
+  (function f(now) {
+    const k = (now - t0) / 1800;
+    g.clearRect(0, 0, innerWidth, innerHeight);
+    ps.forEach((p) => { p.vy += 0.45; p.x += p.vx; p.y += p.vy; p.a += 0.2; g.save(); g.globalAlpha = Math.max(0, 1 - k); g.translate(p.x, p.y); g.rotate(p.a); g.fillStyle = p.c; g.fillRect(-p.r / 2, -p.r / 4, p.r, p.r / 2); g.restore(); });
+    if (k < 1) requestAnimationFrame(f); else c.remove();
+  })(t0);
+}
+
+// ---------- Ohr-Duell: Runden erzeugen ----------
+const SCALE = [45, 48, 50, 52, 55, 57, 60, 62, 64, 67, 69, 72];
+function makeRound(kind) {
+  if (kind === 'steps') {
+    const a = 43 + Math.floor(Math.random() * 25);
+    const big = Math.random() < 0.5;
+    return { audio: { seq: [a, a + (big ? 2 : 1)], gap: 0.6 }, options: ['Kleiner Schritt', 'Großer Schritt'], correct: big ? 1 : 0, why: big ? 'Ganzton – zwei Bünde.' : 'Halbton – ein Bund.' };
+  }
+  if (kind === 'bend') {
+    const m = pick([62, 67, 64, 69]);
+    const ok = Math.random() < 0.5;
+    const amt = ok ? 2 : pick([1.45, 1.55, 1.65]);
+    return { audio: { bend: [m, amt] }, options: ['Singt', 'Jault'], correct: ok ? 0 : 1, why: ok ? 'Genau auf dem Zielton.' : `Zu wenig gezogen – es fehlten etwa ${Math.round((2 - amt) * 100)} Cent.` };
+  }
+  if (kind === 'octave') {
+    const a = 43 + Math.floor(Math.random() * 14);
+    const yes = Math.random() < 0.5;
+    const b = yes ? a + 12 : a + pick([7, 10, 11, 13, 5]);
+    return { audio: { seq: [a, b], gap: 0.55, then: { chord: [a, b] } }, options: ['Oktave', 'Anderer Ton'], correct: yes ? 0 : 1, why: yes ? 'Derselbe Ton, eine Etage höher.' : 'Klingt zusammen nicht wie ein Ton – keine Oktave.' };
+  }
+  const len = 4 + Math.floor(Math.random() * 2);
+  let i = 5 + Math.floor(Math.random() * 5);
+  const seq = [];
+  for (let k = 0; k < len - 1; k++) { seq.push(SCALE[i]); i = Math.max(0, Math.min(SCALE.length - 1, i + pick([-2, -1, -1, 1, 1, 2]))); }
+  const home = Math.random() < 0.5;
+  const last = home ? pick([57, 69, 45]) : pick([60, 62, 64, 67, 55]);
+  seq.push(last);
+  return { audio: { seq, gap: [...seq.slice(1).map(() => 0.26), 0.9] }, options: ['Kommt nach Hause', 'Bleibt offen'], correct: home ? 0 : 1, why: home ? `Endet auf A (${nn(last)}) – fühlt sich fertig an.` : `Endet auf ${nn(last)} – klingt nach „Fortsetzung folgt“.` };
+}
+
+// ---------- Übersicht ----------
 export function renderSchool(main) {
   const p = progress.all();
   const nx = nextLesson();
-  const total = order.length;
-  const done = order.filter((id) => p[id] && p[id].done).length;
+  const lv = level();
   main.innerHTML = `<div class="wrap">
-    <div class="page-head"><div><div class="sub">Erklären · Hören · Sehen · Verstehen · Nachmachen · Üben</div><h1>Musikschule</h1></div></div>
+    <div class="page-head"><div><div class="sub">Musik zuerst. Theorie in Häppchen.</div><h1>Gitarrenschule</h1></div></div>
+    <section class="card lv-card">
+      <div class="lv-badge mono">${lv.nr}</div>
+      <div style="flex:1;min-width:0"><div class="lv-name">${esc(lv.name)}</div>
+        <div class="lv-bar"><i style="width:${Math.round(lv.pct * 100)}%"></i></div>
+        <div class="muted mono" style="font-size:12px;margin-top:6px">${xp()} XP${lv.to ? ` · noch ${lv.to - xp()} bis Level ${lv.nr + 1}` : ' · höchstes Level!'}</div></div>
+    </section>
     ${nx ? `<a class="card school-next" href="#/schule/${nx.id}">
-      <div style="min-width:0"><div class="k">${done ? 'WEITER MIT' : 'STARTE HIER'}</div><h2>${esc(nx.title)}</h2><div class="muted" style="font-size:14px;margin-top:4px">${esc(nx.goal)} · ca. ${nx.minutes} Min</div></div>
-      <span class="btn amber">Lektion starten</span></a>` : '<section class="card"><h2 style="margin:0">Alle verfügbaren Lektionen geschafft! 🎸</h2><p class="muted">Neue Lektionen kommen nach und nach dazu.</p></section>'}
-    <div class="school-stat mono muted">${done} von ${total} Lektionen abgeschlossen</div>
-    <div class="modules">${MODULES.map((m) => {
-      const mDone = m.lessons.filter((id) => p[id] && p[id].done).length;
-      return `<section class="card module">
-        <div class="mod-hd"><span class="mod-nr mono">${String(m.nr).padStart(2, '0')}</span><div style="min-width:0"><h2>${esc(m.title)}</h2><div class="muted" style="font-size:13px;margin-top:2px">${esc(m.sub)}</div></div>
-          ${m.lessons.length ? `<span class="mono olive" style="margin-left:auto;font-size:12px">${mDone}/${m.lessons.length}</span>` : ''}</div>
-        ${m.lessons.map((id) => {
-          const L = LESSONS[id];
-          const st = p[id] || {};
-          return `<a class="lesson-row ${st.done ? 'done' : ''}" href="#/schule/${id}"><span class="ls">${st.done ? '✓' : ''}</span><div style="min-width:0;flex:1"><div class="t">${esc(L.title)}</div><div class="s">${esc(L.goal)}</div></div><span class="m mono">${L.minutes}′</span></a>`;
-        }).join('')}
-        ${(m.planned || []).map((t) => `<div class="lesson-row planned"><span class="ls"></span><div style="flex:1"><div class="t">${esc(t)}</div></div><span class="m">bald</span></div>`).join('')}
-      </section>`;
-    }).join('')}</div>
+      <div style="min-width:0"><div class="k">${p[nx.id] && p[nx.id].station ? 'WEITERMACHEN' : 'NÄCHSTE SESSION'}</div><h2>${esc(nx.title)}</h2><div class="muted" style="font-size:14px;margin-top:4px">${esc(nx.teaser)} · ca. ${nx.minutes} Min</div></div>
+      <span class="btn amber">Los geht’s ▶</span></a>` : '<section class="card"><h2 style="margin:0">Alles geschafft, was es bisher gibt! 🎸</h2><p class="muted">Neue Sessions kommen nach und nach dazu.</p></section>'}
+    <div class="modules">${MODULES.map((m) => `<section class="card module">
+      <div class="mod-hd"><span class="mod-nr mono">${String(m.nr).padStart(2, '0')}</span><div style="min-width:0"><h2>${esc(m.title)}</h2><div class="muted" style="font-size:13px;margin-top:2px">${esc(m.sub)}</div></div></div>
+      ${m.lessons.map((id) => {
+        const L = LESSONS[id];
+        const st = p[id] || {};
+        const stars = st.stars || 0;
+        return `<a class="lesson-row ${st.done ? 'done' : ''}" href="#/schule/${id}"><span class="ls">${st.done ? '✓' : '▶'}</span><div style="min-width:0;flex:1"><div class="t">${esc(L.title)}</div><div class="s">${esc(L.teaser)}</div></div><span class="stars" aria-label="${stars} von 3 Sternen">${[1, 2, 3].map((k) => `<i class="${k <= stars ? 'on' : ''}">★</i>`).join('')}</span></a>`;
+      }).join('')}
+      ${(m.planned || []).map((t) => `<div class="lesson-row planned"><span class="ls"></span><div style="flex:1"><div class="t">${esc(t)}</div></div><span class="m">bald</span></div>`).join('')}
+    </section>`).join('')}</div>
   </div>`;
 }
 
-// ---------- Lektions-Player ----------
-export function renderLesson(main, id, { getCtx, click, toast }) {
+// ---------- Session-Player ----------
+export function renderLesson(main, id, { getCtx, toast }) {
   const L = LESSONS[id];
   if (!L) { location.replace('#/schule'); return () => {}; }
   const guitar = new Guitar(getCtx);
+  const groove = new Groove(guitar);
   let mic = null;
-  let metro = null;
+  let timers = [];
   const saved = progress.get(id);
-  let i = Math.min(saved.step || 0, L.steps.length - 1);
+  let si = Math.min(saved.station || 0, STATIONS.length - 1);
+  let earned = 0;
+  let starsFromEar = saved.stars || 0;
 
   function stopAll() {
-    guitar.stop();
+    guitar.stop(); groove.stop();
     if (mic) { mic.stop(); mic = null; }
-    if (metro) { clearInterval(metro.timer); metro = null; }
+    timers.forEach(clearInterval); timers = [];
+  }
+  function gain(n, why) {
+    earned += n;
+    addXp(n);
+    const chip = main.querySelector('#xpChip');
+    if (chip) { chip.textContent = `+${earned} XP`; chip.classList.remove('bump'); void chip.offsetWidth; chip.classList.add('bump'); }
+    if (why) toast(`+${n} XP · ${why}`);
   }
 
   function draw() {
     stopAll();
-    progress.set(id, { step: i, startedAt: saved.startedAt || Date.now() });
-    const step = L.steps[i];
-    const phaseIdx = PHASES.findIndex(([k]) => k === step.phase);
-    const isLast = i === L.steps.length - 1;
+    progress.set(id, { station: si });
+    const [key] = STATIONS[si];
+    const st = L.stations[key];
+    const last = si === STATIONS.length - 1;
     main.innerHTML = `<div class="wrap lesson">
       <div class="lesson-top">
         <a class="round" href="#/schule" aria-label="Zur Übersicht"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M15 5l-7 7 7 7"/></svg></a>
-        <div style="min-width:0"><div class="muted" style="font-size:12px">Musikschule · ${esc(MODULES.find((m) => m.lessons.includes(id)).title)}</div><div class="lesson-title">${esc(L.title)}</div></div>
+        <div style="min-width:0;flex:1"><div class="muted" style="font-size:12px">${esc(MODULES.find((m) => m.lessons.includes(id)).title)}</div><div class="lesson-title">${esc(L.title)}</div></div>
+        <span class="xp-chip mono" id="xpChip">${earned ? `+${earned} XP` : `${xp()} XP`}</span>
       </div>
-      <ol class="phases" aria-label="Phasen">${PHASES.map(([k, name], pi) => {
-        const firstStep = L.steps.findIndex((s) => s.phase === k);
-        return `<li class="${pi < phaseIdx ? 'past' : pi === phaseIdx ? 'now' : ''}"><button data-go="${firstStep}" ${firstStep < 0 ? 'disabled' : ''}><b>${pi + 1}</b>${name}</button></li>`;
-      }).join('')}</ol>
-      <section class="card step" id="step">${renderStep(step)}</section>
+      <ol class="path" aria-label="Stationen">${STATIONS.map(([k, n], i) => `<li class="${i < si ? 'past' : i === si ? 'now' : ''}"><button data-go="${i}"><span class="dot"></span><span class="nm">${n}</span></button></li>`).join('')}</ol>
+      <section class="card station st-${key}" id="st"></section>
       <div class="lesson-nav">
-        <button class="btn" id="prev" ${i === 0 ? 'disabled' : ''}>Zurück</button>
-        <span class="mono muted" style="font-size:12px">${i + 1} / ${L.steps.length}</span>
-        <button class="btn amber" id="next">${isLast ? 'Lektion abschließen ✓' : 'Weiter'}</button>
+        <button class="btn" id="prev" ${si === 0 ? 'disabled' : ''}>Zurück</button>
+        <button class="btn amber" id="next">${last ? 'Session beenden 🎸' : `Weiter: ${STATIONS[si + 1][1]} →`}</button>
       </div>
     </div>`;
-    bindStep(step);
-    main.querySelector('#prev').onclick = () => { if (i > 0) { i--; draw(); window.scrollTo(0, 0); } };
+    const box = main.querySelector('#st');
+    ({ hook, story, hunt, ear, play, jam })[key](box, st);
+    main.querySelector('#prev').onclick = () => { if (si > 0) { si--; draw(); } };
     main.querySelector('#next').onclick = () => {
-      if (isLast) {
-        progress.set(id, { done: true, doneAt: Date.now(), step: 0 });
-        toast(`„${L.title}“ abgeschlossen – stark!`);
-        location.hash = '#/schule';
-        return;
-      }
-      i++;
-      draw();
+      if (last) { finish(); return; }
+      si++; draw();
       main.querySelector('.lesson').scrollIntoView({ block: 'start' });
     };
-    main.querySelectorAll('[data-go]').forEach((b) => { b.onclick = () => { i = Number(b.dataset.go); draw(); }; });
+    main.querySelectorAll('[data-go]').forEach((b) => { b.onclick = () => { si = Number(b.dataset.go); draw(); }; });
   }
 
-  function renderStep(s) {
-    const head = `<div class="step-k mono">${PHASES.find(([k]) => k === s.phase)[1].toUpperCase()}</div><h2 class="step-title">${esc(s.title)}</h2>`;
-    if (s.type === 'explain') {
-      return `${head}<div class="wwk">
-        <div><span class="mono">WAS</span><p>${s.what}</p></div>
-        <div><span class="mono">WIE</span><p>${s.how}</p></div>
-        <div><span class="mono">WARUM</span><p>${s.why}</p></div></div>`;
-    }
-    if (s.type === 'listen') {
-      return `${head}<p class="step-text">${s.text}</p><div class="listen">${s.items.map((it, k) => `<button class="listen-btn" data-play="${k}"><span class="pl">▶</span>${esc(it.label)}</button>`).join('')}</div>`;
-    }
-    if (s.type === 'fretboard') {
-      return `${head}<p class="step-text">${s.text}</p><div class="fb-wrap">${fretboardSVG(s)}</div>
-        ${s.playable ? '<div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn amber" id="fbPlay">▶ Abspielen</button><span class="muted" style="font-size:13px;align-self:center">oder einzelne Punkte antippen</span></div>' : ''}
-        ${s.note ? `<p class="muted" style="font-size:13px;line-height:1.5;margin:0">${s.note}</p>` : ''}`;
-    }
-    if (s.type === 'quiz') {
-      return `${head}<div class="quiz">${s.questions.map((q, qi) => `<div class="q" data-q="${qi}">
-        <div class="qq">${esc(q.q)}${q.audio ? ` <button class="btn soft q-audio" data-audio="${qi}">▶ Anhören</button>` : ''}</div>
-        <div class="qo">${q.options.map((o, oi) => `<button data-o="${oi}">${esc(o)}</button>`).join('')}</div>
-        <div class="qw" hidden></div></div>`).join('')}</div>
-        <div class="quiz-score mono" id="qScore"></div>`;
-    }
-    if (s.type === 'play') {
-      return `${head}<p class="step-text">${s.text}</p>
-        <div class="targets">${s.targets.map((t, k) => `<div class="tg ${k === 0 ? 'now' : ''}" data-t="${k}"><b class="mono">${esc(noteLabel(t.midi))}</b><span>${esc(t.label)}</span></div>`).join('')}</div>
-        <div class="heard"><span class="mic-dot" id="mDot"></span><span id="heard">Mikrofon aus</span><span class="grow"></span><button class="btn soft" id="hint">▶ Vorspielen</button><button class="btn amber" id="micOn">Mikrofon starten</button></div>
-        <p class="muted" style="font-size:12px;margin:0">Kein Mikrofon zur Hand? Einfach „Weiter“ – du kannst die Übung jederzeit wiederholen.</p>`;
-    }
-    if (s.type === 'practice') {
-      const done = progress.get(id).tasks || {};
-      return `${head}<p class="step-text">${s.text}</p>
-        <ul class="tasks">${s.tasks.map((t, k) => `<li><label><input type="checkbox" data-task="${k}" ${done[`${i}:${k}`] ? 'checked' : ''}><span>${esc(t)}</span></label></li>`).join('')}</ul>
-        <div class="p-metro"><span class="label">Metronom</span><div class="zoom"><button id="mDn" aria-label="Langsamer">−</button><span id="mBpm" class="mono">${s.bpm} BPM</span><button id="mUp" aria-label="Schneller">+</button></div><div class="beats" id="mBeats"><i></i><i></i><i></i><i></i></div><button class="btn amber" id="mGo">Start</button></div>
-        ${s.link ? `<a class="btn" href="${s.link.href}">${esc(s.link.label)}</a>` : ''}`;
-    }
-    return head;
+  function finish() {
+    const wasDone = progress.get(id).done;
+    if (!wasDone) gain(50);
+    progress.set(id, { done: true, station: 0, stars: Math.max(progress.get(id).stars || 0, starsFromEar), doneAt: Date.now() });
+    stopAll();
+    confetti();
+    guitar.ding();
+    const lv = level();
+    const nx = nextLesson();
+    main.querySelector('#st').innerHTML = `<div class="finish">
+      <div class="big">🎸</div><h2>Session geschafft!</h2>
+      <p class="step-text">${wasDone ? 'Wiederholung zählt – so wird’s automatisch.' : `+${earned} XP in dieser Session.`} Du bist <b>${esc(lv.name)}</b> (Level ${lv.nr}).</p>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center"><a class="btn amber" href="#/schule">Zur Übersicht</a>${nx ? `<a class="btn" href="#/schule/${nx.id}">Nächste Session ▶</a>` : ''}</div></div>`;
+    main.querySelector('.lesson-nav').hidden = true;
+    main.querySelectorAll('.path li').forEach((li) => { li.className = 'past'; });
   }
 
-  function noteLabel(m) { const x = noteName(m); return `${x.name}${x.octave}`; }
+  // ----- 1 · Hör mal -----
+  function hook(box, st) {
+    box.innerHTML = `<div class="hook">
+      <button class="hook-play" id="hp" aria-label="Abspielen"><span>▶</span></button>
+      <p class="hook-line">${st.line}</p></div>
+      <div class="fb-wrap" id="fb"></div>`;
+    const b = board(box.querySelector('#fb'), { frets: st.board.frets, dots: st.board.dots });
+    const btn = box.querySelector('#hp');
+    const go = () => {
+      btn.classList.add('on');
+      guitar.play(st.play, (k) => {
+        const m = st.play.seq ? st.play.seq[k] : st.play.chords ? st.play.chords[k] : st.play.bends ? st.play.bends[k][0] : st.play.bend ? st.play.bend[0] : null;
+        b.hot((it) => (Array.isArray(m) ? m.includes(it.midi) : it.midi === m));
+      }, () => { btn.classList.remove('on'); b.hot(() => false); });
+    };
+    btn.onclick = go;
+    b.items.forEach((it) => { it.g.onclick = () => { guitar.play({ seq: [it.midi] }); b.pulse(it); }; });
+    setTimeout(go, 350);
+  }
 
-  function bindStep(s) {
-    const box = main.querySelector('#step');
-    if (s.type === 'listen') {
-      box.querySelectorAll('[data-play]').forEach((b) => {
+  // ----- 2 · Kapiert (Coach in Häppchen) -----
+  function story(box, st) {
+    let k = 0;
+    box.innerHTML = '<div class="chat" id="chat"></div><div class="fb-wrap" id="fb" hidden></div><div class="chat-next"><span class="muted mono" id="cnt"></span><button class="btn amber" id="aha">Aha! →</button></div>';
+    const chat = box.querySelector('#chat');
+    const fbEl = box.querySelector('#fb');
+    let b = null;
+    let hasBoard = false;
+    function show() {
+      const s = st[k];
+      box.querySelector('#cnt').textContent = `${k + 1} / ${st.length}`;
+      chat.querySelectorAll('.bubble').forEach((x) => x.classList.add('old'));
+      const div = document.createElement('div');
+      div.className = 'bubble';
+      div.innerHTML = `<span class="coach mono">RIFF</span><p>${s.say}</p>${s.play ? '<button class="mini-play">▶ anhören</button>' : ''}`;
+      chat.appendChild(div);
+      hasBoard = !!s.board;
+      if (s.board) {
+        fbEl.hidden = false;
+        b = board(fbEl, { frets: s.board.frets, dots: s.board.dots });
+        b.items.forEach((it) => { it.g.onclick = () => { guitar.play(it.d.bend ? { bend: [it.midi, it.d.bend === '¼' ? 0.5 : it.d.bend === '½' ? 1 : 2] } : { seq: [it.midi] }); b.pulse(it); }; });
+      }
+      const playIt = () => guitar.play(s.play, (i) => {
+        if (!b || !hasBoard) return;
+        const m = s.play.seq ? s.play.seq[i] : s.play.chord || (s.play.bend && s.play.bend[0]);
+        b.hot((it) => (Array.isArray(m) ? m.includes(it.midi) : it.midi === m));
+      }, () => b && b.hot(() => false));
+      const mp = div.querySelector('.mini-play');
+      if (mp) { mp.onclick = playIt; setTimeout(playIt, 250); }
+      const aha = box.querySelector('#aha');
+      if (k === st.length - 1) { aha.textContent = 'Alles klar ✓'; aha.onclick = () => { gain(10, 'Theorie kapiert'); main.querySelector('#next').click(); }; }
+    }
+    box.querySelector('#aha').onclick = () => { if (k < st.length - 1) { k++; show(); } };
+    show();
+  }
+
+  // ----- 3 · Griffbrett-Jagd -----
+  function hunt(box, st) {
+    let r = 0, found = [], misses = 0;
+    const t0 = performance.now();
+    box.innerHTML = `<div class="game-hd"><span class="mono" id="hRound"></span><span class="mono" id="hTime">0,0 s</span></div>
+      <p class="hunt-say" id="hSay"></p><div class="hunt-tools"><button class="btn soft" id="hAudio" hidden>▶ nochmal hören</button><span class="muted" id="hLeft"></span></div>
+      <div class="fb-wrap tap" id="fb"></div>`;
+    const b = board(box.querySelector('#fb'), { frets: st.frets, tap: true, strings: st.strings });
+    const timer = setInterval(() => { const el = box.querySelector('#hTime'); if (el) el.textContent = `${((performance.now() - t0) / 1000).toFixed(1).replace('.', ',')} s`; }, 100);
+    timers.push(timer);
+    function round() {
+      const R = st.rounds[r];
+      found = [];
+      b.clear();
+      (R.show || []).forEach((d) => b.add(d));
+      box.querySelector('#hRound').textContent = `Runde ${r + 1} / ${st.rounds.length}`;
+      box.querySelector('#hSay').innerHTML = R.say;
+      box.querySelector('#hLeft').textContent = R.find.length > 1 ? `${R.find.length} zu finden` : '';
+      const ab = box.querySelector('#hAudio');
+      const snd = R.audio ? { seq: [R.audio] } : R.audioBend ? { bend: R.audioBend } : null;
+      ab.hidden = !snd;
+      if (snd) { ab.onclick = () => guitar.play(snd); setTimeout(() => guitar.play(snd), 300); }
+    }
+    box.querySelector('#fb').addEventListener('click', (e) => {
+      const h = e.target.closest('.fb-hit');
+      if (!h || r >= st.rounds.length) return;
+      const s = Number(h.dataset.s), f = Number(h.dataset.f);
+      const R = st.rounds[r];
+      const hit = R.find.some(([a, c]) => a === s && c === f);
+      if (hit && !found.some(([a, c]) => a === s && c === f)) {
+        found.push([s, f]);
+        guitar.play({ seq: [posMidi(s, f)] });
+        b.pulse(b.add({ s, f, t: noteName(posMidi(s, f)).name, c: 'target' }));
+        const left = R.find.length - found.length;
+        box.querySelector('#hLeft').textContent = left ? `noch ${left}` : '';
+        if (!left) {
+          r++;
+          if (r < st.rounds.length) setTimeout(round, 700);
+          else {
+            clearInterval(timer);
+            const secs = (performance.now() - t0) / 1000;
+            const best = progress.get(id).huntBest;
+            const record = !best || secs < best;
+            if (record) progress.set(id, { huntBest: secs });
+            const pts = Math.max(10, 30 - misses * 3);
+            gain(pts);
+            guitar.ding();
+            setTimeout(() => {
+              box.querySelector('#hSay').innerHTML = `<b>Alle gefunden!</b> ${secs.toFixed(1).replace('.', ',')} s${misses ? ` · ${misses} Fehlgriff${misses > 1 ? 'e' : ''}` : ' · ohne Fehlgriff!'}${record ? ' · <span class="amber">Neuer Rekord!</span>' : ` · Rekord: ${best.toFixed(1).replace('.', ',')} s`} · +${pts} XP`;
+              box.querySelector('#hLeft').innerHTML = '<button class="btn soft" id="again">Nochmal auf Zeit</button>';
+              box.querySelector('#again').onclick = () => draw();
+            }, 400);
+          }
+        }
+      } else if (!hit) {
+        misses++;
+        guitar.play({ seq: [posMidi(s, f)] });
+        const it = b.add({ s, f, t: noteName(posMidi(s, f)).name, c: 'miss' });
+        setTimeout(() => it.g.remove(), 700);
+      }
+    });
+    round();
+  }
+
+  // ----- 4 · Ohr-Duell -----
+  function ear(box, st) {
+    const rounds = Array.from({ length: st.rounds }, () => makeRound(pick(st.kinds)));
+    let r = 0, score = 0, streak = 0, best = 0, locked = false;
+    box.innerHTML = `<div class="game-hd"><span class="mono" id="eRound"></span><span class="mono streak" id="eStreak"></span></div>
+      <h2 class="ear-title">${esc(st.title)}</h2>
+      <button class="ear-play" id="ePlay"><span>▶</span>Nochmal anhören</button>
+      <div class="ear-opts" id="eOpts"></div><p class="ear-why" id="eWhy"></p>
+      <div class="ear-dots">${rounds.map(() => '<i></i>').join('')}</div>`;
+    const dots = [...box.querySelectorAll('.ear-dots i')];
+    function show() {
+      const R = rounds[r];
+      locked = false;
+      box.querySelector('#eRound').textContent = `Runde ${r + 1} / ${rounds.length}`;
+      box.querySelector('#eStreak').textContent = streak >= 2 ? `🔥 ${streak} in Folge` : '';
+      box.querySelector('#eWhy').textContent = '';
+      box.querySelector('#eOpts').innerHTML = R.options.map((o, i) => `<button data-o="${i}">${esc(o)}</button>`).join('');
+      box.querySelector('#ePlay').onclick = () => guitar.play(R.audio);
+      setTimeout(() => guitar.play(R.audio), 300);
+      box.querySelectorAll('[data-o]').forEach((b) => {
         b.onclick = () => {
-          box.querySelectorAll('.listen-btn').forEach((x) => x.classList.remove('on'));
-          b.classList.add('on');
-          guitar.play(s.items[Number(b.dataset.play)], (k) => { if (k < 0) b.classList.remove('on'); });
+          if (locked) return;
+          locked = true;
+          const ok = Number(b.dataset.o) === R.correct;
+          b.classList.add(ok ? 'ok' : 'no');
+          if (!ok) box.querySelector(`[data-o="${R.correct}"]`).classList.add('ok');
+          dots[r].className = ok ? 'ok' : 'no';
+          if (ok) { score++; streak++; best = Math.max(best, streak); guitar.ding(); } else streak = 0;
+          box.querySelector('#eWhy').innerHTML = `<b>${ok ? pick(['Genau!', 'Treffer!', 'Gutes Ohr!', 'Yes!']) : 'Knapp daneben.'}</b> ${esc(R.why)}`;
+          setTimeout(() => {
+            r++;
+            if (r < rounds.length) { show(); return; }
+            const stars = score >= rounds.length ? 3 : score >= rounds.length - 2 ? 2 : score >= rounds.length / 2 ? 1 : 0;
+            starsFromEar = Math.max(starsFromEar, stars);
+            const pts = score * 3;
+            gain(pts);
+            if (stars === 3) confetti();
+            box.innerHTML = `<div class="finish"><div class="stars big-stars">${[1, 2, 3].map((k) => `<i class="${k <= stars ? 'on' : ''}">★</i>`).join('')}</div>
+              <h2>${score} von ${rounds.length} richtig</h2><p class="step-text">Beste Serie: ${best} · +${pts} XP</p>
+              <button class="btn" id="again">Neue Runde</button></div>`;
+            box.querySelector('#again').onclick = () => draw();
+          }, ok ? 1100 : 2000);
         };
       });
     }
-    if (s.type === 'fretboard') {
-      const dots = [...box.querySelectorAll('.fb-dot')];
-      const real = s.dots.map((d, k) => ({ d, k })).filter((x) => x.d.c !== 'ghost' && x.d.c !== 'target');
-      const seqList = s.order === 'scale' ? [...real].sort((a, b) => dotMidi(a.d) - dotMidi(b.d)) : real;
-      dots.forEach((g) => {
-        g.onclick = () => {
-          const d = s.dots[Number(g.dataset.i)];
-          guitar.play(d.bend ? { bend: [dotMidi(d), d.bend === '¼' ? 0.5 : d.bend === '½' ? 1 : 2] } : { seq: [dotMidi(d)] });
-          g.classList.add('hot');
-          setTimeout(() => g.classList.remove('hot'), 500);
-        };
-      });
-      const pb = box.querySelector('#fbPlay');
-      if (pb) pb.onclick = () => {
-        const hasBend = seqList.some((x) => x.d.bend);
-        if (hasBend) {
-          let t = 0;
-          seqList.forEach((x) => {
-            setTimeout(() => { if (!document.body.contains(pb)) return; dots[x.k].dispatchEvent(new Event('click')); }, t);
-            t += x.d.bend ? 2300 : 600;
-          });
-          return;
-        }
-        guitar.play({ seq: seqList.map((x) => dotMidi(x.d)), gap: 0.38 }, (k) => {
-          dots.forEach((g) => g.classList.remove('hot'));
-          if (k >= 0) dots[seqList[k].k].classList.add('hot');
-        });
-      };
-    }
-    if (s.type === 'quiz') {
-      let right = 0;
-      let answered = 0;
-      box.querySelectorAll('.q').forEach((qel) => {
-        const q = s.questions[Number(qel.dataset.q)];
-        const ab = qel.querySelector('[data-audio]');
-        if (ab) ab.onclick = () => guitar.play(q.audio);
-        qel.querySelectorAll('[data-o]').forEach((b) => {
-          b.onclick = () => {
-            if (qel.classList.contains('answered')) return;
-            qel.classList.add('answered');
-            const ok = Number(b.dataset.o) === q.correct;
-            b.classList.add(ok ? 'ok' : 'no');
-            qel.querySelector(`[data-o="${q.correct}"]`).classList.add('ok');
-            const w = qel.querySelector('.qw');
-            w.hidden = false;
-            w.innerHTML = `<b>${ok ? 'Richtig!' : 'Nicht ganz.'}</b> ${esc(q.why)}`;
-            answered++;
-            if (ok) right++;
-            if (answered === s.questions.length) box.querySelector('#qScore').textContent = `${right} von ${s.questions.length} richtig${right === s.questions.length ? ' – perfekt!' : ''}`;
-          };
-        });
-      });
-    }
-    if (s.type === 'play') {
-      let k = 0;
-      let recent = [];
-      let lastWrong = 0;
-      const tgs = [...box.querySelectorAll('.tg')];
-      const heard = box.querySelector('#heard');
-      const mark = () => tgs.forEach((t, j) => { t.classList.toggle('ok', j < k); t.classList.toggle('now', j === k); });
-      box.querySelector('#hint').onclick = () => { if (k < s.targets.length) guitar.play({ seq: [s.targets[k].midi] }); };
-      const btn = box.querySelector('#micOn');
-      btn.onclick = async () => {
-        if (mic) { mic.stop(); mic = null; btn.textContent = 'Mikrofon starten'; box.querySelector('#mDot').classList.remove('on'); heard.textContent = 'Mikrofon aus'; return; }
-        mic = new MicPitch((res, t) => {
-          if (k >= s.targets.length) return;
-          if (!res || res.clarity < 0.75) { recent = []; return; }
-          const m = freqToMidi(res.freq);
-          recent.push(m);
-          if (recent.length > 6) recent.shift();
-          if (recent.length < 5) return;
-          const avg = recent.reduce((a, b) => a + b, 0) / recent.length;
-          if (Math.max(...recent) - Math.min(...recent) > 0.35) return;
-          const target = s.targets[k].midi;
-          const cents = Math.round((avg - target) * 100);
-          if (Math.abs(cents) <= 40) {
-            heard.innerHTML = `<b class="olive">${esc(noteLabel(Math.round(avg)))} – richtig!</b>`;
-            k++;
-            recent = [];
-            mark();
-            if (k >= s.targets.length) {
-              heard.innerHTML = '<b class="olive">Alles getroffen! 🎸</b> Weiter zum Üben.';
-              mic.stop(); mic = null;
-              btn.textContent = 'Nochmal';
-              box.querySelector('#mDot').classList.remove('on');
-              btn.onclick = () => { k = 0; mark(); draw(); };
-            }
-          } else if (t - lastWrong > 900) {
-            lastWrong = t;
-            const r = Math.round(avg);
-            const off = Math.round(avg - target);
-            heard.innerHTML = `Gehört: <b>${esc(noteLabel(r))}</b> – ${off === 0 ? `${cents > 0 ? 'etwas zu hoch' : 'etwas zu tief'}` : `${Math.abs(off) === 12 ? 'eine Oktave daneben' : `${Math.abs(off)} Bund${Math.abs(off) === 1 ? '' : 'e'} zu ${off > 0 ? 'hoch' : 'tief'}`}`}`;
+    show();
+  }
+
+  // ----- 5 · Dein Einsatz (Mikrofon) -----
+  function play(box, st) {
+    let k = 0, recent = [], lastWrong = 0;
+    box.innerHTML = `<p class="hook-line" style="font-size:20px">${st.line}</p>
+      <div class="targets">${st.targets.map((t, i) => `<div class="tg ${i === 0 ? 'now' : ''}" data-t="${i}"><b class="mono">${esc(nn(t.midi))}</b><span>${esc(t.label)}</span></div>`).join('')}</div>
+      <div class="heard"><span class="mic-dot" id="mDot"></span><span id="heard">Mikrofon aus</span><span class="grow"></span><button class="btn soft" id="hint">▶ Vorspielen</button><button class="btn amber" id="micOn">Mikrofon starten</button></div>
+      <p class="muted" style="font-size:12px;margin:0">Kein Mikrofon zur Hand? Einfach weiter – du kannst jederzeit zurückkommen.</p>`;
+    const tgs = [...box.querySelectorAll('.tg')];
+    const heard = box.querySelector('#heard');
+    const mark = () => tgs.forEach((t, j) => { t.classList.toggle('ok', j < k); t.classList.toggle('now', j === k); });
+    box.querySelector('#hint').onclick = () => { if (k < st.targets.length) guitar.play({ seq: [st.targets[k].midi] }); };
+    const btn = box.querySelector('#micOn');
+    btn.onclick = async () => {
+      if (mic) { mic.stop(); mic = null; btn.textContent = 'Mikrofon starten'; box.querySelector('#mDot').classList.remove('on'); heard.textContent = 'Mikrofon aus'; return; }
+      mic = new MicPitch((res, t) => {
+        if (k >= st.targets.length) return;
+        if (!res || res.clarity < 0.75) { recent = []; return; }
+        recent.push(freqToMidi(res.freq));
+        if (recent.length > 6) recent.shift();
+        if (recent.length < 5 || Math.max(...recent) - Math.min(...recent) > 0.35) return;
+        const avg = recent.reduce((a, b) => a + b, 0) / recent.length;
+        const target = st.targets[k].midi;
+        const cents = Math.round((avg - target) * 100);
+        if (Math.abs(cents) <= 40) {
+          heard.innerHTML = `<b class="olive">${esc(nn(Math.round(avg)))} – ${pick(['sitzt!', 'perfekt!', 'genau der!', 'yes!'])}</b>`;
+          k++; recent = []; mark();
+          if (k >= st.targets.length) {
+            mic.stop(); mic = null;
+            box.querySelector('#mDot').classList.remove('on');
+            gain(25, 'alles getroffen');
+            confetti();
+            heard.innerHTML = '<b class="olive">Alles getroffen! 🎸</b> Jetzt wird gejammt.';
+            btn.textContent = 'Nochmal';
+            btn.onclick = () => draw();
           }
-        });
-        try {
-          await mic.start(localStorage.getItem('riff.mic') || undefined);
-          btn.textContent = 'Stoppen';
-          box.querySelector('#mDot').classList.add('on');
-          heard.textContent = 'Hört zu … spiel den markierten Ton';
-        } catch (e) {
-          mic = null;
-          heard.textContent = e && e.name === 'NotAllowedError' ? 'Mikrofon nicht erlaubt – in den Browser-Einstellungen freigeben.' : 'Mikrofon nicht verfügbar.';
+        } else if (t - lastWrong > 900) {
+          lastWrong = t;
+          const off = Math.round(avg - target);
+          heard.innerHTML = `Gehört: <b>${esc(nn(Math.round(avg)))}</b> – ${off === 0 ? (cents > 0 ? 'etwas zu hoch' : 'etwas zu tief') : Math.abs(off) === 12 ? 'eine Oktave daneben' : `${Math.abs(off)} ${Math.abs(off) === 1 ? 'Bund' : 'Bünde'} zu ${off > 0 ? 'hoch' : 'tief'}`}`;
         }
-      };
-    }
-    if (s.type === 'practice') {
-      box.querySelectorAll('[data-task]').forEach((c) => {
-        c.onchange = () => {
-          const t = progress.get(id).tasks || {};
-          t[`${i}:${c.dataset.task}`] = c.checked;
-          progress.set(id, { tasks: t });
-        };
       });
-      let bpm = s.bpm;
-      const dots = [...box.querySelectorAll('#mBeats i')];
-      const showB = () => { box.querySelector('#mBpm').textContent = `${bpm} BPM`; };
-      box.querySelector('#mDn').onclick = () => { bpm = Math.max(30, bpm - 5); showB(); };
-      box.querySelector('#mUp').onclick = () => { bpm = Math.min(220, bpm + 5); showB(); };
-      box.querySelector('#mGo').onclick = (e) => {
-        if (metro) { clearInterval(metro.timer); metro = null; e.target.textContent = 'Start'; dots.forEach((d) => d.classList.remove('on')); return; }
-        const ctx = getCtx();
-        metro = { next: ctx.currentTime + 0.08, beat: 0 };
-        metro.timer = setInterval(() => {
-          while (metro && metro.next < ctx.currentTime + 0.12) {
-            const b = metro.beat % 4;
-            click(metro.next, b === 0);
-            const at = metro.next;
-            setTimeout(() => dots.forEach((d, j) => d.classList.toggle('on', j === b)), Math.max(0, (at - ctx.currentTime) * 1000));
-            metro.next += 60 / bpm;
-            metro.beat++;
-          }
-        }, 25);
-        e.target.textContent = 'Stopp';
+      try {
+        await mic.start(localStorage.getItem('riff.mic') || undefined);
+        btn.textContent = 'Stoppen';
+        box.querySelector('#mDot').classList.add('on');
+        heard.textContent = 'Hört zu … spiel den markierten Ton';
+      } catch (e) {
+        mic = null;
+        heard.textContent = e && e.name === 'NotAllowedError' ? 'Mikrofon nicht erlaubt – in den Browser-Einstellungen freigeben.' : 'Mikrofon nicht verfügbar.';
+      }
+    };
+  }
+
+  // ----- 6 · Jam -----
+  function jam(box, st) {
+    let bpm = st.groove.bpm;
+    box.innerHTML = `<p class="hook-line" style="font-size:20px">${st.line}</p>
+      <div class="jam-bar"><button class="hook-play small" id="jGo" aria-label="Groove starten"><span>▶</span></button>
+        <div class="beats" id="jBeats"><i></i><i></i><i></i><i></i></div>
+        <div class="zoom"><button id="jDn" aria-label="Langsamer">−</button><span class="mono" id="jBpm">${bpm} BPM</span><button id="jUp" aria-label="Schneller">+</button></div>
+        <span class="grow"></span><button class="btn soft" id="jMic">🎤 Töne mitleuchten</button></div>
+      <div class="fb-wrap" id="fb"></div>
+      <div class="label" style="margin-top:4px">Challenges – antippen, wenn geschafft</div>
+      <div class="chal">${st.challenges.map((c, i) => `<button data-c="${i}">${esc(c)}</button>`).join('')}</div>`;
+    const b = board(box.querySelector('#fb'), { frets: st.board.frets, dots: st.board.dots });
+    b.items.forEach((it) => { it.g.onclick = () => { guitar.note(it.midi, guitar.ctx.currentTime + 0.01); b.pulse(it); }; });
+    const beats = [...box.querySelectorAll('#jBeats i')];
+    const goBtn = box.querySelector('#jGo');
+    const start = () => groove.start({ ...st.groove, bpm }, (k) => beats.forEach((d, j) => d.classList.toggle('on', j === k)));
+    goBtn.onclick = () => {
+      if (groove.on) { groove.stop(); goBtn.classList.remove('on'); goBtn.innerHTML = '<span>▶</span>'; beats.forEach((d) => d.classList.remove('on')); }
+      else { start(); goBtn.classList.add('on'); goBtn.innerHTML = '<span>❚❚</span>'; }
+    };
+    const setBpm = (v) => { bpm = Math.max(50, Math.min(140, v)); box.querySelector('#jBpm').textContent = `${bpm} BPM`; if (groove.on) start(); };
+    box.querySelector('#jDn').onclick = () => setBpm(bpm - 4);
+    box.querySelector('#jUp').onclick = () => setBpm(bpm + 4);
+    const done = new Set();
+    box.querySelectorAll('[data-c]').forEach((c) => {
+      c.onclick = () => {
+        if (done.has(c.dataset.c)) return;
+        done.add(c.dataset.c);
+        c.classList.add('ok');
+        guitar.ding();
+        gain(5);
+        if (done.size === st.challenges.length) { confetti(); toast('Alle Challenges geschafft!'); }
       };
-    }
+    });
+    const micBtn = box.querySelector('#jMic');
+    let hold = 0;
+    micBtn.onclick = async () => {
+      if (mic) { mic.stop(); mic = null; micBtn.classList.remove('on'); b.hot(() => false); return; }
+      mic = new MicPitch((res, t) => {
+        if (res && res.clarity > 0.8) { const m = Math.round(freqToMidi(res.freq)); b.hot((it) => it.midi === m); hold = t; }
+        else if (t - hold > 350) b.hot(() => false);
+      });
+      try { await mic.start(localStorage.getItem('riff.mic') || undefined); micBtn.classList.add('on'); } catch (e) { mic = null; toast('Mikrofon nicht verfügbar.'); }
+    };
   }
 
   draw();
