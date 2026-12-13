@@ -9,7 +9,7 @@ import { MicPitch, BendTracker, freqToMidi, noteName } from './pitch.js';
 import { renderSheet } from './lyrics.js';
 import { renderSchool, renderLesson, nextLesson } from './school.js';
 
-export const APP_VERSION = '15';
+export const APP_VERSION = '16';
 const app = document.getElementById('app');
 const dialog = document.getElementById('songDialog');
 const engine = new Engine();
@@ -147,7 +147,7 @@ async function showShell(page, render) {
         ${nav.slice(2).map(([k, n, ic]) => `<a class="nav" href="#/${k}" ${cur(k)}>${ic}${n}</a>`).join('')}
         <div class="bottom">
           <a class="nav" href="#/einstellungen" ${cur('einstellungen')}>${I.gear}Einstellungen</a>
-          <div class="version">RIFF. Midnight Studio · Version ${APP_VERSION}</div>
+          <div class="version">RIFF. Proberaum &amp; Bühne · Version ${APP_VERSION}</div>
         </div>
       </nav>
       <main class="main" id="main"></main>
@@ -211,7 +211,7 @@ function renderHome(main, songs) {
             <div style="display:flex;justify-content:space-between;gap:12px;align-items:flex-start">
               <div style="min-width:0"><div class="k">WEITER ÜBEN</div><h2>${esc(last.title)}</h2>
                 <div class="muted" style="font-size:13px;margin-top:4px">${esc(last.artist || '–')}${lp ? ` · ${esc(lp.name)} · <span class="mono">T. ${lp.from}–${lp.to}</span>` : ''}</div></div>
-              <div class="ring" role="img" aria-label="Sicheres Tempo ${lp && lp.safe ? lp.safe : 0} von ${target || '–'} BPM" style="background:conic-gradient(var(--olive) 0 ${Math.round(pct * 100)}%, #2B3236 ${Math.round(pct * 100)}% 100%)"><div><b>${lp && lp.safe ? lp.safe : '–'}</b><small>/${target || '–'}</small></div></div>
+              <div class="ring" role="img" aria-label="Sicheres Tempo ${lp && lp.safe ? lp.safe : 0} von ${target || '–'} BPM" style="background:conic-gradient(var(--olive) 0 ${Math.round(pct * 100)}%, var(--track) ${Math.round(pct * 100)}% 100%)"><div><b>${lp && lp.safe ? lp.safe : '–'}</b><small>/${target || '–'}</small></div></div>
             </div>
             <div style="display:flex;gap:10px">
               <a class="btn amber" style="flex:1" href="#/song/${encodeURIComponent(last.id)}/ueben${lp ? '?p=' + encodeURIComponent(lp.id) : ''}">${I.play('#101214', 16)}Weiterüben</a>
@@ -353,7 +353,7 @@ function renderProgress(main, songs) {
   const done = all.filter((x) => passagePct(x.s, x.p) >= 1).length;
   const hist = stats.days(84);
   const maxM = Math.max(10, ...hist.map((d) => d.minutes));
-  const shade = (m) => (!m ? '#2B3236' : m < maxM * 0.25 ? '#3B4636' : m < maxM * 0.5 ? '#4E5C46' : m < maxM * 0.75 ? '#65745C' : '#7E8F73');
+  const shade = (m) => (!m ? 'var(--track)' : m < maxM * 0.25 ? '#C9D3BF' : m < maxM * 0.5 ? '#A3B394' : m < maxM * 0.75 ? '#7E8F73' : '#5E6E52');
   main.innerHTML = `<div class="wrap">
     <div class="page-head"><div><div class="sub">Sicheres Tempo · Übungszeit</div><h1>Fortschritt</h1></div></div>
     <div class="kpis">
@@ -553,7 +553,7 @@ function renderTools(main) {
     const ref = bend.ref ?? (last ? Math.round(last.cents / 100) * 100 : null);
     if (ref == null) {
       g.fillStyle = '#68747B';
-      g.font = '13px Manrope, sans-serif';
+      g.font = '13px Archivo, sans-serif';
       g.textAlign = 'center';
       g.fillText('Hier erscheint dein Bending als Kurve', w / 2, h / 2);
       return;
@@ -571,13 +571,13 @@ function renderTools(main) {
     g.strokeStyle = '#D99A45';
     g.beginPath(); g.moveTo(0, y(tgt)); g.lineTo(w, y(tgt)); g.stroke();
     g.setLineDash([]);
-    g.font = '600 11px "JetBrains Mono", monospace';
+    g.font = '600 11px Archivo, sans-serif';
     g.textAlign = 'left';
-    g.fillStyle = '#8D989E';
+    g.fillStyle = getComputedStyle(cv).getPropertyValue('--muted').trim() || '#4F5A55';
     g.fillText(`START ${nn(ref)}`, 8, y(0) - 6);
     g.fillStyle = '#D99A45';
     g.fillText(`ZIEL ${nn(ref + tgt)}`, 8, y(tgt) - 6);
-    g.strokeStyle = '#E8E4DC';
+    g.strokeStyle = getComputedStyle(cv).getPropertyValue('--ivory').trim() || '#18201D';
     g.lineWidth = 2.5;
     g.lineJoin = 'round';
     g.beginPath();

@@ -1,5 +1,5 @@
 // Offline-Fähigkeit: App-Dateien (inkl. PDF.js) werden zwischengespeichert.
-const CACHE = 'riff-v15';
+const CACHE = 'riff-v16';
 const SHELL = [
   './', './index.html', './styles.css', './manifest.webmanifest',
   './js/app.js', './js/db.js', './js/audio.js', './js/pdfview.js', './js/grid.js', './js/tabview.js', './js/stats.js', './js/pitch.js', './js/lyrics.js', './js/school.js', './js/lessons.js', './js/polyfills.js', './js/pdf-worker.mjs',
@@ -24,7 +24,7 @@ self.addEventListener('fetch', (event) => {
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
   const sameOrigin = url.origin === self.location.origin;
-  // Schrift (IBM Plex Mono): einmal laden, dann aus dem Zwischenspeicher
+  // Schrift (Archivo): einmal laden, dann aus dem Zwischenspeicher
   if (/fonts\.(googleapis|gstatic)\.com$/.test(url.hostname)) {
     event.respondWith(caches.match(req).then((hit) => hit || fetch(req).then((res) => {
       const copy = res.clone();
