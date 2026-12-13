@@ -728,3 +728,7 @@ body { font-variant-numeric: tabular-nums; }
   .studio.stage .s-title .t { font-size: 18px; }
   .studio.stage .ly { font-size: calc(21px * var(--lyz)); }
 }
+
+/* Tab-PDF in „Nacht“: dunkles Blatt, auch beim Üben auf hellem Grund */
+.tab.dark { --tabbg: #161D1A; background: var(--tabbg); color: #EEF0E8; }
+.tab.dark .tab-empty { color: #9AA59F; }

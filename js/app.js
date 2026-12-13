@@ -23,7 +23,7 @@ const barsOf = (song) => (song.tabMap && song.tabMap.systems && song.tabMap.syst
 const targetOf = (song) => (song.tracks && song.tracks.length ? Math.max(...song.tracks.map((t) => t.bpm)) : null);
 const initials = (title) => (title || '?').split(/\s+/).filter((w) => /^[A-Za-zÄÖÜäöü0-9]/.test(w) && !/^(in|a|the|of|for|der|die|das|und|and)$/i.test(w)).slice(0, 2).map((w) => w[0].toUpperCase()).join('') || '?';
 const pref = {
-  get paper() { return localStorage.getItem('riff.paper') === '1'; },
+  get paper() { return localStorage.getItem('riff.paper') !== '0'; },
   set paper(v) { localStorage.setItem('riff.paper', v ? '1' : '0'); },
   get countIn() { return localStorage.getItem('riff.countin') !== '0'; },
   set countIn(v) { localStorage.setItem('riff.countin', v ? '1' : '0'); }
@@ -141,7 +141,7 @@ async function showShell(page, render) {
   app.innerHTML = `
     <div class="shell">
       <nav class="sidebar" aria-label="Hauptnavigation">
-        <div class="brand"><svg class="mark" aria-hidden="true" width="28" height="28" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><path d="M50 91 C47 91 45 89 43 86 C33 72 17 52 17 34 C17 19 31 11 50 11 C69 11 83 19 83 34 C83 52 67 72 57 86 C55 89 53 91 50 91 Z" fill="#D99A45"/><path d="M42 60 V25 H52.5 A8.75 8.75 0 0 1 52.5 42.5 H42 M51.5 42.5 L61 60" fill="none" stroke="#101214" stroke-width="8.5" stroke-linejoin="round" stroke-linecap="round"/></svg><span>RIFF<span class="dot">.</span></span></div>
+        <div class="brand"><svg class="mark" aria-hidden="true" width="28" height="28" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><path d="M50 91 C47 91 45 89 43 86 C33 72 17 52 17 34 C17 19 31 11 50 11 C69 11 83 19 83 34 C83 52 67 72 57 86 C55 89 53 91 50 91 Z" fill="var(--ivory)"/><path d="M42 60 V25 H52.5 A8.75 8.75 0 0 1 52.5 42.5 H42 M51.5 42.5 L61 60" fill="none" stroke="var(--amber)" stroke-width="8.5" stroke-linejoin="round" stroke-linecap="round"/></svg><span>RIFF<span class="dot">.</span></span></div>
         ${nav.slice(0, 2).map(([k, n, ic]) => `<a class="nav" href="#/${k}" ${cur(k)}>${ic}${n}</a>`).join('')}
         <a class="nav studio-link" href="#/studio">${I.play('#101214', 20)}Practice Studio</a>
         ${nav.slice(2).map(([k, n, ic]) => `<a class="nav" href="#/${k}" ${cur(k)}>${ic}${n}</a>`).join('')}
@@ -991,7 +991,7 @@ async function showStudio(id, mode, passageId, stage = null) {
         <div class="s-modebar">${stage ? '' : modeSeg}${canToggle && !stage ? viewSeg : ''}${isBook ? `<div class="chips" id="chips"></div><div class="bk">Backing-Track ${backing}</div>` : ''}</div>
         <div class="s-body">
           ${isBook ? '<nav class="sections" id="secList" aria-label="Songablauf"></nav>' : ''}
-          <div class="tab-wrap">${hasText && isBook ? `<section class="lyrics" id="lyrics" aria-label="Songtext">${renderSheet(song.lyrics)}</section>` : ''}<section class="tab ${pref.paper ? '' : 'dark'}" id="tab" aria-label="Tab">${song.pdfId ? '<div class="tab-empty">PDF wird geladen …</div>' : '<div class="tab-empty">Kein Tab-PDF.<br>Über „Song bearbeiten“ hinzufügen.</div>'}</section>
+          <div class="tab-wrap">${hasText && isBook ? `<section class="lyrics" id="lyrics" aria-label="Songtext">${renderSheet(song.lyrics)}</section>` : ''}<section class="tab ${stage || !pref.paper ? 'dark' : ''}" id="tab" aria-label="Tab">${song.pdfId ? '<div class="tab-empty">PDF wird geladen …</div>' : '<div class="tab-empty">Kein Tab-PDF.<br>Über „Song bearbeiten“ hinzufügen.</div>'}</section>
           ${stage ? '<button class="edge l" data-act="page-back" aria-label="Zurückblättern"></button><button class="edge r" data-act="page-fwd" aria-label="Weiterblättern"></button>' : ''}</div>
         </div>
         ${isBook ? '' : '<div class="ribbon" id="ribbon" aria-label="Songstruktur – tippen zum Springen"></div>'}
