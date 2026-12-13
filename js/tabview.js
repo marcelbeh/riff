@@ -5,11 +5,11 @@
 //  2. Darunter werden im Bild die Notenlinien (5er-Gruppe) und Tab-Linien (6er-Gruppe) gesucht.
 //  3. Taktstriche = senkrechte Linien über die ganze Höhe der Tab-Linien.
 
-export const MAP_VERSION = 2;
+export const MAP_VERSION = 3;
 const ANALYSIS_WIDTH = 1200; // Pixelbreite für die Bildanalyse
 const DARK = 230;            // Grauwert, ab dem ein Pixel als „Linie“ zählt
 
-const LABEL_RE = /^(\d{1,3})\s*[–—-]\s*(\d{1,3})$/;
+const LABEL_RE = /^(?:Takt\s*)?(\d{1,3})\s*[–—-]\s*(\d{1,3})$/i;
 const SECTION_RE = /Takt\s*(\d{1,3})\s*[–—-]\s*(\d{1,3})/;
 
 export async function analyzeTabs(doc) {
@@ -55,7 +55,7 @@ export async function analyzeTabs(doc) {
   }
   sections.sort((a, b) => a.from - b.from);
   sections.forEach((sec, i) => { if (!sec.name) sec.name = `Teil ${i + 1}`; });
-  if (!all.length) return { v: MAP_VERSION, systems: [], sections };
+  if (!all.length) return { v: MAP_VERSION, systems: await scanWithoutLabels(pages), sections, auto: true };
   const minX = Math.min(...all.map((l) => l.x));
   for (const p of pages) p.labels = p.labels.filter((l) => l.x < minX + 10 * p.scale).sort((u, v) => u.base - v.base);
 
@@ -109,6 +109,79 @@ export async function analyzeTabs(doc) {
   return { v: MAP_VERSION, systems, sections };
 }
 
+// Ohne Taktbeschriftung (z. B. Export von Ultimate Guitar oder Songsterr):
+// alle Tab-Systeme der Seiten suchen und die Takte fortlaufend durchzählen.
+async function scanWithoutLabels(pages) {
+  const systems = [];
+  let bar = 1;
+  for (const p of pages) {
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.ceil(p.vp.width);
+    canvas.height = Math.ceil(p.vp.height);
+    const ctx = canvas.getContext('2d', { willReadFrequently: true });
+    ctx.fillStyle = '#fff';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    await p.page.render({ canvas, viewport: p.vp }).promise;
+    const img = ctx.getImageData(0, 0, canvas.width, canvas.height);
+    const W = img.width;
+    const H = img.height;
+    const dark = new Uint8Array(W * H);
+    for (let i = 0, j = 0; i < dark.length; i++, j += 4) {
+      dark[i] = (img.data[j] * 0.299 + img.data[j + 1] * 0.587 + img.data[j + 2] * 0.114) < DARK ? 1 : 0;
+    }
+    const s = p.scale;
+    for (const sys of findAllSystems(dark, W, H)) {
+      const lines = sys.barlines;
+      if (lines.length < 2) continue;
+      const count = lines.length - 1;
+      systems.push({
+        page: p.n,
+        from: bar,
+        to: bar + count - 1,
+        labelTop: (sys.staffTop - 34 * (W / 1200)) / s,
+        staffTop: sys.staffTop / s,
+        tabBottom: sys.tabBottom / s,
+        bars: lines.slice(0, -1).map((x, k) => ({ bar: bar + k, x0: x / s, x1: lines[k + 1] / s })),
+        exact: true
+      });
+      bar += count;
+    }
+    canvas.width = canvas.height = 0;
+  }
+  return systems;
+}
+
+function findAllSystems(dark, W, H) {
+  const rows = [];
+  for (let y = 0; y < H; y++) {
+    let sum = 0;
+    const o = y * W;
+    for (let x = 0; x < W; x++) sum += dark[o + x];
+    if (sum / W > 0.25) rows.push(y);
+  }
+  const ys = [];
+  for (const y of rows) {
+    if (ys.length && y - ys[ys.length - 1].end <= 2) ys[ys.length - 1].end = y;
+    else ys.push({ start: y, end: y });
+  }
+  const mids = ys.map((g) => (g.start + g.end) / 2);
+  const out = [];
+  // sechs Linien mit gleichem Abstand = ein Tab-System
+  for (let i = 0; i + 5 < mids.length; i++) {
+    const d = [];
+    for (let k = 0; k < 5; k++) d.push(mids[i + k + 1] - mids[i + k]);
+    const avg = d.reduce((a, b) => a + b, 0) / 5;
+    if (avg < 4 || avg > 30 || Math.max(...d) - Math.min(...d) > 2.5) continue;
+    const t0 = Math.round(mids[i]);
+    const t1 = Math.round(mids[i + 5]);
+    const sys = findSystem(dark, W, t0 - 2, t1 + 3);
+    if (!sys || sys.barlines.length < 2) continue; // z. B. Notenbalken knapp über den Tab-Linien
+    out.push(sys);
+    i += 5;
+  }
+  return out;
+}
+
 // Text einer Seite lesen, ohne „for await“ (in Safari nicht für Streams verfügbar)
 async function readTextItems(page) {
   const reader = page.streamTextContent().getReader();
@@ -129,7 +202,7 @@ function findSystem(dark, W, top, bot) {
     let sum = 0;
     const o = y * W;
     for (let x = 0; x < W; x++) sum += dark[o + x];
-    if (sum / W > 0.5) rows.push(y);
+    if (sum / W > 0.25) rows.push(y);
   }
   const lines = [];
   for (const y of rows) {
