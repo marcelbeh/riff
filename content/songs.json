@@ -1,0 +1,17 @@
+[
+  {
+    "id": "sdiabr",
+    "title": "Slow Dancing in a Burning Room",
+    "artist": "John Mayer",
+    "beatsPerBar": 4,
+    "pdf": "content/sdiabr.pdf",
+    "passages": [
+      { "id": "sd-intro", "name": "Intro", "from": 1, "to": 13 },
+      { "id": "sd-strophe", "name": "Badd11-Rhythmus", "from": 14, "to": 19 },
+      { "id": "sd-lead", "name": "Lead-Teil", "from": 20, "to": 23 }
+    ],
+    "tracks": [
+      { "src": "content/tracks/SDIABR_Backing_64bpm.mp3", "name": "Backing 64", "bpm": 64, "offset": 3.75 }
+    ]
+  }
+]

@@ -8,8 +8,9 @@ import * as stats from './stats.js';
 import { MicPitch, BendTracker, freqToMidi, noteName } from './pitch.js';
 import { renderSheet } from './lyrics.js';
 import { renderSchool, renderLesson, nextLesson } from './school.js';
+import { bootcampHome, seedSongs } from './bootcamp.js';
 
-export const APP_VERSION = '16';
+export const APP_VERSION = '17';
 const app = document.getElementById('app');
 const dialog = document.getElementById('songDialog');
 const engine = new Engine();
@@ -136,18 +137,18 @@ window.addEventListener('hashchange', route);
 // ---------- Grundgerüst: Seitenleiste (iPad) / Tab-Leiste mit Studio-Taste (iPhone) ----------
 async function showShell(page, render) {
   const songs = await db.getAll('songs');
-  const nav = [['home', 'Home', I.home], ['songs', 'Songs', I.songs], ['buehne', 'Bühne', I.stage], ['schule', 'Schule', I.school], ['fortschritt', 'Fortschritt', I.progress], ['tools', 'Tools', I.tools]];
+  const nav = [['home', 'Bootcamp', I.home], ['songs', 'Songs', I.songs], ['buehne', 'Bühne', I.stage], ['schule', 'Schule', I.school], ['fortschritt', 'Fortschritt', I.progress], ['tools', 'Tools', I.tools]];
   const cur = (k) => (k === page ? 'aria-current="page"' : '');
   app.innerHTML = `
     <div class="shell">
       <nav class="sidebar" aria-label="Hauptnavigation">
-        <div class="brand"><svg class="mark" aria-hidden="true" width="28" height="28" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><path d="M50 91 C47 91 45 89 43 86 C33 72 17 52 17 34 C17 19 31 11 50 11 C69 11 83 19 83 34 C83 52 67 72 57 86 C55 89 53 91 50 91 Z" fill="var(--ivory)"/><path d="M42 60 V25 H52.5 A8.75 8.75 0 0 1 52.5 42.5 H42 M51.5 42.5 L61 60" fill="none" stroke="var(--amber)" stroke-width="8.5" stroke-linejoin="round" stroke-linecap="round"/></svg><span>RIFF<span class="dot">.</span></span></div>
+        <div class="brand bc-brand"><span class="bc-b1">John Mayer</span><span class="bc-b2">Guitar Bootcamp</span></div>
         ${nav.slice(0, 2).map(([k, n, ic]) => `<a class="nav" href="#/${k}" ${cur(k)}>${ic}${n}</a>`).join('')}
         <a class="nav studio-link" href="#/studio">${I.play('#101214', 20)}Practice Studio</a>
         ${nav.slice(2).map(([k, n, ic]) => `<a class="nav" href="#/${k}" ${cur(k)}>${ic}${n}</a>`).join('')}
         <div class="bottom">
           <a class="nav" href="#/einstellungen" ${cur('einstellungen')}>${I.gear}Einstellungen</a>
-          <div class="version">RIFF. Proberaum &amp; Bühne · Version ${APP_VERSION}</div>
+          <div class="version">Bootcamp · Version ${APP_VERSION}</div>
         </div>
       </nav>
       <main class="main" id="main"></main>
@@ -200,11 +201,10 @@ function renderHome(main, songs) {
     const played = wk.filter((d) => d.minutes > 0).length;
     const target = last && targetOf(last);
     const pct = lp ? passagePct(last, lp) : last ? songPct(last) : 0;
-    main.innerHTML = `<div class="wrap">
-      <div class="page-head">
-        <div><div class="sub">${days[now.getDay()]}, ${now.getDate()}. ${months[now.getMonth()]}</div><h1>${hello}</h1></div>
-        <a class="round" href="#/einstellungen" aria-label="Einstellungen">${I.gear}</a>
-      </div>
+    const bc = bootcampHome(songs);
+    main.innerHTML = `<div class="wrap bc-wrap">
+      ${bc.html}
+      <div class="bc-h"><h2>Studio-Logbuch</h2><span>${days[now.getDay()]}, ${now.getDate()}. ${months[now.getMonth()]} · ${hello}</span></div>
       <div class="two-col">
         <div style="display:flex;flex-direction:column;gap:18px">
           ${last ? `<section class="card resume-card">
@@ -218,13 +218,6 @@ function renderHome(main, songs) {
               <a class="btn" href="#/song/${encodeURIComponent(last.id)}">Song</a>
             </div>
           </section>` : `<section class="card"><p class="empty" style="margin:0">Willkommen bei RIFF<span class="dot">.</span> Leg in <a href="#/songs" class="amber">Songs</a> deinen ersten Song mit Tab-PDF und Backing-Tracks an.</p></section>`}
-          <section>
-            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">
-              <span class="label">Heute · ${minutes} Min</span>
-              <div class="seg" role="group" aria-label="Übungszeit">${[15, 30, 60].map((m) => `<button data-min="${m}" aria-pressed="${m === minutes}">${m}</button>`).join('')}</div>
-            </div>
-            ${plan.map((r) => `<a class="plan-row" href="${r.href}"><span class="st ${r.now ? 'now' : ''}"></span><div class="grow" style="min-width:0"><div class="t">${esc(r.t)}</div><div class="s">${esc(r.s)}</div></div><span class="m ${r.now ? 'now' : ''}">${r.min}′</span></a>`).join('')}
-          </section>
         </div>
         <div style="display:flex;flex-direction:column;gap:18px">
           ${school ? `<a class="card home-school" href="#/schule/${school.id}"><span class="ic">${I.school}</span><div style="min-width:0"><div class="label">Gitarrenschule</div><div style="font-weight:700;margin-top:4px">${esc(school.title)}</div><div class="muted" style="font-size:12px;margin-top:2px">${esc(school.teaser)} · ca. ${school.minutes} Min</div></div></a>` : ''}
@@ -238,7 +231,7 @@ function renderHome(main, songs) {
           </section>
         </div>
       </div></div>`;
-    main.querySelectorAll('[data-min]').forEach((b) => { b.onclick = () => { minutes = Number(b.dataset.min); localStorage.setItem('riff.minutes', String(minutes)); draw(); }; });
+    bc.bind(main, draw);
   }
   draw();
 }
@@ -1526,3 +1519,4 @@ if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
 }
 route();
+seedSongs().then((changed) => { if (changed && (location.hash || '#/home').match(/^#\/(home|heute|songs)?$/)) route(); });
