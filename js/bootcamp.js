@@ -34,10 +34,10 @@ function mission(s, songId) {
   const w = WEEKS[s.week];
   const song = songId ? `#/song/${encodeURIComponent(songId)}/ueben` : '#/songs';
   return [
-    { k: 'warm', tag: 'Aufwärmen', min: 5, t: 'Pentatonik Box 1', s: 'C♯-Moll, 9. Bund, Metronom 60', href: '#/tools' },
+    { k: 'warm', tag: 'Aufwärmen', min: 5, t: 'Pentatonik Box 1', s: 'C♯-Moll, 9. Bund · Box anhören, dann mitspielen', href: '#/pentatonik' },
     { k: 'tech', tag: 'Technik', min: 5, t: 'Bending mit Zielton', s: w.tech, href: '#/tools' },
     { k: 'song', tag: 'Song', min: 10, t: 'Slow Dancing in a Burning Room', s: `Takte 1–13 einmal, dann ${w.focus} bei ${w.bpm} BPM`, href: song, now: true },
-    { k: 'jam', tag: 'Frei spielen', min: 5, t: 'Jam in C♯-Moll', s: 'Nur Töne aus Box 1. Wenig Töne, viel Gefühl.', href: songId ? `#/song/${encodeURIComponent(songId)}/songbook` : '#/songs' }
+    { k: 'jam', tag: 'Frei spielen', min: 5, t: 'Licks über den Backing-Track', s: 'Ein Lick aus Pentatonik & Licks, wenig Töne, viel Gefühl', href: '#/pentatonik' }
   ];
 }
 
