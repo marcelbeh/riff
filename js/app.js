@@ -11,7 +11,7 @@ import { renderSchool, renderLesson, nextLesson } from './school.js';
 import { bootcampHome, seedSongs } from './bootcamp.js';
 import { renderPenta } from './penta.js';
 
-export const APP_VERSION = '20';
+export const APP_VERSION = '21';
 const app = document.getElementById('app');
 const dialog = document.getElementById('songDialog');
 const engine = new Engine();
@@ -146,7 +146,7 @@ async function showShell(page, render) {
       <nav class="sidebar" aria-label="Hauptnavigation">
         <div class="brand bc-brand"><span class="riff-mark">♬</span><span class="riff-brand-copy"><b>RIFF</b><small>Gitarrenstudio</small></span></div>
         <a class="nav" href="#/home" ${cur('home')}>${I.home}Übersicht</a>
-        <a class="nav" href="#/home" aria-current="page"><span class="nav-cap">♧</span>Bootcamp<span class="nav-dot"></span></a>
+        <a class="nav bc-nav-anchor" href="#bc-plan"><span class="nav-cap">♧</span>Bootcamp<span class="nav-dot"></span></a>
         <a class="nav" href="#/schule" ${cur('schule')}>${I.school}Gitarrenschule</a>
         <a class="nav" href="#/songs" ${cur('songs')}>${I.songs}Songs</a>
         <a class="nav" href="#/pentatonik" ${cur('pentatonik')}>${I.penta}Riffs &amp; Licks</a>
