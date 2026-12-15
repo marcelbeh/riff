@@ -92,7 +92,7 @@ export function bootcampHome(songs) {
     </article>
     <article class="bc-dashboard-card bc-week-card">
       <div class="bc-card-heading"><h2>Trainingsplan</h2><span>Woche ${s.week + 1} von ${WEEKS.length}</span></div>
-      <div class="bc-week-days">${weekDays.map((d) => `<div class="bc-day"><span>${d.label}</span><b class="${d.today ? 'today' : d.minutes > 0 ? 'done' : ''}" aria-label="${d.minutes > 0 ? d.minutes + ' Minuten geübt' : d.today ? 'Heute' : 'Noch kein Training'}">${d.minutes > 0 ? '✓' : d.today ? 'Do' : ''}</b></div>`).join('')}</div>
+      <div class="bc-week-days">${weekDays.map((d) => `<div class="bc-day"><span>${d.label}</span><b class="${d.today ? 'today' : d.minutes > 0 ? 'done' : ''}" aria-label="${d.minutes > 0 ? d.minutes + ' Minuten geübt' : d.today ? 'Heute' : 'Noch kein Training'}">${d.today ? d.label : d.minutes > 0 ? '✓' : ''}</b></div>`).join('')}</div>
     </article>
     <article class="bc-dashboard-card bc-goal-card">
       <div class="bc-goal-art" aria-hidden="true"></div>
