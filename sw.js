@@ -1,8 +1,8 @@
 // Offline-Fähigkeit: App-Dateien (inkl. PDF.js) werden zwischengespeichert.
-const CACHE = 'riff-v25';
+const CACHE = 'riff-v26';
 const SHELL = [
   './', './index.html', './styles.css', './manifest.webmanifest',
-  './js/app.js', './js/db.js', './js/audio.js', './js/pdfview.js', './js/grid.js', './js/tabview.js', './js/stats.js', './js/pitch.js', './js/lyrics.js', './js/school.js', './js/lessons.js', './js/polyfills.js', './js/bootcamp.js', './js/penta.js', './assets/images/reference/hero.jpg', './assets/images/reference/technique.jpg', './assets/images/reference/sound.jpg', './assets/images/reference/style.jpg', './assets/images/reference/song.jpg', './js/pdf-worker.mjs',
+  './js/app.js', './js/db.js', './js/audio.js', './js/pdfview.js', './js/grid.js', './js/tabview.js', './js/stats.js', './js/pitch.js', './js/lyrics.js', './js/school.js', './js/lessons.js', './js/polyfills.js', './js/bootcamp.js', './js/penta.js', './assets/images/hero-gitarre.webp', './assets/images/sound-amp.webp', './assets/images/technik-metronom.webp', './assets/images/riff-notizbuch.webp', './assets/images/pedalboard.webp', './assets/images/songcover.webp', './js/pdf-worker.mjs',
   './vendor/pdfjs/pdf.min.mjs', './vendor/pdfjs/pdf.worker.min.mjs',
   './icons/icon-180.png', './icons/icon-192.png', './icons/icon-512.png', './icons/favicon.svg'
 ];
