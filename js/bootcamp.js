@@ -52,13 +52,13 @@ export function bootcampHome(songs) {
   const done = s.days[today()] || [];
   const rows = mission(s, song && song.id);
   const ph = PHASES[s.phase];
-  const g = s.goals[\`p\${s.phase}\`] || [];
+  const g = s.goals[`p${s.phase}`] || [];
   const pct = Math.round(((s.phase + g.length / ph.goals.length) / PHASES.length) * 100);
   const weekDays = stats.week();
   const activeWeek = WEEKS[s.week];
   const goalLabel = activeWeek ? activeWeek.focus : 'Dein nächster Song-Meilenstein';
   const C = 2 * Math.PI * 44;
-  const html = \`
+  const html = `
   <header class="bc-topbar" aria-label="RIFF Schnellnavigation">
     <a class="bc-search" href="#/songs"><span aria-hidden="true">⌕</span> In RIFF suchen … <kbd>⌘ K</kbd></a>
     <a class="bc-top-icon" href="#/fortschritt" aria-label="Fortschritt und Aktivität">♧<i></i></a>
@@ -71,7 +71,7 @@ export function bootcampHome(songs) {
       <p class="bc-sub">Sound <span>·</span> Technik <span>·</span> Songs <span>·</span> Mindset</p>
       <p class="bc-description">Lerne den unverwechselbaren Stil von John Mayer –<br>von den wichtigsten Techniken über seinen<br>legendären Tone bis zu ganzen Songs.</p>
       <div class="bc-actions">
-        <a class="btn amber" href="\${rows[2].href}"><span class="bc-play">▶</span>Training fortsetzen</a>
+        <a class="btn amber" href="${rows[2].href}"><span class="bc-play">▶</span>Training fortsetzen</a>
         <a class="btn bc-outline" href="#bc-plan"><span class="bc-book">▤</span>Bootcamp-Infos</a>
       </div>
     </div>
@@ -82,21 +82,21 @@ export function bootcampHome(songs) {
     <article class="bc-dashboard-card bc-progress-card">
       <h2>Dein Fortschritt</h2>
       <div class="bc-progress-content">
-        <svg width="104" height="104" viewBox="0 0 104 104" role="img" aria-label="Bootcamp-Fortschritt \${pct} Prozent">
+        <svg width="104" height="104" viewBox="0 0 104 104" role="img" aria-label="Bootcamp-Fortschritt ${pct} Prozent">
           <circle cx="52" cy="52" r="44" fill="none" stroke="var(--track)" stroke-width="7"/>
-          <circle class="bc-ring" cx="52" cy="52" r="44" fill="none" stroke="var(--amber)" stroke-width="7" stroke-linecap="round" transform="rotate(-90 52 52)" style="--to:\${(pct / 100) * C};--c:\${C}"/>
-          <text x="52" y="59" text-anchor="middle" class="bc-ring-t">\${pct}%</text>
+          <circle class="bc-ring" cx="52" cy="52" r="44" fill="none" stroke="var(--amber)" stroke-width="7" stroke-linecap="round" transform="rotate(-90 52 52)" style="--to:${(pct / 100) * C};--c:${C}"/>
+          <text x="52" y="59" text-anchor="middle" class="bc-ring-t">${pct}%</text>
         </svg>
-        <div><h3>Level \${s.phase + 1} · \${esc(ph.title)}</h3><p>\${g.length} von \${ph.goals.length} Zielen in dieser Phase</p></div>
+        <div><h3>Level ${s.phase + 1} · ${esc(ph.title)}</h3><p>${g.length} von ${ph.goals.length} Zielen in dieser Phase</p></div>
       </div>
     </article>
     <article class="bc-dashboard-card bc-week-card">
-      <div class="bc-card-heading"><h2>Trainingsplan</h2><span>Woche \${s.week + 1} von \${WEEKS.length}</span></div>
-      <div class="bc-week-days">\${weekDays.map((d) => \`<div class="bc-day"><span>\${d.label}</span><b class="\${d.today ? 'today' : d.minutes > 0 ? 'done' : ''}" aria-label="\${d.minutes > 0 ? d.minutes + ' Minuten geübt' : d.today ? 'Heute' : 'Noch kein Training'}">\${d.minutes > 0 ? '✓' : d.today ? 'Do' : ''}</b></div>\`).join('')}</div>
+      <div class="bc-card-heading"><h2>Trainingsplan</h2><span>Woche ${s.week + 1} von ${WEEKS.length}</span></div>
+      <div class="bc-week-days">${weekDays.map((d) => `<div class="bc-day"><span>${d.label}</span><b class="${d.today ? 'today' : d.minutes > 0 ? 'done' : ''}" aria-label="${d.minutes > 0 ? d.minutes + ' Minuten geübt' : d.today ? 'Heute' : 'Noch kein Training'}">${d.minutes > 0 ? '✓' : d.today ? 'Do' : ''}</b></div>`).join('')}</div>
     </article>
     <article class="bc-dashboard-card bc-goal-card">
       <div class="bc-goal-art" aria-hidden="true"></div>
-      <div class="bc-goal-copy"><h2>Dein aktuelles Ziel</h2><h3>\${esc(song?.title || 'Slow Dancing in a Burning Room')}</h3><p>\${esc(goalLabel)} sicher spielen</p><div class="bc-goal-bar"><span style="width:\${pct}%"></span></div><b>\${pct}%</b></div>
+      <div class="bc-goal-copy"><h2>Dein aktuelles Ziel</h2><h3>${esc(song?.title || 'Slow Dancing in a Burning Room')}</h3><p>${esc(goalLabel)} sicher spielen</p><div class="bc-goal-bar"><span style="width:${pct}%"></span></div><b>${pct}%</b></div>
     </article>
   </section>
 
@@ -107,25 +107,25 @@ export function bootcampHome(songs) {
         <a class="bc-desktop-module" href="#/pentatonik"><img src="https://images.unsplash.com/photo-1520166012956-add9ba0835cb?auto=format&amp;fit=crop&amp;w=800&amp;q=85" alt="" loading="lazy"><span>TECHNIK</span><b>Mayer Essentials</b><small>Bending · Vibrato · Dynamics</small><em class="bc-module-check">✓</em></a>
         <a class="bc-desktop-module" href="#/tools"><img src="https://images.unsplash.com/photo-1510915361894-db8b60106cb1?auto=format&amp;fit=crop&amp;w=800&amp;q=85" alt="" loading="lazy"><span>SOUND</span><b>Der John-Mayer-Tone</b><small>Amp · Pedals · Einstellungen</small></a>
         <a class="bc-desktop-module" href="#/pentatonik"><img src="https://images.unsplash.com/photo-1558098329-a11cff621064?auto=format&amp;fit=crop&amp;w=800&amp;q=85" alt="" loading="lazy"><span>STYLE</span><b>Rhythm &amp; Feel</b><small>Groove · Timing · Phrasing</small></a>
-        <a class="bc-desktop-module selected" href="\${rows[2].href}"><img src="https://images.unsplash.com/photo-1501386761578-eac5c94b800a?auto=format&amp;fit=crop&amp;w=800&amp;q=85" alt="" loading="lazy"><span>SONG</span><b>Slow Dancing …</b><small>Intro · Verses · Chorus · Solo</small><em>▶</em></a>
+        <a class="bc-desktop-module selected" href="${rows[2].href}"><img src="https://images.unsplash.com/photo-1501386761578-eac5c94b800a?auto=format&amp;fit=crop&amp;w=800&amp;q=85" alt="" loading="lazy"><span>SONG</span><b>Slow Dancing …</b><small>Intro · Verses · Chorus · Solo</small><em>▶</em></a>
       </div>
     </div>
-    <aside class="bc-desktop-quick"><h2>Schnellzugriff</h2><a href="#/tools"><span>♬</span>Metronom <i>›</i></a><a href="\${rows[2].href}"><span>▣</span>Backing Tracks <i>›</i></a><a href="#/tools"><span>☷</span>Tone-Presets <i>›</i></a><a href="#/pentatonik"><span>≋</span>Licks &amp; Phrasen <i>›</i></a></aside>
+    <aside class="bc-desktop-quick"><h2>Schnellzugriff</h2><a href="#/tools"><span>♬</span>Metronom <i>›</i></a><a href="${rows[2].href}"><span>▣</span>Backing Tracks <i>›</i></a><a href="#/tools"><span>☷</span>Tone-Presets <i>›</i></a><a href="#/pentatonik"><span>≋</span>Licks &amp; Phrasen <i>›</i></a></aside>
   </section>
 
   <section class="bc-plan" id="bc-plan">
     <div class="bc-h"><h2>Dein Trainingsplan</h2><span>Ziele antippen, wenn sie sitzen</span></div>
-    <div class="bc-phases">\${PHASES.map((p, i) => {
-      const gg = s.goals[\`p\${i}\`] || [];
+    <div class="bc-phases">${PHASES.map((p, i) => {
+      const gg = s.goals[`p${i}`] || [];
       const st = i < s.phase ? 'past' : i === s.phase ? 'active' : 'next';
-      return \`<article class="bc-phase \${st}">
-        <div class="bc-ph-top"><span class="bc-num">\${p.nr}</span><span class="bc-chip">\${st === 'active' ? 'Jetzt dran' : st === 'past' ? 'Geschafft' : 'Danach'}</span></div>
-        <h3>\${esc(p.title)}</h3><p>\${esc(p.sub)}</p>
-        <ul>\${p.goals.map((x, j) => \`<li><button data-bcg="\${i}:\${j}" aria-pressed="\${gg.includes(j)}">\${gg.includes(j) ? check : ''}</button><span>\${esc(x)}</span></li>\`).join('')}</ul>
-        <div class="bc-song">\${esc(p.song)}</div>
-      </article>\`;
+      return `<article class="bc-phase ${st}">
+        <div class="bc-ph-top"><span class="bc-num">${p.nr}</span><span class="bc-chip">${st === 'active' ? 'Jetzt dran' : st === 'past' ? 'Geschafft' : 'Danach'}</span></div>
+        <h3>${esc(p.title)}</h3><p>${esc(p.sub)}</p>
+        <ul>${p.goals.map((x, j) => `<li><button data-bcg="${i}:${j}" aria-pressed="${gg.includes(j)}">${gg.includes(j) ? check : ''}</button><span>${esc(x)}</span></li>`).join('')}</ul>
+        <div class="bc-song">${esc(p.song)}</div>
+      </article>`;
     }).join('')}</div>
-  </section>\`;
+  </section>`;
 
   function bind(root, redraw) {
     root.querySelectorAll('[data-bcw]').forEach((b) => { b.onclick = () => { const x = load(); x.week = Number(b.dataset.bcw); save(x); redraw(); }; });
@@ -139,10 +139,10 @@ export function bootcampHome(songs) {
     root.querySelectorAll('[data-bcg]').forEach((b) => {
       b.onclick = () => {
         const [p, j] = b.dataset.bcg.split(':').map(Number);
-        const x = load(); const a = x.goals[\`p\${p}\`] || [];
-        x.goals[\`p\${p}\`] = a.includes(j) ? a.filter((y) => y !== j) : [...a, j];
-        if (p === x.phase && x.goals[\`p\${p}\`].length === PHASES[p].goals.length && p < PHASES.length - 1) x.phase = p + 1;
-        if (p < x.phase && x.goals[\`p\${p}\`].length < PHASES[p].goals.length) x.phase = p;
+        const x = load(); const a = x.goals[`p${p}`] || [];
+        x.goals[`p${p}`] = a.includes(j) ? a.filter((y) => y !== j) : [...a, j];
+        if (p === x.phase && x.goals[`p${p}`].length === PHASES[p].goals.length && p < PHASES.length - 1) x.phase = p + 1;
+        if (p < x.phase && x.goals[`p${p}`].length < PHASES[p].goals.length) x.phase = p;
         save(x); redraw();
       };
     });
