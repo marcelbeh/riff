@@ -11,7 +11,7 @@ import { renderSchool, renderLesson, nextLesson } from './school.js';
 import { bootcampHome, seedSongs } from './bootcamp.js';
 import { renderPenta } from './penta.js';
 
-export const APP_VERSION = '22';
+export const APP_VERSION = '23';
 const app = document.getElementById('app');
 const dialog = document.getElementById('songDialog');
 const engine = new Engine();
