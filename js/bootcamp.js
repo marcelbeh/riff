@@ -104,10 +104,10 @@ export function bootcampHome(songs) {
     <div class="bc-desktop-module-main">
       <div class="bc-desktop-head"><h2>Aktuelle Trainingsmodule</h2><a href="#bc-plan">Alle Module anzeigen　→</a></div>
       <div class="bc-desktop-module-grid">
-        <a class="bc-desktop-module" href="#/pentatonik"><img src="https://images.unsplash.com/photo-1520166012956-add9ba0835cb?auto=format&amp;fit=crop&amp;w=800&amp;q=85" alt="" loading="lazy"><span>TECHNIK</span><b>Mayer Essentials</b><small>Bending · Vibrato · Dynamics</small><em class="bc-module-check">✓</em></a>
-        <a class="bc-desktop-module" href="#/tools"><img src="https://images.unsplash.com/photo-1510915361894-db8b60106cb1?auto=format&amp;fit=crop&amp;w=800&amp;q=85" alt="" loading="lazy"><span>SOUND</span><b>Der John-Mayer-Tone</b><small>Amp · Pedals · Einstellungen</small></a>
-        <a class="bc-desktop-module" href="#/pentatonik"><img src="https://images.unsplash.com/photo-1558098329-a11cff621064?auto=format&amp;fit=crop&amp;w=800&amp;q=85" alt="" loading="lazy"><span>STYLE</span><b>Rhythm &amp; Feel</b><small>Groove · Timing · Phrasing</small></a>
-        <a class="bc-desktop-module selected" href="${rows[2].href}"><img src="https://images.unsplash.com/photo-1501386761578-eac5c94b800a?auto=format&amp;fit=crop&amp;w=800&amp;q=85" alt="" loading="lazy"><span>SONG</span><b>Slow Dancing …</b><small>Intro · Verses · Chorus · Solo</small><em>▶</em></a>
+        <a class="bc-desktop-module" href="#/pentatonik"><img src="./assets/images/reference/technique.jpg" alt="" loading="lazy"><span>TECHNIK</span><b>Mayer Essentials</b><small>Bending · Vibrato · Dynamics</small><em class="bc-module-check">✓</em></a>
+        <a class="bc-desktop-module" href="#/tools"><img src="./assets/images/reference/sound.jpg" alt="" loading="lazy"><span>SOUND</span><b>Der John-Mayer-Tone</b><small>Amp · Pedals · Einstellungen</small></a>
+        <a class="bc-desktop-module" href="#/pentatonik"><img src="./assets/images/reference/style.jpg" alt="" loading="lazy"><span>STYLE</span><b>Rhythm &amp; Feel</b><small>Groove · Timing · Phrasing</small></a>
+        <a class="bc-desktop-module selected" href="${rows[2].href}"><img src="./assets/images/reference/song.jpg" alt="" loading="lazy"><span>SONG</span><b>Slow Dancing …</b><small>Intro · Verses · Chorus · Solo</small><em>▶</em></a>
       </div>
     </div>
     <aside class="bc-desktop-quick"><h2>Schnellzugriff</h2><a href="#/tools"><span>♬</span>Metronom <i>›</i></a><a href="${rows[2].href}"><span>▣</span>Backing Tracks <i>›</i></a><a href="#/tools"><span>☷</span>Tone-Presets <i>›</i></a><a href="#/pentatonik"><span>≋</span>Licks &amp; Phrasen <i>›</i></a></aside>
