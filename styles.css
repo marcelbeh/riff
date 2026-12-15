@@ -1140,3 +1140,87 @@ body {
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; }
 }
+
+
+/* ---------- RIFF 19 · Editorial guitar studio ---------- */
+:root {
+  --sans: "DM Sans", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+  --mono: "DM Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --serif: "Playfair Display", Georgia, serif;
+}
+body { font-family: var(--sans); }
+h1, h2, h3, .bc-title, .bc-sub, .bc-rt, .bc-h h2, .bc-progress h3,
+.bc-phase h3, .pt-how h2, .pt-licks h2, .pt-lh h3 {
+  font-family: var(--serif);
+  letter-spacing: -.025em;
+}
+.label, .bc-eyebrow, .bc-tag, .f-label { font-family: var(--sans); letter-spacing: .17em; }
+.page-head h1, .detail-title { font-family: var(--serif); font-weight: 600; }
+.brand { font-family: var(--serif); letter-spacing: -.04em; }
+.btn, .chip, .seg > *, .sidebar a.nav { font-family: var(--sans); }
+
+/* Bildwelt: echte Instrumente, Studio-Atmosphäre und warme Details */
+.bc-photo-strip {
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr) minmax(0, 1fr);
+  gap: 12px;
+  min-height: 190px;
+}
+.bc-photo {
+  position: relative; min-width: 0; min-height: 190px; overflow: hidden;
+  border-radius: 17px; background: #202a2e;
+  border: 1px solid rgba(232,224,208,.12); box-shadow: 0 12px 30px rgba(0,0,0,.2);
+}
+.bc-photo img {
+  display: block; width: 100%; height: 100%; min-height: 190px; object-fit: cover;
+  transition: transform .7s cubic-bezier(.2,.7,.2,1), filter .5s ease;
+  filter: saturate(.82) contrast(1.04);
+}
+.bc-photo:hover img { transform: scale(1.045); filter: saturate(1) contrast(1.06); }
+.bc-photo:first-child img { object-position: center 38%; }
+.bc-photo::after {
+  content: ""; position: absolute; inset: 30% 0 0;
+  background: linear-gradient(transparent, rgba(10,15,17,.86)); pointer-events: none;
+}
+.bc-photo-caption {
+  position: absolute; z-index: 1; left: 16px; right: 12px; bottom: 14px;
+  color: #F1E9DA; font-size: 12px; font-weight: 600;
+  letter-spacing: .1em; text-transform: uppercase;
+}
+.bc-photo-caption small {
+  display: block; margin-top: 4px; color: #D0B98F;
+  font-size: 10px; font-weight: 500; letter-spacing: .14em;
+}
+.bc-hero {
+  isolation: isolate;
+  background:
+    linear-gradient(90deg, rgba(12,18,21,.97) 0%, rgba(15,24,28,.91) 46%, rgba(15,24,28,.26) 100%),
+    url("https://images.unsplash.com/photo-1510915361894-db8b60106cb1?auto=format&fit=crop&w=1800&q=85") center 42% / cover,
+    #142027;
+}
+.bc-hero-in { max-width: 700px; }
+.bc-title { font-size: clamp(52px, 7vw, 88px); }
+.bc-sub { font-size: clamp(21px, 2.4vw, 27px); }
+.bc-grid { gap: 24px; }
+.bc-row, .bc-progress, .bc-coach, .bc-phase { backdrop-filter: blur(8px); }
+.song-card { overflow: hidden; }
+.song-card .mono-tile { border-radius: 12px; }
+.card { border: 1px solid rgba(232,224,208,.09); }
+@media (max-width: 760px) {
+  .bc-photo-strip { grid-template-columns: 1.35fr 1fr; gap: 8px; min-height: 132px; }
+  .bc-photo { min-height: 132px; border-radius: 13px; }
+  .bc-photo img { min-height: 132px; }
+  .bc-photo:last-child { display: none; }
+  .bc-photo-caption { left: 10px; bottom: 10px; font-size: 10px; }
+  .bc-photo-caption small { font-size: 9px; }
+  .bc-hero {
+    background:
+      linear-gradient(90deg, rgba(12,18,21,.96), rgba(15,24,28,.76)),
+      url("https://images.unsplash.com/photo-1510915361894-db8b60106cb1?auto=format&fit=crop&w=1000&q=80") center / cover,
+      #142027;
+  }
+  .bc-title { font-size: clamp(43px, 12vw, 62px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bc-photo img, .bc-photo:hover img { transition: none; transform: none; }
+}
