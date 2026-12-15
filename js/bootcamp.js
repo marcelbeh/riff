@@ -69,6 +69,21 @@ export function bootcampHome(songs) {
     <div class="bc-weeks" role="group" aria-label="Woche wählen">${WEEKS.map((w, i) => `<button data-bcw="${i}" aria-pressed="${i === s.week}"><b>${i + 1}</b><span>${esc(w.focus.split(' · ')[0])}</span></button>`).join('')}</div>
   </section>
 
+  <section class="bc-photo-strip" aria-label="Dein Instrument und dein Studio">
+    <figure class="bc-photo">
+      <img src="https://www.chicagomusicexchange.com/cdn/shop/files/prs-electric-guitars-solid-body-prs-se-silver-sky-maple-nylon-blue-j2m6j-30881763360903.jpg?v=1702403571" alt="PRS SE Silver Sky in Nylon Blue mit Ahorn-Griffbrett" loading="eager" decoding="async">
+      <figcaption class="bc-photo-caption">Deine Silver Sky<small>NYLON BLUE · MAPLE NECK</small></figcaption>
+    </figure>
+    <figure class="bc-photo">
+      <img src="https://images.unsplash.com/photo-1520166012956-add9ba0835cb?auto=format&fit=crop&w=900&q=82" alt="Detail einer E-Gitarre" loading="lazy" decoding="async">
+      <figcaption class="bc-photo-caption">Tone &amp; Touch<small>JEDER TON ZÄHLT</small></figcaption>
+    </figure>
+    <figure class="bc-photo">
+      <img src="https://images.unsplash.com/photo-1516280440614-37939bbacd81?auto=format&fit=crop&w=900&q=82" alt="Musiker im Bühnenlicht" loading="lazy" decoding="async">
+      <figcaption class="bc-photo-caption">Studio to Stage<small>SPIEL MIT GEFÜHL</small></figcaption>
+    </figure>
+  </section>
+
   <div class="bc-grid">
     <section class="bc-today">
       <div class="bc-h"><h2>Heute im Studio</h2><span>25 Minuten · ${done.length} von 4 erledigt</span></div>
