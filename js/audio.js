@@ -6,6 +6,8 @@ const LOOKAHEAD = 0.15; // Sekunden, die das Metronom vorausplant
 export class Engine {
   constructor() {
     this.ctx = null;
+    this.vol = 1;
+    this.clickVol = 0.0001;
     this.buffers = new Map(); // fileId -> AudioBuffer (höchstens 2 im Speicher)
     this.track = null;
     this.buffer = null;
@@ -29,17 +31,18 @@ export class Engine {
   ensure() {
     if (!this.ctx) {
       const AC = window.AudioContext || window.webkitAudioContext;
-      this.ctx = new AC();
-      this.trackGain = this.ctx.createGain();
-      this.trackGain.connect(this.ctx.destination);
-      this.clickGain = this.ctx.createGain();
-      this.clickGain.gain.value = 0.7;
-      this.clickGain.connect(this.ctx.destination);
-      // Einzähler: eigene feste Lautstärke, unabhängig vom Regler „Klick“
-      this.countGain = this.ctx.createGain();
-      this.countGain.gain.value = 0.6;
-      this.countGain.connect(this.ctx.destination);
-      if (this.restore) { [this.trackGain.gain.value, this.clickGain.gain.value] = this.restore; this.restore = null; }
+      const ctx = this.ctx = new AC();
+      this.out = ctx.createGain();
+      this.out.connect(ctx.destination);
+      if (navigator.maxTouchPoints > 1) { // iPad/iPhone: stiller Player hebt die Stummschaltung durch den Lautlos-Modus auf
+        this.player = new Audio(wav(() => 0, 1));
+        this.player.loop = true;
+        this.player.play().catch(() => {});
+      }
+      const gain = (v) => { const g = ctx.createGain(); g.gain.value = v; g.connect(this.out); return g; };
+      this.trackGain = gain(this.vol);
+      this.clickGain = gain(this.clickVol);
+      this.countGain = gain(0.6); // Einzähler: feste Lautstärke, unabhängig vom Regler „Klick“
       // iPadOS: sonst schaltet der Stummschalter Web Audio stumm
       try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) { /* ältere Systeme */ }
     }
@@ -48,9 +51,23 @@ export class Engine {
     return this.ctx;
   }
 
+  // Tonausgabe verwerfen. Die nächste entsteht direkt beim Tipp auf Play: so verlangt es Safari,
+  // und sie nimmt immer das gerade gewählte Ausgabegerät.
+  release() {
+    const { ctx } = this;
+    if (!ctx) return;
+    this.stopSource();
+    if (this.guide) { this.guide.stop(); this.guide.gain = null; }
+    if (this.player) { this.player.pause(); this.player = null; }
+    this.ctx = null;
+    try { ctx.close().catch(() => {}); } catch (e) { /* schon zu */ }
+  }
+
   async decode(fileId, arrayBuffer) {
     if (this.buffers.has(fileId)) return this.buffers.get(fileId);
-    const ctx = this.ensure();
+    // Entpacken ohne Tonausgabe, das darf schon vor dem ersten Tipp passieren
+    const OC = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+    const ctx = new OC(2, 1, 44100);
     const buf = await new Promise((resolve, reject) => {
       const p = ctx.decodeAudioData(arrayBuffer.slice(0), resolve, reject);
       if (p && p.catch) p.catch(reject);
@@ -132,12 +149,7 @@ export class Engine {
       this.stopSource();
       this.playing = false;
       this.stopTimer();
-      if (this.guide) this.guide.gain = null;
-      const vol = this.trackGain.gain.value;
-      const click = this.clickGain.gain.value;
-      ctx.close().catch(() => {});
-      this.ctx = null;
-      this.restore = [vol, click];
+      this.release();
       if (this.onStuck) this.onStuck();
     }, 1500);
   }
@@ -150,7 +162,7 @@ export class Engine {
     this.stopTimer();
   }
 
-  toggle() { if (this.playing) this.pause(); else this.play(); }
+  toggle() { if (this.playing) this.pause(); else { this.release(); this.play(); } }
 
   restartFrom(pos, opts) {
     const was = this.playing;
@@ -188,7 +200,8 @@ export class Engine {
     }
   }
 
-  setVolume(v) { this.ensure(); this.trackGain.gain.value = v; }
+  setVolume(v) { this.vol = v; if (this.ctx) this.trackGain.gain.value = v; }
+  setClick(v) { this.clickVol = Math.max(0.0001, v); if (this.ctx) this.clickGain.gain.value = this.clickVol; }
 
   // Taktraster neu setzen: aktuelle Stelle = Beginn von Takt 1
   markBarOne() {
@@ -248,7 +261,7 @@ export class Engine {
   scheduleGuide() {
     const g = this.guide;
     if (!g || !g.level || !this.playing) return;
-    g.connect(this.ctx, this.ctx.destination);
+    g.connect(this.ctx, this.out);
     const now = this.ctx.currentTime;
     const bd = barDuration(this.track.bpm, this.beatsPerBar);
     for (const [a, b, base] of this.lookahead()) {
@@ -286,4 +299,15 @@ export class Engine {
     if (!this.track) return 0;
     return timeToBar(this.position(), this.track, this.beatsPerBar);
   }
+}
+
+// Kleine WAV-Datei im Speicher: f(t) liefert die Werte, sec ist die Länge
+export function wav(f, sec, sr = 22050) {
+  const n = Math.round(sec * sr);
+  const v = new DataView(new ArrayBuffer(44 + n * 2));
+  const txt = (o, s) => { for (let i = 0; i < s.length; i++) v.setUint8(o + i, s.charCodeAt(i)); };
+  txt(0, 'RIFF'); v.setUint32(4, 36 + n * 2, true); txt(8, 'WAVEfmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+  v.setUint32(24, sr, true); v.setUint32(28, sr * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true); txt(36, 'data'); v.setUint32(40, n * 2, true);
+  for (let i = 0; i < n; i++) v.setInt16(44 + i * 2, Math.max(-1, Math.min(1, f(i / sr))) * 32767, true);
+  return URL.createObjectURL(new Blob([v.buffer], { type: 'audio/wav' }));
 }

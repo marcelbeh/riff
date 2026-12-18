@@ -1,6 +1,6 @@
 // RIFF. – persönliches Gitarren-Übungsstudio · Designsprache „Midnight Studio“
 import * as db from './db.js';
-import { Engine } from './audio.js';
+import { Engine, wav } from './audio.js';
 import { clampZoom, loadDoc } from './pdfview.js';
 import { analyzeTabs, createFollowView, MAP_VERSION } from './tabview.js';
 import { totalBars, position, formatTime, barToTime } from './grid.js';
@@ -15,7 +15,7 @@ import { VERSIONS, packKey, unlockLink, unlock, seedPack } from './pack.js';
 import { renderPenta } from './penta.js';
 import { renderSound } from './sound.js';
 
-export const APP_VERSION = '32';
+export const APP_VERSION = '33';
 const app = document.getElementById('app');
 const engine = new Engine();
 let cleanup = null;
@@ -509,6 +509,12 @@ async function renderSettings(main, songs) {
         <div class="set-row"><span class="nm">1 · 2 · 3</span><span class="v">Sauber · Fast · Wackelig</span></div>
         <div class="set-row"><span class="nm">F</span><span class="v">Vollbild</span></div>
       </div></div>
+    <div><div class="label" style="margin:0 4px 6px">Tontest</div>
+      <div class="set-group">
+        <div class="set-row"><span class="nm">Test A · wie im Studio</span><button class="btn soft" data-ton="a">Vier Töne</button></div>
+        <div class="set-row"><span class="nm">Test B · normale Tondatei</span><button class="btn soft" data-ton="b">Vier Töne</button></div>
+        <p class="muted" id="tonInfo" role="status" style="margin:0;padding:12px 16px;font-size:14px">Beide Tests müssen gleich klingen.</p>
+      </div></div>
     <div><div class="label" style="margin:0 4px 6px">Fußpedal</div>
       <div class="set-group">
         <div class="set-row"><span class="nm">Bild ab / Bild auf</span><span class="v">Play-Pause / zum Loop-Anfang</span></div>
@@ -524,6 +530,24 @@ async function renderSettings(main, songs) {
   </div>`;
   if (packKey()) main.querySelector('#copyKey').onclick = async () => { try { await navigator.clipboard.writeText(unlockLink()); toast('Link kopiert. Öffne ihn auf dem anderen Gerät.'); } catch (e) { prompt('Link kopieren:', unlockLink()); } };
   else unlockForm(main.querySelector('#ulBox'), () => renderSettings(main, songs));
+  main.querySelectorAll('[data-ton]').forEach((b) => {
+    b.onclick = () => {
+      const say = (t) => { const el = main.querySelector('#tonInfo'); if (el) el.textContent = t; };
+      engine.pause();
+      engine.release();
+      if (b.dataset.ton === 'b') {
+        const a = new Audio(wav((t) => (t % 0.5 < 0.08 ? 0.5 * Math.sin(2 * Math.PI * (t < 0.5 ? 1760 : 1180) * t) : 0), 2));
+        a.play().then(() => say('Test B läuft …'), (e) => say(`Test B: vom Browser blockiert (${e.name}).`));
+        a.onended = () => say(`Test B: abgespielt${a.muted || a.volume < 0.1 ? ', aber stumm geschaltet' : ''}.`);
+        return;
+      }
+      const ctx = engine.ensure();
+      const t0 = ctx.currentTime;
+      for (let i = 0; i < 4; i++) engine.click(t0 + 0.2 + i * 0.5, i === 0, engine.countGain);
+      say('Test A läuft …');
+      setTimeout(() => say(`Test A: Ton-Uhr ${ctx.currentTime > t0 ? 'läuft' : 'steht'} (${ctx.state}, ${ctx.sampleRate} Hz).`), 2300);
+    };
+  });
   main.querySelector('#ci').onclick = () => { pref.countIn = !pref.countIn; engine.countIn = pref.countIn; renderSettings(main, songs); };
 }
 
@@ -771,7 +795,7 @@ async function showStudio(id, passageId, params = new URLSearchParams()) {
       if (!alive) return;
       engine.setTrack(track, buf);
       engine.setVolume(song.view.vol ?? 1);
-      engine.clickGain.gain.value = Math.max(0.0001, (song.view.click || 0) * 1.4);
+      engine.setClick((song.view.click || 0) * 1.4);
       song.lastTrackId = track.id;
       save();
       if (ld) ld.textContent = '';
@@ -852,7 +876,7 @@ async function showStudio(id, passageId, params = new URLSearchParams()) {
           // Im Stand die angetippte Note kurz vorspielen
           if (ev && !engine.playing && engine.guide) {
             const ctx = engine.ensure();
-            engine.guide.connect(ctx, ctx.destination);
+            engine.guide.connect(ctx, engine.out);
             engine.guide.gain.gain.value = Math.max(0.5, engine.guide.level);
             engine.guide.strike(ev, ctx.currentTime + 0.02, Math.max(0.5, (ev.d / total) * (bpb * 60) / engine.track.bpm));
           }
@@ -950,7 +974,7 @@ async function showStudio(id, passageId, params = new URLSearchParams()) {
       song.view.click = Number(e.target.value);
       engine.ensure();
       engine.metronome = song.view.click > 0;
-      engine.clickGain.gain.value = Math.max(0.0001, song.view.click * 1.4);
+      engine.setClick(song.view.click * 1.4);
       save();
     }
   });
