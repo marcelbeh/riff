@@ -15,7 +15,7 @@ import { VERSIONS, packKey, unlockLink, unlock, seedPack } from './pack.js';
 import { renderPenta } from './penta.js';
 import { renderSound } from './sound.js';
 
-export const APP_VERSION = '30';
+export const APP_VERSION = '31';
 const app = document.getElementById('app');
 const engine = new Engine();
 let cleanup = null;
@@ -35,6 +35,7 @@ const pref = {
   set countIn(v) { localStorage.setItem('riff.countin', v ? '1' : '0'); }
 };
 engine.countIn = pref.countIn;
+engine.onStuck = () => toast('Die Tonausgabe hing. Tippe noch einmal auf Play.');
 const wideMQ = matchMedia('(min-width: 1100px) and (min-height: 640px)');
 // Fortschritt je Passage: sicheres Tempo im Verhältnis zum Original
 const CLEAN = 5; // saubere Durchgänge in Folge, bis ein Tempo sitzt
@@ -890,7 +891,7 @@ async function showStudio(id, passageId, params = new URLSearchParams()) {
     const passage = () => song.passages.find((x) => x.id === b.dataset.id);
     const bar = () => Math.max(1, Math.floor(engine.currentBar() + 1e-6));
     switch (act) {
-      case 'play': if (engine.track) engine.toggle(); else toast('Der Backing-Track wird noch geladen.'); break;
+      case 'play': if (engine.track) engine.toggle(); else { toast('Der Backing-Track fehlt noch und wird jetzt geladen …'); if (!tracks.length) (song.rev ? seedPack() : seedSongs()).then((ok) => { if (!alive) return; if (ok) route(); else toast('Der Track ließ sich nicht laden. Prüfe die Verbindung.'); }); } break;
       case 'prev': if (engine.track) engine.seekBar(Math.max(1, bar() - 1)); break;
       case 'next': if (engine.track) engine.seekBar(Math.min(totalBarCount() || 999, bar() + 1)); break;
       case 'tempo': { const t = song.tracks.find((x) => x.id === b.dataset.id); if (t && t !== engine.track) selectTrack(t); break; }

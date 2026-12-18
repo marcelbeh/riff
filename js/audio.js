@@ -21,6 +21,7 @@ export class Engine {
     this.timer = null;
     this.scheduled = new Map();
     this.onEnded = null;
+    this.onStuck = null; // Audioausgabe läuft trotz Play nicht an
     this.guide = null; // Mitspiel-Gitarre (guitar.js)
     this.guideDone = new Map();
   }
@@ -34,10 +35,12 @@ export class Engine {
       this.clickGain = this.ctx.createGain();
       this.clickGain.gain.value = 0.7;
       this.clickGain.connect(this.ctx.destination);
+      if (this.restore) { [this.trackGain.gain.value, this.clickGain.gain.value] = this.restore; this.restore = null; }
       // iPadOS: sonst schaltet der Stummschalter Web Audio stumm
       try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) { /* ältere Systeme */ }
     }
-    if (this.ctx.state === 'suspended') this.ctx.resume();
+    // Safari kennt neben „suspended“ auch „interrupted“ (z. B. nach Wechsel des Audiogeräts)
+    if (this.ctx.state !== 'running') this.ctx.resume().catch(() => {});
     return this.ctx;
   }
 
@@ -110,6 +113,27 @@ export class Engine {
       for (let i = 0; i < this.beatsPerBar; i++) this.click(when - lead + i * beat, i === 0);
     }
     this.startTimer();
+    this.watch(ctx);
+  }
+
+  // Steht die Audio-Uhr nach dem Start still, die Ausgabe verwerfen: der nächste Tipp baut sie neu auf
+  watch(ctx) {
+    const t0 = ctx.currentTime;
+    clearTimeout(this.watcher);
+    this.watcher = setTimeout(() => {
+      if (!this.playing || this.ctx !== ctx || ctx.currentTime > t0) return;
+      this.pausedPos = this.startPos;
+      this.stopSource();
+      this.playing = false;
+      this.stopTimer();
+      if (this.guide) this.guide.gain = null;
+      const vol = this.trackGain.gain.value;
+      const click = this.clickGain.gain.value;
+      ctx.close().catch(() => {});
+      this.ctx = null;
+      this.restore = [vol, click];
+      if (this.onStuck) this.onStuck();
+    }, 1500);
   }
 
   pause() {
