@@ -173,8 +173,13 @@ export async function seedSongs() {
     for (const t of m.tracks || []) {
       if (have.has(t.src)) continue;
       try {
-        const r = await fetch(t.src);
-        if (!r.ok) continue;
+        // Am Handy bricht ein Download schon mal ab: bis zu drei Versuche
+        let r = null;
+        for (let n = 0; n < 3 && !(r && r.ok); n++) {
+          if (n) await new Promise((o) => setTimeout(o, 800 * n));
+          r = await fetch(t.src).catch(() => null);
+        }
+        if (!r || !r.ok) continue;
         const data = await r.arrayBuffer(); const id = `seed:${t.src}`;
         await db.put('files', { id, name: t.src.split('/').pop(), type: 'audio/mpeg', data });
         song.tracks = [...(song.tracks || []), { id: db.uid(), name: t.name, bpm: t.bpm, offset: t.offset || 0, fileId: id, src: t.src }];

@@ -1174,3 +1174,23 @@ input[type=range] { accent-color: var(--amber) !important; }
 @media (min-width: 1100px) and (min-height: 640px) { .deck .band { order: 1; } }
 @media (max-width: 1099px) { .band { grid-template-columns: 1fr 1fr; } .band span { display: none; } }
 @media (max-height: 500px) { .band button { min-height: 36px; } }
+
+/* Version 36: iPhone hochkant – Tab zuerst, Bedienung kompakt und scrollbar */
+@media (max-width: 700px) and (orientation: portrait) {
+  .s-head { flex-wrap: nowrap; padding: calc(6px + var(--st)) 12px 6px; gap: 8px; }
+  .s-title { display: none; }
+  .ver { order: 0; flex: 1 1 0; min-width: 0; padding: 3px; gap: 0; }
+  .ver a { min-height: 44px; padding: 0 2px; font-size: 12.5px; }
+  .s-head .round { width: 44px; height: 44px; flex: none; }
+  .s-main { padding: 0 10px; gap: 6px; }
+  .ribbon { height: 24px; }
+  .deck { overflow-y: auto; overscroll-behavior: contain; gap: 8px; padding-top: 8px; max-height: max(236px, calc(100dvh - var(--st) - 440px)); }
+  .deck > * { flex: none; }
+  .readout .pos { font-size: 26px; line-height: 1; }
+  .readout .pos small { font-size: 17px; }
+  .readout .r { display: flex; align-items: baseline; gap: 10px; }
+  .readout .bpm { font-size: 18px; }
+  .play { width: 60px; height: 60px; }
+  .tbtn { width: 48px; height: 48px; }
+  .band { padding: 3px; }
+}
