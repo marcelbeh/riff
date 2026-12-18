@@ -15,7 +15,7 @@ import { VERSIONS, packKey, unlockLink, unlock, seedPack } from './pack.js';
 import { renderPenta } from './penta.js';
 import { renderSound } from './sound.js';
 
-export const APP_VERSION = '33';
+export const APP_VERSION = '34';
 const app = document.getElementById('app');
 const engine = new Engine();
 let cleanup = null;
@@ -594,7 +594,11 @@ async function showStudio(id, passageId, params = new URLSearchParams()) {
   song.view = { zoom: 1, max: false, backing: false, ...(song.view || {}) };
   song.lastOpenedAt = Date.now();
   const bpb = song.beatsPerBar || 4;
-  const tracks = sortTracks(song.tracks);
+  // Ganzer Song: zwei Bands zur Wahl, die RIFF-Band und der eigene Track
+  const own = id === SDIABR ? await db.get('songs', `${SDIABR}-band`) : null;
+  const ownReady = !!(own && own.tracks.length);
+  const isOwn = () => ownReady && song.view.band === 'own';
+  let tracks = sortTracks(isOwn() ? own.tracks : song.tracks);
   const target = targetOf(song);
   engine.pause();
   engine.track = null;
@@ -617,7 +621,7 @@ async function showStudio(id, passageId, params = new URLSearchParams()) {
   let rateStatus = '';
 
   // Tempo-Leiter: jede Stufe etwas höher, die letzte ist das Original
-  const tempoBtns = tracks.map((t, i) => `<button data-act="tempo" data-id="${t.id}" aria-pressed="false" title="${esc(t.name)}" style="--i:${i}">${t.bpm}<small></small></button>`).join('');
+  const tempoBtns = () => tracks.map((t, i) => `<button data-act="tempo" data-id="${t.id}" aria-pressed="false" title="${esc(t.name)}" style="--i:${i}">${t.bpm}<small></small></button>`).join('');
   const zoom = (lbl) => `<div class="zoom"><button data-act="zoom-" aria-label="Tab verkleinern">−</button><span id="${lbl}">100%</span><button data-act="zoom+" aria-label="Tab vergrößern">+</button></div>`;
 
   app.innerHTML = `
@@ -644,7 +648,8 @@ async function showStudio(id, passageId, params = new URLSearchParams()) {
           <button class="tbtn" data-act="next" aria-label="Einen Takt vor">${I.next}</button>
           <button class="tbtn sq" data-act="countin" aria-pressed="false" aria-label="Einzähler"><b>1·4</b>Einz.</button>
         </div>
-        <div class="tempo-row"><div class="tempo" role="group" aria-label="Tempo-Leiter">${tempoBtns || '<span class="loading" style="padding:14px">Keine Tracks</span>'}</div><button class="sq-btn" data-act="sheet" aria-label="Loop, Passagen und Taktraster">${I.bars}</button></div>
+        ${ownReady ? `<div class="band" role="group" aria-label="Backing-Track wählen"><span>Backing-Track</span><button data-act="band" data-b="riff">RIFF-Band</button><button data-act="band" data-b="own">Mein Track</button></div>` : ''}
+        <div class="tempo-row"><div class="tempo" role="group" aria-label="Tempo-Leiter">${tempoBtns() || '<span class="loading" style="padding:14px">Keine Tracks</span>'}</div><button class="sq-btn" data-act="sheet" aria-label="Loop, Passagen und Taktraster">${I.bars}</button></div>
         <div class="loop-info" id="loopInfo"><button data-act="sheet"><b>A</b><span id="liA">T.01</span></button><button data-act="sheet"><b>B</b><span id="liB">T.04</span></button></div>
         <div class="mixer"><label>TRACK<input type="range" min="0" max="1.2" step="0.05" data-act="vol" value="${song.view.vol ?? 1}" aria-label="Lautstärke Track"></label><label>GITARRE<input type="range" min="0" max="1" step="0.05" data-act="guide" value="${song.view.guide || 0}" aria-label="Lautstärke Mitspiel-Gitarre"></label><label>KLICK<input type="range" min="0" max="1" step="0.05" data-act="click" value="${song.view.click || 0}" aria-label="Lautstärke Klick"></label></div>
         <div class="rate"><div class="hd"><b id="roundLbl">Wie war Durchgang 1?</b><span id="rateStatus"></span></div>
@@ -683,7 +688,7 @@ async function showStudio(id, passageId, params = new URLSearchParams()) {
   wideMQ.addEventListener('change', onWide);
   const $ = (sel) => root.querySelector(sel);
   const $$ = (sel) => root.querySelectorAll(sel);
-  const save = () => { song.updatedAt = Date.now(); return db.put('songs', song); };
+  const save = () => { song.updatedAt = Date.now(); if (isOwn()) db.put('songs', own); return db.put('songs', song); };
   save();
 
   function totalBarCount() {
@@ -749,8 +754,9 @@ async function showStudio(id, passageId, params = new URLSearchParams()) {
       const safe = !!(cp && cp.safe && cp.safe >= t.bpm);
       b.setAttribute('aria-pressed', String(now));
       b.classList.toggle('safe', safe);
-      b.querySelector('small').textContent = safe ? 'sitzt' : t.bpm === target && tracks.length > 1 ? (song.rev ? 'Band' : 'Orig.') : '';
+      b.querySelector('small').textContent = safe ? 'sitzt' : t === tracks[tracks.length - 1] && tracks.length > 1 ? (song.rev || isOwn() ? 'Band' : 'Orig.') : '';
     });
+    $$('[data-act=band]').forEach((b) => b.setAttribute('aria-pressed', String((b.dataset.b === 'own') === isOwn())));
     $$('[data-act=countin]').forEach((b) => b.setAttribute('aria-pressed', String(engine.countIn)));
     $$('.tbtn[data-act=loop]').forEach((b) => b.setAttribute('aria-pressed', String(!!engine.loop)));
     $$('.switch[data-act=loop]').forEach((b) => b.setAttribute('aria-checked', String(!!engine.loop)));
@@ -918,7 +924,19 @@ async function showStudio(id, passageId, params = new URLSearchParams()) {
       case 'play': if (engine.track) engine.toggle(); else { toast('Der Backing-Track fehlt noch und wird jetzt geladen …'); if (!tracks.length) (song.rev ? seedPack() : seedSongs()).then((ok) => { if (!alive) return; if (ok) route(); else toast('Der Track ließ sich nicht laden. Prüfe die Verbindung.'); }); } break;
       case 'prev': if (engine.track) engine.seekBar(Math.max(1, bar() - 1)); break;
       case 'next': if (engine.track) engine.seekBar(Math.min(totalBarCount() || 999, bar() + 1)); break;
-      case 'tempo': { const t = song.tracks.find((x) => x.id === b.dataset.id); if (t && t !== engine.track) selectTrack(t); break; }
+      case 'band': {
+        if ((b.dataset.b === 'own') === isOwn()) break;
+        const bpm = engine.track ? engine.track.bpm : 0;
+        song.view.band = b.dataset.b;
+        tracks = sortTracks(isOwn() ? own.tracks : song.tracks);
+        $('.tempo').innerHTML = tempoBtns();
+        // Gleiche Stelle, nächstliegendes Tempo
+        const t = tracks.reduce((x, y) => (!x || Math.abs(y.bpm - bpm) < Math.abs(x.bpm - bpm) ? y : x), null);
+        syncUI();
+        if (t) selectTrack(t);
+        break;
+      }
+      case 'tempo': { const t = tracks.find((x) => x.id === b.dataset.id); if (t && t !== engine.track) selectTrack(t); break; }
       case 'countin': engine.countIn = !engine.countIn; syncUI(); break;
       case 'loop': applyLoop(!engine.loop); break;
       case 'lf-': loopFrom = Math.max(1, loopFrom - 1); if (engine.loop) applyLoop(true); else syncUI(); break;

@@ -1165,3 +1165,12 @@ input[type=range] { accent-color: var(--amber) !important; }
 @media (max-width: 1099px) { .s-head { flex-wrap: wrap; } .s-title { flex: 1 1 0; } .s-head .grow { display: none; } .ver { order: 9; flex: 1 1 100%; } .ver a { flex: 1; padding: 0 4px; } }
 @media (max-width: 700px) { .ver a { min-height: 44px; font-size: 13px; } }
 @media (max-height: 500px) { .ver { order: 0; flex: none; } .ver a { min-height: 36px; padding: 0 8px; } }
+
+/* Version 34: Backing-Track wählen */
+.band { display: grid; grid-template-columns: auto 1fr 1fr; align-items: center; gap: 4px; padding: 4px; border-radius: 14px; background: var(--panel); }
+.band span { padding: 0 10px; font-size: 13px; color: var(--muted); }
+.band button { min-height: 44px; border: 0; border-radius: 10px; background: none; color: var(--muted); font: 600 14px var(--sans); white-space: nowrap; }
+.band button[aria-pressed=true] { background: #E6BD6A; color: #101214; }
+@media (min-width: 1100px) and (min-height: 640px) { .deck .band { order: 1; } }
+@media (max-width: 1099px) { .band { grid-template-columns: 1fr 1fr; } .band span { display: none; } }
+@media (max-height: 500px) { .band button { min-height: 36px; } }
