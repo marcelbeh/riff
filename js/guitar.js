@@ -90,7 +90,7 @@ export class Guide {
         const t0 = t + (e.chain ? (q.from / e.len) * dur : 0);
         const d = e.chain ? (q.len / e.len) * dur : dur;
         if (q.bend) {
-          const c = { voll: 200, '1½': 300, '¼': 50 }[q.bend] || 200;
+          const c = { voll: 200, '1½': 300, '½': 100, '¼': 50 }[q.bend] || 200;
           pitch.setValueAtTime(at(0), t0 + d * 0.12);
           pitch.linearRampToValueAtTime(at(c), t0 + d * 0.45);
           if (q.release) { pitch.setValueAtTime(at(c), t0 + d * 0.6); pitch.linearRampToValueAtTime(at(0), t0 + d * 0.9); }

@@ -7,7 +7,8 @@ export const VERSIONS = [
   { id: 'sdiabr-intro', name: 'Intro' },
   { id: 'sdiabr-take2', name: 'Take 2' },
   { id: 'sdiabr-solo', name: 'Solo' },
-  { id: 'sdiabr-rhythmus', name: 'Rhythmus' }
+  { id: 'sdiabr-rhythmus', name: 'Rhythmus' },
+  { id: 'sdiabr-outro', name: 'Outro' }
 ];
 export const packKey = () => { try { return localStorage.getItem(KEY) || ''; } catch (e) { return ''; } };
 export const unlockLink = () => `${location.origin}${location.pathname}#/frei/${packKey()}`;

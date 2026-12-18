@@ -114,7 +114,10 @@ export function createTabPlayer(box, tab, { total = 32, zoom = 1, onSeek, onLoop
   }
 
   function draw(r, g) {
-    const { gap, fs, top, z } = g;
+    const { gap, fs, z } = g;
+    // Bending oder Bogen auf der hohen e-Saite: mehr Luft zur Akkordzeile
+    const high = r.bars.some((m) => m.b.ev.some((e) => (e.bend || e.leg) && e.n.some((n) => n.s === 0)));
+    const top = g.top + (high ? 20 * z : 0);
     const y = (s) => top + s * gap;
     const yb = y(5);
     const wave = (x0, x1, yy) => { const w = 6 * z; let d = `M${r1(x0)} ${r1(yy)}`; for (let q = x0, i = 0; q + w <= x1; q += w, i++) d += `q${r1(w / 2)} ${r1((i % 2 ? 4.5 : -4.5) * z)} ${r1(w)} 0`; return `<path class="tp-tech" d="${d}"/>`; };
@@ -179,7 +182,7 @@ export function createTabPlayer(box, tab, { total = 32, zoom = 1, onSeek, onLoop
       ev.forEach((e, i) => {
         const x = m.xs[i];
         const id = `data-bar="${m.b.bar}" data-ev="${i}"`;
-        if (!e.n.length) { o.push(rest(x, (y(2) + y(3)) / 2, e.d, z)); return; }
+        if (!e.n.length) { o.push(rest(x, (y(2) + y(3)) / 2, e.tr ? Math.round(e.d * 1.5) : e.d, z)); return; }
         o.push(`<g class="tp-ev" ${id}><rect class="tp-hit" x="${r1(x - fs * 0.72)}" y="${r1(y(0) - gap / 2)}" width="${r1(fs * 1.44)}" height="${r1(gap * 6)}"/>`);
         for (const n of e.n) {
           const w = fs * (n.f.length > 1 ? 1.42 : 1.02) + (n.ghost ? fs * 0.5 : 0);
@@ -205,12 +208,12 @@ export function createTabPlayer(box, tab, { total = 32, zoom = 1, onSeek, onLoop
   function rest(x, y, d, z) {
     const p = (s) => r1(s * z);
     if (d >= 16) return `<rect class="tp-rest fill" x="${r1(x - p(6))}" y="${r1(y - p(3))}" width="${p(12)}" height="${p(5)}" rx="1"/>`;
-    if (d >= 8) return `<path class="tp-rest" d="M${r1(x - p(2))} ${r1(y - p(9))}l${p(5)} ${p(6)}q${-p(5)} ${p(4)} ${p(0.5)} ${p(9)}q${-p(7)} ${-p(1)} ${-p(3)} ${p(5)}"/>`;
+    const dot = d === 6 || d === 3 || d === 12 ? `<circle class="tp-rest fill" cx="${r1(x + p(8))}" cy="${r1(y)}" r="${p(1.6)}"/>` : '';
+    if (d >= 8) return `${dot}<path class="tp-rest" d="M${r1(x - p(2))} ${r1(y - p(9))}l${p(5)} ${p(6)}q${-p(5)} ${p(4)} ${p(0.5)} ${p(9)}q${-p(7)} ${-p(1)} ${-p(3)} ${p(5)}"/>`;
     const dots = d >= 4 ? 1 : 2;
     let s = `<path class="tp-rest" d="M${r1(x + p(4))} ${r1(y - p(7))}L${r1(x - p(1))} ${r1(y + p(9))}"/>`;
     for (let i = 0; i < dots; i++) s += `<path class="tp-rest" d="M${r1(x - p(4) - i)} ${r1(y - p(6) + p(5) * i)}q${p(3)} ${p(4)} ${p(7 - i * 1.5)} ${-p(0.5)}"/><circle class="tp-rest fill" cx="${r1(x - p(4) - i)}" cy="${r1(y - p(6) + p(5) * i)}" r="${p(1.9)}"/>`;
-    if (d === 6 || d === 3 || d === 12) s += `<circle class="tp-rest fill" cx="${r1(x + p(8))}" cy="${r1(y)}" r="${p(1.6)}"/>`;
-    return s;
+    return s + dot;
   }
 
   // Notenhälse und Balken unter der Tab
@@ -218,7 +221,7 @@ export function createTabPlayer(box, tab, { total = 32, zoom = 1, onSeek, onLoop
     const parts = [];
     m.b.ev.forEach((e) => {
       if (!e.n.length) { parts.push(null); return; }
-      split(e.t, e.d, e.tr).forEach(([t, d], k, all) => parts.push({ t, tr: e.tr, x: k ? xAt(m, t) : m.xs[m.b.ev.indexOf(e)], v: VAL[d][0], dot: VAL[d][1], tied: k > 0, more: k < all.length - 1 }));
+      split(e.t, e.d, e.tr).forEach(([t, d], k, all) => parts.push({ t, tr: e.tr, unit: e.tr ? e.d * 3 : 0, x: k ? xAt(m, t) : m.xs[m.b.ev.indexOf(e)], v: VAL[d][0], dot: VAL[d][1], tied: k > 0, more: k < all.length - 1 }));
     });
     const beams = (v) => (v <= 1 ? 3 : v === 2 ? 2 : v === 4 ? 1 : 0);
     let group = [];
@@ -246,7 +249,7 @@ export function createTabPlayer(box, tab, { total = 32, zoom = 1, onSeek, onLoop
       if (p.v < 32) o.push(`<line class="tp-stem${p.tied ? ' tied' : ''}" x1="${r1(p.x)}" x2="${r1(p.x)}" y1="${r1(p.v >= 16 ? y0 + 10 * z : y0)}" y2="${r1(y1)}"/>`);
       if (p.dot) o.push(`<circle class="tp-dot" cx="${r1(p.x + 5 * z)}" cy="${r1(y0 + 4 * z)}" r="${r1(1.7 * z)}"/>`);
       if (p.more && parts[i + 1]) o.push(`<path class="tp-tie" d="M${r1(p.x + 2)} ${r1(y0 - 2)}Q${r1((p.x + parts[i + 1].x) / 2)} ${r1(y0 + 9 * z)} ${r1(parts[i + 1].x - 2)} ${r1(y0 - 2)}"/>`);
-      if (p.v < 8) { if (group.length && (Math.floor(group[0].t / 8 + 0.01) !== Math.floor(p.t / 8 + 0.01) || !!group[0].tr !== !!p.tr || (p.tr && group.length === 3))) flush(); group.push(p); } else flush();
+      if (p.v < 8) { if (group.length && (Math.floor(group[0].t / 8 + 0.01) !== Math.floor(p.t / 8 + 0.01) || !!group[0].tr !== !!p.tr || (p.tr && (group.length === 3 || Math.abs(p.t / p.unit - Math.round(p.t / p.unit)) < 0.02)))) flush(); group.push(p); } else flush();
     });
     flush();
   }

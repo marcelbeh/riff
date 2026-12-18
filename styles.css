@@ -1199,3 +1199,8 @@ input[type=range] { accent-color: var(--amber) !important; }
 .ver .sm { display: none; }
 @media (max-width: 700px) { .ver .sm { display: inline; } .ver .lg { display: none; } .ver a { flex: 1 1 auto; } }
 @media (min-width: 1100px) and (max-width: 1400px) { .s-title .t { font-size: 18px; } .ver a { padding: 0 10px; } }
+
+/* Version 38: sechs Versionen */
+@media (max-width: 400px) { .ver a { font-size: 12px; padding: 0 1px; } }
+@media (max-width: 375px) { .ver a { font-size: 11px; letter-spacing: -.01em; } .s-head { gap: 5px; padding-left: 8px; padding-right: 8px; } }
+@media (min-width: 1100px) and (max-width: 1400px) { .s-title .t { font-size: 17px; } .ver a { padding: 0 8px; font-size: 13px; } }

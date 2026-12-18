@@ -15,7 +15,7 @@ import { VERSIONS, packKey, unlockLink, unlock, seedPack } from './pack.js';
 import { renderPenta } from './penta.js';
 import { renderSound } from './sound.js';
 
-export const APP_VERSION = '37';
+export const APP_VERSION = '38';
 const app = document.getElementById('app');
 const engine = new Engine();
 let cleanup = null;
@@ -519,7 +519,7 @@ async function renderSettings(main, songs) {
       <div class="set-group">
         <div class="set-row"><span class="nm">Bild ab / Bild auf</span><span class="v">Play-Pause / zum Loop-Anfang</span></div>
       </div></div>
-    <div><div class="label" style="margin:0 4px 6px">Intro, Take 2, Solo und Rhythmus</div>
+    <div><div class="label" style="margin:0 4px 6px">Intro, Take 2, Solo, Rhythmus und Outro</div>
       <div class="set-group" id="ulBox">${packKey() ? '<div class="set-row"><span class="nm">Link für deine anderen Geräte</span><button class="btn soft" id="copyKey">Kopieren</button></div>' : ''}</div></div>
     <div><div class="label" style="margin:0 4px 6px">Daten</div>
       <div class="set-group">
@@ -553,7 +553,7 @@ async function renderSettings(main, songs) {
 
 // ---------- Versionen freischalten ----------
 function unlockForm(box, done) {
-  box.innerHTML = `<form class="unlock"><label class="label" for="ulCode">Freischalt-Link oder Code</label><div class="ul-row"><input id="ulCode" name="code" autocomplete="off" autocapitalize="off" spellcheck="false" required><button class="btn amber">Freischalten</button></div><p class="muted" role="status">Einmal pro Gerät. Danach laufen alle fünf Versionen auch offline.</p></form>`;
+  box.innerHTML = `<form class="unlock"><label class="label" for="ulCode">Freischalt-Link oder Code</label><div class="ul-row"><input id="ulCode" name="code" autocomplete="off" autocapitalize="off" spellcheck="false" required><button class="btn amber">Freischalten</button></div><p class="muted" role="status">Einmal pro Gerät. Danach laufen alle sechs Versionen auch offline.</p></form>`;
   const f = box.querySelector('form');
   f.onsubmit = async (e) => {
     e.preventDefault();
