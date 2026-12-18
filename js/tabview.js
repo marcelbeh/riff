@@ -292,7 +292,9 @@ export function createFollowView(container, doc, map, { zoom = 1, onSeek, showSe
   let autoScrolling = false;
 
   function cssWidth() {
-    return Math.max(300, Math.round((container.clientWidth - 24) * opts.zoom));
+    const cs = getComputedStyle(container);
+    const room = container.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+    return Math.max(300, Math.floor(room * opts.zoom));
   }
 
   function cropOf(sys) {

@@ -12,7 +12,7 @@ import { bootcampHome, seedSongs, SDIABR } from './bootcamp.js';
 import { renderPenta } from './penta.js';
 import { renderSound } from './sound.js';
 
-export const APP_VERSION = '26';
+export const APP_VERSION = '27';
 const app = document.getElementById('app');
 const dialog = document.getElementById('songDialog');
 const engine = new Engine();
@@ -1195,6 +1195,7 @@ async function showStudio(id, mode, passageId, stage = null, params = new URLSea
     if (tabMap && tabMap.systems.length) {
       follow = createFollowView(box, pdfDoc, tabMap, { zoom: song.view.zoom, showSections: isBook, onSeek: (bar) => { if (engine.track) engine.seekBar(bar); } });
       follow.setLoop(engine.loop);
+      if (engine.loop) follow.showBar(engine.loop.from);
     } else {
       const h = await renderPdf(box, pdfDoc, { zoom: song.view.zoom, trim: true, onZoom: setZoom });
       if (alive) pdfHandle = h; else h.destroy();

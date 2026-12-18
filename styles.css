@@ -886,7 +886,7 @@ body { background: var(--bg); color: var(--ivory); }
   --sans: "DM Sans", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
   --mono: "DM Sans", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
 }
-body { font-variant-numeric: lining-nums tabular-nums; }
+body, h1, h2, h3, b { font-variant-numeric: lining-nums tabular-nums !important; }
 :focus-visible { outline: 2px solid #F6DDAC; outline-offset: 3px; }
 input[type=range] { accent-color: var(--amber) !important; }
 .btn { border-radius: 10px; min-height: 48px; font-weight: 600; transition: background .15s ease; }
