@@ -5,7 +5,7 @@
 //  2. Darunter werden im Bild die Notenlinien (5er-Gruppe) und Tab-Linien (6er-Gruppe) gesucht.
 //  3. Taktstriche = senkrechte Linien über die ganze Höhe der Tab-Linien.
 
-export const MAP_VERSION = 3;
+export const MAP_VERSION = 4;
 const ANALYSIS_WIDTH = 1200; // Pixelbreite für die Bildanalyse
 const DARK = 230;            // Grauwert, ab dem ein Pixel als „Linie“ zählt
 
@@ -130,7 +130,10 @@ async function scanWithoutLabels(pages) {
       dark[i] = (img.data[j] * 0.299 + img.data[j + 1] * 0.587 + img.data[j + 2] * 0.114) < DARK ? 1 : 0;
     }
     const s = p.scale;
+    let prevBottom = 0;
     for (const sys of findAllSystems(dark, W, H)) {
+      const top = contentTop(dark, W, prevBottom, Math.round(sys.staffTop));
+      prevBottom = Math.round(sys.tabBottom);
       const lines = sys.barlines;
       if (lines.length < 2) continue;
       const count = lines.length - 1;
@@ -138,7 +141,7 @@ async function scanWithoutLabels(pages) {
         page: p.n,
         from: bar,
         to: bar + count - 1,
-        labelTop: (sys.staffTop - 34 * (W / 1200)) / s,
+        labelTop: top / s,
         staffTop: sys.staffTop / s,
         tabBottom: sys.tabBottom / s,
         bars: lines.slice(0, -1).map((x, k) => ({ bar: bar + k, x0: x / s, x1: lines[k + 1] / s })),
@@ -149,6 +152,31 @@ async function scanWithoutLabels(pages) {
     canvas.width = canvas.height = 0;
   }
   return systems;
+}
+
+// Oberkante einer Zeile samt Notensystem und Akkordnamen: unter der größten
+// leeren Fläche zwischen der vorherigen Tab-Zeile und dem Notensystem darüber.
+function contentTop(dark, W, from, tabTop) {
+  const x0 = Math.round(W * 0.14); // Seitenrand und Beschriftung links außen ignorieren
+  const x1 = Math.round(W * 0.9);
+  const ink = (y) => { let n = 0; const o = y * W; for (let x = x0; x < x1; x++) n += dark[o + x]; return n; };
+  // Notensystem (durchgehende Linien) über der Tab-Zeile suchen
+  let staff = -1;
+  let last = tabTop;
+  for (let y = tabTop - 12; y > from + 8; y--) {
+    if (ink(y) > (x1 - x0) * 0.6) { if (staff >= 0 && last - y > 25) break; staff = y; last = y; }
+  }
+  const end = staff >= 0 ? staff : tabTop;
+  let best = [Math.max(from, end - 34), Math.max(from, end - 34)];
+  let start = -1;
+  for (let y = from + 3; y <= end; y++) {
+    // Durchgehende Linien über dem Notensystem sind Nahtstellen im PDF, keine Noten
+    const seam = y < end - 12 && [-2, -1, 0, 1, 2].some((d) => ink(y + d) > (x1 - x0) * 0.6);
+    const blank = y < end && (seam || ink(y) < 2);
+    if (blank && start < 0) start = y;
+    if (!blank && start >= 0) { if (y - start > best[1] - best[0]) best = [start, y]; start = -1; }
+  }
+  return best[1];
 }
 
 function findAllSystems(dark, W, H) {
@@ -268,7 +296,7 @@ export function createFollowView(container, doc, map, { zoom = 1, onSeek, showSe
   }
 
   function cropOf(sys) {
-    const x0 = sys.bars[0].x0 - 6;
+    const x0 = sys.bars[0].x0 - 2;
     const x1 = sys.bars[sys.bars.length - 1].x1 + 6;
     const y0 = Math.min(sys.labelTop, sys.staffTop - 30) - 4;
     const y1 = sys.tabBottom + 12;

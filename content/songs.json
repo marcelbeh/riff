@@ -11,7 +11,11 @@
       { "id": "sd-lead", "name": "Lead-Teil", "from": 20, "to": 23 }
     ],
     "tracks": [
-      { "src": "content/tracks/SDIABR_Backing_64bpm.mp3", "name": "Backing 64", "bpm": 64, "offset": 3.75 }
+      { "src": "content/tracks/SDIABR_Backing_50bpm.mp3", "name": "Backing 50", "bpm": 50, "offset": 4.8 },
+      { "src": "content/tracks/SDIABR_Backing_55bpm.mp3", "name": "Backing 55", "bpm": 55, "offset": 4.364 },
+      { "src": "content/tracks/SDIABR_Backing_60bpm.mp3", "name": "Backing 60", "bpm": 60, "offset": 4 },
+      { "src": "content/tracks/SDIABR_Backing_64bpm.mp3", "name": "Backing 64", "bpm": 64, "offset": 3.75 },
+      { "src": "content/tracks/SDIABR_Backing_67bpm.mp3", "name": "Backing 67", "bpm": 67, "offset": 3.582 }
     ]
   }
 ]

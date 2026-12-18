@@ -1,12 +1,12 @@
 {
-  "name": "John Mayer Guitar Bootcamp",
-  "short_name": "Bootcamp",
+  "name": "RIFF – Gitarrenstudio",
+  "short_name": "RIFF",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "any",
-  "background_color": "#15191C",
-  "theme_color": "#15191C",
+  "background_color": "#061315",
+  "theme_color": "#061315",
   "icons": [
     {
       "src": "icons/icon-192.png",
