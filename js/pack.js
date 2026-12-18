@@ -44,13 +44,16 @@ async function load() {
     const tracks = [];
     for (const t of m.tracks) {
       try {
-        const id = `pack:${t.src}:${m.rev}`;
+        // Gleiche Datei schon auf dem Gerät? Dann nicht noch einmal laden
+        const had = old && old.tracks.find((x) => x.src === t.src);
+        const id = had ? had.fileId : `pack:${t.src}:${m.rev}`;
         if (!(await db.get('files', id))) await db.put('files', { id, name: t.name, type: 'audio/mpeg', data: await open(code, t.src) });
         tracks.push({ id: `${m.id}-${t.bpm}`, name: t.name, bpm: t.bpm, offset: t.offset, fileId: id, src: t.src });
       } catch (e) { console.warn('Track', e); }
     }
     const now = (await db.get('songs', m.id)) || { id: m.id, createdAt: Date.now(), passages: m.passages, view: { guide: 0 } };
     await db.put('songs', { ...now, title: m.title, artist: m.artist, beatsPerBar: 4, sections: m.sections, tab: m.tab, orig: m.orig, rev: m.rev, tracks, updatedAt: Date.now() });
+    if (old && tracks.length === m.tracks.length) for (const t of old.tracks) if (!tracks.some((x) => x.fileId === t.fileId)) await db.del('files', t.fileId);
     changed = true;
   }
   if (changed) db.requestPersistence();

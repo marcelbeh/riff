@@ -15,7 +15,7 @@ import { VERSIONS, packKey, unlockLink, unlock, seedPack } from './pack.js';
 import { renderPenta } from './penta.js';
 import { renderSound } from './sound.js';
 
-export const APP_VERSION = '34';
+export const APP_VERSION = '35';
 const app = document.getElementById('app');
 const engine = new Engine();
 let cleanup = null;
@@ -754,7 +754,7 @@ async function showStudio(id, passageId, params = new URLSearchParams()) {
       const safe = !!(cp && cp.safe && cp.safe >= t.bpm);
       b.setAttribute('aria-pressed', String(now));
       b.classList.toggle('safe', safe);
-      b.querySelector('small').textContent = safe ? 'sitzt' : t === tracks[tracks.length - 1] && tracks.length > 1 ? (song.rev || isOwn() ? 'Band' : 'Orig.') : '';
+      b.querySelector('small').textContent = safe ? 'sitzt' : t === tracks[tracks.length - 1] && tracks.length > 1 ? 'Orig.' : '';
     });
     $$('[data-act=band]').forEach((b) => b.setAttribute('aria-pressed', String((b.dataset.b === 'own') === isOwn())));
     $$('[data-act=countin]').forEach((b) => b.setAttribute('aria-pressed', String(engine.countIn)));
