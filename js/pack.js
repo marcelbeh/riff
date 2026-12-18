@@ -1,14 +1,15 @@
-// Die Versionen außer „Ganzer Song“ liegen verschlüsselt im öffentlichen Repo (fremde Aufnahme, fremdes Arrangement).
+// Die Versionen außer „Andy Hillier“ liegen verschlüsselt im öffentlichen Repo (fremde Aufnahme, fremdes Arrangement).
 // Der Schlüssel steckt im Freischalt-Link und bleibt nur auf dem Gerät.
 import * as db from './db.js';
 const KEY = 'riff.key';
+// name: eindeutige Bezeichnung, sub: Inhalt bzw. Herkunft der Tab
 export const VERSIONS = [
-  { id: 'sdiabr', name: 'Ganzer Song', short: 'Song' },
-  { id: 'sdiabr-intro', name: 'Intro' },
-  { id: 'sdiabr-take2', name: 'Take 2' },
-  { id: 'sdiabr-solo', name: 'Solo' },
-  { id: 'sdiabr-rhythmus', name: 'Rhythmus' },
-  { id: 'sdiabr-outro', name: 'Outro' }
+  { id: 'sdiabr', name: 'Andy Hillier', sub: 'Ganzer Song' },
+  { id: 'sdiabr-intro', name: 'Intro', sub: 'Andy Hillier, T. 1–13' },
+  { id: 'sdiabr-take2', name: 'Take 2', sub: 'Emanuel Hedberg' },
+  { id: 'sdiabr-solo', name: 'Solo', sub: 'Mitte des Songs' },
+  { id: 'sdiabr-rhythmus', name: 'iSlash', sub: 'Rhythmusgitarre' },
+  { id: 'sdiabr-outro', name: 'Zero2Hero', sub: 'Outro-Soli' }
 ];
 export const packKey = () => { try { return localStorage.getItem(KEY) || ''; } catch (e) { return ''; } };
 export const unlockLink = () => `${location.origin}${location.pathname}#/frei/${packKey()}`;

@@ -13,7 +13,7 @@ import { VERSIONS, packKey, unlockLink, unlock, seedPack } from './pack.js';
 import { renderPenta } from './penta.js';
 import { renderSound } from './sound.js';
 
-export const APP_VERSION = '39';
+export const APP_VERSION = '40';
 const app = document.getElementById('app');
 const engine = new Engine();
 let cleanup = null;
@@ -165,7 +165,7 @@ function renderHome(main, songs, toPlan) {
         <div><div class="bc-h"><h2>Deine Woche</h2><span>${stats.formatMinutes(total)} geübt</span></div>
           <div class="week">${wk.map((d) => `<div class="col"><div class="b ${d.today ? 'is-today' : d.minutes ? '' : 'zero'}" style="height:${d.minutes ? Math.max(8, (d.minutes / max) * 100) : 5}%"></div><span class="${d.today ? 'is-today' : ''}">${d.label}</span></div>`).join('')}</div></div>
         <div><div class="bc-h"><h2>Deine Passagen</h2></div>
-          ${recent.map(({ s, p }) => `<a class="row" href="#/song/${encodeURIComponent(s.id)}/ueben?p=${encodeURIComponent(p.id)}"><span class="nm">${s.id === SDIABR ? '' : `${versionOf(s.id)}: `}${esc(p.name)}</span><span class="r">${p.safe ? `sitzt bei ${p.safe} BPM` : p.lastAt ? ago(p.lastAt) : 'neu'}</span></a>`).join('') || '<p class="muted">Dein Song wird geladen …</p>'}</div>
+          ${recent.map(({ s, p }) => `<a class="row" href="#/song/${encodeURIComponent(s.id)}/ueben?p=${encodeURIComponent(p.id)}"><span class="nm">${versionOf(s.id)}: ${esc(p.name)}</span><span class="r">${p.safe ? `sitzt bei ${p.safe} BPM` : p.lastAt ? ago(p.lastAt) : 'neu'}</span></a>`).join('') || '<p class="muted">Dein Song wird geladen …</p>'}</div>
       </section>
       <nav class="bc-more" aria-label="Weitere Bereiche">${[['schule', 'Gitarrenschule', I.school], ['tools', 'Tools', I.tools], ['fortschritt', 'Fortschritt', I.progress], ['einstellungen', 'Einstellungen', I.gear]].map(([k, n, ic]) => `<a href="#/${k}">${ic}${n}</a>`).join('')}</nav>
       </div></div>`;
@@ -198,7 +198,7 @@ function renderProgress(main, songs) {
         ${all.length ? all.sort((a, b) => (b.p.lastAt || 0) - (a.p.lastAt || 0)).map(({ s, p }) => {
           const t = targetOf(s);
           const pc = passagePct(s, p);
-          return `<a class="prow" href="#/song/${encodeURIComponent(s.id)}/ueben?p=${encodeURIComponent(p.id)}"><div style="min-width:0"><div class="nm">${esc(p.name)}</div><div class="sg">${esc(s.title)} · ${span(p)}</div></div><div class="v ${pc >= 1 ? 'olive' : ''}">${p.safe || '–'}<span class="muted"> / ${t || '–'}</span></div><div class="bar"><i style="width:${Math.round(pc * 100)}%"></i></div></a>`;
+          return `<a class="prow" href="#/song/${encodeURIComponent(s.id)}/ueben?p=${encodeURIComponent(p.id)}"><div style="min-width:0"><div class="nm">${esc(p.name)}</div><div class="sg">${versionOf(s.id)} · ${span(p)}</div></div><div class="v ${pc >= 1 ? 'olive' : ''}">${p.safe || '–'}<span class="muted"> / ${t || '–'}</span></div><div class="bar"><i style="width:${Math.round(pc * 100)}%"></i></div></a>`;
         }).join('') : '<p class="muted" style="font-size:14px;line-height:1.5">Noch keine Passagen. Im Practice Studio: Loop wählen, als Passage speichern und jeden Durchgang mit „Sauber“, „Fast“ oder „Wackelig“ bewerten. Nach fünf sauberen Durchgängen in Folge zählt das Tempo als sicher.</p>'}
       </section>
       <section class="card">
@@ -518,7 +518,7 @@ async function renderSettings(main, songs) {
       <div class="set-group">
         <div class="set-row"><span class="nm">Bild ab / Bild auf</span><span class="v">Play-Pause / zum Loop-Anfang</span></div>
       </div></div>
-    <div><div class="label" style="margin:0 4px 6px">Intro, Take 2, Solo, Rhythmus und Outro</div>
+    <div><div class="label" style="margin:0 4px 6px">Geschützte Tabs und Tracks</div>
       <div class="set-group" id="ulBox">${packKey() ? '<div class="set-row"><span class="nm">Link für deine anderen Geräte</span><button class="btn soft" id="copyKey">Kopieren</button></div>' : ''}</div></div>
     <div><div class="label" style="margin:0 4px 6px">Daten</div>
       <div class="set-group">
@@ -552,7 +552,7 @@ async function renderSettings(main, songs) {
 
 // ---------- Versionen freischalten ----------
 function unlockForm(box, done) {
-  box.innerHTML = `<form class="unlock"><label class="label" for="ulCode">Freischalt-Link oder Code</label><div class="ul-row"><input id="ulCode" name="code" autocomplete="off" autocapitalize="off" spellcheck="false" required><button class="btn amber">Freischalten</button></div><p class="muted" role="status">Einmal pro Gerät. Danach laufen alle sechs Versionen auch offline.</p></form>`;
+  box.innerHTML = `<form class="unlock"><label class="label" for="ulCode">Freischalt-Link oder Code</label><div class="ul-row"><input id="ulCode" name="code" autocomplete="off" autocapitalize="off" spellcheck="false" required><button class="btn amber">Freischalten</button></div><p class="muted" role="status">Einmal pro Gerät. Danach laufen alle sechs Tabs auch offline.</p></form>`;
   const f = box.querySelector('form');
   f.onsubmit = async (e) => {
     e.preventDefault();
@@ -580,7 +580,7 @@ async function showLocked(id) {
     return;
   }
   await showShell('studio', (main) => {
-    main.innerHTML = `<div class="wrap" style="max-width:640px"><div class="page-head"><h1>${esc(v.name)}</h1></div><div id="ul"></div><a class="btn soft" href="#/song/${SDIABR}/ueben" style="align-self:flex-start">Zum ganzen Song</a></div>`;
+    main.innerHTML = `<div class="wrap" style="max-width:640px"><div class="page-head"><h1>${esc(v.name)}</h1></div><div id="ul"></div><a class="btn soft" href="#/song/${SDIABR}/ueben" style="align-self:flex-start">Zu Andy Hillier (frei)</a></div>`;
     unlockForm(main.querySelector('#ul'), route);
   });
 }
@@ -627,7 +627,8 @@ async function showStudio(id, passageId, params = new URLSearchParams()) {
       <header class="s-head">
         <a class="round" href="#/home" aria-label="Zurück zur Übersicht">${I.back}</a>
         <div class="s-title"><div class="t">Slow Dancing in a Burning Room</div><div class="m" id="meta"></div></div>
-        <nav class="ver" aria-label="Version wählen">${VERSIONS.map((v) => `<a href="#/song/${v.id}/ueben" ${v.id === song.id ? 'aria-current="page"' : ''}>${v.short ? `<span class="lg">${v.name}</span><span class="sm">${v.short}</span>` : v.name}</a>`).join('')}</nav>
+        <nav class="ver" aria-label="Tab wählen">${VERSIONS.map((v) => `<a href="#/song/${v.id}/ueben" ${v.id === song.id ? 'aria-current="page"' : ''}><b>${v.name}</b><small>${v.sub}</small></a>`).join('')}</nav>
+        <label class="ver-pick"><span><b>${versionOf(song.id)}</b><small>${VERSIONS.find((v) => v.id === song.id).sub}</small></span><select aria-label="Tab wählen">${VERSIONS.map((v) => `<option value="${v.id}" ${v.id === song.id ? 'selected' : ''}>${v.name} – ${v.sub}</option>`).join('')}</select></label>
         <span class="grow"></span>
         <span class="wide-only">${zoom('zoomLabel')}</span>
         <a class="btn wide-only" href="#/sound">${I.sound}Sound</a>
@@ -698,7 +699,7 @@ async function showStudio(id, passageId, params = new URLSearchParams()) {
     const bars = totalBarCount();
     const p = currentPassage();
     $('#meta').innerHTML = p ? `${esc(p.name)} · <span class="mono">${span(p)}</span>${p.safe ? ` · sicher bis ${p.safe}` : ''}`
-      : esc([song.artist, bars ? `${bars} Takte` : null, song.orig ? `Original ${song.orig} BPM` : target ? `Original ${target} BPM` : null].filter(Boolean).join(' · '));
+      : esc([versionOf(song.id), bars ? `${bars} Takte` : null, song.orig ? `Original ${song.orig} BPM` : target ? `Original ${target} BPM` : null].filter(Boolean).join(' · '));
   }
 
   // Songstruktur-Leiste
@@ -1058,6 +1059,7 @@ async function showStudio(id, passageId, params = new URLSearchParams()) {
   }
   raf = requestAnimationFrame(tick);
 
+  $('.ver-pick select').onchange = (e) => { location.hash = `#/song/${e.target.value}/ueben`; };
   mountTab();
 
   buildRibbon();
