@@ -37,7 +37,16 @@ export class Guide {
     this.gain = null;
     this.level = 0;
     this.live = new Set();
-    this.events = tab.bars.flatMap((b) => b.ev.filter((e) => e.n.length).map((e) => ({ ...e, at: b.bar + e.t / total, len: e.d / total })));
+    this.events = [];
+    for (const b of tab.bars) for (const e of b.ev) {
+      if (!e.n.length) continue;
+      const one = { ...e, at: b.bar + e.t / total, len: e.d / total };
+      const prev = this.events[this.events.length - 1];
+      if (prev && e.n.every((n) => n.tie)) { // gehaltener Ton: Verlauf an die letzte Note hängen
+        prev.chain = [...(prev.chain || [{ ...prev, from: 0, len: prev.len }]), { bend: e.bend, release: e.release, vib: e.vib, from: prev.len, len: one.len }];
+        prev.len += one.len;
+      } else this.events.push(one);
+    }
   }
 
   connect(ctx, out) {
@@ -71,17 +80,23 @@ export class Guide {
       pitch.value = p.rate;
       const g = this.ctx.createGain();
       const t = when + i * 0.009;
-      const hold = dead ? 0.03 : Math.max(0.12, dur);
+      const hold = dead ? 0.03 : Math.max(0.12, e.stac ? dur * 0.6 : dur);
       g.gain.setValueAtTime(lvl * (e.leg ? 0.7 : 1), t);
       g.gain.setValueAtTime(lvl * (e.leg ? 0.7 : 1), t + hold);
       g.gain.exponentialRampToValueAtTime(0.0001, t + hold + 0.09);
       const gr = e.grace && e.grace.find((q) => q.s === n.s);
       if (gr) { pitch.setValueAtTime(at((Number(gr.f) - Number(n.f)) * 100), t); pitch.setValueAtTime(at(0), t + 0.06); }
-      if (e.bend) {
-        const c = e.bend === 'voll' ? 200 : 50;
-        pitch.setValueAtTime(at(0), t + dur * 0.12);
-        pitch.linearRampToValueAtTime(at(c), t + dur * 0.4);
-        if (e.release) { pitch.setValueAtTime(at(c), t + dur * 0.6); pitch.linearRampToValueAtTime(at(0), t + dur * 0.85); }
+      for (const q of e.chain || [{ bend: e.bend, release: e.release, vib: e.vib, from: 0, len: 1 }]) {
+        const t0 = t + (e.chain ? (q.from / e.len) * dur : 0);
+        const d = e.chain ? (q.len / e.len) * dur : dur;
+        if (q.bend) {
+          const c = { voll: 200, '1½': 300, '¼': 50 }[q.bend] || 200;
+          pitch.setValueAtTime(at(0), t0 + d * 0.12);
+          pitch.linearRampToValueAtTime(at(c), t0 + d * 0.45);
+          if (q.release) { pitch.setValueAtTime(at(c), t0 + d * 0.6); pitch.linearRampToValueAtTime(at(0), t0 + d * 0.9); }
+        } else if (q.vib) {
+          for (let u = 0.16, up = 1; u < d; u += 0.09, up = -up) pitch.linearRampToValueAtTime(at(up > 0 ? 28 : 0), t0 + u);
+        }
       }
       src.connect(g);
       g.connect(this.gain);

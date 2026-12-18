@@ -3,7 +3,7 @@ import * as db from './db.js';
 import { Engine } from './audio.js';
 import { clampZoom, loadDoc } from './pdfview.js';
 import { analyzeTabs, createFollowView, MAP_VERSION } from './tabview.js';
-import { bpmFromName, totalBars, position, formatTime, barToTime } from './grid.js';
+import { totalBars, position, formatTime, barToTime } from './grid.js';
 import * as stats from './stats.js';
 import { MicPitch, BendTracker, freqToMidi, noteName } from './pitch.js';
 import { readTabs, READ_VERSION } from './tabread.js';
@@ -11,12 +11,12 @@ import { createTabPlayer } from './tabplay.js';
 import { Guide } from './guitar.js';
 import { renderSchool, renderLesson } from './school.js';
 import { bootcampHome, seedSongs, SDIABR } from './bootcamp.js';
+import { VERSIONS, packKey, unlockLink, unlock, seedPack } from './pack.js';
 import { renderPenta } from './penta.js';
 import { renderSound } from './sound.js';
 
-export const APP_VERSION = '29';
+export const APP_VERSION = '30';
 const app = document.getElementById('app');
-const dialog = document.getElementById('songDialog');
 const engine = new Engine();
 let cleanup = null;
 
@@ -24,7 +24,10 @@ const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '
 const span = (p) => (p.from === p.to ? `T. ${p.from}` : `T. ${p.from}–${p.to}`);
 const pad2 = (n) => String(n).padStart(2, '0');
 const sortTracks = (tracks) => [...(tracks || [])].sort((a, b) => a.bpm - b.bpm);
-const barsOf = (song) => (song.tabMap && song.tabMap.systems && song.tabMap.systems.length
+// Nur die festen Versionen, in fester Reihenfolge
+const allSongs = async () => { const l = await db.getAll('songs'); return VERSIONS.map((v) => l.find((x) => x.id === v.id)).filter(Boolean); };
+const versionOf = (id) => (VERSIONS.find((v) => v.id === id) || VERSIONS[0]).name;
+const barsOf = (song) => (song.rev ? song.tab.bars.length : song.tabMap && song.tabMap.systems && song.tabMap.systems.length
   ? song.tabMap.systems[song.tabMap.systems.length - 1].to : null);
 const targetOf = (song) => (song.tracks && song.tracks.length ? Math.max(...song.tracks.map((t) => t.bpm)) : null);
 const pref = {
@@ -79,9 +82,11 @@ const I = {
 };
 
 // ---------- Router ----------
-async function route() {
+// Seitenwechsel laufen nacheinander, damit keiner den anderen überholt
+let routing = Promise.resolve();
+function route() { routing = routing.then(go).catch((e) => console.error(e)); return routing; }
+async function go() {
   if (cleanup) { try { cleanup(); } catch (e) { console.warn(e); } cleanup = null; }
-  if (dialog.open) dialog.close();
   const hash = location.hash || '#/home';
   const [path, query] = hash.slice(1).split('?');
   const params = new URLSearchParams(query || '');
@@ -92,6 +97,13 @@ async function route() {
     const id = decodeURIComponent(parts[1]);
     await showStudio(id, params.get('p'), params);
     return;
+  }
+  if (page === 'frei' && parts[1]) {
+    const res = await unlock(parts[1]);
+    history.replaceState(null, '', '#/studio');
+    if (res === 'ok') { toast('Freigeschaltet. Tabs und Tracks werden geladen …'); location.replace('#/song/sdiabr-take2/ueben'); return; }
+    toast(res === 'netz' ? 'Keine Verbindung. Öffne den Link gleich noch einmal.' : 'Der Freischalt-Link ist unvollständig.');
+    page = 'studio';
   }
   if (page === 'schule' && parts[1]) {
     await showShell('schule', (main) => {
@@ -104,7 +116,7 @@ async function route() {
     return;
   }
   if (page === 'studio') {
-    const songs = await db.getAll('songs');
+    const songs = await allSongs();
     const last = songs.filter((s) => s.lastOpenedAt).sort((a, b) => b.lastOpenedAt - a.lastOpenedAt)[0] || songs[0];
     if (last) { location.replace(`#/song/${encodeURIComponent(last.id)}/ueben`); return; }
     toast('Dein Song wird noch geladen. Gleich noch einmal probieren.');
@@ -118,7 +130,7 @@ window.addEventListener('hashchange', route);
 
 // ---------- Grundgerüst: Seitenleiste (iPad) / Tab-Leiste mit Studio-Taste (iPhone) ----------
 async function showShell(page, render) {
-  const songs = await db.getAll('songs');
+  const songs = await allSongs();
   const groups = [
     ['Üben', [['home', 'Übersicht', I.home], ['studio', 'Practice Studio', I.studio], ['pentatonik', 'Riffs &amp; Licks', I.penta], ['schule', 'Gitarrenschule', I.school]]],
     ['Werkzeug', [['sound', 'Sound', I.sound], ['tools', 'Tools', I.tools]]],
@@ -153,7 +165,7 @@ function renderHome(main, songs, toPlan) {
         <div><div class="bc-h"><h2>Deine Woche</h2><span>${stats.formatMinutes(total)} geübt</span></div>
           <div class="week">${wk.map((d) => `<div class="col"><div class="b ${d.today ? 'is-today' : d.minutes ? '' : 'zero'}" style="height:${d.minutes ? Math.max(8, (d.minutes / max) * 100) : 5}%"></div><span class="${d.today ? 'is-today' : ''}">${d.label}</span></div>`).join('')}</div></div>
         <div><div class="bc-h"><h2>Deine Passagen</h2></div>
-          ${recent.map(({ s, p }) => `<a class="row" href="#/song/${encodeURIComponent(s.id)}/ueben?p=${encodeURIComponent(p.id)}"><span class="nm">${esc(p.name)}</span><span class="r">${p.safe ? `sitzt bei ${p.safe} BPM` : p.lastAt ? ago(p.lastAt) : 'neu'}</span></a>`).join('') || '<p class="muted">Dein Song wird geladen …</p>'}</div>
+          ${recent.map(({ s, p }) => `<a class="row" href="#/song/${encodeURIComponent(s.id)}/ueben?p=${encodeURIComponent(p.id)}"><span class="nm">${s.id === SDIABR ? '' : `${versionOf(s.id)}: `}${esc(p.name)}</span><span class="r">${p.safe ? `sitzt bei ${p.safe} BPM` : p.lastAt ? ago(p.lastAt) : 'neu'}</span></a>`).join('') || '<p class="muted">Dein Song wird geladen …</p>'}</div>
       </section>
       <nav class="bc-more" aria-label="Weitere Bereiche">${[['schule', 'Gitarrenschule', I.school], ['tools', 'Tools', I.tools], ['fortschritt', 'Fortschritt', I.progress], ['einstellungen', 'Einstellungen', I.gear]].map(([k, n, ic]) => `<a href="#/${k}">${ic}${n}</a>`).join('')}</nav>
       </div></div>`;
@@ -500,11 +512,8 @@ async function renderSettings(main, songs) {
       <div class="set-group">
         <div class="set-row"><span class="nm">Bild ab / Bild auf</span><span class="v">Play-Pause / zum Loop-Anfang</span></div>
       </div></div>
-    <div><div class="label" style="margin:0 4px 6px">Songs im Practice Studio</div>
-      <div class="set-group">
-        ${songs.map((s) => `<div class="set-row"><span class="nm">${esc(s.title)}</span><button class="btn soft" data-edit="${esc(s.id)}">Bearbeiten</button></div>`).join('')}
-        <div class="set-row"><span class="nm">Tab-PDF und Backing-Tracks</span><button class="btn soft" id="addSong">Importieren</button></div>
-      </div></div>
+    <div><div class="label" style="margin:0 4px 6px">Intro, Take 2 und Solo</div>
+      <div class="set-group" id="ulBox">${packKey() ? '<div class="set-row"><span class="nm">Link für deine anderen Geräte</span><button class="btn soft" id="copyKey">Kopieren</button></div>' : ''}</div></div>
     <div><div class="label" style="margin:0 4px 6px">Daten</div>
       <div class="set-group">
         <div class="set-row"><span class="nm">Belegter Speicher</span><span class="v">${usage}</span></div>
@@ -512,156 +521,50 @@ async function renderSettings(main, songs) {
       </div></div>
     <p class="mono muted" style="font-size:12px;text-align:center">RIFF · Version ${APP_VERSION} · Daten nur auf diesem Gerät</p>
   </div>`;
-  main.querySelectorAll('[data-edit]').forEach((b) => { b.onclick = () => openSongDialog(songs.find((s) => s.id === b.dataset.edit)); });
-  main.querySelector('#addSong').onclick = () => openSongDialog(null);
+  if (packKey()) main.querySelector('#copyKey').onclick = async () => { try { await navigator.clipboard.writeText(unlockLink()); toast('Link kopiert. Öffne ihn auf dem anderen Gerät.'); } catch (e) { prompt('Link kopieren:', unlockLink()); } };
+  else unlockForm(main.querySelector('#ulBox'), () => renderSettings(main, songs));
   main.querySelector('#ci').onclick = () => { pref.countIn = !pref.countIn; engine.countIn = pref.countIn; renderSettings(main, songs); };
 }
 
-// ---------- Song hinzufügen / bearbeiten ----------
-function openSongDialog(song) {
-  const isNew = !song;
-  const st = {
-    title: song?.title || '', artist: song?.artist || '', beatsPerBar: song?.beatsPerBar || 4,
-    tracks: (song?.tracks || []).map((t) => ({ ...t })), newTracks: [], removed: [], pdfFile: null
+// ---------- Versionen freischalten ----------
+function unlockForm(box, done) {
+  box.innerHTML = `<form class="unlock"><label class="label" for="ulCode">Freischalt-Link oder Code</label><div class="ul-row"><input id="ulCode" name="code" autocomplete="off" autocapitalize="off" spellcheck="false" required><button class="btn amber">Freischalten</button></div><p class="muted" role="status">Einmal pro Gerät. Danach laufen alle vier Versionen auch offline.</p></form>`;
+  const f = box.querySelector('form');
+  f.onsubmit = async (e) => {
+    e.preventDefault();
+    const st = f.querySelector('[role=status]');
+    st.textContent = 'Wird geprüft …';
+    const res = await unlock(f.code.value);
+    if (res === 'falsch') { st.textContent = 'Der Code passt nicht. Kopiere am besten den ganzen Link.'; return; }
+    if (res === 'netz') { st.textContent = 'Keine Verbindung. Versuch es gleich noch einmal.'; return; }
+    st.textContent = 'Passt. Tabs und Tracks werden geladen …';
+    await seedPack();
+    done();
   };
-  const BPB = [[4, '4/4'], [3, '3/4'], [6, '6/8'], [12, '12/8']];
-
-  function valid() {
-    return st.title.trim() && [...st.tracks, ...st.newTracks].every((t) => t.bpm >= 30 && t.bpm <= 300);
-  }
-  function refreshValid() {
-    const b = dialog.querySelector('#save');
-    if (b) b.disabled = !valid();
-  }
-
-  function render() {
-    const rows = [...st.tracks.map((t, i) => ['old', i, t]), ...st.newTracks.map((t, i) => ['new', i, t])];
-    dialog.innerHTML = `
-      <form class="dlg" method="dialog">
-        <div class="dlg-head">
-          <button type="button" class="left" id="cancel">Abbrechen</button>
-          <h2>${isNew ? 'Song hinzufügen' : 'Song bearbeiten'}</h2>
-          <button type="submit" class="btn amber right" id="save">${isNew ? 'Hinzufügen' : 'Sichern'}</button>
-        </div>
-        <div class="dlg-body">
-          <div class="two">
-            <label><span class="f-label">TITEL</span><input class="f-input" type="text" name="songTitle" value="${esc(st.title)}" autocomplete="off"></label>
-            <label><span class="f-label">KÜNSTLER</span><input class="f-input" type="text" name="songArtist" value="${esc(st.artist)}" autocomplete="off"></label>
-          </div>
-          <div><span class="f-label">TAKTART</span>
-            <div class="seg taktart" role="group" aria-label="Taktart">${BPB.map(([n, l]) => `<button type="button" data-bpb="${n}" aria-pressed="${n === st.beatsPerBar}">${l}</button>`).join('')}</div>
-          </div>
-          <div><span class="f-label">TAB-PDF</span>
-            <div class="file-row"><span class="doc"></span>
-              <div style="min-width:0"><div class="name">${st.pdfFile ? esc(st.pdfFile.name) : song?.pdfId ? 'PDF vorhanden' : 'Noch kein PDF'}</div>
-              <div class="sub">${st.pdfFile || song?.pdfId ? 'RIFF liest daraus die interaktive Tab' : 'Nötig für die interaktive Tab'}</div></div>
-              <label class="btn">${st.pdfFile || song?.pdfId ? 'Ändern' : 'Wählen'}<input type="file" accept="application/pdf,.pdf" name="pdf" hidden></label>
-            </div>
-          </div>
-          <div>
-            <div class="audio-head"><span class="f-label" style="margin:0">AUDIODATEIEN</span><span>Tempo aus dem Dateinamen, z. B. Intro_70bpm.mp3</span></div>
-            ${rows.map(([kind, i, t]) => {
-              const need = !(t.bpm >= 30 && t.bpm <= 300);
-              const note = kind === 'old' ? 'Gespeichert' : need ? 'Kein Tempo im Namen · bitte eintragen' : 'Aus Dateiname erkannt';
-              return `<div class="audio-row">
-                <div style="min-width:0"><div class="name">${esc(t.name)}</div><div class="sub ${need ? 'need' : ''}">${note}</div></div>
-                <div class="bpm-box ${need ? 'need' : ''}"><input type="text" inputmode="numeric" aria-label="Tempo für ${esc(t.name)}" data-kind="${kind}" data-i="${i}" value="${t.bpm ?? ''}" placeholder="–"><span>BPM</span></div>
-                <button type="button" class="x" aria-label="${esc(t.name)} entfernen" data-remove="${kind}:${i}">×</button>
-              </div>`;
-            }).join('')}
-            <label class="add-files" style="margin-top:12px">+ Audiodateien wählen<input type="file" accept="audio/*,.mp3,.m4a,.wav,.aac,.aif,.aiff" multiple name="tracks" hidden></label>
-          </div>
-          ${isNew ? '' : '<button type="button" class="btn danger" id="delSong" style="align-self:flex-start">Song löschen</button>'}
-        </div>
-      </form>`;
-    bind();
-    refreshValid();
-  }
-
-  function bind() {
-    const f = dialog.querySelector('form');
-    const el = f.elements;
-    el.namedItem('songTitle').oninput = (e) => { st.title = e.target.value; refreshValid(); };
-    el.namedItem('songArtist').oninput = (e) => { st.artist = e.target.value; };
-    dialog.querySelectorAll('[data-bpb]').forEach((b) => { b.onclick = () => { st.beatsPerBar = Number(b.dataset.bpb); render(); }; });
-    dialog.querySelectorAll('[data-kind]').forEach((inp) => {
-      inp.oninput = () => {
-        const list = inp.dataset.kind === 'old' ? st.tracks : st.newTracks;
-        const v = Number(inp.value.replace(',', '.'));
-        list[Number(inp.dataset.i)].bpm = inp.value.trim() === '' || !isFinite(v) ? null : v;
-        inp.parentElement.classList.toggle('need', !(v >= 30 && v <= 300));
-        refreshValid();
-      };
+}
+async function showLocked(id) {
+  const v = VERSIONS.find((x) => x.id === id);
+  if (packKey()) { // Schlüssel ist da, Dateien fehlen noch
+    await showShell('studio', (main) => { main.innerHTML = `<div class="wrap" style="max-width:640px"><div class="page-head"><h1>${esc(v.name)}</h1></div><p class="muted" role="status">Tab und Tracks werden geladen …</p></div>`; });
+    const here = location.hash;
+    seedPack().then(async () => { // läuft neben dem Seitenaufbau her
+      if (location.hash !== here) return;
+      if (await db.get('songs', id)) { if (!app.querySelector('.studio')) route(); return; }
+      const st = app.querySelector('#main [role=status]');
+      if (st) st.textContent = 'Das hat nicht geklappt. Prüfe die Verbindung und lade RIFF neu.';
     });
-    el.namedItem('pdf').onchange = (e) => { st.pdfFile = e.target.files[0] || null; render(); };
-    el.namedItem('tracks').onchange = (e) => {
-      for (const file of e.target.files) st.newTracks.push({ file, name: file.name, bpm: bpmFromName(file.name) });
-      render();
-    };
-    dialog.querySelectorAll('[data-remove]').forEach((b) => {
-      b.onclick = () => {
-        const [kind, i] = b.dataset.remove.split(':');
-        if (kind === 'old') st.removed.push(st.tracks.splice(Number(i), 1)[0]);
-        else st.newTracks.splice(Number(i), 1);
-        render();
-      };
-    });
-    dialog.querySelector('#cancel').onclick = () => dialog.close();
-    const delBtn = dialog.querySelector('#delSong');
-    if (delBtn) delBtn.onclick = async () => {
-      if (!confirm(`„${song.title}“ mit allen Dateien löschen?`)) return;
-      for (const t of song.tracks || []) await db.del('files', t.fileId);
-      if (song.pdfId) await db.del('files', song.pdfId);
-      await db.del('songs', song.id);
-      dialog.close();
-      location.hash = '#/home'; route();
-    };
-    f.onsubmit = async (e) => {
-      e.preventDefault();
-      if (!valid()) return;
-      const saveBtn = dialog.querySelector('#save');
-      saveBtn.disabled = true;
-      saveBtn.textContent = 'Speichert …';
-      try {
-        const now = Date.now();
-        const out = song ? { ...song } : { id: db.uid(), createdAt: now, passages: [] };
-        out.title = st.title.trim();
-        out.artist = st.artist.trim();
-        out.beatsPerBar = st.beatsPerBar;
-        out.updatedAt = now;
-        if (st.pdfFile) {
-          const old = out.pdfId;
-          out.pdfId = await db.saveFile(st.pdfFile);
-          out.tabMap = null;
-          if (old) await db.del('files', old);
-        }
-        const added = [];
-        for (const t of st.newTracks) added.push({ id: db.uid(), name: t.name.replace(/\.[^.]+$/, ''), bpm: t.bpm, offset: 0, fileId: await db.saveFile(t.file) });
-        out.tracks = [...st.tracks, ...added];
-        for (const t of st.removed) await db.del('files', t.fileId);
-        await db.put('songs', out);
-        db.requestPersistence();
-        dialog.close();
-        const target = `#/song/${encodeURIComponent(out.id)}/ueben`;
-        if (location.hash.startsWith(target)) route(); else location.hash = target;
-      } catch (err) {
-        console.error(err);
-        toast('Speichern fehlgeschlagen: ' + (err.message || err));
-        saveBtn.disabled = false;
-        saveBtn.textContent = isNew ? 'Hinzufügen' : 'Sichern';
-      }
-    };
+    return;
   }
-
-  render();
-  dialog.showModal();
+  await showShell('studio', (main) => {
+    main.innerHTML = `<div class="wrap" style="max-width:640px"><div class="page-head"><h1>${esc(v.name)}</h1></div><div id="ul"></div><a class="btn soft" href="#/song/${SDIABR}/ueben" style="align-self:flex-start">Zum ganzen Song</a></div>`;
+    unlockForm(main.querySelector('#ul'), route);
+  });
 }
 
 // ---------- Practice Studio ----------
 async function showStudio(id, passageId, params = new URLSearchParams()) {
   const song = await db.get('songs', id);
-  if (!song) { location.replace('#/home'); return; }
-  const others = (await db.getAll('songs')).filter((x) => x.pdfId || (x.tracks || []).length);
+  if (!song || !VERSIONS.some((v) => v.id === id)) { if (VERSIONS.some((v) => v.id === id && v.id !== SDIABR)) await showLocked(id); else location.replace('#/home'); return; }
   song.passages = song.passages || [];
   song.view = { zoom: 1, max: false, backing: false, ...(song.view || {}) };
   song.lastOpenedAt = Date.now();
@@ -696,14 +599,15 @@ async function showStudio(id, passageId, params = new URLSearchParams()) {
     <div class="studio">
       <header class="s-head">
         <a class="round" href="#/home" aria-label="Zurück zur Übersicht">${I.back}</a>
-        <div class="s-title">${others.length > 1 ? `<select class="t s-pick" id="songPick" aria-label="Song wählen">${others.map((x) => `<option value="${esc(x.id)}" ${x.id === song.id ? 'selected' : ''}>${esc(x.title)}</option>`).join('')}</select>` : `<div class="t">${esc(song.title)}</div>`}<div class="m" id="meta"></div></div>
+        <div class="s-title"><div class="t">Slow Dancing in a Burning Room</div><div class="m" id="meta"></div></div>
+        <nav class="ver" aria-label="Version wählen">${VERSIONS.map((v) => `<a href="#/song/${v.id}/ueben" ${v.id === song.id ? 'aria-current="page"' : ''}>${v.name}</a>`).join('')}</nav>
         <span class="grow"></span>
         <span class="wide-only">${zoom('zoomLabel')}</span>
-        ${song.id === SDIABR ? `<a class="btn wide-only" href="#/sound">${I.sound}Sound</a>` : ''}
+        <a class="btn wide-only" href="#/sound">${I.sound}Sound</a>
         <button class="round" data-act="max" aria-label="Tab im Vollbild">${I.full}</button>
       </header>
       <div class="s-main">
-        <div class="s-body"><div class="tab-wrap"><section class="tab" id="tab" aria-label="Interaktive Tab">${song.pdfId ? '<div class="tab-empty">Deine Tab wird vorbereitet …</div>' : '<div class="tab-empty">Zu diesem Song fehlt noch die Tab.<br>In den Einstellungen kannst du sie hinzufügen.</div>'}</section></div></div>
+        <div class="s-body"><div class="tab-wrap"><section class="tab" id="tab" aria-label="Interaktive Tab"><div class="tab-empty">Deine Tab wird vorbereitet …</div></section></div></div>
         <div class="ribbon" id="ribbon" aria-label="Songstruktur, tippen zum Springen"></div>
       </div>
       <aside class="deck" aria-label="Transport">
@@ -736,7 +640,6 @@ async function showStudio(id, passageId, params = new URLSearchParams()) {
           <button class="btn" style="width:100%" data-act="mark-one">Jetzt = Takt 1</button>
           <div style="display:flex;gap:8px;margin-top:8px"><button class="btn soft mono" style="flex:1;min-height:44px" data-act="off-">−0,02 s</button><button class="btn soft mono" style="flex:1;min-height:44px" data-act="off+">+0,02 s</button></div>
           <div class="grid-info" id="gridInfo">Noch kein Track geladen.</div></div>
-        <button class="btn soft" data-act="edit">Song bearbeiten</button>
       </section>
         <div class="keys">Note antippen: hinspringen · Über Takte ziehen: Loop · <kbd>Leertaste</kbd> Play · <kbd>←</kbd><kbd>→</kbd> Takt · <kbd>A</kbd><kbd>B</kbd> Loop setzen · <kbd>L</kbd> Loop an/aus · <kbd>R</kbd> Loop-Anfang · <kbd>+</kbd><kbd>−</kbd> Tempo · <kbd>1</kbd><kbd>2</kbd><kbd>3</kbd> Bewerten · <kbd>F</kbd> Vollbild</div>
       </aside>
@@ -759,6 +662,7 @@ async function showStudio(id, passageId, params = new URLSearchParams()) {
   save();
 
   function totalBarCount() {
+    if (song.rev) return song.tab.bars.length;
     const fromMap = tabMap && tabMap.systems.length ? tabMap.systems[tabMap.systems.length - 1].to : 0;
     const fromTrack = engine.track && engine.buffer ? totalBars(engine.duration, engine.track, bpb) : 0;
     return fromMap || fromTrack || 0;
@@ -769,7 +673,7 @@ async function showStudio(id, passageId, params = new URLSearchParams()) {
     const bars = totalBarCount();
     const p = currentPassage();
     $('#meta').innerHTML = p ? `${esc(p.name)} · <span class="mono">${span(p)}</span>${p.safe ? ` · sicher bis ${p.safe}` : ''}`
-      : esc([song.artist, `${bpb}/4`, bars ? `${bars} Takte` : null, target ? `Original ${target} BPM` : null].filter(Boolean).join(' · '));
+      : esc([song.artist, bars ? `${bars} Takte` : null, song.orig ? `Original ${song.orig} BPM` : target ? `Original ${target} BPM` : null].filter(Boolean).join(' · '));
   }
 
   // Songstruktur-Leiste
@@ -820,7 +724,7 @@ async function showStudio(id, passageId, params = new URLSearchParams()) {
       const safe = !!(cp && cp.safe && cp.safe >= t.bpm);
       b.setAttribute('aria-pressed', String(now));
       b.classList.toggle('safe', safe);
-      b.querySelector('small').textContent = safe ? 'sitzt' : t.bpm === target && tracks.length > 1 ? 'Orig.' : '';
+      b.querySelector('small').textContent = safe ? 'sitzt' : t.bpm === target && tracks.length > 1 ? (song.rev ? 'Band' : 'Orig.') : '';
     });
     $$('[data-act=countin]').forEach((b) => b.setAttribute('aria-pressed', String(engine.countIn)));
     $$('.tbtn[data-act=loop]').forEach((b) => b.setAttribute('aria-pressed', String(!!engine.loop)));
@@ -922,7 +826,7 @@ async function showStudio(id, passageId, params = new URLSearchParams()) {
       const up = tracks.find((t) => t.bpm > bpm);
       if (up) selectTrack(up);
       rateStatus = `${bpm} BPM sicher ✓`;
-      toast(up ? `${p.name} sitzt bei ${bpm} BPM. Weiter mit ${up.bpm}.` : `${p.name} sitzt im Originaltempo!`);
+      toast(up ? `${p.name} sitzt bei ${bpm} BPM. Weiter mit ${up.bpm}.` : `${p.name} sitzt bei ${bpm} BPM, dem höchsten Tempo!`);
     } else if (r === 'clean') rateStatus = `sauber ${p.streak.n}/${CLEAN}`;
     else if (r === 'almost') rateStatus = 'fast · gespeichert';
     else rateStatus = 'wackelig · Serie neu';
@@ -986,7 +890,7 @@ async function showStudio(id, passageId, params = new URLSearchParams()) {
     const passage = () => song.passages.find((x) => x.id === b.dataset.id);
     const bar = () => Math.max(1, Math.floor(engine.currentBar() + 1e-6));
     switch (act) {
-      case 'play': if (engine.track) engine.toggle(); else toast('Keine Backing-Tracks – über „Song bearbeiten“ hinzufügen.'); break;
+      case 'play': if (engine.track) engine.toggle(); else toast('Der Backing-Track wird noch geladen.'); break;
       case 'prev': if (engine.track) engine.seekBar(Math.max(1, bar() - 1)); break;
       case 'next': if (engine.track) engine.seekBar(Math.min(totalBarCount() || 999, bar() + 1)); break;
       case 'tempo': { const t = song.tracks.find((x) => x.id === b.dataset.id); if (t && t !== engine.track) selectTrack(t); break; }
@@ -1026,11 +930,9 @@ async function showStudio(id, passageId, params = new URLSearchParams()) {
       case 'max': song.view.max = !song.view.max; save(); syncUI(); break;
       case 'sheet': sheetOpen = !sheetOpen; syncUI(); break;
       case 'sheet-close': sheetOpen = false; syncUI(); break;
-      case 'edit': engine.pause(); sheetOpen = false; syncUI(); openSongDialog(song); break;
       default: break;
     }
   });
-  if ($('#songPick')) $('#songPick').onchange = (e) => { location.hash = `#/song/${encodeURIComponent(e.target.value)}/ueben`; };
   {
     $('#ribbon').addEventListener('click', (e) => {
       const r = e.currentTarget.getBoundingClientRect();
@@ -1060,7 +962,7 @@ async function showStudio(id, passageId, params = new URLSearchParams()) {
     if (t && t !== engine.track) selectTrack(t);
   }
   function onKey(e) {
-    if (dialog.open || e.metaKey || e.ctrlKey || e.altKey) return;
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
     const ae = document.activeElement;
     if (ae && (/SELECT|TEXTAREA/.test(ae.tagName) || (ae.tagName === 'INPUT' && ae.type !== 'range'))) return;
     const k = e.key;
@@ -1124,7 +1026,11 @@ async function showStudio(id, passageId, params = new URLSearchParams()) {
   }
   raf = requestAnimationFrame(tick);
 
-  if (song.pdfId) {
+  if (song.rev) {
+    tabMap = { systems: [], sections: [] };
+    buildRibbon();
+    mountTab();
+  } else if (song.pdfId) {
     (async () => {
       try {
         const f = await db.get('files', song.pdfId);
@@ -1213,4 +1119,4 @@ if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
 }
 route();
-seedSongs().then((changed) => { if (changed && !engine.playing && !dialog.open && (location.hash || '#/home').match(/^#\/(home|heute|studio|song\/.*)?$/)) route(); });
+seedSongs().then((changed) => seedPack().then((more) => changed || more)).then((changed) => { if (changed && !engine.playing && (location.hash || '#/home').match(/^#\/(home|heute|studio|song\/.*)?$/)) route(); });

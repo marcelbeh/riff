@@ -10,7 +10,7 @@ export const PHASES = [
   { nr: 2, title: 'Rhythmus & Chuck', sub: 'Groove der Strophe, lückenlose Wechsel', goals: ['Badd11-Flackern bei 67 BPM', 'Chuck auf 2 und 4, satt und stumm', 'Übergänge 14 → 15 → 16 ohne Lücke'], song: 'Slow Dancing · Takte 14–19' },
   { nr: 3, title: 'Lead-Sprache', sub: 'Bendings, Vibrato, Fall-Bends', goals: ['Full-Bend halten mit Vibrato', 'Fall-Bend aus dem 14. Bund', 'Licks in Box 1 und 2 verbinden'], song: 'Slow Dancing · Takte 20–23' },
   { nr: 4, title: 'Der ganze Song', sub: 'Alles am Stück, mit Dynamik', goals: ['Durchlauf im Originaltempo 67', 'Leise Strophe, laute Soli', 'Aufnahme mit Coach-Feedback'], song: 'Slow Dancing · komplett' },
-  { nr: 5, title: 'Zweiter Song', sub: 'Mayer akustisch', goals: ['Picking-Muster sauber', 'Akkordwechsel ohne Pause', 'Durchlauf am Stück'], song: 'The Age of Worry · Ibanez AW54' }
+  { nr: 5, title: 'Take 2 & Solo', sub: 'Die zwei schweren Versionen', goals: ['Take 2 Takt für Takt sauber', 'Solo: jedes Bending auf Tonhöhe', 'Beides am Stück zum Band-Track'], song: 'Slow Dancing · Take 2 und Solo' }
 ];
 
 export const WEEKS = [

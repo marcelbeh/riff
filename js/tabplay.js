@@ -7,7 +7,8 @@ const r1 = (v) => Math.round(v * 10) / 10;
 
 // Dauer (in 32steln) in Notenwerte zerlegen; gehaltene Noten werden am Schlag geteilt
 const VAL = { 1: [1, 0], 2: [2, 0], 3: [2, 1], 4: [4, 0], 6: [4, 1], 8: [8, 0], 12: [8, 1], 16: [16, 0], 24: [16, 1], 32: [32, 0] };
-function split(t, d) {
+function split(t, d, tr) {
+  if (tr) return [[t, Math.round(d * 1.5)]]; // Triole: Notenwert größer als die klingende Dauer
   const out = [];
   while (d > 0) {
     let p = d;
@@ -55,6 +56,7 @@ export function createTabPlayer(box, tab, { total = 32, zoom = 1, onSeek, onLoop
   }
 
   function build() {
+    if (!box.isConnected) return;
     const g = geometry();
     rows = [];
     index.clear();
@@ -115,6 +117,7 @@ export function createTabPlayer(box, tab, { total = 32, zoom = 1, onSeek, onLoop
     const { gap, fs, top, z } = g;
     const y = (s) => top + s * gap;
     const yb = y(5);
+    const wave = (x0, x1, yy) => { const w = 6 * z; let d = `M${r1(x0)} ${r1(yy)}`; for (let q = x0, i = 0; q + w <= x1; q += w, i++) d += `q${r1(w / 2)} ${r1((i % 2 ? 4.5 : -4.5) * z)} ${r1(w)} 0`; return `<path class="tp-tech" d="${d}"/>`; };
     const stemTop = yb + gap * 0.85;
     const stemBot = stemTop + 24 * z;
     const H = stemBot + 26 * z;
@@ -157,7 +160,7 @@ export function createTabPlayer(box, tab, { total = 32, zoom = 1, onSeek, onLoop
         if (e.grace) {
           for (const q of e.grace) o.push(`<text class="tp-grace" x="${r1(x - fs * 1.25)}" y="${r1(y(q.s))}" font-size="${r1(fs * 0.76)}">${q.f}</text>`);
           const sl = e.n.some((n) => n.slide) && !e.graceLeg;
-          if (sl) for (const q of e.grace) o.push(`<line class="tp-tech" x1="${r1(x - fs * 0.85)}" x2="${r1(x - fs * 0.62)}" y1="${r1(y(q.s) + 4 * z)}" y2="${r1(y(q.s) - 4 * z)}"/>`);
+          if (sl) for (const q of e.grace) { const to = e.n.find((n) => n.s === q.s); const up = to && Number(to.f) < Number(q.f) ? -1 : 1; o.push(`<line class="tp-tech" x1="${r1(x - fs * 0.85)}" x2="${r1(x - fs * 0.62)}" y1="${r1(y(q.s) + 4 * z * up)}" y2="${r1(y(q.s) - 4 * z * up)}"/>`); }
           else arc(x - fs * 1.25, x, e.grace[0].s, e.graceLeg || 'H', true);
         }
         if (e.bend) {
@@ -169,6 +172,8 @@ export function createTabPlayer(box, tab, { total = 32, zoom = 1, onSeek, onLoop
           if (e.release) { const x2 = x1 + fs * 0.75; o.push(`<path class="tp-tech" d="M${r1(x1)} ${r1(tip)}Q${r1(x2)} ${r1(tip)} ${r1(x2)} ${r1(y(n.s) - 4)}" marker-end="url(#tpA)"/>`); }
           o.push(`<text class="tp-mark" x="${r1(x1)}" y="${r1(tip - fs * 0.42)}" font-size="${r1(fs * 0.72)}">${e.bend}</text>`);
         }
+        if (e.vib) o.push(wave(x + (e.n[0].ghost ? fs * 0.9 : fs * 0.7), Math.min(i + 1 < ev.length ? m.xs[i + 1] - fs * (ev[i + 1].grace ? 1.7 : 0.8) : m.x1 - 6 * z, x + fs * 7), y(e.n[0].s) - fs * (e.n[0].s ? 0.5 : 0.62)));
+        if (e.stac) o.push(`<circle class="tp-dot" cx="${r1(x)}" cy="${r1(y(e.n[0].s) - fs * 0.86)}" r="${r1(1.9 * z)}"/>`);
         if (e.brush) { const s0 = e.n[0].s; const s1 = e.n[e.n.length - 1].s; o.push(`<line class="tp-tech" x1="${r1(x - fs)}" x2="${r1(x - fs)}" y1="${r1(y(s1) + 6 * z)}" y2="${r1(y(s0) - 8 * z)}" marker-end="url(#tpA)"/>`); }
       });
       ev.forEach((e, i) => {
@@ -180,9 +185,11 @@ export function createTabPlayer(box, tab, { total = 32, zoom = 1, onSeek, onLoop
           const w = fs * (n.f.length > 1 ? 1.42 : 1.02) + (n.ghost ? fs * 0.5 : 0);
           o.push(`<rect class="tp-chip" x="${r1(x - w / 2)}" y="${r1(y(n.s) - fs * 0.6)}" width="${r1(w)}" height="${r1(fs * 1.2)}" rx="${r1(fs * 0.32)}"/><text class="tp-f${n.f === 'X' ? ' dead' : ''}" x="${r1(x)}" y="${r1(y(n.s))}" font-size="${r1(fs)}">${n.ghost ? `(${n.f})` : n.f === 'X' ? '×' : n.f}</text>`);
         }
+        const px = e.stroke && e.pick ? x - fs * 0.22 * e.pick.length - 2 * z : x;
+        if (e.pick) o.push(`<text class="tp-pick" x="${r1(e.stroke ? px + 7 * z : x)}" y="${r1(H - 12 * z)}" font-size="${r1(fs * 0.72)}" style="text-anchor:${e.stroke ? 'start' : 'middle'}">${e.pick}</text>`);
         if (e.stroke) o.push(e.stroke === 'd'
-          ? `<path class="tp-stroke" d="M${r1(x - 4 * z)} ${r1(H - 8 * z)}v${r1(-8 * z)}h${r1(8 * z)}v${r1(8 * z)}"/>`
-          : `<path class="tp-stroke" d="M${r1(x - 4 * z)} ${r1(H - 17 * z)}l${r1(4 * z)} ${r1(9 * z)}l${r1(4 * z)} ${r1(-9 * z)}"/>`);
+          ? `<path class="tp-stroke" d="M${r1(px - 4 * z)} ${r1(H - 8 * z)}v${r1(-8 * z)}h${r1(8 * z)}v${r1(8 * z)}"/>`
+          : `<path class="tp-stroke" d="M${r1(px - 4 * z)} ${r1(H - 17 * z)}l${r1(4 * z)} ${r1(9 * z)}l${r1(4 * z)} ${r1(-9 * z)}"/>`);
         o.push('</g>');
       });
       rhythm(m, o, stemTop, stemBot, z);
@@ -211,12 +218,13 @@ export function createTabPlayer(box, tab, { total = 32, zoom = 1, onSeek, onLoop
     const parts = [];
     m.b.ev.forEach((e) => {
       if (!e.n.length) { parts.push(null); return; }
-      split(e.t, e.d).forEach(([t, d], k, all) => parts.push({ t, x: k ? xAt(m, t) : m.xs[m.b.ev.indexOf(e)], v: VAL[d][0], dot: VAL[d][1], tied: k > 0, more: k < all.length - 1 }));
+      split(e.t, e.d, e.tr).forEach(([t, d], k, all) => parts.push({ t, tr: e.tr, x: k ? xAt(m, t) : m.xs[m.b.ev.indexOf(e)], v: VAL[d][0], dot: VAL[d][1], tied: k > 0, more: k < all.length - 1 }));
     });
     const beams = (v) => (v <= 1 ? 3 : v === 2 ? 2 : v === 4 ? 1 : 0);
     let group = [];
     const flush = () => {
       if (!group.length) return;
+      if (group[0].tr && group.length === 3) o.push(`<text class="tp-mark" x="${r1(group[1].x)}" y="${r1(y0 - 7 * z)}" font-size="${r1(12 * z)}">3</text>`);
       if (group.length === 1) {
         const p = group[0];
         for (let b = 0; b < beams(p.v); b++) o.push(`<path class="tp-beam thin" d="M${r1(p.x)} ${r1(y1 - b * 6 * z)}q${r1(7 * z)} ${r1(-3 * z)} ${r1(6 * z)} ${r1(-11 * z)}"/>`);
@@ -238,7 +246,7 @@ export function createTabPlayer(box, tab, { total = 32, zoom = 1, onSeek, onLoop
       if (p.v < 32) o.push(`<line class="tp-stem${p.tied ? ' tied' : ''}" x1="${r1(p.x)}" x2="${r1(p.x)}" y1="${r1(p.v >= 16 ? y0 + 10 * z : y0)}" y2="${r1(y1)}"/>`);
       if (p.dot) o.push(`<circle class="tp-dot" cx="${r1(p.x + 5 * z)}" cy="${r1(y0 + 4 * z)}" r="${r1(1.7 * z)}"/>`);
       if (p.more && parts[i + 1]) o.push(`<path class="tp-tie" d="M${r1(p.x + 2)} ${r1(y0 - 2)}Q${r1((p.x + parts[i + 1].x) / 2)} ${r1(y0 + 9 * z)} ${r1(parts[i + 1].x - 2)} ${r1(y0 - 2)}"/>`);
-      if (p.v < 8) { if (group.length && Math.floor(group[0].t / 8) !== Math.floor(p.t / 8)) flush(); group.push(p); } else flush();
+      if (p.v < 8) { if (group.length && (Math.floor(group[0].t / 8 + 0.01) !== Math.floor(p.t / 8 + 0.01) || !!group[0].tr !== !!p.tr || (p.tr && group.length === 3))) flush(); group.push(p); } else flush();
     });
     flush();
   }
