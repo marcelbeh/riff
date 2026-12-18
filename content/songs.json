@@ -5,6 +5,12 @@
     "artist": "John Mayer",
     "beatsPerBar": 4,
     "pdf": "content/sdiabr.pdf",
+    "sections": [
+      { "name": "Intro", "from": 1, "to": 13 },
+      { "name": "Badd11-Rhythmus", "from": 14, "to": 19 },
+      { "name": "Lead", "from": 20, "to": 23 },
+      { "name": "Rest des Songs", "from": 24, "to": 35 }
+    ],
     "passages": [
       { "id": "sd-intro", "name": "Intro", "from": 1, "to": 13 },
       { "id": "sd-strophe", "name": "Badd11-Rhythmus", "from": 14, "to": 19 },

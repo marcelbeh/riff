@@ -31,7 +31,7 @@ export function load() {
 function save(s) { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) { /* privat */ } }
 
 // Startadresse ins Practice Studio: Takte als Loop, Tempo der Woche
-const studioHref = (songId, w) => (songId ? `#/song/${encodeURIComponent(songId)}/ueben?von=${w.from}&bis=${w.to}&bpm=${w.bpm}&name=${encodeURIComponent(w.name)}` : '#/songs');
+const studioHref = (songId, w) => (songId ? `#/song/${encodeURIComponent(songId)}/ueben?von=${w.from}&bis=${w.to}&bpm=${w.bpm}&name=${encodeURIComponent(w.name)}` : '#/studio');
 
 function mission(w, song) {
   return [
@@ -161,7 +161,8 @@ export async function seedSongs() {
   let changed = false;
   for (const m of list) {
     const old = await db.get('songs', m.id);
-    const song = old || { id: m.id, createdAt: Date.now(), passages: m.passages || [], title: m.title, artist: m.artist, beatsPerBar: m.beatsPerBar || 4, lyrics: '', tracks: [] };
+    if (old && JSON.stringify(old.sections) !== JSON.stringify(m.sections)) { old.sections = m.sections; await db.put('songs', old); }
+    const song = old || { id: m.id, createdAt: Date.now(), passages: m.passages || [], title: m.title, artist: m.artist, beatsPerBar: m.beatsPerBar || 4, sections: m.sections, tracks: [] };
     if (!song.pdfId && m.pdf) {
       try {
         const r = await fetch(m.pdf);

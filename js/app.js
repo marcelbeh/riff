@@ -1,53 +1,43 @@
 // RIFF. – persönliches Gitarren-Übungsstudio · Designsprache „Midnight Studio“
 import * as db from './db.js';
 import { Engine } from './audio.js';
-import { renderPdf, clampZoom, loadDoc } from './pdfview.js';
+import { clampZoom, loadDoc } from './pdfview.js';
 import { analyzeTabs, createFollowView, MAP_VERSION } from './tabview.js';
 import { bpmFromName, totalBars, position, formatTime, barToTime } from './grid.js';
 import * as stats from './stats.js';
 import { MicPitch, BendTracker, freqToMidi, noteName } from './pitch.js';
-import { renderSheet } from './lyrics.js';
+import { readTabs, READ_VERSION } from './tabread.js';
+import { createTabPlayer } from './tabplay.js';
+import { Guide } from './guitar.js';
 import { renderSchool, renderLesson } from './school.js';
 import { bootcampHome, seedSongs, SDIABR } from './bootcamp.js';
 import { renderPenta } from './penta.js';
 import { renderSound } from './sound.js';
 
-export const APP_VERSION = '28';
+export const APP_VERSION = '29';
 const app = document.getElementById('app');
 const dialog = document.getElementById('songDialog');
 const engine = new Engine();
 let cleanup = null;
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const span = (p) => (p.from === p.to ? `T. ${p.from}` : `T. ${p.from}–${p.to}`);
 const pad2 = (n) => String(n).padStart(2, '0');
 const sortTracks = (tracks) => [...(tracks || [])].sort((a, b) => a.bpm - b.bpm);
 const barsOf = (song) => (song.tabMap && song.tabMap.systems && song.tabMap.systems.length
   ? song.tabMap.systems[song.tabMap.systems.length - 1].to : null);
 const targetOf = (song) => (song.tracks && song.tracks.length ? Math.max(...song.tracks.map((t) => t.bpm)) : null);
-const initials = (title) => (title || '?').split(/\s+/).filter((w) => /^[A-Za-zÄÖÜäöü0-9]/.test(w) && !/^(in|a|the|of|for|der|die|das|und|and)$/i.test(w)).slice(0, 2).map((w) => w[0].toUpperCase()).join('') || '?';
 const pref = {
-  get paper() { return localStorage.getItem('riff.paper') !== '0'; },
-  set paper(v) { localStorage.setItem('riff.paper', v ? '1' : '0'); },
   get countIn() { return localStorage.getItem('riff.countin') !== '0'; },
   set countIn(v) { localStorage.setItem('riff.countin', v ? '1' : '0'); }
 };
 engine.countIn = pref.countIn;
 const wideMQ = matchMedia('(min-width: 1100px) and (min-height: 640px)');
-const setlists = {
-  load() { try { return JSON.parse(localStorage.getItem('riff.sets')) || []; } catch (e) { return []; } },
-  save(v) { localStorage.setItem('riff.sets', JSON.stringify(v)); }
-};
-
 // Fortschritt je Passage: sicheres Tempo im Verhältnis zum Original
 const CLEAN = 5; // saubere Durchgänge in Folge, bis ein Tempo sitzt
 function passagePct(song, p) {
   const t = targetOf(song);
   return t && p.safe ? Math.min(1, p.safe / t) : 0;
-}
-function songPct(song) {
-  const ps = song.passages || [];
-  if (!ps.length) return 0;
-  return ps.reduce((n, p) => n + passagePct(song, p), 0) / ps.length;
 }
 
 function toast(msg) {
@@ -81,17 +71,11 @@ const I = {
   studio: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>',
   sound: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 4v16M12 4v16M19 4v16" opacity=".45"/><circle cx="5" cy="15" r="2.4" fill="currentColor"/><circle cx="12" cy="8" r="2.4" fill="currentColor"/><circle cx="19" cy="13" r="2.4" fill="currentColor"/></svg>',
   home: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg>',
-  songs: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg>',
   progress: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 20h18M6 16l4-5 4 3 5-7"/></svg>',
   tools: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
   gear: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg>',
-  plus: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>',
-  search: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#8D989E" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>',
-  lock: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>',
   penta: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 5h18M3 9.5h18M3 14h18M3 18.5h18" opacity=".45"/><circle cx="7" cy="9.5" r="2" fill="currentColor"/><circle cx="13" cy="14" r="2" fill="currentColor"/><circle cx="17" cy="5" r="2" fill="currentColor"/></svg>',
-  school: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c3 2.5 9 2.5 12 0v-5M22 9v6"/></svg>',
-  stage: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4M8 22h8"/></svg>',
-  upload: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#D99A45" stroke-width="2" aria-hidden="true"><path d="M12 15V3M7 8l5-5 5 5M5 21h14"/></svg>'
+  school: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c3 2.5 9 2.5 12 0v-5M22 9v6"/></svg>'
 };
 
 // ---------- Router ----------
@@ -102,20 +86,11 @@ async function route() {
   const [path, query] = hash.slice(1).split('?');
   const params = new URLSearchParams(query || '');
   const parts = path.split('/').filter(Boolean);
-  const alias = { heute: 'home', bibliothek: 'songs', tagebuch: 'fortschritt', songbook: 'songs', 'bc-plan': 'home' };
+  const alias = { heute: 'home', bibliothek: 'studio', songs: 'studio', songbook: 'studio', buehne: 'studio', tagebuch: 'fortschritt', 'bc-plan': 'home' };
   let page = alias[parts[0]] || parts[0] || 'home';
   if (page === 'song' && parts[1]) {
     const id = decodeURIComponent(parts[1]);
-    if (parts[2] === 'ueben' || parts[2] === 'songbook') { await showStudio(id, parts[2], params.get('p'), null, params); return; }
-    await showShell('songs', (main, songs) => renderDetail(main, songs, id));
-    return;
-  }
-  if (page === 'buehne' && parts[1]) {
-    const set = setlists.load().find((x) => x.id === decodeURIComponent(parts[1]));
-    const idx = Number(parts[2] || 0);
-    const songId = set && set.songIds[idx];
-    if (!songId || !(await db.get('songs', songId))) { location.replace('#/buehne'); return; }
-    await showStudio(songId, 'songbook', null, { set, idx });
+    await showStudio(id, params.get('p'), params);
     return;
   }
   if (page === 'schule' && parts[1]) {
@@ -131,10 +106,11 @@ async function route() {
   if (page === 'studio') {
     const songs = await db.getAll('songs');
     const last = songs.filter((s) => s.lastOpenedAt).sort((a, b) => b.lastOpenedAt - a.lastOpenedAt)[0] || songs[0];
-    location.replace(last ? `#/song/${encodeURIComponent(last.id)}/ueben` : '#/songs');
-    return;
+    if (last) { location.replace(`#/song/${encodeURIComponent(last.id)}/ueben`); return; }
+    toast('Dein Song wird noch geladen. Gleich noch einmal probieren.');
+    page = 'home';
   }
-  const views = { sound: renderSound, pentatonik: (main) => { cleanup = renderPenta(main); }, home: (main, songs) => renderHome(main, songs, parts[0] === 'bc-plan'), songs: renderSongs, buehne: renderStage, schule: renderSchool, fortschritt: renderProgress, tools: renderTools, einstellungen: renderSettings };
+  const views = { sound: renderSound, pentatonik: (main) => { cleanup = renderPenta(main); }, home: (main, songs) => renderHome(main, songs, parts[0] === 'bc-plan'), schule: renderSchool, fortschritt: renderProgress, tools: renderTools, einstellungen: renderSettings };
   if (!views[page]) page = 'home';
   await showShell(page, views[page]);
 }
@@ -144,11 +120,11 @@ window.addEventListener('hashchange', route);
 async function showShell(page, render) {
   const songs = await db.getAll('songs');
   const groups = [
-    ['Üben', [['home', 'Übersicht', I.home], ['studio', 'Practice Studio', I.studio], ['songs', 'Songs', I.songs], ['pentatonik', 'Riffs &amp; Licks', I.penta], ['schule', 'Gitarrenschule', I.school]]],
-    ['Werkzeug', [['sound', 'Sound', I.sound], ['tools', 'Tools', I.tools], ['buehne', 'Bühne', I.stage]]],
+    ['Üben', [['home', 'Übersicht', I.home], ['studio', 'Practice Studio', I.studio], ['pentatonik', 'Riffs &amp; Licks', I.penta], ['schule', 'Gitarrenschule', I.school]]],
+    ['Werkzeug', [['sound', 'Sound', I.sound], ['tools', 'Tools', I.tools]]],
     ['Dein Weg', [['fortschritt', 'Fortschritt', I.progress], ['einstellungen', 'Einstellungen', I.gear]]]
   ];
-  const tabs = [['home', 'Heute', I.home], ['songs', 'Songs', I.songs], ['studio', 'Studio', I.play('currentColor', 20)], ['pentatonik', 'Licks', I.penta], ['buehne', 'Bühne', I.stage]];
+  const tabs = [['home', 'Heute', I.home], ['pentatonik', 'Licks', I.penta], ['studio', 'Studio', I.play('currentColor', 20)], ['sound', 'Sound', I.sound], ['fortschritt', 'Fortschritt', I.progress]];
   const cur = (k) => (k === page ? 'aria-current="page"' : '');
   app.innerHTML = `
     <div class="shell">
@@ -165,7 +141,7 @@ async function showShell(page, render) {
 
 // ---------- Home ----------
 function renderHome(main, songs, toPlan) {
-  const recent = songs.slice().sort((a, b) => (b.lastOpenedAt || 0) - (a.lastOpenedAt || 0)).slice(0, 4);
+  const recent = songs.flatMap((s) => (s.passages || []).map((p) => ({ s, p }))).sort((a, b) => (b.p.lastAt || 0) - (a.p.lastAt || 0)).slice(0, 4);
   function draw() {
     const wk = stats.week();
     const max = Math.max(20, ...wk.map((d) => d.minutes));
@@ -173,11 +149,11 @@ function renderHome(main, songs, toPlan) {
     const bc = bootcampHome(songs);
     main.innerHTML = `<div class="bc">
       ${bc.html}
-      <section class="bc-log" aria-label="Deine Übungswoche und Songs">
+      <section class="bc-log" aria-label="Deine Übungswoche und Passagen">
         <div><div class="bc-h"><h2>Deine Woche</h2><span>${stats.formatMinutes(total)} geübt</span></div>
           <div class="week">${wk.map((d) => `<div class="col"><div class="b ${d.today ? 'is-today' : d.minutes ? '' : 'zero'}" style="height:${d.minutes ? Math.max(8, (d.minutes / max) * 100) : 5}%"></div><span class="${d.today ? 'is-today' : ''}">${d.label}</span></div>`).join('')}</div></div>
-        <div><div class="bc-h"><h2>Zuletzt geöffnet</h2></div>
-          ${recent.map((s) => `<a class="row" href="#/song/${encodeURIComponent(s.id)}"><span class="nm">${esc(s.title)}</span><span class="r">${s.lastOpenedAt ? ago(s.lastOpenedAt) : ''}</span></a>`).join('') || '<p class="muted">Noch keine Songs.</p>'}</div>
+        <div><div class="bc-h"><h2>Deine Passagen</h2></div>
+          ${recent.map(({ s, p }) => `<a class="row" href="#/song/${encodeURIComponent(s.id)}/ueben?p=${encodeURIComponent(p.id)}"><span class="nm">${esc(p.name)}</span><span class="r">${p.safe ? `sitzt bei ${p.safe} BPM` : p.lastAt ? ago(p.lastAt) : 'neu'}</span></a>`).join('') || '<p class="muted">Dein Song wird geladen …</p>'}</div>
       </section>
       <nav class="bc-more" aria-label="Weitere Bereiche">${[['schule', 'Gitarrenschule', I.school], ['tools', 'Tools', I.tools], ['fortschritt', 'Fortschritt', I.progress], ['einstellungen', 'Einstellungen', I.gear]].map(([k, n, ic]) => `<a href="#/${k}">${ic}${n}</a>`).join('')}</nav>
       </div></div>`;
@@ -185,107 +161,6 @@ function renderHome(main, songs, toPlan) {
   }
   const { scrollPlan } = draw();
   if (toPlan) requestAnimationFrame(scrollPlan);
-}
-
-// ---------- Songs ----------
-function renderSongs(main, songs) {
-  let filter = 'alle';
-  let q = '';
-  const passages = songs.reduce((n, s) => n + (s.passages || []).length, 0);
-  const lastId = (songs.filter((s) => s.lastOpenedAt).sort((a, b) => b.lastOpenedAt - a.lastOpenedAt)[0] || {}).id;
-  main.innerHTML = `<div class="wrap">
-    <div class="page-head">
-      <div><div class="sub">${songs.length === 1 ? '1 Song' : songs.length + ' Songs'} · ${passages} Passagen</div><h1>Meine Songs</h1></div>
-      <button class="round" style="width:48px;height:48px;border-radius:24px;background:var(--amber);color:var(--bg)" data-add aria-label="Song hinzufügen">${I.plus}</button>
-    </div>
-    <label class="search">${I.search}<input type="search" id="q" placeholder="Song oder Künstler" aria-label="Songs durchsuchen"></label>
-    <div class="chips" role="group" aria-label="Filter">
-      ${[['alle', 'Alle'], ['arbeit', 'In Arbeit'], ['repertoire', 'Repertoire'], ['neu', 'Ohne Passagen']].map(([k, n]) => `<button class="chip" data-f="${k}" aria-pressed="${k === filter}">${n}</button>`).join('')}
-    </div>
-    <div class="song-grid" id="list"></div>
-    <button class="import-card" data-add><span class="ic">${I.upload}</span><div><div style="font-size:15px;font-weight:700">Song importieren</div><div class="muted" style="font-size:12px;margin-top:2px">Tab-PDF und Backing-Tracks aus Dateien, AirDrop oder dem Teilen-Menü</div></div></button>
-  </div>`;
-  const list = main.querySelector('#list');
-  function draw() {
-    const shown = songs
-      .filter((s) => {
-        const ps = s.passages || [];
-        const pct = songPct(s);
-        if (filter === 'arbeit') return ps.length && pct < 1;
-        if (filter === 'repertoire') return ps.length && pct >= 1;
-        if (filter === 'neu') return !ps.length;
-        return true;
-      })
-      .filter((s) => !q || `${s.title} ${s.artist}`.toLowerCase().includes(q))
-      .sort((a, b) => (b.lastOpenedAt || b.updatedAt || 0) - (a.lastOpenedAt || a.updatedAt || 0));
-    list.innerHTML = shown.map((s) => {
-      const pct = Math.round(songPct(s) * 100);
-      const tempi = sortTracks(s.tracks).map((t) => t.bpm).join(' · ');
-      const top = (s.passages || []).slice().sort((a, b) => (b.lastAt || 0) - (a.lastAt || 0))[0];
-      return `<a class="song-card" href="#/song/${encodeURIComponent(s.id)}">
-        <div class="mono-tile ${s.id === lastId ? 'now' : ''}"><b>${esc(initials(s.title))}</b><small>${targetOf(s) || '–'}</small></div>
-        <div style="flex:1;min-width:0">
-          <div class="tt"><b>${esc(s.title)}</b><span class="mono olive" style="font-size:12px">${(s.passages || []).length ? pct + '%' : ''}</span></div>
-          <div class="meta">${esc(s.artist || '–')}${barsOf(s) ? ` · ${barsOf(s)} Takte` : ''}${tempi ? ` · ${tempi}` : ''}</div>
-          <div class="bar"><i style="width:${pct}%"></i></div>
-          <div class="stat">${top ? `${esc(top.name)}${top.safe ? ` sicher bei ${top.safe} BPM` : ''} · ${ago(top.lastAt)}` : 'Noch keine Passagen'}</div>
-        </div></a>`;
-    }).join('') || `<p class="empty">${songs.length ? 'Kein Song passt zum Filter.' : 'Noch keine Songs. Tippe auf „+“ und wähle dein Tab-PDF und die Backing-Tracks. Das Tempo erkennt RIFF am Dateinamen, z. B. <span class="mono">Intro_70bpm.mp3</span>.'}</p>`;
-    main.querySelectorAll('[data-f]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.f === filter)));
-  }
-  main.querySelectorAll('[data-f]').forEach((b) => { b.onclick = () => { filter = b.dataset.f; draw(); }; });
-  main.querySelector('#q').oninput = (e) => { q = e.target.value.trim().toLowerCase(); draw(); };
-  main.querySelectorAll('[data-add]').forEach((b) => { b.onclick = () => openSongDialog(null); });
-  draw();
-}
-
-// ---------- Song Detail ----------
-function renderDetail(main, songs, id) {
-  const song = songs.find((s) => s.id === id);
-  if (!song) { main.innerHTML = '<div class="wrap"><p class="empty">Song nicht gefunden.</p><a class="btn" href="#/songs">Zu den Songs</a></div>'; return; }
-  const secs = (song.tabMap && song.tabMap.sections) || [];
-  const bars = barsOf(song);
-  const target = targetOf(song);
-  const ps = song.passages || [];
-  const secPct = (sec) => {
-    const inside = ps.filter((p) => p.from >= sec.from && p.to <= sec.to);
-    return inside.length ? inside.reduce((n, p) => n + passagePct(song, p), 0) / inside.length : 0;
-  };
-  const avg = Math.round(songPct(song) * 100);
-  main.innerHTML = `<div class="wrap">
-    <div style="display:flex;justify-content:space-between;align-items:center">
-      <a href="#/songs" style="display:flex;align-items:center;gap:4px;min-height:44px;font-weight:600">${I.back}Songs</a>
-      <button class="btn soft" id="edit" style="min-height:44px">Bearbeiten</button>
-    </div>
-    <section>
-      <div class="muted" style="font-size:13px">${esc(song.artist || '–')}</div>
-      <h1 class="detail-title">${esc(song.title)}</h1>
-      <div class="facts">${[target ? `${target} BPM` : null, `${song.beatsPerBar || 4}/4`, bars ? `${bars} T.` : null, `${(song.tracks || []).length} Tempi`, song.pdfId ? 'Tab-PDF' : 'kein PDF', song.lyrics ? 'Songtext' : null].filter(Boolean).map((f) => `<span>${f}</span>`).join('')}</div>
-    </section>
-    <div class="cta">
-      <a class="btn amber" href="#/song/${encodeURIComponent(song.id)}/ueben">${I.play('#101214', 16)}Üben starten</a>
-      <a class="btn" href="#/song/${encodeURIComponent(song.id)}/songbook">Songbook</a>
-    </div>
-    <div class="two-col">
-      <section class="card">
-        <div style="display:flex;justify-content:space-between;align-items:baseline"><span class="label">Songstruktur</span><span class="mono olive" style="font-size:12px">${ps.length ? `Ø ${avg} % sicher` : ''}</span></div>
-        ${secs.length ? `<div class="struct-bar">${secs.map((s) => `<span style="flex:${s.to - s.from + 1}"><i style="width:${Math.round(secPct(s) * 100)}%"></i></span>`).join('')}</div>
-          ${secs.map((s, i) => `<a class="row" href="#/song/${encodeURIComponent(song.id)}/songbook"><span class="nr">${pad2(i + 1)}</span><span class="nm">${esc(s.name)}</span><span class="r">T. ${s.from}–${s.to}</span></a>`).join('')}`
-        : `<p class="muted" style="font-size:14px;line-height:1.5">${song.pdfId ? 'Songteile werden beim ersten Öffnen im Studio aus dem PDF erkannt.' : 'Füge ein Tab-PDF hinzu, dann erkennt RIFF Takte und Songteile.'}</p>`}
-      </section>
-      <div style="display:flex;flex-direction:column;gap:18px">
-        <section class="card">
-          <div class="label" style="margin-bottom:4px">Passagen</div>
-          ${ps.map((p) => `<a class="row" href="#/song/${encodeURIComponent(song.id)}/ueben?p=${encodeURIComponent(p.id)}"><span class="nm">${esc(p.name)}</span><span class="r">T. ${p.from}–${p.to}</span><span class="r ${p.safe ? 'olive' : ''}" style="width:56px;text-align:right">${p.safe ? p.safe + ' BPM' : '–'}</span></a>`).join('') || '<p class="muted" style="font-size:14px;margin:6px 0 0">Noch keine. Im Studio einen Loop wählen und speichern.</p>'}
-        </section>
-        <section class="card">
-          <div class="label" style="margin-bottom:4px">Backing-Tracks</div>
-          ${sortTracks(song.tracks).map((t) => `<div class="row"><span class="nm mono" style="font-size:13px;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(t.name)}</span><span class="r">Takt 1 bei ${(t.offset || 0).toFixed(2).replace('.', ',')} s</span><span class="mono" style="font-size:18px;font-weight:700;width:44px;text-align:right;color:${t.bpm === target ? 'var(--amber)' : 'var(--ivory)'}">${t.bpm}</span></div>`).join('') || '<p class="muted" style="font-size:14px;margin:6px 0 0">Keine Tracks.</p>'}
-        </section>
-      </div>
-    </div>
-  </div>`;
-  main.querySelector('#edit').onclick = () => openSongDialog(song);
 }
 
 // ---------- Fortschritt ----------
@@ -311,8 +186,8 @@ function renderProgress(main, songs) {
         ${all.length ? all.sort((a, b) => (b.p.lastAt || 0) - (a.p.lastAt || 0)).map(({ s, p }) => {
           const t = targetOf(s);
           const pc = passagePct(s, p);
-          return `<a class="prow" href="#/song/${encodeURIComponent(s.id)}/ueben?p=${encodeURIComponent(p.id)}"><div style="min-width:0"><div class="nm">${esc(p.name)}</div><div class="sg">${esc(s.title)} · T. ${p.from}–${p.to}</div></div><div class="v ${pc >= 1 ? 'olive' : ''}">${p.safe || '–'}<span class="muted"> / ${t || '–'}</span></div><div class="bar"><i style="width:${Math.round(pc * 100)}%"></i></div></a>`;
-        }).join('') : '<p class="muted" style="font-size:14px;line-height:1.5">Noch keine Passagen. Im Practice Studio: Loop wählen, als Passage speichern und jeden Durchgang mit „Sauber“, „Fast“ oder „Wackelig“ bewerten. Nach drei sauberen Durchgängen in Folge zählt das Tempo als sicher.</p>'}
+          return `<a class="prow" href="#/song/${encodeURIComponent(s.id)}/ueben?p=${encodeURIComponent(p.id)}"><div style="min-width:0"><div class="nm">${esc(p.name)}</div><div class="sg">${esc(s.title)} · ${span(p)}</div></div><div class="v ${pc >= 1 ? 'olive' : ''}">${p.safe || '–'}<span class="muted"> / ${t || '–'}</span></div><div class="bar"><i style="width:${Math.round(pc * 100)}%"></i></div></a>`;
+        }).join('') : '<p class="muted" style="font-size:14px;line-height:1.5">Noch keine Passagen. Im Practice Studio: Loop wählen, als Passage speichern und jeden Durchgang mit „Sauber“, „Fast“ oder „Wackelig“ bewerten. Nach fünf sauberen Durchgängen in Folge zählt das Tempo als sicher.</p>'}
       </section>
       <section class="card">
         <div style="display:flex;justify-content:space-between"><span class="label">Letzte 12 Wochen</span><span class="muted" style="font-size:11px">Minuten pro Tag</span></div>
@@ -596,86 +471,8 @@ function renderTools(main) {
   cleanup = () => { clearInterval(timer); mic.stop(); };
 }
 
-// ---------- Bühne: Setlisten ----------
-function renderStage(main, songs) {
-  const byId = Object.fromEntries(songs.map((s) => [s.id, s]));
-  let list = setlists.load().map((x) => ({ ...x, songIds: x.songIds.filter((id) => byId[id]) }));
-  const store = () => setlists.save(list);
-  function draw() {
-    main.innerHTML = `<div class="wrap">
-      <div class="page-head">
-        <div><div class="sub">Setlisten für den Auftritt · gedacht fürs iPad</div><h1>Bühne</h1></div>
-        <button class="btn amber" data-new>${I.plus}Neue Setliste</button>
-      </div>
-      ${list.length ? '' : `<section class="card"><p class="muted" style="margin:0;font-size:15px;line-height:1.55">Noch keine Setliste. Leg eine an, füge deine Songs in der Reihenfolge des Auftritts hinzu und starte sie auf dem iPad. Auf der Bühne zeigt RIFF jeden Song groß mit Songstruktur und Tabs – umblättern per Fußpedal oder Tipp an den Rand.</p></section>`}
-      ${list.map((set) => `<section class="card set-card" data-set="${set.id}">
-        <div class="set-hd">
-          <div style="min-width:0"><h2>${esc(set.name)}</h2><div class="muted" style="font-size:13px;margin-top:2px">${set.songIds.length === 1 ? '1 Song' : set.songIds.length + ' Songs'}</div></div>
-          <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end">
-            <button class="btn soft" data-rename>Umbenennen</button>
-            <button class="btn danger" data-del>Löschen</button>
-            ${set.songIds.length ? `<a class="btn amber" href="#/buehne/${encodeURIComponent(set.id)}/0">${I.play('#101214', 16)}Auftritt starten</a>` : ''}
-          </div>
-        </div>
-        <div>${set.songIds.map((id, i) => `<div class="row">
-          <span class="nr">${pad2(i + 1)}</span>
-          <a class="nm" href="#/buehne/${encodeURIComponent(set.id)}/${i}" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(byId[id].title)}</a>
-          <span class="r wide-only">${esc(byId[id].artist || '')}</span>
-          <button class="ib" data-up="${i}" ${i === 0 ? 'disabled' : ''} aria-label="Nach oben">↑</button>
-          <button class="ib" data-down="${i}" ${i === set.songIds.length - 1 ? 'disabled' : ''} aria-label="Nach unten">↓</button>
-          <button class="ib" data-rm="${i}" aria-label="Aus Setliste entfernen">×</button>
-        </div>`).join('')}</div>
-        <select class="add-song" data-add aria-label="Song zur Setliste hinzufügen">
-          <option value="">+ Song hinzufügen …</option>
-          ${songs.map((s) => `<option value="${s.id}">${esc(s.title)}${s.artist ? ' – ' + esc(s.artist) : ''}</option>`).join('')}
-        </select>
-      </section>`).join('')}
-      <section class="card">
-        <div class="label">Auf der Bühne</div>
-        <ul class="tips">
-          <li><b>Fußpedal:</b> Bluetooth-Pedal (z. B. AirTurn, PageFlip) im Tastaturmodus. Rechts/„Bild ab“ blättert weiter, links/„Bild auf“ zurück. Am Ende eines Songs geht es zum nächsten.</li>
-          <li><b>Ohne Pedal:</b> Tipp an den rechten oder linken Rand der Tabs.</li>
-          <li><b>Sperre:</b> Das Schloss oben rechts verhindert versehentliches Tippen. Zum Entsperren zweimal tippen.</li>
-          <li><b>Display:</b> Bleibt während des Auftritts an.</li>
-          <li><b>Vollbild:</b> Auf dem iPad in Safari „Teilen → Zum Home-Bildschirm“, dann startet RIFF ohne Browserleiste.</li>
-          <li><b>Hinweis:</b> Songs liegen noch je Gerät. Bis der Sync kommt, die Songs auch auf dem iPad anlegen.</li>
-        </ul>
-      </section>
-    </div>`;
-  }
-  main.onclick = (e) => {
-    if (e.target.closest('[data-new]')) {
-      const name = prompt('Name der Setliste', `Auftritt ${new Date().toLocaleDateString('de-DE')}`);
-      if (name && name.trim()) { list.push({ id: db.uid(), name: name.trim(), songIds: [] }); store(); draw(); }
-      return;
-    }
-    const card = e.target.closest('[data-set]');
-    if (!card) return;
-    const set = list.find((x) => x.id === card.dataset.set);
-    const b = e.target.closest('button');
-    if (!set || !b) return;
-    if (b.hasAttribute('data-rename')) { const n = prompt('Neuer Name', set.name); if (n && n.trim()) set.name = n.trim(); }
-    else if (b.hasAttribute('data-del')) { if (!confirm(`Setliste „${set.name}“ löschen? Die Songs bleiben erhalten.`)) return; list = list.filter((x) => x !== set); }
-    else if (b.dataset.up) { const i = Number(b.dataset.up); [set.songIds[i - 1], set.songIds[i]] = [set.songIds[i], set.songIds[i - 1]]; }
-    else if (b.dataset.down) { const i = Number(b.dataset.down); [set.songIds[i + 1], set.songIds[i]] = [set.songIds[i], set.songIds[i + 1]]; }
-    else if (b.dataset.rm) set.songIds.splice(Number(b.dataset.rm), 1);
-    else return;
-    store();
-    draw();
-  };
-  main.onchange = (e) => {
-    const sel = e.target.closest('[data-add]');
-    if (!sel || !sel.value) return;
-    const set = list.find((x) => x.id === sel.closest('[data-set]').dataset.set);
-    set.songIds.push(sel.value);
-    store();
-    draw();
-  };
-  draw();
-}
-
 // ---------- Einstellungen ----------
-async function renderSettings(main) {
+async function renderSettings(main, songs) {
   let usage = '–';
   let persisted = false;
   try {
@@ -687,7 +484,6 @@ async function renderSettings(main) {
     <div class="page-head"><h1>Einstellungen</h1></div>
     <div><div class="label" style="margin:0 4px 6px">Üben</div>
       <div class="set-group">
-        <div class="set-row"><span class="nm">Tab-Darstellung</span><div class="seg"><button data-paper="0" aria-pressed="${!pref.paper}">Nacht</button><button data-paper="1" aria-pressed="${pref.paper}">Papier</button></div></div>
         <div class="set-row"><span class="nm">Einzähler (Standard)</span><button class="switch" role="switch" id="ci" aria-checked="${pref.countIn}" aria-label="Einzähler"></button></div>
       </div></div>
     <div><div class="label" style="margin:0 4px 6px">Tastatur am Mac (Üben)</div>
@@ -700,10 +496,14 @@ async function renderSettings(main) {
         <div class="set-row"><span class="nm">1 · 2 · 3</span><span class="v">Sauber · Fast · Wackelig</span></div>
         <div class="set-row"><span class="nm">F</span><span class="v">Vollbild</span></div>
       </div></div>
-    <div><div class="label" style="margin:0 4px 6px">Fußpedal (Bühne &amp; Üben)</div>
+    <div><div class="label" style="margin:0 4px 6px">Fußpedal</div>
       <div class="set-group">
-        <div class="set-row"><span class="nm">Bühne: rechts / links</span><span class="v">Weiter- / zurückblättern</span></div>
-        <div class="set-row"><span class="nm">Üben: Bild ab / Bild auf</span><span class="v">Play-Pause / zum Loop-Anfang</span></div>
+        <div class="set-row"><span class="nm">Bild ab / Bild auf</span><span class="v">Play-Pause / zum Loop-Anfang</span></div>
+      </div></div>
+    <div><div class="label" style="margin:0 4px 6px">Songs im Practice Studio</div>
+      <div class="set-group">
+        ${songs.map((s) => `<div class="set-row"><span class="nm">${esc(s.title)}</span><button class="btn soft" data-edit="${esc(s.id)}">Bearbeiten</button></div>`).join('')}
+        <div class="set-row"><span class="nm">Tab-PDF und Backing-Tracks</span><button class="btn soft" id="addSong">Importieren</button></div>
       </div></div>
     <div><div class="label" style="margin:0 4px 6px">Daten</div>
       <div class="set-group">
@@ -712,8 +512,9 @@ async function renderSettings(main) {
       </div></div>
     <p class="mono muted" style="font-size:12px;text-align:center">RIFF · Version ${APP_VERSION} · Daten nur auf diesem Gerät</p>
   </div>`;
-  main.querySelectorAll('[data-paper]').forEach((b) => { b.onclick = () => { pref.paper = b.dataset.paper === '1'; renderSettings(main); }; });
-  main.querySelector('#ci').onclick = () => { pref.countIn = !pref.countIn; engine.countIn = pref.countIn; renderSettings(main); };
+  main.querySelectorAll('[data-edit]').forEach((b) => { b.onclick = () => openSongDialog(songs.find((s) => s.id === b.dataset.edit)); });
+  main.querySelector('#addSong').onclick = () => openSongDialog(null);
+  main.querySelector('#ci').onclick = () => { pref.countIn = !pref.countIn; engine.countIn = pref.countIn; renderSettings(main, songs); };
 }
 
 // ---------- Song hinzufügen / bearbeiten ----------
@@ -721,7 +522,7 @@ function openSongDialog(song) {
   const isNew = !song;
   const st = {
     title: song?.title || '', artist: song?.artist || '', beatsPerBar: song?.beatsPerBar || 4,
-    tracks: (song?.tracks || []).map((t) => ({ ...t })), newTracks: [], removed: [], pdfFile: null, lyrics: song?.lyrics || ''
+    tracks: (song?.tracks || []).map((t) => ({ ...t })), newTracks: [], removed: [], pdfFile: null
   };
   const BPB = [[4, '4/4'], [3, '3/4'], [6, '6/8'], [12, '12/8']];
 
@@ -753,13 +554,9 @@ function openSongDialog(song) {
           <div><span class="f-label">TAB-PDF</span>
             <div class="file-row"><span class="doc"></span>
               <div style="min-width:0"><div class="name">${st.pdfFile ? esc(st.pdfFile.name) : song?.pdfId ? 'PDF vorhanden' : 'Noch kein PDF'}</div>
-              <div class="sub">${st.pdfFile || song?.pdfId ? 'Tab-Zeilen und Takte werden beim Öffnen erkannt' : 'Optional, aber nötig für die Mitlauf-Ansicht'}</div></div>
+              <div class="sub">${st.pdfFile || song?.pdfId ? 'RIFF liest daraus die interaktive Tab' : 'Nötig für die interaktive Tab'}</div></div>
               <label class="btn">${st.pdfFile || song?.pdfId ? 'Ändern' : 'Wählen'}<input type="file" accept="application/pdf,.pdf" name="pdf" hidden></label>
             </div>
-          </div>
-          <div><span class="f-label">SONGTEXT &amp; AKKORDE · FÜR SONGBOOK UND BÜHNE</span>
-            <textarea class="f-input f-text" name="lyrics" rows="7" spellcheck="false" placeholder="Optional. Einfach einfügen, z. B.&#10;&#10;[Strophe 1]&#10;G        D&#10;Erste Zeile des Textes&#10;&#10;Refrain:&#10;[C]Akkorde auch [G]so im Text">${esc(st.lyrics)}</textarea>
-            <div class="muted" style="font-size:12px;margin-top:6px;line-height:1.5">Akkordzeilen über dem Text, Akkorde in [eckigen Klammern] und Abschnitte wie „[Refrain]“ oder „Strophe 1:“ werden erkannt.</div>
           </div>
           <div>
             <div class="audio-head"><span class="f-label" style="margin:0">AUDIODATEIEN</span><span>Tempo aus dem Dateinamen, z. B. Intro_70bpm.mp3</span></div>
@@ -786,7 +583,6 @@ function openSongDialog(song) {
     const el = f.elements;
     el.namedItem('songTitle').oninput = (e) => { st.title = e.target.value; refreshValid(); };
     el.namedItem('songArtist').oninput = (e) => { st.artist = e.target.value; };
-    el.namedItem('lyrics').oninput = (e) => { st.lyrics = e.target.value; };
     dialog.querySelectorAll('[data-bpb]').forEach((b) => { b.onclick = () => { st.beatsPerBar = Number(b.dataset.bpb); render(); }; });
     dialog.querySelectorAll('[data-kind]').forEach((inp) => {
       inp.oninput = () => {
@@ -818,7 +614,7 @@ function openSongDialog(song) {
       if (song.pdfId) await db.del('files', song.pdfId);
       await db.del('songs', song.id);
       dialog.close();
-      location.hash = '#/bibliothek';
+      location.hash = '#/home'; route();
     };
     f.onsubmit = async (e) => {
       e.preventDefault();
@@ -832,7 +628,6 @@ function openSongDialog(song) {
         out.title = st.title.trim();
         out.artist = st.artist.trim();
         out.beatsPerBar = st.beatsPerBar;
-        out.lyrics = st.lyrics.trim() ? st.lyrics : '';
         out.updatedAt = now;
         if (st.pdfFile) {
           const old = out.pdfId;
@@ -847,7 +642,7 @@ function openSongDialog(song) {
         await db.put('songs', out);
         db.requestPersistence();
         dialog.close();
-        const target = `#/song/${encodeURIComponent(out.id)}`;
+        const target = `#/song/${encodeURIComponent(out.id)}/ueben`;
         if (location.hash.startsWith(target)) route(); else location.hash = target;
       } catch (err) {
         console.error(err);
@@ -862,25 +657,17 @@ function openSongDialog(song) {
   dialog.showModal();
 }
 
-// ---------- Practice Studio (Üben) und Songbook ----------
-async function showStudio(id, mode, passageId, stage = null, params = new URLSearchParams()) {
+// ---------- Practice Studio ----------
+async function showStudio(id, passageId, params = new URLSearchParams()) {
   const song = await db.get('songs', id);
-  if (!song) { location.hash = '#/songs'; return; }
+  if (!song) { location.replace('#/home'); return; }
+  const others = (await db.getAll('songs')).filter((x) => x.pdfId || (x.tracks || []).length);
   song.passages = song.passages || [];
   song.view = { zoom: 1, max: false, backing: false, ...(song.view || {}) };
   song.lastOpenedAt = Date.now();
   const bpb = song.beatsPerBar || 4;
   const tracks = sortTracks(song.tracks);
   const target = targetOf(song);
-  const isBook = mode === 'songbook';
-  const trackOn = () => !isBook || song.view.backing;
-  const maxOn = () => !stage && !!song.view.max;
-  const hasText = !!(song.lyrics && song.lyrics.trim());
-  const canToggle = isBook && hasText && !!song.pdfId;
-  let textView = isBook && hasText && (!song.pdfId || !!song.view.text);
-  const viewSeg = canToggle ? `<div class="seg" role="group" aria-label="Ansicht"><button data-act="view" data-v="tabs" aria-pressed="false">Tabs</button><button data-act="view" data-v="text" aria-pressed="false">Text</button></div>` : '';
-  const nextSong = stage && stage.set.songIds[stage.idx + 1] ? await db.get('songs', stage.set.songIds[stage.idx + 1]) : null;
-
   engine.pause();
   engine.track = null;
   engine.buffer = null;
@@ -896,53 +683,29 @@ async function showStudio(id, mode, passageId, stage = null, params = new URLSea
   let pdfDoc = null;
   let tabMap = null;
   let follow = null;
-  let pdfHandle = null;
   let alive = true;
-  let currentSection = -1;
   let round = 1;
   let prevBar = 0;
   let rateStatus = '';
 
   // Tempo-Leiter: jede Stufe etwas höher, die letzte ist das Original
   const tempoBtns = tracks.map((t, i) => `<button data-act="tempo" data-id="${t.id}" aria-pressed="false" title="${esc(t.name)}" style="--i:${i}">${t.bpm}<small></small></button>`).join('');
-  const modeSeg = `<div class="seg" role="group" aria-label="Modus">
-      <button data-act="mode" data-v="ueben" aria-pressed="${!isBook}">Üben</button>
-      <button data-act="mode" data-v="songbook" aria-pressed="${isBook}">Songbook</button></div>`;
-  const backing = `<button class="switch" role="switch" data-act="backing" aria-checked="${!!song.view.backing}" aria-label="Backing-Track"></button>`;
   const zoom = (lbl) => `<div class="zoom"><button data-act="zoom-" aria-label="Tab verkleinern">−</button><span id="${lbl}">100%</span><button data-act="zoom+" aria-label="Tab vergrößern">+</button></div>`;
 
   app.innerHTML = `
-    <div class="studio ${isBook ? 'book' : ''} ${stage ? 'stage' : ''}">
-      ${stage ? `<header class="s-head">
-        <a class="round" href="#/buehne" aria-label="Auftritt beenden">${I.back}</a>
-        <div class="s-title"><div class="t">${esc(song.title)}</div><div class="m"><span class="amber mono">${stage.idx + 1} / ${stage.set.songIds.length}</span> · ${nextSong ? `Nächster: ${esc(nextSong.title)}` : 'Letzter Song'}</div></div>
+    <div class="studio">
+      <header class="s-head">
+        <a class="round" href="#/home" aria-label="Zurück zur Übersicht">${I.back}</a>
+        <div class="s-title">${others.length > 1 ? `<select class="t s-pick" id="songPick" aria-label="Song wählen">${others.map((x) => `<option value="${esc(x.id)}" ${x.id === song.id ? 'selected' : ''}>${esc(x.title)}</option>`).join('')}</select>` : `<div class="t">${esc(song.title)}</div>`}<div class="m" id="meta"></div></div>
         <span class="grow"></span>
-        <button class="round" data-act="song-prev" ${stage.idx === 0 ? 'disabled' : ''} aria-label="Vorheriger Song">${I.prev}</button>
-        <button class="round" data-act="song-next" ${nextSong ? '' : 'disabled'} aria-label="Nächster Song">${I.next}</button>
-        ${viewSeg}
-        ${tracks.length ? `<span class="wide-only" style="display:flex;align-items:center;gap:10px;font-size:14px;font-weight:600">Backing ${backing}</span>` : ''}
         <span class="wide-only">${zoom('zoomLabel')}</span>
-        <button class="round lock-btn" data-act="lock" aria-label="Bildschirm sperren" aria-pressed="false">${I.lock}</button>
-      </header>` : `<header class="s-head">
-        <a class="round" href="#/song/${encodeURIComponent(song.id)}" aria-label="Zum Song">${I.back}</a>
-        <div class="s-title"><div class="t">${esc(song.title)}</div><div class="m" id="meta"></div></div>
-        <span class="grow wide-only"></span>
-        ${isBook && canToggle ? `<span class="wide-only">${viewSeg}</span>` : ''}
-        <span class="wide-only">${modeSeg}</span>
-        ${isBook ? `<span class="wide-only" style="display:flex;align-items:center;gap:10px;font-size:14px;font-weight:600">Backing-Track ${backing}</span>` : `<span class="wide-only">${zoom('zoomLabel')}</span>`}
-        ${!isBook && song.id === SDIABR ? `<a class="btn wide-only" href="#/sound">${I.sound}Sound</a>` : ''}
+        ${song.id === SDIABR ? `<a class="btn wide-only" href="#/sound">${I.sound}Sound</a>` : ''}
         <button class="round" data-act="max" aria-label="Tab im Vollbild">${I.full}</button>
-      </header>`}
+      </header>
       <div class="s-main">
-        <div class="s-modebar">${stage ? '' : modeSeg}${canToggle && !stage ? viewSeg : ''}${isBook ? `<div class="chips" id="chips"></div><div class="bk">Backing-Track ${backing}</div>` : ''}</div>
-        <div class="s-body">
-          ${isBook ? '<nav class="sections" id="secList" aria-label="Songablauf"></nav>' : ''}
-          <div class="tab-wrap">${hasText && isBook ? `<section class="lyrics" id="lyrics" aria-label="Songtext">${renderSheet(song.lyrics)}</section>` : ''}<section class="tab ${stage || !pref.paper ? 'dark' : ''}" id="tab" aria-label="Tab">${song.pdfId ? '<div class="tab-empty">PDF wird geladen …</div>' : '<div class="tab-empty">Kein Tab-PDF.<br>Über „Song bearbeiten“ hinzufügen.</div>'}</section>
-          ${stage ? '<button class="edge l" data-act="page-back" aria-label="Zurückblättern"></button><button class="edge r" data-act="page-fwd" aria-label="Weiterblättern"></button>' : ''}</div>
-        </div>
-        ${isBook ? '' : '<div class="ribbon" id="ribbon" aria-label="Songstruktur – tippen zum Springen"></div>'}
+        <div class="s-body"><div class="tab-wrap"><section class="tab" id="tab" aria-label="Interaktive Tab">${song.pdfId ? '<div class="tab-empty">Deine Tab wird vorbereitet …</div>' : '<div class="tab-empty">Zu diesem Song fehlt noch die Tab.<br>In den Einstellungen kannst du sie hinzufügen.</div>'}</section></div></div>
+        <div class="ribbon" id="ribbon" aria-label="Songstruktur, tippen zum Springen"></div>
       </div>
-      ${isBook ? '' : `
       <aside class="deck" aria-label="Transport">
         <div class="readout"><div class="pos" id="pos">T.01<small>·1</small></div><div class="r"><div class="bpm" id="bpmR">–<small>BPM</small></div><div class="time" id="time">0:00 / 0:00</div></div></div>
         <div class="transport">
@@ -954,7 +717,7 @@ async function showStudio(id, mode, passageId, stage = null, params = new URLSea
         </div>
         <div class="tempo-row"><div class="tempo" role="group" aria-label="Tempo-Leiter">${tempoBtns || '<span class="loading" style="padding:14px">Keine Tracks</span>'}</div><button class="sq-btn" data-act="sheet" aria-label="Loop, Passagen und Taktraster">${I.bars}</button></div>
         <div class="loop-info" id="loopInfo"><button data-act="sheet"><b>A</b><span id="liA">T.01</span></button><button data-act="sheet"><b>B</b><span id="liB">T.04</span></button></div>
-        <div class="mixer"><label>TRACK<input type="range" min="0" max="1.2" step="0.05" data-act="vol" value="${song.view.vol ?? 1}" aria-label="Lautstärke Track"></label><label>KLICK<input type="range" min="0" max="1" step="0.05" data-act="click" value="${song.view.click || 0}" aria-label="Lautstärke Klick"></label></div>
+        <div class="mixer"><label>TRACK<input type="range" min="0" max="1.2" step="0.05" data-act="vol" value="${song.view.vol ?? 1}" aria-label="Lautstärke Track"></label><label>GITARRE<input type="range" min="0" max="1" step="0.05" data-act="guide" value="${song.view.guide || 0}" aria-label="Lautstärke Mitspiel-Gitarre"></label><label>KLICK<input type="range" min="0" max="1" step="0.05" data-act="click" value="${song.view.click || 0}" aria-label="Lautstärke Klick"></label></div>
         <div class="rate"><div class="hd"><b id="roundLbl">Wie war Durchgang 1?</b><span id="rateStatus"></span></div>
           <div class="btns"><button class="ok" data-act="rate" data-r="clean">Sauber</button><button data-act="rate" data-r="almost">Fast</button><button data-act="rate" data-r="shaky">Wackelig</button></div>
           <div class="dots" id="dots" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div><p id="rateHint" aria-live="polite"></p></div>
@@ -975,9 +738,9 @@ async function showStudio(id, mode, passageId, stage = null, params = new URLSea
           <div class="grid-info" id="gridInfo">Noch kein Track geladen.</div></div>
         <button class="btn soft" data-act="edit">Song bearbeiten</button>
       </section>
-        <div class="keys"><kbd>Leertaste</kbd> Play · <kbd>←</kbd><kbd>→</kbd> Takt · <kbd>A</kbd><kbd>B</kbd> Loop setzen · <kbd>L</kbd> Loop an/aus · <kbd>R</kbd> Loop-Anfang · <kbd>+</kbd><kbd>−</kbd> Tempo · <kbd>1</kbd><kbd>2</kbd><kbd>3</kbd> Bewerten · <kbd>F</kbd> Vollbild</div>
+        <div class="keys">Note antippen: hinspringen · Über Takte ziehen: Loop · <kbd>Leertaste</kbd> Play · <kbd>←</kbd><kbd>→</kbd> Takt · <kbd>A</kbd><kbd>B</kbd> Loop setzen · <kbd>L</kbd> Loop an/aus · <kbd>R</kbd> Loop-Anfang · <kbd>+</kbd><kbd>−</kbd> Tempo · <kbd>1</kbd><kbd>2</kbd><kbd>3</kbd> Bewerten · <kbd>F</kbd> Vollbild</div>
       </aside>
-      <div class="sheet-bg" id="sheetBg" data-act="sheet-close" hidden></div>`}
+      <div class="sheet-bg" id="sheetBg" data-act="sheet-close" hidden></div>
       <div class="mini" aria-label="Spielleiste">
         <button class="play" data-act="play" aria-label="Abspielen">${I.play('#101214', 22)}</button>
         <div><div class="pos" id="miniPos">T.01</div><div class="sub" id="miniSub"></div></div>
@@ -985,7 +748,6 @@ async function showStudio(id, mode, passageId, stage = null, params = new URLSea
         ${zoom('zoomLabel2')}
         <button class="round" data-act="max" id="miniExit" aria-label="Vollbild beenden">${I.shrink}</button>
       </div>
-      ${stage ? '<div class="lock-layer" hidden></div>' : ''}
     </div>`;
 
   const root = app.querySelector('.studio');
@@ -1006,25 +768,24 @@ async function showStudio(id, mode, passageId, stage = null, params = new URLSea
   function updateMeta() {
     const bars = totalBarCount();
     const p = currentPassage();
-    $('#meta').innerHTML = p ? `${esc(p.name)} · <span class="mono">T. ${p.from}–${p.to}</span>${p.safe ? ` · sicher bis ${p.safe}` : ''}`
+    $('#meta').innerHTML = p ? `${esc(p.name)} · <span class="mono">${span(p)}</span>${p.safe ? ` · sicher bis ${p.safe}` : ''}`
       : esc([song.artist, `${bpb}/4`, bars ? `${bars} Takte` : null, target ? `Original ${target} BPM` : null].filter(Boolean).join(' · '));
   }
 
   // Songstruktur-Leiste
   function sectionsOrWhole() {
     const total = totalBarCount();
-    const secs = (tabMap && tabMap.sections && tabMap.sections.length) ? tabMap.sections : (total ? [{ name: 'Song', from: 1, to: total }] : []);
+    const own = (tabMap && tabMap.sections && tabMap.sections.length) ? tabMap.sections : (song.sections || []);
+    const secs = own.length ? own : (total ? [{ name: 'Song', from: 1, to: total }] : []);
     return { secs, total: Math.max(total, secs.length ? secs[secs.length - 1].to : 0) };
   }
   function buildRibbon() {
-    if (isBook) return;
     const { secs, total } = sectionsOrWhole();
     $('#ribbon').innerHTML = secs.map((s, i) => `<span class="seg-part" data-i="${i}" style="flex:${s.to - s.from + 1}">${esc(s.name)}</span>`).join('')
       + '<span class="loopbox" id="rLoop" hidden></span><span class="head" id="rHead" hidden></span>';
     $('#ribbon').dataset.total = String(total);
   }
   function paintRibbon(barFloat) {
-    if (isBook) return;
     const total = Number($('#ribbon').dataset.total || 0);
     if (!total) return;
     const lp = $('#rLoop');
@@ -1041,25 +802,13 @@ async function showStudio(id, mode, passageId, stage = null, params = new URLSea
   }
 
   function renderPassages() {
-    if (isBook) return;
     const box = $('#passages');
     if (!song.passages.length) { box.innerHTML = '<p class="muted" style="font-size:14px;margin:6px 0 0">Noch keine Passagen. Loop wählen und speichern.</p>'; return; }
     const cur = currentPassage();
     box.innerHTML = song.passages.map((p) => `<div class="passage ${p === cur ? 'on' : ''}">
-        <button class="load" data-act="passage" data-id="${p.id}"><div class="n">${esc(p.name)}</div><div class="r">T. ${p.from}–${p.to}${p.safe ? ` · sicher ${p.safe}` : ''}${p.lastAt ? ' · ' + ago(p.lastAt) : ''}</div></button>
+        <button class="load" data-act="passage" data-id="${p.id}"><div class="n">${esc(p.name)}</div><div class="r">${span(p)}${p.safe ? ` · sicher ${p.safe}` : ''}${p.lastAt ? ' · ' + ago(p.lastAt) : ''}</div></button>
         <button class="del" data-act="del-passage" data-id="${p.id}" aria-label="Passage ${esc(p.name)} löschen">×</button>
       </div>`).join('');
-  }
-
-  function renderSections() {
-    if (!isBook) return;
-    const secs = (tabMap && tabMap.sections) || [];
-    $('#secList').innerHTML = '<span class="label" style="padding:4px 12px 8px">Songablauf</span>' + (secs.map((s, i) => `<button data-act="section" data-i="${i}"><span class="mono">${pad2(i + 1)}</span>${esc(s.name)}<span class="r">T. ${s.from}–${s.to}</span></button>`).join('')
-      || `<p class="muted" style="padding:0 12px;font-size:13px">${tabMap ? 'Keine Songteile im PDF gefunden.' : '…'}</p>`);
-    if ($('#chips')) $('#chips').innerHTML = secs.map((s, i) => `<button class="chip" data-act="section" data-i="${i}">${esc(s.name)}</button>`).join('');
-  }
-  function highlightSection(i) {
-    $$('[data-act=section]').forEach((b) => b.classList.toggle(b.classList.contains('chip') ? 'on' : 'now', Number(b.dataset.i) === i));
   }
 
   // Alle Bedienelemente auf den aktuellen Stand bringen
@@ -1076,18 +825,13 @@ async function showStudio(id, mode, passageId, stage = null, params = new URLSea
     $$('[data-act=countin]').forEach((b) => b.setAttribute('aria-pressed', String(engine.countIn)));
     $$('.tbtn[data-act=loop]').forEach((b) => b.setAttribute('aria-pressed', String(!!engine.loop)));
     $$('.switch[data-act=loop]').forEach((b) => b.setAttribute('aria-checked', String(!!engine.loop)));
-    $$('[data-act=backing]').forEach((b) => b.setAttribute('aria-checked', String(!!song.view.backing)));
     const zl = `${Math.round(song.view.zoom * 100)}%`;
     $$('#zoomLabel, #zoomLabel2').forEach((el) => { el.textContent = zl; });
-    root.classList.toggle('max', maxOn());
-    root.classList.toggle('text-view', textView);
-    $$('[data-act=view]').forEach((b) => b.setAttribute('aria-pressed', String((b.dataset.v === 'text') === textView)));
-    if ($('#lyrics')) { $('#lyrics').hidden = !textView; $('#lyrics').style.setProperty('--lyz', song.view.zoom); }
-    $('#tab').hidden = textView;
-    root.classList.toggle('with-mini', maxOn() || (isBook && !!song.view.backing));
-    $('#miniExit').hidden = !maxOn();
+    root.classList.toggle('max', !!song.view.max);
+    root.classList.toggle('with-mini', !!song.view.max);
+    $('#miniExit').hidden = !song.view.max;
     $('#miniSub').textContent = [engine.track ? `${engine.track.bpm} BPM` : null, engine.loop ? `Loop ${engine.loop.from}–${engine.loop.to}` : null].filter(Boolean).join(' · ');
-    if (!isBook) {
+    {
       $('#bpmR').innerHTML = `${engine.track ? engine.track.bpm : '–'}<small>BPM</small>`;
       $('#lf').textContent = `T.${pad2(loopFrom)}`;
       $('#lt').textContent = `T.${pad2(loopTo)}`;
@@ -1187,25 +931,50 @@ async function showStudio(id, mode, passageId, stage = null, params = new URLSea
     syncUI();
   }
 
-  async function mountTab() {
-    if (pdfHandle) { pdfHandle.destroy(); pdfHandle = null; }
+  function mountTab() {
     if (follow) { follow.destroy(); follow = null; }
     const box = $('#tab');
     box.innerHTML = '';
-    if (tabMap && tabMap.systems.length) {
-      follow = createFollowView(box, pdfDoc, tabMap, { zoom: song.view.zoom, showSections: isBook, onSeek: (bar) => { if (engine.track) engine.seekBar(bar); } });
-      follow.setLoop(engine.loop);
-      if (engine.loop) follow.showBar(engine.loop.from);
+    const total = bpb * 8;
+    if (song.tab && song.tab.notes) {
+      const secs = (tabMap.sections && tabMap.sections.length ? tabMap.sections : song.sections) || [];
+      follow = createTabPlayer(box, song.tab, {
+        total, zoom: song.view.zoom, sections: secs,
+        onSeek: (bar, ev) => {
+          if (!engine.track) return;
+          if (engine.loop && (bar < engine.loop.from || bar >= engine.loop.to + 1)) { toast('Der Takt liegt außerhalb des Loops. Mit L schaltest du den Loop aus.'); return; }
+          engine.restartFrom(barToTime(bar, engine.track, bpb), { countIn: false });
+          // Im Stand die angetippte Note kurz vorspielen
+          if (ev && !engine.playing && engine.guide) {
+            const ctx = engine.ensure();
+            engine.guide.connect(ctx, ctx.destination);
+            engine.guide.gain.gain.value = Math.max(0.5, engine.guide.level);
+            engine.guide.strike(ev, ctx.currentTime + 0.02, Math.max(0.5, (ev.d / total) * (bpb * 60) / engine.track.bpm));
+          }
+        },
+        onLoop: (from, to, extend) => {
+          if (extend && engine.loop) { from = Math.min(from, engine.loop.from); to = Math.max(to, engine.loop.to); }
+          if (engine.loop && engine.loop.from === from && engine.loop.to === to) { applyLoop(false); return; }
+          loopFrom = from;
+          loopTo = to;
+          applyLoop(true);
+        }
+      });
+      engine.guide = new Guide(song.tab, total);
+      engine.guide.setLevel(song.view.guide || 0);
+    } else if (tabMap.systems.length) {
+      follow = createFollowView(box, pdfDoc, tabMap, { zoom: song.view.zoom, onSeek: (bar) => { if (engine.track) engine.seekBar(bar); } });
     } else {
-      const h = await renderPdf(box, pdfDoc, { zoom: song.view.zoom, trim: true, onZoom: setZoom });
-      if (alive) pdfHandle = h; else h.destroy();
+      box.innerHTML = '<div class="tab-empty">In dieser PDF hat RIFF keine Tab-Zeilen gefunden.</div>';
+      return;
     }
+    follow.setLoop(engine.loop);
+    if (engine.loop) follow.showBar(engine.loop.from);
   }
   function setZoom(z) {
     song.view.zoom = clampZoom(z);
     save();
     syncUI();
-    if (pdfHandle) pdfHandle.update({ zoom: song.view.zoom });
     if (follow) follow.update({ zoom: song.view.zoom });
   }
 
@@ -1234,7 +1003,7 @@ async function showStudio(id, mode, passageId, stage = null, params = new URLSea
         break;
       }
       case 'save-passage': {
-        const name = prompt('Name der Passage', `Takt ${loopFrom}–${loopTo}`);
+        const name = prompt('Name der Passage', loopFrom === loopTo ? `Takt ${loopFrom}` : `Takt ${loopFrom}–${loopTo}`);
         if (!name) break;
         song.passages.push({ id: db.uid(), name: name.trim(), from: loopFrom, to: loopTo, lastAt: Date.now() });
         song.passages.sort((x, y) => x.from - y.from);
@@ -1257,30 +1026,12 @@ async function showStudio(id, mode, passageId, stage = null, params = new URLSea
       case 'max': song.view.max = !song.view.max; save(); syncUI(); break;
       case 'sheet': sheetOpen = !sheetOpen; syncUI(); break;
       case 'sheet-close': sheetOpen = false; syncUI(); break;
-      case 'mode': if (b.dataset.v !== mode) location.hash = `#/song/${encodeURIComponent(song.id)}/${b.dataset.v}`; break;
-      case 'backing':
-        song.view.backing = !song.view.backing;
-        if (!song.view.backing) engine.pause();
-        save();
-        syncUI();
-        if (song.view.backing && !engine.track && tracks.length) selectTrack(tracks.find((t) => t.id === song.lastTrackId) || tracks[tracks.length - 1]);
-        break;
-      case 'section': { const i = Number(b.dataset.i); if (follow) follow.showSection(i); currentSection = i; highlightSection(i); break; }
       case 'edit': engine.pause(); sheetOpen = false; syncUI(); openSongDialog(song); break;
-      case 'view': textView = b.dataset.v === 'text'; song.view.text = textView; save(); syncUI(); break;
-      case 'page-fwd': turnPage(1); break;
-      case 'page-back': turnPage(-1); break;
-      case 'song-prev': gotoSong(stage.idx - 1); break;
-      case 'song-next': gotoSong(stage.idx + 1); break;
-      case 'lock':
-        if (!locked) { setLock(true); toast('Gesperrt – Pedal funktioniert weiter. Zum Entsperren zweimal aufs Schloss tippen.'); }
-        else if (Date.now() - unlockArmed < 2500) { setLock(false); unlockArmed = 0; }
-        else { unlockArmed = Date.now(); toast('Nochmal tippen zum Entsperren'); }
-        break;
       default: break;
     }
   });
-  if (!isBook) {
+  if ($('#songPick')) $('#songPick').onchange = (e) => { location.hash = `#/song/${encodeURIComponent(e.target.value)}/ueben`; };
+  {
     $('#ribbon').addEventListener('click', (e) => {
       const r = e.currentTarget.getBoundingClientRect();
       const total = Number(e.currentTarget.dataset.total || 0);
@@ -1291,6 +1042,7 @@ async function showStudio(id, mode, passageId, stage = null, params = new URLSea
   root.addEventListener('input', (e) => {
     const act = e.target.dataset.act;
     if (act === 'vol') { song.view.vol = Number(e.target.value); engine.setVolume(song.view.vol); save(); }
+    if (act === 'guide') { song.view.guide = Number(e.target.value); if (engine.guide) engine.guide.setLevel(song.view.guide); save(); }
     if (act === 'click') {
       song.view.click = Number(e.target.value);
       engine.ensure();
@@ -1299,39 +1051,6 @@ async function showStudio(id, mode, passageId, stage = null, params = new URLSea
       save();
     }
   });
-
-  // Bühne: blättern, Songwechsel, Sperre, Display an
-  let locked = false;
-  let unlockArmed = 0;
-  let wake = null;
-  function gotoSong(i) {
-    if (!stage) return;
-    if (i < 0) { toast('Das ist der erste Song.'); return; }
-    if (i >= stage.set.songIds.length) { toast('Ende der Setliste.'); return; }
-    location.hash = `#/buehne/${encodeURIComponent(stage.set.id)}/${i}`;
-  }
-  function turnPage(dir) {
-    const box = textView ? $('#lyrics') : $('#tab');
-    const atEnd = box.scrollTop + box.clientHeight >= box.scrollHeight - 8;
-    const atTop = box.scrollTop <= 4;
-    if (dir > 0 && atEnd) { gotoSong(stage.idx + 1); return; }
-    if (dir < 0 && atTop) { gotoSong(stage.idx - 1); return; }
-    box.scrollBy({ top: dir * box.clientHeight * 0.85, behavior: 'smooth' });
-  }
-  function setLock(v) {
-    locked = v;
-    root.classList.toggle('locked', v);
-    $('.lock-layer').hidden = !v;
-    $('.lock-btn').setAttribute('aria-pressed', String(v));
-    $('.lock-btn').setAttribute('aria-label', v ? 'Entsperren (zweimal tippen)' : 'Bildschirm sperren');
-  }
-  async function keepAwake() {
-    try {
-      if (alive && 'wakeLock' in navigator && document.visibilityState === 'visible') wake = await navigator.wakeLock.request('screen');
-    } catch (e) { /* nicht unterstützt */ }
-  }
-  const onVisible = () => { if (document.visibilityState === 'visible') keepAwake(); };
-  if (stage) { keepAwake(); document.addEventListener('visibilitychange', onVisible); }
 
   const curBar = () => Math.max(1, Math.floor(engine.currentBar() + 1e-6));
   function stepTempo(dir) {
@@ -1345,25 +1064,14 @@ async function showStudio(id, mode, passageId, stage = null, params = new URLSea
     const ae = document.activeElement;
     if (ae && (/SELECT|TEXTAREA/.test(ae.tagName) || (ae.tagName === 'INPUT' && ae.type !== 'range'))) return;
     const k = e.key;
-    if (stage) {
-      if (['PageDown', 'ArrowRight', 'ArrowDown'].includes(k)) { e.preventDefault(); turnPage(1); }
-      else if (['PageUp', 'ArrowLeft', 'ArrowUp'].includes(k)) { e.preventDefault(); turnPage(-1); }
-      else if (k === ' ' && engine.track && trackOn()) { e.preventDefault(); engine.toggle(); }
-      return;
-    }
     if (k === 'f' || k === 'F') { song.view.max = !song.view.max; save(); syncUI(); return; }
     if (k === 'Escape') { if (sheetOpen) { sheetOpen = false; syncUI(); } else if (song.view.max) { song.view.max = false; save(); syncUI(); } return; }
-    if (!isBook && ['1', '2', '3'].includes(k)) { rate({ 1: 'clean', 2: 'almost', 3: 'shaky' }[k]); return; }
-    if (!trackOn() || !engine.track) return;
+    if (['1', '2', '3'].includes(k)) { rate({ 1: 'clean', 2: 'almost', 3: 'shaky' }[k]); return; }
+    if (!engine.track) return;
     const restart = () => {
       const tgt = engine.loop ? engine.loop.from : curBar();
       engine.restartFrom(barToTime(tgt, engine.track, bpb), { countIn: engine.countIn });
     };
-    if (isBook) {
-      if (k === ' ' || k === 'ArrowRight' || k === 'PageDown') { e.preventDefault(); engine.toggle(); }
-      else if (k === 'ArrowLeft' || k === 'PageUp') { e.preventDefault(); restart(); }
-      return;
-    }
     switch (k) {
       case ' ': case 'PageDown': e.preventDefault(); engine.toggle(); break;
       case 'PageUp': case 'r': case 'R': e.preventDefault(); restart(); break;
@@ -1402,7 +1110,7 @@ async function showStudio(id, mode, passageId, stage = null, params = new URLSea
     const bar = Math.max(1, p.bar);
     const beat = Math.max(1, p.beat);
     const counting = engine.inCountIn();
-    if (!isBook) {
+    {
       $('#pos').innerHTML = counting ? 'Einz.' : `T.${pad2(bar)}<small>·${beat}</small>`;
       $('#time').textContent = `${formatTime(pos)} / ${formatTime(engine.duration)}`;
       paintRibbon(counting ? 0 : barF);
@@ -1412,11 +1120,7 @@ async function showStudio(id, mode, passageId, stage = null, params = new URLSea
       }
     }
     $('#miniPos').innerHTML = counting ? 'Einz.' : `T.${pad2(bar)}<small>·${beat}</small>`;
-    if (follow) follow.setPosition(counting || !trackOn() ? null : barF, playing);
-    if (isBook && tabMap && tabMap.sections && trackOn() && p.bar >= 1) {
-      const i = tabMap.sections.findIndex((s) => p.bar >= s.from && p.bar <= s.to);
-      if (i !== currentSection && i >= 0) { currentSection = i; highlightSection(i); }
-    }
+    if (follow) follow.setPosition(counting ? null : barF, playing);
   }
   raf = requestAnimationFrame(tick);
 
@@ -1430,24 +1134,32 @@ async function showStudio(id, mode, passageId, stage = null, params = new URLSea
         if (song.tabMap && song.tabMap.v === MAP_VERSION && song.tabMap.pdfId === song.pdfId) {
           tabMap = song.tabMap;
         } else {
-          $('#tab').innerHTML = '<div class="tab-empty">Takte werden erkannt …</div>';
+          $('#tab').innerHTML = '<div class="tab-empty">RIFF liest deine Tab …</div>';
           try {
             tabMap = await analyzeTabs(pdfDoc);
           } catch (err) {
             console.error(err);
-            toast('Takte konnten nicht erkannt werden – zeige die PDF-Seiten.');
+            toast('Die Tab konnte nicht gelesen werden.');
             tabMap = { v: MAP_VERSION, systems: [], sections: [], error: String((err && err.message) || err) };
           }
           tabMap.pdfId = song.pdfId;
           song.tabMap = tabMap;
           save();
-          if (tabMap.systems.length) toast(`${tabMap.systems.reduce((n, s) => n + s.bars.length, 0)} Takte in ${tabMap.systems.length} Tab-Zeilen erkannt`);
+        }
+        if (!alive) return;
+        if (tabMap.systems.length && !(song.tab && song.tab.v === READ_VERSION && song.tab.pdfId === song.pdfId)) {
+          try {
+            const tab = await readTabs(pdfDoc, tabMap, bpb, (i, n) => { const el = $('#tab .tab-empty'); if (alive && el) el.textContent = `RIFF liest deine Tab … Zeile ${i} von ${n}`; });
+            if (!alive) return;
+            tab.pdfId = song.pdfId;
+            song.tab = tab;
+            save();
+          } catch (err) { console.error(err); song.tab = null; }
         }
         if (!alive) return;
         buildRibbon();
-        renderSections();
         syncUI();
-        await mountTab();
+        mountTab();
       } catch (e) {
         console.error(e);
         const where = String((e && e.stack) || '').split('\n').slice(0, 3).join('\n');
@@ -1456,12 +1168,11 @@ async function showStudio(id, mode, passageId, stage = null, params = new URLSea
     })();
   }
 
-  renderSections();
   buildRibbon();
   syncUI();
   const wantBpm = Number(params.get('bpm')) || 0;
   const start = (wantBpm && tracks.find((t) => t.bpm === wantBpm)) || tracks.find((t) => t.id === song.lastTrackId) || tracks[tracks.length - 1];
-  if (start && trackOn()) {
+  if (start) {
     selectTrack(start).then(() => {
       let p = passageId && song.passages.find((x) => x.id === passageId);
       const from = Math.floor(Number(params.get('von')));
@@ -1469,7 +1180,7 @@ async function showStudio(id, mode, passageId, stage = null, params = new URLSea
       if (!p && from >= 1 && to >= from && to < 1000) { // Session aus dem Trainingsplan: Takte als Passage anlegen
         p = song.passages.find((x) => x.from === from && x.to === to);
         if (!p) {
-          p = { id: db.uid(), name: (params.get('name') || `Takt ${from}–${to}`).slice(0, 40), from, to };
+          p = { id: db.uid(), name: (params.get('name') || (from === to ? `Takt ${from}` : `Takt ${from}–${to}`)).slice(0, 40), from, to };
           song.passages.push(p);
           song.passages.sort((x, y) => x.from - y.from);
         }
@@ -1483,12 +1194,10 @@ async function showStudio(id, mode, passageId, stage = null, params = new URLSea
     cancelAnimationFrame(raf);
     stats.flush();
     document.removeEventListener('keydown', onKey);
-    document.removeEventListener('visibilitychange', onVisible);
     wideMQ.removeEventListener('change', onWide);
-    if (wake) { wake.release().catch(() => {}); wake = null; }
     engine.pause();
+    engine.guide = null;
     try {
-      if (pdfHandle) pdfHandle.destroy();
       if (follow) follow.destroy();
       if (pdfDoc) {
         if (typeof pdfDoc.destroy === 'function') pdfDoc.destroy();
@@ -1504,4 +1213,4 @@ if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
 }
 route();
-seedSongs().then((changed) => { if (changed && !engine.playing && !dialog.open && (location.hash || '#/home').match(/^#\/(home|heute|songs|song\/.*)?$/)) route(); });
+seedSongs().then((changed) => { if (changed && !engine.playing && !dialog.open && (location.hash || '#/home').match(/^#\/(home|heute|studio|song\/.*)?$/)) route(); });

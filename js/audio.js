@@ -21,6 +21,8 @@ export class Engine {
     this.timer = null;
     this.scheduled = new Map();
     this.onEnded = null;
+    this.guide = null; // Mitspiel-Gitarre (guitar.js)
+    this.guideDone = new Map();
   }
 
   ensure() {
@@ -192,27 +194,52 @@ export class Engine {
 
   startTimer() {
     this.stopTimer();
-    this.timer = setInterval(() => this.scheduleClicks(), 25);
+    this.guideDone.clear();
+    this.timer = setInterval(() => { this.scheduleClicks(); this.scheduleGuide(); }, 25);
   }
 
   stopTimer() {
+    if (this.guide) this.guide.stop();
     if (this.timer) clearInterval(this.timer);
     this.timer = null;
+  }
+
+  // Zeitfenster der nächsten Millisekunden, am Loop-Ende in zwei Teile geteilt: [von, bis, Uhrzeit von „von“]
+  lookahead() {
+    const now = this.ctx.currentTime;
+    if (now < this.startCtx) return this.startCtx - now < LOOKAHEAD ? [[this.startPos, this.startPos + LOOKAHEAD - (this.startCtx - now), this.startCtx]] : [];
+    const pos = this.position();
+    const r = this.loopRange();
+    if (r && pos + LOOKAHEAD > r[1]) return [[pos, r[1], now], [r[0], r[0] + (pos + LOOKAHEAD - r[1]), now + (r[1] - pos)]];
+    return [[pos, pos + LOOKAHEAD, now]];
+  }
+
+  // Tab-Noten mitklingen lassen
+  scheduleGuide() {
+    const g = this.guide;
+    if (!g || !g.level || !this.playing) return;
+    g.connect(this.ctx, this.ctx.destination);
+    const now = this.ctx.currentTime;
+    const bd = barDuration(this.track.bpm, this.beatsPerBar);
+    for (const [a, b, base] of this.lookahead()) {
+      for (const e of g.events) {
+        const t = barToTime(e.at, this.track, this.beatsPerBar);
+        if (t < a - 0.002 || t >= b) continue;
+        const at = base + (t - a);
+        const key = `${e.at}@${Math.round(at * 10)}`;
+        if (this.guideDone.has(key) || this.guideDone.has(`${e.at}@${Math.round(at * 10) - 1}`) || this.guideDone.has(`${e.at}@${Math.round(at * 10) + 1}`)) continue;
+        this.guideDone.set(key, at);
+        g.strike(e, Math.max(now, at), e.len * bd);
+      }
+    }
+    for (const [key, at] of this.guideDone) if (at < now - 1) this.guideDone.delete(key);
   }
 
   scheduleClicks() {
     if (!this.metronome || !this.playing) return;
     const now = this.ctx.currentTime;
     if (now < this.startCtx) return;
-    const pos = this.position();
-    const r = this.loopRange();
-    const windows = [];
-    if (r && pos + LOOKAHEAD > r[1]) {
-      windows.push([pos, r[1], now]);
-      windows.push([r[0], r[0] + (pos + LOOKAHEAD - r[1]), now + (r[1] - pos)]);
-    } else {
-      windows.push([pos, pos + LOOKAHEAD, now]);
-    }
+    const windows = this.lookahead();
     for (const [a, b, base] of windows) {
       for (const beat of beatsInWindow(a, b, this.track, this.beatsPerBar)) {
         const at = base + (beat.time - a);
