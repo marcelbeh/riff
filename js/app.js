@@ -15,7 +15,7 @@ import { VERSIONS, packKey, unlockLink, unlock, seedPack } from './pack.js';
 import { renderPenta } from './penta.js';
 import { renderSound } from './sound.js';
 
-export const APP_VERSION = '31';
+export const APP_VERSION = '32';
 const app = document.getElementById('app');
 const engine = new Engine();
 let cleanup = null;

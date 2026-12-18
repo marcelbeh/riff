@@ -35,6 +35,10 @@ export class Engine {
       this.clickGain = this.ctx.createGain();
       this.clickGain.gain.value = 0.7;
       this.clickGain.connect(this.ctx.destination);
+      // Einzähler: eigene feste Lautstärke, unabhängig vom Regler „Klick“
+      this.countGain = this.ctx.createGain();
+      this.countGain.gain.value = 0.6;
+      this.countGain.connect(this.ctx.destination);
       if (this.restore) { [this.trackGain.gain.value, this.clickGain.gain.value] = this.restore; this.restore = null; }
       // iPadOS: sonst schaltet der Stummschalter Web Audio stumm
       try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) { /* ältere Systeme */ }
@@ -86,6 +90,8 @@ export class Engine {
     const r = this.loopRange();
     if (r && (pos < r[0] || pos >= r[1])) pos = r[0];
     if (pos >= this.duration - 0.05 || pos < 0) pos = 0;
+    // Leisen Vorlauf der Datei überspringen: gezählt wird über den Einzähler, Takt 1 kommt sofort
+    pos = Math.max(pos, this.track.offset || 0);
 
     const lead = countIn ? barDuration(this.track.bpm, this.beatsPerBar) : 0;
     const when = ctx.currentTime + 0.06 + lead;
@@ -110,7 +116,7 @@ export class Engine {
 
     if (lead) {
       const beat = 60 / this.track.bpm;
-      for (let i = 0; i < this.beatsPerBar; i++) this.click(when - lead + i * beat, i === 0);
+      for (let i = 0; i < this.beatsPerBar; i++) this.click(when - lead + i * beat, i === 0, this.countGain);
     }
     this.startTimer();
     this.watch(ctx);
@@ -201,7 +207,7 @@ export class Engine {
     }
   }
 
-  click(time, accent) {
+  click(time, accent, out = this.clickGain) {
     const ctx = this.ctx;
     if (time < ctx.currentTime) return;
     const osc = ctx.createOscillator();
@@ -211,7 +217,7 @@ export class Engine {
     g.gain.exponentialRampToValueAtTime(accent ? 1 : 0.6, time + 0.002);
     g.gain.exponentialRampToValueAtTime(0.0001, time + 0.05);
     osc.connect(g);
-    g.connect(this.clickGain);
+    g.connect(out);
     osc.start(time);
     osc.stop(time + 0.06);
   }
