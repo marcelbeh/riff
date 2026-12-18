@@ -3,7 +3,7 @@
 Web-App, für den Mac optimiert, auch für iPad und iPhone. Design „Petrol & Gold“ (Entwurf in Claude Design).
 
 - **Übersicht:** John Mayer Guitar Bootcamp mit Taktleiste, Wochenfokus, vier Tagesblöcken und Trainingsplan in fünf Phasen.
-- **Sechs Tabs:** Andy Hillier (ganzer Song), Intro, Take 2 (Hedberg), Solo, iSlash (Rhythmusgitarre) und Zero2Hero (Outro-Soli), umschaltbar im Practice Studio. Andy Hillier steht in `js/songtab.js` und `content/songs.json`. Die anderen fünf liegen verschlüsselt in `content/pack/` (AES-GCM) und werden einmal pro Gerät per Freischalt-Link geöffnet (`js/pack.js`).
+- **Sechs Tabs:** Andy Hillier (Kurzfassung), Intro, Take 2 (Hedberg), Solo, iSlash (Rhythmusgitarre) und Zero2Hero (kompletter Song), umschaltbar im Practice Studio. Andy Hillier steht in `js/songtab.js` und `content/songs.json`. Die anderen fünf liegen verschlüsselt in `content/pack/` (AES-GCM) und werden einmal pro Gerät per Freischalt-Link geöffnet (`js/pack.js`).
 - **Interaktive Tab:** RIFF zeichnet Bundzahlen, Rhythmus, Akkorde, Anschlag und Spieltechniken im eigenen Stil. Läuft mit dem Backing-Track mit, Note antippen = hinspringen, über Takte ziehen = Loop, Mitspiel-Gitarre per Regler.
 - **Tempo-Leiter:** fünf saubere Durchgänge in Folge, dann wechselt RIFF zur nächsten Tempo-Version.
 - **Sound:** ToneX-Startwerte für Clean und Lead, eigene Werte werden gespeichert.

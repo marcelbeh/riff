@@ -80,7 +80,7 @@ export class Guide {
       pitch.value = p.rate;
       const g = this.ctx.createGain();
       const t = when + i * 0.009;
-      const hold = dead ? 0.03 : Math.max(0.12, e.stac ? dur * 0.6 : dur);
+      const hold = dead ? 0.03 : Math.max(0.12, e.stac ? dur * 0.6 : e.ring && !n.cut ? (dur * e.ring) / e.d : dur);
       g.gain.setValueAtTime(lvl * (e.leg ? 0.7 : 1), t);
       g.gain.setValueAtTime(lvl * (e.leg ? 0.7 : 1), t + hold);
       g.gain.exponentialRampToValueAtTime(0.0001, t + hold + 0.09);

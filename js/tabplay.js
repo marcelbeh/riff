@@ -221,13 +221,14 @@ export function createTabPlayer(box, tab, { total = 32, zoom = 1, onSeek, onLoop
     const parts = [];
     m.b.ev.forEach((e) => {
       if (!e.n.length) { parts.push(null); return; }
-      split(e.t, e.d, e.tr).forEach(([t, d], k, all) => parts.push({ t, tr: e.tr, unit: e.tr ? e.d * 3 : 0, x: k ? xAt(m, t) : m.xs[m.b.ev.indexOf(e)], v: VAL[d][0], dot: VAL[d][1], tied: k > 0, more: k < all.length - 1 }));
+      split(e.t, e.d, e.tr).forEach(([t, d], k, all) => parts.push({ t, tr: e.tr, unit: e.tr ? e.d * 3 : 0, trs: k === 0 && e.trs, x: k ? xAt(m, t) : m.xs[m.b.ev.indexOf(e)], v: VAL[d][0], dot: VAL[d][1], tied: k > 0, more: k < all.length - 1 }));
     });
     const beams = (v) => (v <= 1 ? 3 : v === 2 ? 2 : v === 4 ? 1 : 0);
     let group = [];
+    const marked = m.b.ev.some((e) => e.trs); // Triolen mit gekennzeichnetem Anfang
     const flush = () => {
       if (!group.length) return;
-      if (group[0].tr && group.length === 3) o.push(`<text class="tp-mark" x="${r1(group[1].x)}" y="${r1(y0 - 7 * z)}" font-size="${r1(12 * z)}">3</text>`);
+      if (group[0].tr && (marked ? group.length > 1 : group.length === 3)) o.push(`<text class="tp-mark" x="${r1(marked ? (group[0].x + group[group.length - 1].x) / 2 : group[1].x)}" y="${r1(y0 - 7 * z)}" font-size="${r1(12 * z)}">3</text>`);
       if (group.length === 1) {
         const p = group[0];
         for (let b = 0; b < beams(p.v); b++) o.push(`<path class="tp-beam thin" d="M${r1(p.x)} ${r1(y1 - b * 6 * z)}q${r1(7 * z)} ${r1(-3 * z)} ${r1(6 * z)} ${r1(-11 * z)}"/>`);
@@ -249,7 +250,7 @@ export function createTabPlayer(box, tab, { total = 32, zoom = 1, onSeek, onLoop
       if (p.v < 32) o.push(`<line class="tp-stem${p.tied ? ' tied' : ''}" x1="${r1(p.x)}" x2="${r1(p.x)}" y1="${r1(p.v >= 16 ? y0 + 10 * z : y0)}" y2="${r1(y1)}"/>`);
       if (p.dot) o.push(`<circle class="tp-dot" cx="${r1(p.x + 5 * z)}" cy="${r1(y0 + 4 * z)}" r="${r1(1.7 * z)}"/>`);
       if (p.more && parts[i + 1]) o.push(`<path class="tp-tie" d="M${r1(p.x + 2)} ${r1(y0 - 2)}Q${r1((p.x + parts[i + 1].x) / 2)} ${r1(y0 + 9 * z)} ${r1(parts[i + 1].x - 2)} ${r1(y0 - 2)}"/>`);
-      if (p.v < 8) { if (group.length && (Math.floor(group[0].t / 8 + 0.01) !== Math.floor(p.t / 8 + 0.01) || !!group[0].tr !== !!p.tr || (p.tr && (group.length === 3 || Math.abs(p.t / p.unit - Math.round(p.t / p.unit)) < 0.02)))) flush(); group.push(p); } else flush();
+      if (p.v < 8) { if (group.length && (Math.floor(group[0].t / 8 + 0.01) !== Math.floor(p.t / 8 + 0.01) || !!group[0].tr !== !!p.tr || (p.tr && marked && p.trs) || (p.tr && !marked && (group.length === 3 || Math.abs(p.t / p.unit - Math.round(p.t / p.unit)) < 0.02)))) flush(); group.push(p); } else flush();
     });
     flush();
   }

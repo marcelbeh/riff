@@ -67,7 +67,12 @@ export class Engine {
     if (this.buffers.has(fileId)) return this.buffers.get(fileId);
     // Entpacken ohne Tonausgabe, das darf schon vor dem ersten Tipp passieren
     const OC = window.OfflineAudioContext || window.webkitOfflineAudioContext;
-    const ctx = new OC(2, 1, 44100);
+    // Sehr lange Tracks mit kleinerer Abtastrate entpacken, sonst wird der Speicher am iPhone knapp
+    const est = arrayBuffer.byteLength / 14000; // Sekunden bei 112 kbit/s
+    const rate = est < 400 ? 44100 : est < 540 ? 32000 : 24000;
+    if (est > 180) this.buffers.clear();
+    let ctx;
+    try { ctx = new OC(2, 1, rate); } catch (e) { ctx = new OC(2, 1, 44100); }
     const buf = await new Promise((resolve, reject) => {
       const p = ctx.decodeAudioData(arrayBuffer.slice(0), resolve, reject);
       if (p && p.catch) p.catch(reject);

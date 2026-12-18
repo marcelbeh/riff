@@ -13,7 +13,7 @@ import { VERSIONS, packKey, unlockLink, unlock, seedPack } from './pack.js';
 import { renderPenta } from './penta.js';
 import { renderSound } from './sound.js';
 
-export const APP_VERSION = '40';
+export const APP_VERSION = '41';
 const app = document.getElementById('app');
 const engine = new Engine();
 let cleanup = null;
@@ -571,6 +571,11 @@ async function showLocked(id) {
   if (packKey()) { // Schlüssel ist da, Dateien fehlen noch
     await showShell('studio', (main) => { main.innerHTML = `<div class="wrap" style="max-width:640px"><div class="page-head"><h1>${esc(v.name)}</h1></div><p class="muted" role="status">Tab und Tracks werden geladen …</p></div>`; });
     const here = location.hash;
+    const look = setInterval(async () => { // sobald das erste Tempo da ist, geht es los
+      if (location.hash !== here || app.querySelector('.studio')) { clearInterval(look); return; }
+      const s = await db.get('songs', id);
+      if (s && s.tracks.length && location.hash === here) { clearInterval(look); if (!app.querySelector('.studio')) route(); }
+    }, 1000);
     seedPack().then(async () => { // läuft neben dem Seitenaufbau her
       if (location.hash !== here) return;
       if (await db.get('songs', id)) { if (!app.querySelector('.studio')) route(); return; }
@@ -587,6 +592,7 @@ async function showLocked(id) {
 
 // ---------- Practice Studio ----------
 async function showStudio(id, passageId, params = new URLSearchParams()) {
+  if (id === 'sdiabr-outro') { location.replace('#/song/sdiabr-zero/ueben'); return; }
   const song = await db.get('songs', id);
   if (!song || !VERSIONS.some((v) => v.id === id)) { if (VERSIONS.some((v) => v.id === id && v.id !== SDIABR)) await showLocked(id); else location.replace('#/home'); return; }
   song.passages = song.passages || [];
