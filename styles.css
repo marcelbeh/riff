@@ -935,7 +935,7 @@ input[type=range] { accent-color: var(--amber) !important; }
 .bc-focus { margin: 0; font-size: 18px; line-height: 1.5; color: var(--ivory-2); max-width: 400px; }
 .bc-actions { display: flex; flex-wrap: wrap; gap: 12px; }
 .bc-actions .btn { font-size: 16px; }
-.bc-pic { height: 420px; background: linear-gradient(90deg, #061315 0%, rgba(6, 19, 21, 0) 34%), linear-gradient(0deg, #061315 0%, rgba(6, 19, 21, 0) 22%), url("assets/images/hero-gitarre.webp") 78% 45% / cover; }
+.bc-pic { height: clamp(420px, 30vw, 600px); background: linear-gradient(90deg, #061315 0%, rgba(6, 19, 21, 0) 24%), linear-gradient(0deg, #061315 0%, rgba(6, 19, 21, 0) 18%), url("assets/images/hero-silver-sky.webp") 100% 45% / cover; }
 .bc-gear { display: none; }
 .bc-body { padding: 8px 44px calc(56px + var(--sb)); display: flex; flex-direction: column; gap: 52px; max-width: 1500px; }
 .bc-h { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 12px; margin-bottom: 18px; }
@@ -1057,7 +1057,9 @@ input[type=range] { accent-color: var(--amber) !important; }
   .bc-grid, .sd-top, .bc-log { grid-template-columns: minmax(0, 1fr); }
   .bc-mods { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .bc-phases { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .bc-hero-in { padding-left: 32px; }
+  .bc-hero { display: flex; flex-direction: column-reverse; }
+  .bc-hero-in { padding: 8px 32px 40px; }
+  .bc-hero .bc-pic { height: 380px; background: linear-gradient(0deg, #061315 0%, rgba(6, 19, 21, 0) 24%), url("assets/images/hero-silver-sky.webp") 100% 45% / cover; }
   .bc-body { padding-left: 32px; padding-right: 32px; }
   .sd-img { max-height: 260px; }
 }
@@ -1071,8 +1073,8 @@ input[type=range] { accent-color: var(--amber) !important; }
   .tabbar a span { height: 32px; display: grid; place-items: center; }
   .tabbar a.studio-link span { width: 44px; height: 32px; margin: 0; border-radius: 16px; display: grid; box-shadow: none; color: var(--on-accent); }
   .bc-hero { display: flex; flex-direction: column-reverse; }
-  .bc-pic { height: 250px; background: linear-gradient(0deg, #061315 0%, rgba(6, 19, 21, 0) 45%), url("assets/images/hero-gitarre.webp") 82% 45% / cover; }
-  .bc-gear { display: inline-flex; position: absolute; top: calc(12px + var(--st)); right: 16px; background: rgba(4, 13, 15, .8); }
+  .bc-hero .bc-pic { height: 260px; background: linear-gradient(0deg, #061315 0%, rgba(6, 19, 21, 0) 26%), url("assets/images/hero-silver-sky.webp") 100% 45% / cover; }
+  .bc-gear { display: inline-flex; position: absolute; top: calc(12px + var(--st)); left: 16px; background: rgba(4, 13, 15, .8); }
   .bc-hero-in { padding: 4px 20px 32px; gap: 14px; }
   .bc h1 { font-size: 38px; }
   .bc-name { margin-bottom: 2px; font-size: 16px; }

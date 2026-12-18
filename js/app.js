@@ -12,7 +12,7 @@ import { bootcampHome, seedSongs, SDIABR } from './bootcamp.js';
 import { renderPenta } from './penta.js';
 import { renderSound } from './sound.js';
 
-export const APP_VERSION = '27';
+export const APP_VERSION = '28';
 const app = document.getElementById('app');
 const dialog = document.getElementById('songDialog');
 const engine = new Engine();
