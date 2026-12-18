@@ -1194,3 +1194,8 @@ input[type=range] { accent-color: var(--amber) !important; }
   .tbtn { width: 48px; height: 48px; }
   .band { padding: 3px; }
 }
+
+/* Version 37: fünf Versionen */
+.ver .sm { display: none; }
+@media (max-width: 700px) { .ver .sm { display: inline; } .ver .lg { display: none; } .ver a { flex: 1 1 auto; } }
+@media (min-width: 1100px) and (max-width: 1400px) { .s-title .t { font-size: 18px; } .ver a { padding: 0 10px; } }

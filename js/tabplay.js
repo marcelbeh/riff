@@ -145,7 +145,7 @@ export function createTabPlayer(box, tab, { total = 32, zoom = 1, onSeek, onLoop
           if (n.slide === 'von' && !e.grace) {
             const p = prevOn(i, n.s);
             if (p) { const up = Number(n.f) >= Number(p.n.f) ? 1 : -1; o.push(`<line class="tp-tech" x1="${r1(p.x + half(p.n))}" x2="${r1(x - half(n))}" y1="${r1(y(n.s) + 4 * z * up)}" y2="${r1(y(n.s) - 4 * z * up)}"/>`); }
-          } else if (n.slide === 'rein') o.push(`<line class="tp-tech" x1="${r1(x - half(n) - fs * 0.6)}" x2="${r1(x - half(n))}" y1="${r1(y(n.s) + 5 * z)}" y2="${r1(y(n.s) - 4 * z)}"/>`);
+          } else if (n.slide === 'rein') o.push(`<line class="tp-tech" x1="${r1(x - half(n) - fs * 0.6)}" x2="${r1(x - half(n))}" y1="${r1(y(n.s) + (n.hi ? -4 : 5) * z)}" y2="${r1(y(n.s) + (n.hi ? 4 : -4) * z)}"/>`);
           if (n.out) o.push(`<line class="tp-tech" x1="${r1(x + half(n))}" x2="${r1(x + half(n) + fs * 0.6)}" y1="${r1(y(n.s) - 4 * z)}" y2="${r1(y(n.s) + 5 * z)}"/>`);
         }
         const arc = (x0, x1, s, txt, left) => {

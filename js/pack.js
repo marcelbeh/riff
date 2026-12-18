@@ -1,12 +1,13 @@
-// Die Versionen Intro, Take 2 und Solo liegen verschlüsselt im öffentlichen Repo (fremde Aufnahme, fremdes Arrangement).
+// Die Versionen außer „Ganzer Song“ liegen verschlüsselt im öffentlichen Repo (fremde Aufnahme, fremdes Arrangement).
 // Der Schlüssel steckt im Freischalt-Link und bleibt nur auf dem Gerät.
 import * as db from './db.js';
 const KEY = 'riff.key';
 export const VERSIONS = [
-  { id: 'sdiabr', name: 'Ganzer Song' },
+  { id: 'sdiabr', name: 'Ganzer Song', short: 'Song' },
   { id: 'sdiabr-intro', name: 'Intro' },
   { id: 'sdiabr-take2', name: 'Take 2' },
-  { id: 'sdiabr-solo', name: 'Solo' }
+  { id: 'sdiabr-solo', name: 'Solo' },
+  { id: 'sdiabr-rhythmus', name: 'Rhythmus' }
 ];
 export const packKey = () => { try { return localStorage.getItem(KEY) || ''; } catch (e) { return ''; } };
 export const unlockLink = () => `${location.origin}${location.pathname}#/frei/${packKey()}`;

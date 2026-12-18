@@ -73,7 +73,9 @@ export class Engine {
       if (p && p.catch) p.catch(reject);
     });
     // Speicher schonen: nur die zwei zuletzt benutzten Tracks behalten
-    while (this.buffers.size >= 2) this.buffers.delete(this.buffers.keys().next().value);
+    // Lange Tracks (ganzer Song) belegen entpackt über 100 MB: dann nur einen behalten
+    const most = buf.duration > 180 ? 1 : 2;
+    while (this.buffers.size >= most) this.buffers.delete(this.buffers.keys().next().value);
     this.buffers.set(fileId, buf);
     return buf;
   }
