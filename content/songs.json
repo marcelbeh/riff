@@ -4,7 +4,6 @@
     "title": "Slow Dancing in a Burning Room",
     "artist": "John Mayer",
     "beatsPerBar": 4,
-    "pdf": "content/sdiabr.pdf",
     "sections": [
       { "name": "Intro", "from": 1, "to": 13 },
       { "name": "Badd11-Rhythmus", "from": 14, "to": 19 },

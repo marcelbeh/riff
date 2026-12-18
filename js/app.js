@@ -1,12 +1,10 @@
 // RIFF. – persönliches Gitarren-Übungsstudio · Designsprache „Midnight Studio“
 import * as db from './db.js';
 import { Engine, wav } from './audio.js';
-import { clampZoom, loadDoc } from './pdfview.js';
-import { analyzeTabs, createFollowView, MAP_VERSION } from './tabview.js';
+import BASE_TAB from './songtab.js';
 import { totalBars, position, formatTime, barToTime } from './grid.js';
 import * as stats from './stats.js';
 import { MicPitch, BendTracker, freqToMidi, noteName } from './pitch.js';
-import { readTabs, READ_VERSION } from './tabread.js';
 import { createTabPlayer } from './tabplay.js';
 import { Guide } from './guitar.js';
 import { renderSchool, renderLesson } from './school.js';
@@ -15,7 +13,7 @@ import { VERSIONS, packKey, unlockLink, unlock, seedPack } from './pack.js';
 import { renderPenta } from './penta.js';
 import { renderSound } from './sound.js';
 
-export const APP_VERSION = '38';
+export const APP_VERSION = '39';
 const app = document.getElementById('app');
 const engine = new Engine();
 let cleanup = null;
@@ -27,8 +25,9 @@ const sortTracks = (tracks) => [...(tracks || [])].sort((a, b) => a.bpm - b.bpm)
 // Nur die festen Versionen, in fester Reihenfolge
 const allSongs = async () => { const l = await db.getAll('songs'); return VERSIONS.map((v) => l.find((x) => x.id === v.id)).filter(Boolean); };
 const versionOf = (id) => (VERSIONS.find((v) => v.id === id) || VERSIONS[0]).name;
-const barsOf = (song) => (song.rev ? song.tab.bars.length : song.tabMap && song.tabMap.systems && song.tabMap.systems.length
-  ? song.tabMap.systems[song.tabMap.systems.length - 1].to : null);
+const clampZoom = (z) => Math.round(Math.min(3, Math.max(0.5, z)) * 20) / 20;
+const tabOf = (song) => (song.id === SDIABR ? BASE_TAB : song.tab);
+const barsOf = (song) => { const t = tabOf(song); return t ? t.bars.length : null; };
 const targetOf = (song) => (song.tracks && song.tracks.length ? Math.max(...song.tracks.map((t) => t.bpm)) : null);
 const pref = {
   get countIn() { return localStorage.getItem('riff.countin') !== '0'; },
@@ -612,8 +611,7 @@ async function showStudio(id, passageId, params = new URLSearchParams()) {
   let loopFrom = 1;
   let loopTo = Math.min(4, barsOf(song) || 4);
   let sheetOpen = false;
-  let pdfDoc = null;
-  let tabMap = null;
+  const songTab = tabOf(song);
   let follow = null;
   let alive = true;
   let round = 1;
@@ -692,10 +690,7 @@ async function showStudio(id, passageId, params = new URLSearchParams()) {
   save();
 
   function totalBarCount() {
-    if (song.rev) return song.tab.bars.length;
-    const fromMap = tabMap && tabMap.systems.length ? tabMap.systems[tabMap.systems.length - 1].to : 0;
-    const fromTrack = engine.track && engine.buffer ? totalBars(engine.duration, engine.track, bpb) : 0;
-    return fromMap || fromTrack || 0;
+    return songTab.bars.length;
   }
   const currentPassage = () => engine.loop && song.passages.find((p) => p.from === engine.loop.from && p.to === engine.loop.to);
 
@@ -709,7 +704,7 @@ async function showStudio(id, passageId, params = new URLSearchParams()) {
   // Songstruktur-Leiste
   function sectionsOrWhole() {
     const total = totalBarCount();
-    const own = (tabMap && tabMap.sections && tabMap.sections.length) ? tabMap.sections : (song.sections || []);
+    const own = song.sections || [];
     const secs = own.length ? own : (total ? [{ name: 'Song', from: 1, to: total }] : []);
     return { secs, total: Math.max(total, secs.length ? secs[secs.length - 1].to : 0) };
   }
@@ -871,10 +866,9 @@ async function showStudio(id, passageId, params = new URLSearchParams()) {
     const box = $('#tab');
     box.innerHTML = '';
     const total = bpb * 8;
-    if (song.tab && song.tab.notes) {
-      const secs = (tabMap.sections && tabMap.sections.length ? tabMap.sections : song.sections) || [];
-      follow = createTabPlayer(box, song.tab, {
-        total, zoom: song.view.zoom, sections: secs,
+    {
+      follow = createTabPlayer(box, songTab, {
+        total, zoom: song.view.zoom, sections: song.sections || [],
         onSeek: (bar, ev) => {
           if (!engine.track) return;
           if (engine.loop && (bar < engine.loop.from || bar >= engine.loop.to + 1)) { toast('Der Takt liegt außerhalb des Loops. Mit L schaltest du den Loop aus.'); return; }
@@ -895,13 +889,8 @@ async function showStudio(id, passageId, params = new URLSearchParams()) {
           applyLoop(true);
         }
       });
-      engine.guide = new Guide(song.tab, total);
+      engine.guide = new Guide(songTab, total);
       engine.guide.setLevel(song.view.guide || 0);
-    } else if (tabMap.systems.length) {
-      follow = createFollowView(box, pdfDoc, tabMap, { zoom: song.view.zoom, onSeek: (bar) => { if (engine.track) engine.seekBar(bar); } });
-    } else {
-      box.innerHTML = '<div class="tab-empty">In dieser PDF hat RIFF keine Tab-Zeilen gefunden.</div>';
-      return;
     }
     follow.setLoop(engine.loop);
     if (engine.loop) follow.showBar(engine.loop.from);
@@ -1069,53 +1058,7 @@ async function showStudio(id, passageId, params = new URLSearchParams()) {
   }
   raf = requestAnimationFrame(tick);
 
-  if (song.rev) {
-    tabMap = { systems: [], sections: [] };
-    buildRibbon();
-    mountTab();
-  } else if (song.pdfId) {
-    (async () => {
-      try {
-        const f = await db.get('files', song.pdfId);
-        if (!f || !alive) return;
-        pdfDoc = await loadDoc(f.data);
-        if (!alive) return;
-        if (song.tabMap && song.tabMap.v === MAP_VERSION && song.tabMap.pdfId === song.pdfId) {
-          tabMap = song.tabMap;
-        } else {
-          $('#tab').innerHTML = '<div class="tab-empty">RIFF liest deine Tab …</div>';
-          try {
-            tabMap = await analyzeTabs(pdfDoc);
-          } catch (err) {
-            console.error(err);
-            toast('Die Tab konnte nicht gelesen werden.');
-            tabMap = { v: MAP_VERSION, systems: [], sections: [], error: String((err && err.message) || err) };
-          }
-          tabMap.pdfId = song.pdfId;
-          song.tabMap = tabMap;
-          save();
-        }
-        if (!alive) return;
-        if (tabMap.systems.length && !(song.tab && song.tab.v === READ_VERSION && song.tab.pdfId === song.pdfId)) {
-          try {
-            const tab = await readTabs(pdfDoc, tabMap, bpb, (i, n) => { const el = $('#tab .tab-empty'); if (alive && el) el.textContent = `RIFF liest deine Tab … Zeile ${i} von ${n}`; });
-            if (!alive) return;
-            tab.pdfId = song.pdfId;
-            song.tab = tab;
-            save();
-          } catch (err) { console.error(err); song.tab = null; }
-        }
-        if (!alive) return;
-        buildRibbon();
-        syncUI();
-        mountTab();
-      } catch (e) {
-        console.error(e);
-        const where = String((e && e.stack) || '').split('\n').slice(0, 3).join('\n');
-        $('#tab').innerHTML = `<div class="tab-empty">PDF konnte nicht geöffnet werden: ${esc(e.message || e)}<br><span class="mono" style="font-size:11px;white-space:pre-wrap">${esc(where)}</span><br><span style="font-size:12px">RIFF Version ${APP_VERSION}</span></div>`;
-      }
-    })();
-  }
+  mountTab();
 
   buildRibbon();
   syncUI();
@@ -1148,10 +1091,6 @@ async function showStudio(id, passageId, params = new URLSearchParams()) {
     engine.guide = null;
     try {
       if (follow) follow.destroy();
-      if (pdfDoc) {
-        if (typeof pdfDoc.destroy === 'function') pdfDoc.destroy();
-        else if (pdfDoc.loadingTask) pdfDoc.loadingTask.destroy();
-      }
     } catch (err) { console.warn(err); }
   };
 }

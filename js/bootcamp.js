@@ -150,7 +150,7 @@ export function bootcampHome(songs) {
 }
 
 // ---------- Vorinstallierte Songs (content/songs.json) ----------
-// Lädt Tab-PDF und Backing-Tracks einmal in den lokalen Speicher. Neue Tracks im Manifest werden nachgeladen.
+// Lädt die Backing-Tracks einmal in den lokalen Speicher. Neue Tracks im Manifest werden nachgeladen.
 export async function seedSongs() {
   let list;
   try {
@@ -163,11 +163,10 @@ export async function seedSongs() {
     const old = await db.get('songs', m.id);
     if (old && JSON.stringify(old.sections) !== JSON.stringify(m.sections)) { old.sections = m.sections; await db.put('songs', old); }
     const song = old || { id: m.id, createdAt: Date.now(), passages: m.passages || [], title: m.title, artist: m.artist, beatsPerBar: m.beatsPerBar || 4, sections: m.sections, tracks: [] };
-    if (!song.pdfId && m.pdf) {
-      try {
-        const r = await fetch(m.pdf);
-        if (r.ok) { const data = await r.arrayBuffer(); const id = db.uid(); await db.put('files', { id, name: m.pdf.split('/').pop(), type: 'application/pdf', data }); song.pdfId = id; song.tabMap = null; changed = true; }
-      } catch (e) { console.warn('PDF', e); }
+    if (song.pdfId) { // PDF wird nicht mehr gebraucht
+      await db.del('files', song.pdfId);
+      for (const k of ['pdfId', 'tabMap', 'tab']) delete song[k];
+      changed = true;
     }
     const have = new Set((song.tracks || []).map((t) => t.src || t.name));
     for (const t of m.tracks || []) {
@@ -192,7 +191,7 @@ export async function seedSongs() {
       if (now) {
         const known = new Set((now.tracks || []).map((t) => t.src || t.name));
         now.tracks = [...(now.tracks || []), ...(song.tracks || []).filter((t) => !known.has(t.src || t.name))];
-        if (!now.pdfId) { now.pdfId = song.pdfId; now.tabMap = null; }
+        for (const k of ['pdfId', 'tabMap', 'tab']) delete now[k];
       }
       const out = now || song;
       out.updatedAt = Date.now();
