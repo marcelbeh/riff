@@ -1216,7 +1216,7 @@ input[type=range] { accent-color: var(--amber) !important; }
 @media (max-height: 500px) { .s-title { display: none; } }
 
 /* Version 42: Schriftzug CONTINUUM */
-.logo { display: block; width: 100%; height: auto; }
+.logo { display: block; width: 100%; height: auto; overflow: visible; }
 .vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .sidebar .brand { width: 100%; gap: 8px; }
 .sidebar .brand small { color: #E6B25C; font-size: 13px; }
