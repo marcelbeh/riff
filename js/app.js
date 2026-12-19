@@ -1,4 +1,4 @@
-// RIFF. – persönliches Gitarren-Übungsstudio · Designsprache „Midnight Studio“
+// Continuum – persönliches Gitarren-Übungsstudio · Designsprache „Midnight Studio“
 import * as db from './db.js';
 import { Engine, wav } from './audio.js';
 import BASE_TAB from './songtab.js';
@@ -9,11 +9,12 @@ import { createTabPlayer } from './tabplay.js';
 import { Guide } from './guitar.js';
 import { renderSchool, renderLesson } from './school.js';
 import { bootcampHome, seedSongs, SDIABR } from './bootcamp.js';
+import { logo, FULL_NAME } from './logo.js';
 import { VERSIONS, packKey, unlockLink, unlock, seedPack } from './pack.js';
 import { renderPenta } from './penta.js';
 import { renderSound } from './sound.js';
 
-export const APP_VERSION = '41';
+export const APP_VERSION = '42';
 const app = document.getElementById('app');
 const engine = new Engine();
 let cleanup = null;
@@ -141,7 +142,7 @@ async function showShell(page, render) {
   app.innerHTML = `
     <div class="shell">
       <nav class="sidebar" aria-label="Hauptnavigation">
-        <a class="brand" href="#/home"><b>RIFF</b><small>Gitarrenstudio</small></a>
+        <a class="brand" href="#/home" aria-label="${FULL_NAME}">${logo('side', false)}<small>The John Mayer Project</small></a>
         ${groups.map(([g, items]) => `<div class="nav-group"><span>${g}</span>${items.map(([k, n, ic]) => `<a class="nav" href="#/${k}" ${cur(k)}>${ic}${n}</a>`).join('')}</div>`).join('')}
         <div class="version">Version ${APP_VERSION}</div>
       </nav>
@@ -248,7 +249,7 @@ function renderTools(main) {
         <canvas id="bdGraph" class="bd-graph" aria-label="Tonhöhenverlauf"></canvas>
         <div class="bd-sum" id="bdSum"></div>
         <div id="bdRes"></div>
-        <p class="muted" style="font-size:13px;line-height:1.5;margin:0">So geht’s: Den Ausgangston kurz sauber anspielen, dann ziehen und oben halten. RIFF erkennt den Startton selbst und misst, wie nah du am Zielton landest. Typisch bei John Mayer: Ganzton-Bending auf der B- oder G-Saite mit dem 3. Finger – 1. und 2. Finger schieben mit.</p>
+        <p class="muted" style="font-size:13px;line-height:1.5;margin:0">So geht’s: Den Ausgangston kurz sauber anspielen, dann ziehen und oben halten. Continuum erkennt den Startton selbst und misst, wie nah du am Zielton landest. Typisch bei John Mayer: Ganzton-Bending auf der B- oder G-Saite mit dem 3. Finger – 1. und 2. Finger schieben mit.</p>
       </section>
     </div>
     <section class="card" style="max-width:520px">
@@ -525,7 +526,7 @@ async function renderSettings(main, songs) {
         <div class="set-row"><span class="nm">Belegter Speicher</span><span class="v">${usage}</span></div>
         <div class="set-row"><span class="nm">Dauerhaft gespeichert</span><span class="v ${persisted ? 'olive' : ''}">${persisted ? 'ja' : 'nein – App vom Home-Bildschirm starten'}</span></div>
       </div></div>
-    <p class="mono muted" style="font-size:12px;text-align:center">RIFF · Version ${APP_VERSION} · Daten nur auf diesem Gerät</p>
+    <p class="mono muted" style="font-size:12px;text-align:center">Continuum · Version ${APP_VERSION} · Daten nur auf diesem Gerät</p>
   </div>`;
   if (packKey()) main.querySelector('#copyKey').onclick = async () => { try { await navigator.clipboard.writeText(unlockLink()); toast('Link kopiert. Öffne ihn auf dem anderen Gerät.'); } catch (e) { prompt('Link kopieren:', unlockLink()); } };
   else unlockForm(main.querySelector('#ulBox'), () => renderSettings(main, songs));
@@ -580,7 +581,7 @@ async function showLocked(id) {
       if (location.hash !== here) return;
       if (await db.get('songs', id)) { if (!app.querySelector('.studio')) route(); return; }
       const st = app.querySelector('#main [role=status]');
-      if (st) st.textContent = 'Das hat nicht geklappt. Prüfe die Verbindung und lade RIFF neu.';
+      if (st) st.textContent = 'Das hat nicht geklappt. Prüfe die Verbindung und lade Continuum neu.';
     });
     return;
   }
@@ -599,7 +600,7 @@ async function showStudio(id, passageId, params = new URLSearchParams()) {
   song.view = { zoom: 1, max: false, backing: false, ...(song.view || {}) };
   song.lastOpenedAt = Date.now();
   const bpb = song.beatsPerBar || 4;
-  // Ganzer Song: zwei Bands zur Wahl, die RIFF-Band und der eigene Track
+  // Ganzer Song: zwei Bands zur Wahl, die Studio-Band und der eigene Track
   const own = id === SDIABR ? await db.get('songs', `${SDIABR}-band`) : null;
   const ownReady = !!(own && own.tracks.length);
   const isOwn = () => ownReady && song.view.band === 'own';
@@ -653,7 +654,7 @@ async function showStudio(id, passageId, params = new URLSearchParams()) {
           <button class="tbtn" data-act="next" aria-label="Einen Takt vor">${I.next}</button>
           <button class="tbtn sq" data-act="countin" aria-pressed="false" aria-label="Einzähler"><b>1·4</b>Einz.</button>
         </div>
-        ${ownReady ? `<div class="band" role="group" aria-label="Backing-Track wählen"><span>Backing-Track</span><button data-act="band" data-b="riff">RIFF-Band</button><button data-act="band" data-b="own">Mein Track</button></div>` : ''}
+        ${ownReady ? `<div class="band" role="group" aria-label="Backing-Track wählen"><span>Backing-Track</span><button data-act="band" data-b="riff">Studio-Band</button><button data-act="band" data-b="own">Mein Track</button></div>` : ''}
         <div class="tempo-row"><div class="tempo" role="group" aria-label="Tempo-Leiter">${tempoBtns() || '<span class="loading" style="padding:14px">Keine Tracks</span>'}</div><button class="sq-btn" data-act="sheet" aria-label="Loop, Passagen und Taktraster">${I.bars}</button></div>
         <div class="loop-info" id="loopInfo"><button data-act="sheet"><b>A</b><span id="liA">T.01</span></button><button data-act="sheet"><b>B</b><span id="liB">T.04</span></button></div>
         <div class="mixer"><label>TRACK<input type="range" min="0" max="1.2" step="0.05" data-act="vol" value="${song.view.vol ?? 1}" aria-label="Lautstärke Track"></label><label>GITARRE<input type="range" min="0" max="1" step="0.05" data-act="guide" value="${song.view.guide || 0}" aria-label="Lautstärke Mitspiel-Gitarre"></label><label>KLICK<input type="range" min="0" max="1" step="0.05" data-act="click" value="${song.view.click || 0}" aria-label="Lautstärke Klick"></label></div>
@@ -782,7 +783,7 @@ async function showStudio(id, passageId, params = new URLSearchParams()) {
       const n = cp && engine.track && cp.streak && cp.streak.bpm === engine.track.bpm ? Math.min(CLEAN, cp.streak.n) : 0;
       $$('#dots i').forEach((d, i) => d.classList.toggle('on', i < n));
       const top = engine.track && tracks[tracks.length - 1] === engine.track;
-      $('#rateHint').textContent = !cp ? 'Wähle eine Passage, dann zählt RIFF deine sauberen Durchgänge.'
+      $('#rateHint').textContent = !cp ? 'Wähle eine Passage, dann zählt Continuum deine sauberen Durchgänge.'
         : n >= CLEAN ? (top ? 'Das sitzt im Originaltempo. Zeit für eine Aufnahme.' : 'Dieses Tempo sitzt.')
           : n ? `Noch ${CLEAN - n} sauber, dann sitzt dieses Tempo.` : `${['', '', '', '', '', 'Fünf'][CLEAN]} saubere Durchgänge${top ? ', dann sitzt es.' : ', dann wird es schneller.'}`;
       if (engine.track) {
@@ -843,7 +844,7 @@ async function showStudio(id, passageId, params = new URLSearchParams()) {
   function rate(r) {
     const p = currentPassage();
     if (!engine.track) return;
-    if (!p) { toast('Speichere den Loop als Passage – dann merkt sich RIFF deine Bewertung.'); return; }
+    if (!p) { toast('Speichere den Loop als Passage – dann merkt sich Continuum deine Bewertung.'); return; }
     const bpm = engine.track.bpm;
     p.ratings = (p.ratings || []).slice(-199);
     p.ratings.push({ t: Date.now(), bpm, r });

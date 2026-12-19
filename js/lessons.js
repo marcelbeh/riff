@@ -1,4 +1,4 @@
-// Lehrplan der RIFF.-Gitarrenschule – Musik zuerst, Theorie in kleinen Häppchen.
+// Lehrplan der Gitarrenschule – Musik zuerst, Theorie in kleinen Häppchen.
 // Saiten wie in Tabs: 1 = hohe e-Saite … 6 = tiefe E-Saite. Töne als MIDI-Nummern (E2 = 40).
 // Jede Lektion hat sechs Stationen:
 //   hook (Hör mal) → story (Kapiert) → hunt (Griffbrett-Jagd) → ear (Ohr-Duell) → play (Dein Einsatz) → jam (Jam)
@@ -77,7 +77,7 @@ export const LESSONS = {
       },
       ear: { title: 'Kleiner oder großer Schritt?', kinds: ['steps'], rounds: 8 },
       play: {
-        line: 'Gitarre in die Hand! Spiel die drei Anker auf der dicken E-Saite – RIFF hört zu.',
+        line: 'Gitarre in die Hand! Spiel die drei Anker auf der dicken E-Saite – Continuum hört zu.',
         targets: [{ midi: 43, label: 'G · 3. Bund' }, { midi: 45, label: 'A · 5. Bund' }, { midi: 48, label: 'C · 8. Bund' }, { midi: 46, label: 'Bonus: A♯ · 6. Bund' }]
       },
       jam: {
@@ -117,7 +117,7 @@ export const LESSONS = {
       },
       ear: { title: 'Singt es oder jault es?', kinds: ['bend', 'steps'], rounds: 8 },
       play: {
-        line: 'Ohr-Navi in Aktion: erst gegriffen, dann gezogen. RIFF sagt dir, ob du ankommst.',
+        line: 'Ohr-Navi in Aktion: erst gegriffen, dann gezogen. Continuum sagt dir, ob du ankommst.',
         targets: [{ midi: 69, label: 'A · B-Saite 10. Bund (greifen)' }, { midi: 69, label: 'Jetzt: 8. Bund auf A ziehen' }, { midi: 64, label: 'Bonus: G-Saite 7. Bund auf E ziehen' }]
       },
       jam: {
@@ -198,7 +198,7 @@ export const LESSONS = {
       },
       ear: { title: 'Kommt das Lick nach Hause?', kinds: ['home'], rounds: 8 },
       play: {
-        line: 'Die Box aufwärts, die ersten sechs Töne. Ganz langsam – RIFF wartet auf dich.',
+        line: 'Die Box aufwärts, die ersten sechs Töne. Ganz langsam – Continuum wartet auf dich.',
         targets: [{ midi: 45, label: 'A · E 5' }, { midi: 48, label: 'C · E 8' }, { midi: 50, label: 'D · A 5' }, { midi: 52, label: 'E · A 7' }, { midi: 55, label: 'G · D 5' }, { midi: 57, label: 'A · D 7' }]
       },
       jam: {
@@ -237,7 +237,7 @@ export const LESSONS = {
       },
       ear: { title: 'Sauber gelandet?', kinds: ['bend'], rounds: 8 },
       play: {
-        line: 'Greif den amberfarbenen Ton, zieh bis zum Ziel. RIFF hakt ab, sobald du ankommst.',
+        line: 'Greif den amberfarbenen Ton, zieh bis zum Ziel. Continuum hakt ab, sobald du ankommst.',
         targets: [{ midi: 64, label: 'G-Saite 7 → auf E ziehen' }, { midi: 69, label: 'B-Saite 8 → auf A ziehen' }]
       },
       jam: {

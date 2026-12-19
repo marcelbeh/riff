@@ -1,4 +1,5 @@
-// John Mayer Guitar Bootcamp: Trainingsplan, Tagesmission und vorinstallierte Songs.
+// Startseite: Trainingsplan, Tagesmission und vorinstallierte Songs.
+import { logo, FULL_NAME } from './logo.js';
 import * as db from './db.js';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -56,7 +57,7 @@ const MODULES = [
 const PARTS = [['Intro', 1, 13], ['Badd11-Rhythmus', 14, 19], ['Lead', 20, 23], ['Rest des Songs', 24, 35]];
 const BARS = 35;
 
-// Bootcamp-Teil der Startseite. Gibt HTML zurück und bindet danach die Ereignisse.
+// Oberer Teil der Startseite. Gibt HTML zurück und bindet danach die Ereignisse.
 export function bootcampHome(songs) {
   const s = load();
   const song = songs.find((x) => x.id === SDIABR) || songs.find((x) => /slow dancing/i.test(x.title || ''));
@@ -70,7 +71,7 @@ export function bootcampHome(songs) {
   const html = `
   <section class="bc-hero">
     <div class="bc-hero-in">
-      <div><p class="bc-name">John Mayer</p><h1>Guitar Bootcamp</h1></div>
+      <h1 class="bc-logo"><span class="vh">${FULL_NAME}</span>${logo('hero')}</h1>
       <p class="bc-focus">Heute: ${esc(w.long)} bei ${w.bpm} BPM.</p>
       <div class="bc-actions"><a class="btn amber" href="${start}">${play}Session starten</a><button class="btn" data-plan>Trainingsplan</button></div>
     </div>

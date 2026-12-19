@@ -1,4 +1,4 @@
-// Interaktive Tab im RIFF-Stil: zeichnet die gelesenen Noten selbst, läuft mit dem Track mit
+// Interaktive Tab im eigenen Stil: zeichnet die gelesenen Noten selbst, läuft mit dem Track mit
 // und reagiert auf Antippen (Note = Sprung, Taktnummer = Loop, Ziehen über Takte = Loop-Bereich).
 const NS = 'http://www.w3.org/2000/svg';
 const NAMES = ['e', 'B', 'G', 'D', 'A', 'E'];

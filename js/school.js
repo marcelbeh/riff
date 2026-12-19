@@ -1,4 +1,4 @@
-// RIFF.-Gitarrenschule: Musik zuerst, Theorie in Häppchen, Spiele statt Prüfungen.
+// Gitarrenschule: Musik zuerst, Theorie in Häppchen, Spiele statt Prüfungen.
 import { MODULES, LESSONS, STATIONS, LEVELS, OPEN } from './lessons.js';
 import { MicPitch, freqToMidi, noteName } from './pitch.js';
 
@@ -411,7 +411,7 @@ export function renderLesson(main, id, { getCtx, toast }) {
       chat.querySelectorAll('.bubble').forEach((x) => x.classList.add('old'));
       const div = document.createElement('div');
       div.className = 'bubble';
-      div.innerHTML = `<span class="coach mono">RIFF</span><p>${s.say}</p>${s.play ? '<button class="mini-play">▶ anhören</button>' : ''}`;
+      div.innerHTML = `<span class="coach mono">Coach</span><p>${s.say}</p>${s.play ? '<button class="mini-play">▶ anhören</button>' : ''}`;
       chat.appendChild(div);
       hasBoard = !!s.board;
       if (s.board) {

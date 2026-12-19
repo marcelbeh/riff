@@ -136,7 +136,7 @@ export function renderPenta(main) {
     stopBacking();
     const song = await db.get('songs', SDIABR);
     const tr = song && (song.tracks || [])[0];
-    if (!tr) { main.querySelector('#ptMsg').textContent = 'Kein Backing-Track gefunden. Öffne einmal die Startseite, dann lädt RIFF ihn nach.'; return; }
+    if (!tr) { main.querySelector('#ptMsg').textContent = 'Kein Backing-Track gefunden. Öffne einmal die Startseite, dann lädt Continuum ihn nach.'; return; }
     const f = await db.get('files', tr.fileId);
     url = URL.createObjectURL(new Blob([f.data], { type: f.type || 'audio/mpeg' }));
     audio = new Audio(url);
