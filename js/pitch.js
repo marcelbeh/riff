@@ -93,6 +93,9 @@ export class MicPitch {
       if (!this.running) return;
       this.raf = requestAnimationFrame(tick);
       this.an.getFloatTimeDomainData(this.buf);
+      let e = 0; // Pegel der letzten ~10 ms, für Anschläge
+      for (let i = this.buf.length - 512; i < this.buf.length; i++) e += this.buf[i] * this.buf[i];
+      this.level = Math.sqrt(e / 512);
       this.onFrame(yin(this.buf, this.ctx.sampleRate, this.scratch), performance.now());
     };
     tick();

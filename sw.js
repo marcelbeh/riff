@@ -1,8 +1,8 @@
 // Offline-Fähigkeit: App-Dateien werden zwischengespeichert.
-const CACHE = 'riff-v45';
+const CACHE = 'riff-v46';
 const SHELL = [
   './', './index.html', './styles.css', './manifest.webmanifest',
-  './js/app.js', './js/songtab.js', './js/db.js', './js/audio.js', './js/grid.js', './js/stats.js', './js/pitch.js', './js/tabplay.js', './js/guitar.js', './js/school.js', './js/lessons.js', './js/bootcamp.js', './js/penta.js', './js/pack.js', './js/logo.js', './js/sound.js', './assets/images/hero-silver-sky.webp', './assets/images/sound-amp.webp', './assets/images/technik-metronom.webp', './assets/images/riff-notizbuch.webp', './assets/images/songcover.webp', 
+  './js/app.js', './js/songtab.js', './js/db.js', './js/audio.js', './js/grid.js', './js/stats.js', './js/pitch.js', './js/tabplay.js', './js/guitar.js', './js/school.js', './js/lessons.js', './js/bootcamp.js', './js/penta.js', './js/synth.js', './js/phrase.js', './js/licks.js', './js/exam.js', './js/pack.js', './js/logo.js', './js/sound.js', './assets/images/hero-silver-sky.webp', './assets/images/sound-amp.webp', './assets/images/technik-metronom.webp', './assets/images/riff-notizbuch.webp', './assets/images/songcover.webp', 
   './vendor/fonts/dm-sans-latin-wght-normal.woff2', './vendor/fonts/dm-sans-latin-ext-wght-normal.woff2', './vendor/fonts/playfair-display-latin-wght-normal.woff2', './vendor/fonts/playfair-display-latin-ext-wght-normal.woff2',
   './icons/icon-180.png', './icons/icon-192.png', './icons/icon-512.png', './icons/favicon.svg'
 ];

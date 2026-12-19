@@ -36,7 +36,7 @@ const studioHref = (songId, w) => (songId ? `#/song/${encodeURIComponent(songId)
 
 function mission(w, song) {
   return [
-    { k: 'warm', tag: 'Aufwärmen', min: 5, t: 'Pentatonik Box 1', s: 'C♯-Moll ab dem 9. Bund. Erst anhören, dann mitspielen.', href: '#/pentatonik' },
+    { k: 'warm', tag: 'Aufwärmen', min: 5, t: 'Pentatonik Box 1', s: 'C♯-Moll ab dem 9. Bund. Erst anhören, dann mitspielen.', href: '#/schule/box' },
     { k: 'tech', tag: 'Technik', min: 5, t: 'Bending mit Zielton', s: w.tech, href: '#/tools' },
     { k: 'song', tag: 'Song', min: 10, t: w.long, s: w.from > 1 ? `Takte 1–13 einmal durch, dann der neue Teil bei ${w.bpm} BPM.` : `Alles am Stück bei ${w.bpm} BPM.`, href: song },
     { k: 'jam', tag: 'Frei spielen', min: 5, t: 'Ein Lick über den Backing-Track', s: 'Wenig Töne, viel Gefühl.', href: '#/pentatonik' }
@@ -49,9 +49,9 @@ const chev = svg('<path d="M9 6l6 6-6 6"/>');
 const play = '<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>';
 const gear = svg('<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/>', 22);
 const MODULES = [
-  { img: 'technik-metronom', t: 'Bending-Check', s: 'Das Mikrofon zeigt, ob du den Zielton triffst', href: '#/tools' },
+  { img: 'technik-metronom', t: 'Gitarrenschule', s: '16 Einheiten bis zum ganzen Song', href: '#/schule' },
   { img: 'sound-amp', t: 'Sound', s: 'ToneX-Werte für Clean und Lead', href: '#/sound' },
-  { img: 'riff-notizbuch', t: 'Riffs & Licks', s: '5 Boxen, 6 Licks zum Mitspielen', href: '#/pentatonik' },
+  { img: 'riff-notizbuch', t: 'Riffs & Licks', s: '14 komplette Licks für den Song', href: '#/pentatonik' },
   { img: 'songcover', t: 'Practice Studio', s: 'Tab, Loop und Tempo-Leiter', href: '#/studio' }
 ];
 const PARTS = [['Intro', 1, 13], ['Badd11-Rhythmus', 14, 19], ['Lead', 20, 23], ['Rest des Songs', 24, 35]];

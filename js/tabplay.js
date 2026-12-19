@@ -26,7 +26,7 @@ function describe(b) {
   return `Takt ${b.bar}: ${list.join(', ') || 'Pause'}`;
 }
 
-export function createTabPlayer(box, tab, { total = 32, zoom = 1, onSeek, onLoop, sections = [] } = {}) {
+export function createTabPlayer(box, tab, { total = 32, zoom = 1, onSeek, onLoop, sections = [], fill: wide = false } = {}) {
   let opts = { zoom };
   let rows = [];
   const index = new Map(); // Taktnummer → { row, b, xs }
@@ -75,7 +75,7 @@ export function createTabPlayer(box, tab, { total = 32, zoom = 1, onSeek, onLoop
     for (const r of rows) {
       const fill = r.w / usable;
       // letzte, kurze Zeile eines Teils nicht übertrieben dehnen
-      const k = Math.min(usable / r.w, fill < 0.45 ? 1.7 : 3);
+      const k = Math.min(usable / r.w, fill < 0.45 && !wide ? 1.7 : 3);
       let x = g.left;
       if (r.sec) {
         const h = document.createElement('div');

@@ -14,7 +14,7 @@ import { VERSIONS, packKey, unlockLink, unlock, seedPack } from './pack.js';
 import { renderPenta } from './penta.js';
 import { renderSound } from './sound.js';
 
-export const APP_VERSION = '44';
+export const APP_VERSION = '45';
 const app = document.getElementById('app');
 const engine = new Engine();
 let cleanup = null;
@@ -109,9 +109,7 @@ async function go() {
   if (page === 'schule' && parts[1]) {
     await showShell('schule', (main) => {
       cleanup = renderLesson(main, decodeURIComponent(parts[1]), {
-        getCtx: () => { engine.ensure(); return engine.ctx; },
-        click: (t, accent) => engine.click(t, accent),
-        toast
+        getCtx: () => engine.ensure()
       });
     });
     return;
@@ -123,7 +121,7 @@ async function go() {
     toast('Dein Song wird noch geladen. Gleich noch einmal probieren.');
     page = 'home';
   }
-  const views = { sound: renderSound, pentatonik: (main) => { cleanup = renderPenta(main); }, home: (main, songs) => renderHome(main, songs, parts[0] === 'bc-plan'), schule: renderSchool, fortschritt: renderProgress, tools: renderTools, einstellungen: renderSettings };
+  const views = { sound: renderSound, pentatonik: (main) => { cleanup = renderPenta(main, { getCtx: () => engine.ensure() }); }, home: (main, songs) => renderHome(main, songs, parts[0] === 'bc-plan'), schule: renderSchool, fortschritt: renderProgress, tools: renderTools, einstellungen: renderSettings };
   if (!views[page]) page = 'home';
   await showShell(page, views[page]);
 }
