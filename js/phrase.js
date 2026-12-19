@@ -1,7 +1,8 @@
 // Eine kurze Phrase zum Üben: Tab, die mitläuft, dazu Gitarre und Begleitung im frei wählbaren, langsamen Tempo.
 import { createTabPlayer } from './tabplay.js';
 import { Band } from './synth.js';
-import SONG from './songtab.js';
+import * as db from './db.js';
+import { packKey } from './pack.js';
 
 export const OPEN = [64, 59, 55, 50, 45, 40]; // e B G D A E
 const STR = { e: 0, B: 1, G: 2, D: 3, A: 4, E: 5 };
@@ -34,6 +35,9 @@ export function bar(nr, text, ch = []) {
   if (t !== 32) throw new Error(`Takt ${nr} hat ${t / 2} statt 16 Sechzehntel: ${text}`);
   return { bar: nr, ev, ch: ch.map(([x, name]) => ({ t: x * 2, name })), fit: 0 };
 }
+// Die Songtakte liegen verschlüsselt im Repo und nach dem Freischalten auf dem Gerät
+let SONG = null;
+export async function loadSong() { if (!SONG) { const s = await db.get('songs', 'sdiabr').catch(() => null); SONG = (s && s.tab) || null; } }
 const SOFT = [[0, 'C♯m']];
 const HARD = [[0, 'A'], [6, 'E']];
 // Harmonie der Songtakte für die Begleitung (wo die Tab keine Akkordnamen trägt)
@@ -44,7 +48,9 @@ const songChords = (nr) => {
   if (nr === 25) return [[0, 'B'], [6, 'F♯m11']];
   return b.ch.map((c) => [c.t / 2, c.name]);
 };
+// null, solange die Tab auf diesem Gerät fehlt
 export const song = (from, to) => {
+  if (!SONG) return null;
   const out = [];
   for (let n = from; n <= to; n++) out.push({ ...SONG.bars[n - 1], ch: songChords(n).map(([x, name]) => ({ t: x * 2, name })) });
   return out;
@@ -87,6 +93,10 @@ const NOTE = { hoeren: 'Die App spielt vor. Hör zu und schau auf die Tab.', wec
 
 // Bedienelement: Tab + Play + Tempo + Rolle. tempi = langsame Stufen, onClean(stufe) nach drei sauberen Durchgängen
 export function mountPhrase(el, bars, { guitar, tempi = [40, 50, 60], ladder = false, onStep } = {}) {
+  if (!bars) {
+    el.innerHTML = packKey() ? '<p class="ph-lock" role="status">Diese Songstelle wird gerade geladen …</p>' : '<div class="ph-lock"><p>Diese Stelle stammt direkt aus dem Song und ist geschützt. Gib einmal deinen Code ein, dann ist sie da.</p><a class="btn amber" href="#/einstellungen">Code eingeben</a></div>';
+    return { stop() {}, destroy() {} };
+  }
   const band = new Band(guitar);
   let bpm = tempi[0];
   let mode = 'hoeren';

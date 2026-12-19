@@ -1,6 +1,5 @@
-// Startseite: Trainingsplan, Tagesmission und vorinstallierte Songs.
+// Startseite: Trainingsplan, Tagesmission und Songabschnitte.
 import { logo, FULL_NAME } from './logo.js';
-import * as db from './db.js';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const KEY = 'riff.bootcamp';
@@ -160,57 +159,4 @@ export function bootcampHome() {
     return { scrollPlan };
   }
   return { html, bind };
-}
-
-// ---------- Vorinstallierte Songs (content/songs.json) ----------
-// Lädt die Backing-Tracks einmal in den lokalen Speicher. Neue Tracks im Manifest werden nachgeladen.
-export async function seedSongs() {
-  let list;
-  try {
-    const res = await fetch('content/songs.json', { cache: 'no-cache' });
-    if (!res.ok) return false;
-    list = await res.json();
-  } catch (e) { return false; }
-  let changed = false;
-  for (const m of list) {
-    const old = await db.get('songs', m.id);
-    if (old && JSON.stringify(old.sections) !== JSON.stringify(m.sections)) { old.sections = m.sections; await db.put('songs', old); }
-    const song = old || { id: m.id, createdAt: Date.now(), passages: m.passages || [], title: m.title, artist: m.artist, beatsPerBar: m.beatsPerBar || 4, sections: m.sections, tracks: [] };
-    if (song.pdfId) { // PDF wird nicht mehr gebraucht
-      await db.del('files', song.pdfId);
-      for (const k of ['pdfId', 'tabMap', 'tab']) delete song[k];
-      changed = true;
-    }
-    const have = new Set((song.tracks || []).map((t) => t.src || t.name));
-    for (const t of m.tracks || []) {
-      if (have.has(t.src)) continue;
-      try {
-        // Am Handy bricht ein Download schon mal ab: bis zu drei Versuche
-        let r = null;
-        for (let n = 0; n < 3 && !(r && r.ok); n++) {
-          if (n) await new Promise((o) => setTimeout(o, 800 * n));
-          r = await fetch(t.src).catch(() => null);
-        }
-        if (!r || !r.ok) continue;
-        const data = await r.arrayBuffer(); const id = `seed:${t.src}`;
-        await db.put('files', { id, name: t.src.split('/').pop(), type: 'audio/mpeg', data });
-        song.tracks = [...(song.tracks || []), { id: db.uid(), name: t.name, bpm: t.bpm, offset: t.offset || 0, fileId: id, src: t.src }];
-        changed = true;
-      } catch (e) { console.warn('Track', e); }
-    }
-    if (!old || changed) {
-      // Während des Ladens kann im Studio weitergeübt worden sein: nur Dateien ergänzen, Rest behalten
-      const now = await db.get('songs', m.id);
-      if (now) {
-        const known = new Set((now.tracks || []).map((t) => t.src || t.name));
-        now.tracks = [...(now.tracks || []), ...(song.tracks || []).filter((t) => !known.has(t.src || t.name))];
-        for (const k of ['pdfId', 'tabMap', 'tab']) delete now[k];
-      }
-      const out = now || song;
-      out.updatedAt = Date.now();
-      await db.put('songs', out);
-    }
-  }
-  if (changed) db.requestPersistence();
-  return changed;
 }

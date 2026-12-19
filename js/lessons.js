@@ -129,7 +129,7 @@ export const LESSONS = {
       { say: 'Danach dasselbe eine Saite tiefer: <b>D 11 mit A 11</b>, dann <b>D 9 mit A 9</b>. Beides mit einem flachen Finger.', play: { chords: [[61, 56], [59, 54]], gap: 1 }, board: B([7, 12], [d(4, 11, 'C♯', 'root'), d(5, 11, 'G♯'), d(4, 9, 'B', 'target'), d(5, 9, 'F♯', 'target')]) },
       { say: 'Der Schluss führt hinunter zum <b>E-Griff im 4. Bund</b>. Die kleine Zahl vor der großen heißt: kurz antippen und den Ringfinger aufklopfen.' }
     ],
-    drill: { was: 'Takte 4 und 5 aus dem Song: Bass, Chuck, vier Doppelgriffe, Landung auf E.', wie: 'Teile es: erst nur die vier Doppelgriffe, dann Bass und Chuck davor, zuletzt die Landung.', warum: 'Die Doppelgriffe laufen abwärts und ziehen das Ohr zum nächsten Akkord.', fehler: 'Der Weg vom 9. in den 4. Bund kommt zu spät. Schau schon auf den 4. Bund, während D 9 noch klingt.', aufgabe: 'Den Sprung 9. → 4. Bund zehnmal ohne Tempo.', bars: song(4, 5), tempi: [35, 40, 45] },
+    drill: { was: 'Takte 4 und 5 aus dem Song: Bass, Chuck, vier Doppelgriffe, Landung auf E.', wie: 'Teile es: erst nur die vier Doppelgriffe, dann Bass und Chuck davor, zuletzt die Landung.', warum: 'Die Doppelgriffe laufen abwärts und ziehen das Ohr zum nächsten Akkord.', fehler: 'Der Weg vom 9. in den 4. Bund kommt zu spät. Schau schon auf den 4. Bund, während D 9 noch klingt.', aufgabe: 'Den Sprung 9. → 4. Bund zehnmal ohne Tempo.', get bars() { return song(4, 5); }, tempi: [35, 40, 45] },
     quiz: [
       mc('In welche Richtung laufen die Doppelgriffe?', ['Aufwärts', 'Abwärts'], 1, 'Sie führen hinunter zum nächsten Akkord.', { chords: [[64, 61], [63, 59], [61, 56], [59, 54]], gap: [0.6, 0.6, 0.6, 1.2] }),
       find('Tippe den zweiten Doppelgriff an: ein Stück links von G 9 und D 11.', [[3, 8], [4, 9]], 'G 8 und D 9.', { frets: [7, 12], strings: [3, 4, 5] }),
@@ -265,7 +265,7 @@ export const LESSONS = {
       { say: 'Übe besonders die <b>Nahtstellen</b>: letzter Ton des einen, erster Ton des nächsten Stücks. Dort entstehen die meisten Pausen.' },
       { say: 'Wenn ein Fehler passiert: <b>weiterspielen</b>. Einen falschen Ton vergisst man, eine Pause hört jeder.' }
     ],
-    drill: { was: 'Das Mittelstück, Takte 6 bis 9.', wie: 'Takt 6 und 7 einzeln, dann verbinden. Danach 8 und 9.', warum: 'Hier steckt alles drin, was du im Rhythmus-Teil gelernt hast: Bass, Akkord, Hammer-on, Doppelgriffe.', fehler: 'Im Füller schneller werden. Der Klick ist dein Freund.', aufgabe: 'Jeden Tag ein anderes Stück des Intros zuerst üben, nicht immer vorne anfangen.', bars: song(6, 9), tempi: [40, 45, 50] },
+    drill: { was: 'Das Mittelstück, Takte 6 bis 9.', wie: 'Takt 6 und 7 einzeln, dann verbinden. Danach 8 und 9.', warum: 'Hier steckt alles drin, was du im Rhythmus-Teil gelernt hast: Bass, Akkord, Hammer-on, Doppelgriffe.', fehler: 'Im Füller schneller werden. Der Klick ist dein Freund.', aufgabe: 'Jeden Tag ein anderes Stück des Intros zuerst üben, nicht immer vorne anfangen.', get bars() { return song(6, 9); }, tempi: [40, 45, 50] },
     quiz: [
       mc('Wie viele Takte hat das Muster, das sich wiederholt?', ['Zwei', 'Vier', 'Dreizehn'], 0, 'C♯m, dann A und E.'),
       mc('Wo entstehen die meisten Pausen?', ['Mitten im Füller', 'An den Nahtstellen'], 1, 'Darum übst du sie extra.'),
@@ -284,14 +284,14 @@ export const LESSONS = {
       { say: 'Die Anschlagshand macht <b>gleichmäßig ab und auf</b>, sechzehn Mal im Takt. Ganz locker aus dem Handgelenk, leise.' },
       { say: 'Im nächsten Takt lässt du <b>B- und e-Saite leer</b> klingen und greifst nur G 9 mit D 11, dann G 6 mit D 7.', play: { chords: [[61, 64, 59, 64], [57, 61, 59, 64]], gap: [1, 2] }, board: B([5, 12], [d(4, 11, 'C♯', 'root'), d(3, 9, 'E'), d(4, 7, 'A', 'target'), d(3, 6, 'C♯', 'target')]) }
     ],
-    drill: { was: 'Takte 14 und 15: ein Takt Flackern, ein Takt C♯m7 und A.', wie: 'Erst nur die Anschlagshand auf dem stehenden Griff. Dann den kleinen Finger dazu.', warum: 'Der Griff bleibt fast gleich, nur ein Ton bewegt sich. So entsteht das Schweben.', fehler: 'Der Unterarm verkrampft. Dann sofort Pause, ausschütteln, 5 BPM langsamer.', aufgabe: 'Zwei Minuten Flackern am Tag, so leise wie möglich.', bars: song(14, 15), tempi: [35, 40, 45, 50] },
+    drill: { was: 'Takte 14 und 15: ein Takt Flackern, ein Takt C♯m7 und A.', wie: 'Erst nur die Anschlagshand auf dem stehenden Griff. Dann den kleinen Finger dazu.', warum: 'Der Griff bleibt fast gleich, nur ein Ton bewegt sich. So entsteht das Schweben.', fehler: 'Der Unterarm verkrampft. Dann sofort Pause, ausschütteln, 5 BPM langsamer.', aufgabe: 'Zwei Minuten Flackern am Tag, so leise wie möglich.', get bars() { return song(14, 15); }, tempi: [35, 40, 45, 50] },
     quiz: [
       mc('Welcher Finger macht das Flackern?', ['Zeigefinger', 'Kleiner Finger'], 1, 'Er tippt auf B 9.'),
       find('Tippe den Ton an, der an- und ausgeht.', [[2, 9]], 'B-Saite, 9. Bund.', { frets: [6, 11], strings: [2, 3, 4], show: [d(4, 9, 'B', 'root'), d(3, 8, 'D♯'), d(2, 7, 'F♯')] }),
       mc('Der Unterarm wird hart. Was nun?', ['Durchhalten', 'Pause und langsamer weiter'], 1, 'Locker bleibt nur, wer rechtzeitig aufhört.'),
       mc('Welche Saiten klingen in Takt 15 leer?', ['E und A', 'B und e'], 1, 'Sie geben den offenen Klang.')
     ],
-    exam: { type: 'rhythm', bpm: 45, say: 'Takte 14 und 15 bei 45 BPM. Ich prüfe, ob deine Anschläge gleichmäßig sind. Kopfhörer sind hier wichtig.', bars: song(14, 15) },
+    exam: { type: 'rhythm', bpm: 45, say: 'Takte 14 und 15 bei 45 BPM. Ich prüfe, ob deine Anschläge gleichmäßig sind. Kopfhörer sind hier wichtig.', get bars() { return song(14, 15); } },
     self: ['Die Anschläge sind gleichmäßig laut und gleich lang.', 'Der Wechsel zu C♯m7 kommt pünktlich auf die Eins.', 'Mein Arm bleibt nach vier Durchgängen locker.']
   },
 
@@ -303,7 +303,7 @@ export const LESSONS = {
       { say: 'Neu ist das <b>Viertelton-Bending</b> (¼) auf e 12: nur ein Hauch, bis der Ton leicht schief und bluesig klingt.', play: { bends: [[76, 0.5]] }, board: B([8, 14], [d(1, 12, 'E', 'root', { bend: '¼' })]) },
       { say: 'Takt 22 ist die schnellste Stelle. Lern sie zuletzt und <b>erst ohne Bendings</b>.' }
     ],
-    drill: { was: 'Die erste Hälfte, Takte 20 und 21.', wie: 'Das erste Bending hochziehen, warten, dann ganz langsam herunterlassen. Zähl dabei mit.', warum: 'Alles Laute wirkt nur, weil davor Ruhe war. Gönn dem ersten Ton seine volle Länge.', fehler: 'Zu früh weiterspielen. Der erste Ton dauert zwei Schläge.', aufgabe: 'Takt 22 ohne Bendings bei 35 BPM, fünfmal am Tag.', bars: song(20, 21), tempi: [35, 40, 45, 50] },
+    drill: { was: 'Die erste Hälfte, Takte 20 und 21.', wie: 'Das erste Bending hochziehen, warten, dann ganz langsam herunterlassen. Zähl dabei mit.', warum: 'Alles Laute wirkt nur, weil davor Ruhe war. Gönn dem ersten Ton seine volle Länge.', fehler: 'Zu früh weiterspielen. Der erste Ton dauert zwei Schläge.', aufgabe: 'Takt 22 ohne Bendings bei 35 BPM, fünfmal am Tag.', get bars() { return song(20, 21); }, tempi: [35, 40, 45, 50] },
     quiz: [
       mc('Wie lange dauert der erste Ton?', ['Einen halben Schlag', 'Zwei Schläge'], 1, 'Nimm dir die Zeit.'),
       find('Tippe den Startton des Lead-Teils an.', [[2, 14]], 'B-Saite, 14. Bund.', { frets: [8, 15], strings: [1, 2, 3] }),
@@ -322,7 +322,7 @@ export const LESSONS = {
       { say: 'Tempo: <b>50 BPM reicht</b>. Das Original hat 67. Geh erst schneller, wenn 50 sich langweilig anfühlt.' },
       { say: 'Und wenn etwas schiefgeht: lächeln, <b>weiterspielen</b>. Auf der Bühne merkt es fast niemand.' }
     ],
-    drill: { was: 'Der schwierigste Übergang: Takte 19 und 20, vom Rhythmus in den Lead-Teil.', wie: 'Auf E stehen bleiben, die Pause nutzen und die Hand schon zum 9. Bund schicken.', warum: 'Die Pause ist geschrieben, damit du Zeit hast. Benutze sie.', fehler: 'In der Pause aufs Griffbrett starren und den Takt verlieren. Weiterzählen.', aufgabe: 'Einmal pro Woche den ganzen Song aufnehmen und mit der letzten Aufnahme vergleichen.', bars: song(19, 20), tempi: [40, 45, 50] },
+    drill: { was: 'Der schwierigste Übergang: Takte 19 und 20, vom Rhythmus in den Lead-Teil.', wie: 'Auf E stehen bleiben, die Pause nutzen und die Hand schon zum 9. Bund schicken.', warum: 'Die Pause ist geschrieben, damit du Zeit hast. Benutze sie.', fehler: 'In der Pause aufs Griffbrett starren und den Takt verlieren. Weiterzählen.', aufgabe: 'Einmal pro Woche den ganzen Song aufnehmen und mit der letzten Aufnahme vergleichen.', get bars() { return song(19, 20); }, tempi: [40, 45, 50] },
     quiz: [
       mc('Wie beginnt der Song?', ['Laut und voll', 'Leise und ruhig'], 1, 'Dann hast du Platz zum Wachsen.'),
       mc('Wann gehst du über 50 BPM?', ['Morgen', 'Wenn 50 sich leicht anfühlt'], 1, 'Tempo kommt von selbst.'),

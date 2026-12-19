@@ -3,6 +3,7 @@ import * as db from './db.js';
 import { SDIABR } from './bootcamp.js';
 import { LICKS } from './licks.js';
 import { Guitar } from './synth.js';
+import { packKey } from './pack.js';
 import { mountPhrase } from './phrase.js';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -34,7 +35,7 @@ export function renderPenta(main, { getCtx }) {
     const s = await db.get('songs', SDIABR);
     const tr = s && (s.tracks || [])[0];
     const f = tr && await db.get('files', tr.fileId);
-    if (!f) { msg.textContent = 'Der Track wird noch geladen. Versuch es gleich noch einmal.'; return; }
+    if (!f) { msg.textContent = packKey() ? 'Der Track wird noch geladen. Versuch es gleich noch einmal.' : 'Der Track ist geschützt. Gib in den Einstellungen einmal deinen Code ein.'; return; }
     const url = URL.createObjectURL(new Blob([f.data], { type: f.type || 'audio/mpeg' }));
     const audio = new Audio(url);
     const sec = 240 / tr.bpm;

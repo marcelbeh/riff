@@ -50,11 +50,11 @@ export const LICKS = [
     bars: phrase(['B12b+e9:4 B12b+e9:4 B12b+e9:8', 'B12:2 B9:2 G11:2 G9:4 D11~:6']) },
   { id: 's-fill', name: 'Das Intro-Fill', level: 2, where: 'Im Song: Takte 6–7', from: 6, to: 7,
     how: 'Akkord kurz greifen, dann mit Zeige- und Ringfinger im 9. und 11. Bund weiterspielen. Für A und E rutschst du an den 4. bis 7. Bund.',
-    why: 'Rhythmus und Melodie wechseln sich ab. Das ist der Kern des ganzen Songs.', bars: song(6, 7) },
+    why: 'Rhythmus und Melodie wechseln sich ab. Das ist der Kern des ganzen Songs.', get bars() { return song(6, 7); } },
   { id: 's-lead1', name: 'Lead-Teil, erste Hälfte', level: 3, where: 'Im Song: Takte 20–21', from: 20, to: 21,
     how: 'Auf B 14 ziehen und langsam wieder herunterlassen. Danach wandert die Hand zurück an den 9. Bund.',
-    why: 'Ein einziger langer Ton eröffnet den Teil. Die Ruhe davor und danach macht ihn groß.', bars: song(20, 21) },
+    why: 'Ein einziger langer Ton eröffnet den Teil. Die Ruhe davor und danach macht ihn groß.', get bars() { return song(20, 21); } },
   { id: 's-lead2', name: 'Lead-Teil, zweite Hälfte', level: 3, where: 'Im Song: Takte 22–23', from: 22, to: 23,
     how: 'Erst nur die Töne ohne Viertelton-Bending lernen. Takt 22 ist die schnellste Stelle hier, bleib bei 40 BPM.',
-    why: 'Die kleinen Viertelton-Bendings geben den Blues-Ton, die Doppelgriffe am Ende führen zurück zum Rhythmus.', bars: song(22, 23) }
+    why: 'Die kleinen Viertelton-Bendings geben den Blues-Ton, die Doppelgriffe am Ende führen zurück zum Rhythmus.', get bars() { return song(22, 23); } }
 ];

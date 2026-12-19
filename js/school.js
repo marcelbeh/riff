@@ -294,7 +294,7 @@ export function renderLesson(main, id, { getCtx }) {
       const forward = !p.quiz ? ['Noch offen: Wissen prüfen', () => go(2)] : nx ? [`Nächste Einheit: ${nx.title}`, () => { location.hash = `#/schule/${nx.id}`; }] : ['Zur Übersicht', () => { location.hash = '#/schule'; }];
       result(box, { ...res, title: res.ok && all ? 'Einheit bestanden' : res.title }, { again: () => draw(), next: forward, back: ['Zurück zur Übung', () => go(1)], link: res.ok && L.link, tip: X.bars ? 'Das ist normal. Geh eine Tempostufe zurück, spiel drei ruhige Durchgänge und versuch es dann noch einmal.' : 'Das ist normal. Mach eine kurze Pause und üb noch ein paar Minuten ohne Prüfung.' });
     }
-    if (X.type === 'self') { self(); return; }
+    if (X.type === 'self' || X.bars === null) { self(); return; }
     box.innerHTML = `<div class="x-intro"><h2>Prüfung, Teil 2: Spielen</h2></div><div id="xtab"></div><div id="xbox"></div><button class="x-self" id="xs">Ohne Mikrofon selbst prüfen</button>`;
     let ph = null;
     if (X.bars) {

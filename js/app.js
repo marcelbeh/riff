@@ -1,20 +1,20 @@
 // Continuum – persönliches Gitarren-Übungsstudio · Designsprache „Midnight Studio“
 import * as db from './db.js';
 import { Engine, wav } from './audio.js';
-import BASE_TAB from './songtab.js';
 import { totalBars, position, formatTime, barToTime } from './grid.js';
 import * as stats from './stats.js';
 import { MicPitch, BendTracker, freqToMidi, noteName } from './pitch.js';
 import { createTabPlayer } from './tabplay.js';
 import { Guide } from './guitar.js';
 import { renderSchool, renderLesson } from './school.js';
-import { bootcampHome, seedSongs, SDIABR } from './bootcamp.js';
+import { bootcampHome, SDIABR } from './bootcamp.js';
 import { logo, FULL_NAME } from './logo.js';
+import { loadSong } from './phrase.js';
 import { VERSIONS, packKey, unlockLink, unlock, seedPack } from './pack.js';
 import { renderPenta } from './penta.js';
 import { renderSound } from './sound.js';
 
-export const APP_VERSION = '47';
+export const APP_VERSION = '48';
 const app = document.getElementById('app');
 const engine = new Engine();
 let cleanup = null;
@@ -27,7 +27,7 @@ const sortTracks = (tracks) => [...(tracks || [])].sort((a, b) => a.bpm - b.bpm)
 const allSongs = async () => { const l = await db.getAll('songs'); return VERSIONS.map((v) => l.find((x) => x.id === v.id)).filter(Boolean); };
 const versionOf = (id) => (VERSIONS.find((v) => v.id === id) || VERSIONS[0]).name;
 const clampZoom = (z) => Math.round(Math.min(3, Math.max(0.5, z)) * 20) / 20;
-const tabOf = (song) => (song.id === SDIABR ? BASE_TAB : song.tab);
+const tabOf = (song) => song.tab;
 const barsOf = (song) => { const t = tabOf(song); return t ? t.bars.length : null; };
 const targetOf = (song) => (song.tracks && song.tracks.length ? Math.max(...song.tracks.map((t) => t.bpm)) : null);
 const pref = {
@@ -102,10 +102,11 @@ async function go() {
   if (page === 'frei' && parts[1]) {
     const res = await unlock(parts[1]);
     history.replaceState(null, '', '#/studio');
-    if (res === 'ok') { toast('Freigeschaltet. Tabs und Tracks werden geladen …'); location.replace('#/song/sdiabr-take2/ueben'); return; }
+    if (res === 'ok') { toast('Freigeschaltet. Tabs und Tracks werden geladen …'); location.replace('#/song/sdiabr/ueben'); return; }
     toast(res === 'netz' ? 'Keine Verbindung. Öffne den Link gleich noch einmal.' : 'Der Freischalt-Link ist unvollständig.');
     page = 'studio';
   }
+  if (page === 'schule' || page === 'pentatonik') await loadSong();
   if (page === 'schule' && parts[1]) {
     await showShell('schule', (main) => {
       cleanup = renderLesson(main, decodeURIComponent(parts[1]), {
@@ -118,8 +119,8 @@ async function go() {
     const songs = await allSongs();
     const last = songs.filter((s) => s.lastOpenedAt).sort((a, b) => b.lastOpenedAt - a.lastOpenedAt)[0] || songs[0];
     if (last) { location.replace(`#/song/${encodeURIComponent(last.id)}/ueben`); return; }
-    toast('Dein Song wird noch geladen. Gleich noch einmal probieren.');
-    page = 'home';
+    location.replace(`#/song/${SDIABR}/ueben`);
+    return;
   }
   const views = { sound: renderSound, pentatonik: (main) => { cleanup = renderPenta(main, { getCtx: () => engine.ensure() }); }, home: (main, songs) => renderHome(main, songs, parts[0] === 'bc-plan'), schule: renderSchool, fortschritt: renderProgress, tools: renderTools, einstellungen: renderSettings };
   if (!views[page]) page = 'home';
@@ -573,18 +574,19 @@ async function showLocked(id) {
     const look = setInterval(async () => { // sobald das erste Tempo da ist, geht es los
       if (location.hash !== here || app.querySelector('.studio')) { clearInterval(look); return; }
       const s = await db.get('songs', id);
-      if (s && s.tracks.length && location.hash === here) { clearInterval(look); if (!app.querySelector('.studio')) route(); }
+      if (s && s.tab && s.tracks.length && location.hash === here) { clearInterval(look); if (!app.querySelector('.studio')) route(); }
     }, 1000);
     seedPack().then(async () => { // läuft neben dem Seitenaufbau her
       if (location.hash !== here) return;
-      if (await db.get('songs', id)) { if (!app.querySelector('.studio')) route(); return; }
+      const got = await db.get('songs', id);
+      if (got && got.tab) { if (!app.querySelector('.studio')) route(); return; }
       const st = app.querySelector('#main [role=status]');
       if (st) st.textContent = 'Das hat nicht geklappt. Prüfe die Verbindung und lade Continuum neu.';
     });
     return;
   }
   await showShell('studio', (main) => {
-    main.innerHTML = `<div class="wrap" style="max-width:640px"><div class="page-head"><h1>${esc(v.name)}</h1></div><div id="ul"></div><a class="btn soft" href="#/song/${SDIABR}/ueben" style="align-self:flex-start">Zu Andy Hillier (frei)</a></div>`;
+    main.innerHTML = `<div class="wrap" style="max-width:640px"><div class="page-head"><h1>${esc(v.name)}</h1></div><div id="ul"></div></div>`;
     unlockForm(main.querySelector('#ul'), route);
   });
 }
@@ -593,7 +595,7 @@ async function showLocked(id) {
 async function showStudio(id, passageId, params = new URLSearchParams()) {
   if (id === 'sdiabr-outro') { location.replace('#/song/sdiabr-zero/ueben'); return; }
   const song = await db.get('songs', id);
-  if (!song || !VERSIONS.some((v) => v.id === id)) { if (VERSIONS.some((v) => v.id === id && v.id !== SDIABR)) await showLocked(id); else location.replace('#/home'); return; }
+  if (!song || !song.tab || !VERSIONS.some((v) => v.id === id)) { if (VERSIONS.some((v) => v.id === id)) await showLocked(id); else location.replace('#/home'); return; }
   song.passages = song.passages || [];
   song.view = { zoom: 1, max: false, backing: false, ...(song.view || {}) };
   song.lastOpenedAt = Date.now();
@@ -916,7 +918,7 @@ async function showStudio(id, passageId, params = new URLSearchParams()) {
     const passage = () => song.passages.find((x) => x.id === b.dataset.id);
     const bar = () => Math.max(1, Math.floor(engine.currentBar() + 1e-6));
     switch (act) {
-      case 'play': if (engine.track) engine.toggle(); else { toast('Der Backing-Track fehlt noch und wird jetzt geladen …'); if (!tracks.length) (song.rev ? seedPack() : seedSongs()).then((ok) => { if (!alive) return; if (ok) route(); else toast('Der Track ließ sich nicht laden. Prüfe die Verbindung.'); }); } break;
+      case 'play': if (engine.track) engine.toggle(); else { toast('Der Backing-Track fehlt noch und wird jetzt geladen …'); if (!tracks.length) seedPack().then((ok) => { if (!alive) return; if (ok) route(); else toast('Der Track ließ sich nicht laden. Prüfe die Verbindung.'); }); } break;
       case 'prev': if (engine.track) engine.seekBar(Math.max(1, bar() - 1)); break;
       case 'next': if (engine.track) engine.seekBar(Math.min(totalBarCount() || 999, bar() + 1)); break;
       case 'band': {
@@ -1108,4 +1110,4 @@ if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
 }
 route();
-seedSongs().then((changed) => seedPack().then((more) => changed || more)).then((changed) => { if (changed && !engine.playing && (location.hash || '#/home').match(/^#\/(home|heute|studio|song\/.*)?$/)) route(); });
+seedPack().then((changed) => { if (changed && !engine.playing && (app.querySelector('.ph-lock') || (location.hash || '#/home').match(/^#\/(home|heute|studio|song\/.*)?$/))) route(); });

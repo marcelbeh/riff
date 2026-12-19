@@ -1,4 +1,4 @@
-// Die Versionen außer „Andy Hillier“ liegen verschlüsselt im öffentlichen Repo (fremde Aufnahme, fremdes Arrangement).
+// Alle Tabs und Backing-Tracks liegen verschlüsselt im öffentlichen Repo.
 // Der Schlüssel steckt im Freischalt-Link und bleibt nur auf dem Gerät.
 import * as db from './db.js';
 const KEY = 'riff.key';
@@ -43,7 +43,7 @@ async function load() {
   let changed = false;
   for (const m of list) {
     const old = await db.get('songs', m.id);
-    if (old && old.rev === m.rev && old.tracks.length === m.tracks.length) continue;
+    if (old && (old.tab || !m.tab) && old.rev === m.rev && old.tracks.length === m.tracks.length) continue;
     const tracks = [];
     const store = async () => {
       const now = (await db.get('songs', m.id)) || { id: m.id, createdAt: Date.now(), passages: await adopt(m), view: { guide: 0 } };
@@ -56,13 +56,15 @@ async function load() {
         const id = had ? had.fileId : `pack:${t.src}:${m.rev}`;
         if (!(await db.get('files', id))) await db.put('files', { id, name: t.name, type: 'audio/mpeg', data: await open(code, t.src) });
         tracks.push({ id: `${m.id}-${t.bpm}`, name: t.name, bpm: t.bpm, offset: t.offset, fileId: id, src: t.src });
-        if (!old && tracks.length === 1) await store(); // mit dem ersten Tempo kann es schon losgehen
+        if (!(old && old.tab) && tracks.length === 1) await store(); // mit dem ersten Tempo kann es schon losgehen
       } catch (e) { console.warn('Track', e); }
     }
     await store();
     if (old && tracks.length === m.tracks.length) for (const t of old.tracks) if (!tracks.some((x) => x.fileId === t.fileId)) await db.del('files', t.fileId);
     changed = true;
   }
+  // Bis Version 47 lagen diese Tracks offen im Repo: alte Kopien auf dem Gerät aufräumen
+  if (changed) for (const b of [50, 55, 60, 64, 67]) await db.del('files', `seed:content/tracks/SDIABR_Backing_${b}bpm.mp3`);
   // Vorgänger von Zero2Hero (nur Outro) aufräumen
   const gone = await db.get('songs', 'sdiabr-outro');
   if (gone && (await db.get('songs', 'sdiabr-zero'))) {
