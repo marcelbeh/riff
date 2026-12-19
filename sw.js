@@ -1,5 +1,5 @@
 // Offline-Fähigkeit: App-Dateien werden zwischengespeichert.
-const CACHE = 'riff-v43';
+const CACHE = 'riff-v44';
 const SHELL = [
   './', './index.html', './styles.css', './manifest.webmanifest',
   './js/app.js', './js/songtab.js', './js/db.js', './js/audio.js', './js/grid.js', './js/stats.js', './js/pitch.js', './js/tabplay.js', './js/guitar.js', './js/school.js', './js/lessons.js', './js/bootcamp.js', './js/penta.js', './js/pack.js', './js/logo.js', './js/sound.js', './assets/images/hero-silver-sky.webp', './assets/images/sound-amp.webp', './assets/images/technik-metronom.webp', './assets/images/riff-notizbuch.webp', './assets/images/songcover.webp', 
@@ -31,6 +31,8 @@ self.addEventListener('fetch', (event) => {
     event.respondWith(
       fetch(req, { cache: 'no-cache' })
         .then((res) => {
+          // Datei kurz nach einem Update noch nicht verteilt: lieber die letzte gute Fassung
+          if (!res.ok) return caches.match(req).then((r) => r || res);
           const copy = res.clone();
           caches.open(CACHE).then((c) => c.put(req, copy));
           return res;

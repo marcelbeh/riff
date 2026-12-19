@@ -19,6 +19,18 @@
 <body>
 <div id="app"></div>
 <div id="toast" role="status" aria-live="polite"></div>
+<script>
+// Startet die App nicht (z. B. Update noch nicht ganz verteilt), selbst neu laden statt leer zu bleiben
+setTimeout(function again() {
+  var box = document.getElementById('app');
+  if (box.firstChild) { try { sessionStorage.removeItem('start'); } catch (e) {} return; }
+  if (document.readyState !== 'complete') { setTimeout(again, 2000); return; }
+  var n = 9;
+  try { n = Number(sessionStorage.getItem('start')) || 0; sessionStorage.setItem('start', n + 1); } catch (e) {}
+  if (n < 5) { location.reload(); return; }
+  box.innerHTML = '<div style="padding:30vh 24px 0;text-align:center;color:#EEF0EA;font:18px/1.5 sans-serif">Continuum konnte nicht starten.<br><button onclick="sessionStorage.removeItem(\'start\');location.reload()" style="margin-top:20px;min-height:48px;padding:0 24px;border:0;border-radius:12px;background:#E6BD6A;color:#101214;font:600 16px sans-serif">Neu laden</button></div>';
+}, 6000);
+</script>
 <script type="module" src="js/app.js"></script>
 </body>
 </html>
