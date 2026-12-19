@@ -14,7 +14,7 @@ import { VERSIONS, packKey, unlockLink, unlock, seedPack } from './pack.js';
 import { renderPenta } from './penta.js';
 import { renderSound } from './sound.js';
 
-export const APP_VERSION = '45';
+export const APP_VERSION = '46';
 const app = document.getElementById('app');
 const engine = new Engine();
 let cleanup = null;
@@ -157,7 +157,7 @@ function renderHome(main, songs, toPlan) {
     const wk = stats.week();
     const max = Math.max(20, ...wk.map((d) => d.minutes));
     const total = wk.reduce((n, d) => n + d.minutes, 0);
-    const bc = bootcampHome(songs);
+    const bc = bootcampHome();
     main.innerHTML = `<div class="bc">
       ${bc.html}
       <section class="bc-log" aria-label="Deine Übungswoche und Passagen">

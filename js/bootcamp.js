@@ -7,19 +7,29 @@ const KEY = 'riff.bootcamp';
 export const SDIABR = 'sdiabr';
 
 export const PHASES = [
-  { nr: 1, title: 'Fundament', sub: 'Ton, Stimmung, Bending mit Zielton', goals: ['Pentatonik Box 1 auswendig', 'Full-Bend trifft G♯ (±10 Cent)', 'Stimmen und Pegel vor jeder Aufnahme'], song: 'Slow Dancing · Takte 1–13' },
-  { nr: 2, title: 'Rhythmus & Chuck', sub: 'Groove der Strophe, lückenlose Wechsel', goals: ['Badd11-Flackern bei 67 BPM', 'Chuck auf 2 und 4, satt und stumm', 'Übergänge 14 → 15 → 16 ohne Lücke'], song: 'Slow Dancing · Takte 14–19' },
-  { nr: 3, title: 'Lead-Sprache', sub: 'Bendings, Vibrato, Fall-Bends', goals: ['Full-Bend halten mit Vibrato', 'Fall-Bend aus dem 14. Bund', 'Licks in Box 1 und 2 verbinden'], song: 'Slow Dancing · Takte 20–23' },
-  { nr: 4, title: 'Der ganze Song', sub: 'Alles am Stück, mit Dynamik', goals: ['Durchlauf im Originaltempo 67', 'Leise Strophe, laute Soli', 'Aufnahme mit Coach-Feedback'], song: 'Slow Dancing · komplett' },
+  { nr: 1, title: 'Fundament', sub: 'Ton, Stimmung, Bending mit Zielton', goals: ['Pentatonik Box 1 auswendig', 'Full-Bend trifft G♯ (±10 Cent)', 'Stimmen und Pegel vor jeder Aufnahme'], song: 'Intro · Takte 15–23' },
+  { nr: 2, title: 'Rhythmus & Chuck', sub: 'Groove der Strophe, lückenlose Wechsel', goals: ['Strophe 1 bei 60 BPM', 'Chuck auf 2 und 4, satt und stumm', 'Wechsel Strophe → Refrain ohne Lücke'], song: 'Strophe und Refrain · Takte 24–37' },
+  { nr: 3, title: 'Lead-Sprache', sub: 'Bendings, Vibrato, Fall-Bends', goals: ['Full-Bend halten mit Vibrato', 'Fall-Bend aus dem 14. Bund', 'Licks in Box 1 und 2 verbinden'], song: 'Solo und Bridge · Takte 56–67' },
+  { nr: 4, title: 'Der ganze Song', sub: 'Alles am Stück, mit Dynamik', goals: ['Durchlauf im Originaltempo 67', 'Leise Strophe, laute Soli', 'Aufnahme mit Coach-Feedback'], song: 'Zero2Hero komplett · 132 Takte' },
   { nr: 5, title: 'Take 2 & Solo', sub: 'Die zwei schweren Versionen', goals: ['Take 2 Takt für Takt sauber', 'Solo: jedes Bending auf Tonhöhe', 'Beides am Stück zum Band-Track'], song: 'Slow Dancing · Take 2 und Solo' }
 ];
 
-export const WEEKS = [
-  { name: 'Takt 14', long: 'Takt 14, das Badd11-Flackern', bpm: 50, from: 14, to: 14, tech: 'G-Saite, 11. Bund: ziehen bis G♯ (klingt wie der 13. Bund).' },
-  { name: 'Takt 15', long: 'Takt 15, der Wechsel C♯m7 zu A', bpm: 55, from: 15, to: 15, tech: 'Zielton vorher anspielen, dann sicher treffen.' },
-  { name: 'Takte 16–19', long: 'Takte 16 bis 19 mit F♯m11 und C♯m', bpm: 55, from: 16, to: 19, tech: 'Gezogenen Ton gleichmäßig pulsieren lassen.' },
-  { name: 'Takte 1–19', long: 'Takte 1 bis 19 am Stück', bpm: 60, from: 1, to: 19, tech: 'Bending und Vibrato in den Licks anwenden.' }
-];
+// Der ganze Song in der Fassung „Zero2Hero“: Abschnitte mit erstem und letztem Takt
+export const ZERO = 'sdiabr-zero';
+const PARTS = [['Live-Intro', 1, 14], ['Intro', 15, 23], ['Strophe 1', 24, 31], ['Refrain 1', 32, 37], ['Break', 38, 41], ['Strophe 2', 42, 49], ['Refrain 2', 50, 55], ['Solo', 56, 59], ['Bridge', 60, 67], ['Outro live', 68, 98], ['2. Gitarre: Intro, Break', 99, 103], ['2. Gitarre: Outro', 104, 132]];
+const BARS = 132;
+const size = ([, a, b]) => b - a + 1;
+const takte = (a, b) => (a === b ? `Takt ${a}` : `Takte ${a}–${b}`);
+// Heute dran: die nächsten zwei Takte im gewählten Abschnitt, danach der Abschnitt am Stück
+function focus(s) {
+  const part = PARTS[s.part] || PARTS[0];
+  const [name, a, b] = part;
+  const n = s.bars[s.part] || 0;
+  const all = n >= size(part);
+  const from = all ? a : a + n;
+  const to = all ? b : Math.min(b, from + 1);
+  return { name: `${name}, ${takte(from, to)}`, from, to, first: a, all, bpm: all ? 55 : 50 };
+}
 
 const COACH = { date: '14. Dezember', notes: ['Aufnahme übersteuert: Eingang leiser stellen.', 'Gitarre ca. 10 Cent zu tief: vorher stimmen.', 'Full-Bend auf der G-Saite, 11. Bund, kommt nur halb hoch.'] };
 
@@ -27,18 +37,20 @@ const today = () => { const d = new Date(); return `${d.getFullYear()}-${d.getMo
 export function load() {
   let s = {};
   try { s = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { s = {}; }
-  return { week: 0, phase: 0, known: 13, goals: {}, days: {}, ...s };
+  // Stand vor Version 46: zwei Ziele in Phase 2 sind neu, alte Haken dort nicht übernehmen
+  if (!s.bars && s.goals && s.goals.p1) s.goals.p1 = s.goals.p1.filter((j) => j === 1);
+  return { phase: 0, part: 0, bars: {}, goals: {}, days: {}, ...s };
 }
 function save(s) { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) { /* privat */ } }
 
-// Startadresse ins Practice Studio: Takte als Loop, Tempo der Woche
-const studioHref = (songId, w) => (songId ? `#/song/${encodeURIComponent(songId)}/ueben?von=${w.from}&bis=${w.to}&bpm=${w.bpm}&name=${encodeURIComponent(w.name)}` : '#/studio');
+// Startadresse ins Practice Studio: Takte als Loop. Ohne Freischaltung fragt das Studio nach dem Code
+const studioHref = (w) => `#/song/${ZERO}/ueben?von=${w.from}&bis=${w.to}&bpm=${w.bpm}&name=${encodeURIComponent(w.name)}`;
 
 function mission(w, song) {
   return [
     { k: 'warm', tag: 'Aufwärmen', min: 5, t: 'Pentatonik Box 1', s: 'C♯-Moll ab dem 9. Bund. Erst anhören, dann mitspielen.', href: '#/schule/box' },
-    { k: 'tech', tag: 'Technik', min: 5, t: 'Bending mit Zielton', s: w.tech, href: '#/tools' },
-    { k: 'song', tag: 'Song', min: 10, t: w.long, s: w.from > 1 ? `Takte 1–13 einmal durch, dann der neue Teil bei ${w.bpm} BPM.` : `Alles am Stück bei ${w.bpm} BPM.`, href: song },
+    { k: 'tech', tag: 'Technik', min: 5, t: 'Bending mit Zielton', s: 'G-Saite, 11. Bund: ziehen bis G♯ (klingt wie der 13. Bund).', href: '#/tools' },
+    { k: 'song', tag: 'Song', min: 10, t: w.name, s: w.all ? `Den ganzen Abschnitt am Stück bei ${w.bpm} BPM.` : w.from > w.first ? `Ab Takt ${w.first} einmal durch, dann das neue Stück bei ${w.bpm} BPM.` : `Langsam anfangen, bei ${w.bpm} BPM.`, href: song },
     { k: 'jam', tag: 'Frei spielen', min: 5, t: 'Ein Lick über den Backing-Track', s: 'Wenig Töne, viel Gefühl.', href: '#/pentatonik' }
   ];
 }
@@ -54,25 +66,25 @@ const MODULES = [
   { img: 'riff-notizbuch', t: 'Riffs & Licks', s: '14 komplette Licks für den Song', href: '#/pentatonik' },
   { img: 'songcover', t: 'Practice Studio', s: 'Tab, Loop und Tempo-Leiter', href: '#/studio' }
 ];
-const PARTS = [['Intro', 1, 13], ['Badd11-Rhythmus', 14, 19], ['Lead', 20, 23], ['Rest des Songs', 24, 35]];
-const BARS = 35;
 
 // Oberer Teil der Startseite. Gibt HTML zurück und bindet danach die Ereignisse.
-export function bootcampHome(songs) {
+export function bootcampHome() {
   const s = load();
-  const song = songs.find((x) => x.id === SDIABR) || songs.find((x) => /slow dancing/i.test(x.title || ''));
-  const w = WEEKS[s.week] || WEEKS[0];
+  const w = focus(s);
   const done = s.days[today()] || [];
-  const start = studioHref(song && song.id, w);
+  const start = studioHref(w);
   const rows = mission(w, start);
   const mins = rows.filter((r) => done.includes(r.k)).reduce((n, r) => n + r.min, 0);
   const next = rows.find((r) => !done.includes(r.k));
-  const known = Math.max(0, Math.min(BARS, s.known));
+  const part = PARTS[s.part] || PARTS[0];
+  const kn = (i) => Math.min(size(PARTS[i]), s.bars[i] || 0);
+  const here = kn(s.part);
+  const known = PARTS.reduce((n, _, i) => n + kn(i), 0);
   const html = `
   <section class="bc-hero">
     <div class="bc-hero-in">
       <h1 class="bc-logo"><span class="vh">${FULL_NAME}</span>${logo('hero')}</h1>
-      <p class="bc-focus">Heute: ${esc(w.long)} bei ${w.bpm} BPM.</p>
+      <p class="bc-focus">Heute: ${esc(w.name)} bei ${w.bpm} BPM.</p>
       <div class="bc-actions"><a class="btn amber" href="${start}">${play}Session starten</a><button class="btn" data-plan>Trainingsplan</button></div>
     </div>
     <div class="bc-pic" aria-hidden="true"></div>
@@ -80,11 +92,11 @@ export function bootcampHome(songs) {
   </section>
   <div class="bc-body">
   <section aria-labelledby="bc-song">
-    <div class="bc-h"><div><h2 id="bc-song">Slow Dancing in a Burning Room</h2>
-        <div class="bc-known"><button class="bc-step" data-known="-1" aria-label="Einen Takt weniger" ${known <= 0 ? 'disabled' : ''}>−</button><span aria-live="polite"><b>${known} von ${BARS}</b> Takten spielst du schon</span><button class="bc-step" data-known="1" aria-label="Einen Takt mehr" ${known >= BARS ? 'disabled' : ''}>+</button></div></div>
-      <div class="seg bc-weeks" role="group" aria-label="Woche wählen">${WEEKS.map((x, i) => `<button data-bcw="${i}" aria-pressed="${i === s.week}">Woche ${i + 1}</button>`).join('')}</div></div>
-    <div class="bc-bars" role="img" aria-label="Taktleiste: ${known} von ${BARS} Takten spielst du schon, Fokus der Woche: ${esc(w.name)}">${Array.from({ length: BARS }, (_, i) => `<i class="${i + 1 >= w.from && i + 1 <= w.to ? 'focus' : ''} ${i < known ? 'known' : ''}"></i>`).join('')}</div>
-    <div class="bc-parts" style="grid-template-columns:${PARTS.map(([, a, b]) => `${b - a + 1}fr`).join(' ')}">${PARTS.map(([n, a, b]) => `<span>${n}, ${a}–${b}</span>`).join('')}</div>
+    <div class="bc-h"><h2 id="bc-song">Slow Dancing in a Burning Room</h2><span>Zero2Hero, kompletter Song</span></div>
+    <p class="bc-total" aria-live="polite"><b>${known} von ${BARS}</b> Takten spielst du schon</p>
+    <div class="bc-bars" aria-hidden="true" style="grid-template-columns:${PARTS.map((x) => `minmax(0, ${size(x)}fr)`).join(' ')}">${PARTS.map((x, i) => `<i class="${i === s.part ? 'focus' : ''}"><b style="width:${(kn(i) / size(x)) * 100}%"></b></i>`).join('')}</div>
+    <div class="bc-known"><span aria-live="polite">${esc(part[0])}: <b>${here} von ${size(part)}</b> Takten</span><button class="bc-step" data-known="-1" aria-label="Einen Takt weniger" ${here <= 0 ? 'disabled' : ''}>−</button><button class="bc-step" data-known="1" aria-label="Einen Takt mehr" ${here >= size(part) ? 'disabled' : ''}>+</button></div>
+    <div class="bc-parts" role="group" aria-label="Abschnitt wählen">${PARTS.map((x, i) => `<button data-part="${i}" aria-pressed="${i === s.part}"><b>${x[0]}</b><span>${takte(x[1], x[2])}</span><em>${kn(i) >= size(x) ? 'Sitzt' : `${kn(i)}/${size(x)}`}</em></button>`).join('')}</div>
   </section>
 
   <div class="bc-grid">
@@ -135,8 +147,8 @@ export function bootcampHome(songs) {
       };
     });
     const flip = (a, v) => (a.includes(v) ? a.filter((y) => y !== v) : [...a, v]);
-    on('bcw', (x, v) => { x.week = Number(v); });
-    on('known', (x, v) => { x.known = Math.max(0, Math.min(BARS, x.known + Number(v))); });
+    on('part', (x, v) => { x.part = Number(v); });
+    on('known', (x, v) => { x.bars = { ...x.bars, [x.part]: Math.max(0, Math.min(size(PARTS[x.part]), (x.bars[x.part] || 0) + Number(v))) }; });
     on('bcd', (x, v) => { const t = today(); x.days = { [t]: flip(x.days[t] || [], v) }; });
     on('bcg', (x, v) => {
       const [p, j] = v.split(':').map(Number);

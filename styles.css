@@ -847,16 +847,9 @@ input[type=range] { accent-color: var(--amber) !important; }
 .bc-body { padding: 8px 44px calc(56px + var(--sb)); display: flex; flex-direction: column; gap: 52px; max-width: 1500px; }
 .bc-h { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 12px; margin-bottom: 18px; }
 .bc-h > span { font-size: 15px; color: var(--muted); }
-.bc-known { display: flex; align-items: center; gap: 6px; margin: 6px 0 0 -10px; font-size: 15px; color: var(--muted); }
-.bc-known b { color: var(--ivory); }
 .bc-step { width: 44px; height: 44px; border: 0; border-radius: 10px; background: none; color: var(--amber); font-size: 22px; }
 .bc-step:hover { background: var(--panel); }
 .bc-step:disabled { opacity: .3; }
-.bc-bars { height: 52px; display: grid; grid-template-columns: repeat(35, minmax(0, 1fr)); gap: 3px; align-items: end; }
-.bc-bars i { height: 36px; border-radius: 4px; background: var(--track); }
-.bc-bars i.known { background: var(--olive); }
-.bc-bars i.focus { height: 52px; background: #F6DDAC; }
-.bc-parts { display: grid; gap: 3px; margin-top: 8px; font-size: 14px; line-height: 1.35; color: #C3CCC8; }
 .bc-grid { display: grid; grid-template-columns: minmax(0, 1.9fr) minmax(270px, 1fr); gap: 36px; align-items: start; }
 .bc-meter { height: 6px; border-radius: 3px; background: var(--track); overflow: hidden; margin-bottom: 18px; }
 .bc-meter i { display: block; height: 100%; background: var(--amber); }
@@ -988,12 +981,6 @@ input[type=range] { accent-color: var(--amber) !important; }
   .bc-actions .btn { flex: 1 1 140px; }
   .bc-body { padding: 0 20px calc(110px + var(--sb)); gap: 44px; }
   .bc h2 { font-size: 23px; }
-  .bc-weeks { width: 100%; }
-  .bc-weeks button { flex: 1; padding: 0 4px; }
-  .bc-bars, .bc-bars i.focus { height: 40px; }
-  .bc-bars { gap: 2px; }
-  .bc-bars i { height: 28px; border-radius: 2px; }
-  .bc-parts { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 4px 16px; }
   .bc-row { margin-left: -8px; margin-right: -8px; padding: 8px 12px 8px 4px; gap: 4px; }
   .bc-row a { gap: 10px; }
   .bc-row a > svg { display: none; }
@@ -1273,3 +1260,19 @@ input[type=range] { accent-color: var(--amber) !important; }
   .lesson-nav .btn { min-width: 0; padding: 0 14px; }
 }
 @media (max-width: 760px) { .fb { min-width: 0; } }
+
+/* Version 46: Startseite zählt den ganzen Song (Zero2Hero) */
+.bc-total { margin: -10px 0 16px; font-size: 17px; color: var(--muted); } .bc-total b { color: var(--ivory); }
+.bc-bars { height: 48px; display: grid; gap: 3px; align-items: end; }
+.bc-bars i { height: 32px; border-radius: 4px; background: var(--track); overflow: hidden; }
+.bc-bars i.focus { height: 48px; box-shadow: inset 0 0 0 2px var(--amber); }
+.bc-bars b { display: block; height: 100%; background: var(--olive); } .bc-bars i.focus b { background: var(--amber); }
+.bc-known { display: flex; align-items: center; gap: 8px; margin: 12px 0; font-size: 16px; color: var(--ivory-2); } .bc-known span { margin-right: auto; } .bc-known b { color: var(--ivory); }
+.bc-known .bc-step { width: 52px; height: 48px; background: var(--panel-2); }
+.bc-parts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.bc-parts button { min-height: 64px; padding: 10px 14px; border: 0; border-radius: 12px; background: var(--panel); text-align: left; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 8px; align-content: center; }
+.bc-parts button:hover { background: #122A2D; }
+.bc-parts b { font-size: 15px; font-weight: 600; line-height: 1.3; } .bc-parts span { grid-row: 2; font-size: 13px; color: var(--muted); } .bc-parts em { grid-row: 1 / 3; grid-column: 2; align-self: center; font-style: normal; font-size: 13px; color: var(--muted); }
+.bc-parts button[aria-pressed=true] { background: var(--amber); } .bc-parts button[aria-pressed=true] * { color: var(--on-accent); }
+@media (max-width: 1100px) { .bc-parts { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 760px) { .bc-parts { grid-template-columns: repeat(2, minmax(0, 1fr)); } .bc-parts button { padding: 10px 12px; } }
