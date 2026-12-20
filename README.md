@@ -31,6 +31,8 @@ Lokal: `python3 -m http.server 8000` im Projektordner, dann `http://localhost:80
 | `js/audio.js` | Audio-Engine (Web Audio): Wiedergabe, Loop, Einzähler, Metronom, Tempo-Wechsel |
 | `js/grid.js` | Taktraster: Umrechnung Takt ↔ Sekunden |
 | `js/bootcamp.js` | Übersicht, Trainingsplan, Songabschnitte |
+| `js/lessons.js`, `js/theorie.js` | Inhalte der Gitarrenschule und des Bereichs Theorie |
+| `js/school.js` | Ablauf beider Kurse |
 | `js/sound.js` | Sound-Seite |
 | `js/pack.js` | verschlüsselte Tabs und Tracks freischalten und laden |
 | `js/tabplay.js` | interaktive Tab-Anzeige |

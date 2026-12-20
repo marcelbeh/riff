@@ -6,7 +6,7 @@ import * as stats from './stats.js';
 import { MicPitch, BendTracker, freqToMidi, noteName } from './pitch.js';
 import { createTabPlayer } from './tabplay.js';
 import { Guide } from './guitar.js';
-import { renderSchool, renderLesson } from './school.js';
+import { renderSchool, renderTheorie, renderLesson } from './school.js';
 import { bootcampHome, SDIABR } from './bootcamp.js';
 import { logo, FULL_NAME } from './logo.js';
 import { loadSong } from './phrase.js';
@@ -14,7 +14,7 @@ import { VERSIONS, packKey, unlockLink, unlock, seedPack } from './pack.js';
 import { renderPenta } from './penta.js';
 import { renderSound } from './sound.js';
 
-export const APP_VERSION = '48';
+export const APP_VERSION = '50';
 const app = document.getElementById('app');
 const engine = new Engine();
 let cleanup = null;
@@ -79,6 +79,7 @@ const I = {
   tools: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
   gear: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg>',
   penta: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 5h18M3 9.5h18M3 14h18M3 18.5h18" opacity=".45"/><circle cx="7" cy="9.5" r="2" fill="currentColor"/><circle cx="13" cy="14" r="2" fill="currentColor"/><circle cx="17" cy="5" r="2" fill="currentColor"/></svg>',
+  idea: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21.5h4M8.5 15c-1.700-1.200-3-3.200-3-5.500a6.500 6.500 0 0 1 13 0c0 2.300-1.300 4.300-3 5.500z"/></svg>',
   school: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c3 2.5 9 2.5 12 0v-5M22 9v6"/></svg>'
 };
 
@@ -107,8 +108,8 @@ async function go() {
     page = 'studio';
   }
   if (page === 'schule' || page === 'pentatonik') await loadSong();
-  if (page === 'schule' && parts[1]) {
-    await showShell('schule', (main) => {
+  if ((page === 'schule' || page === 'theorie') && parts[1]) {
+    await showShell(page, (main) => {
       cleanup = renderLesson(main, decodeURIComponent(parts[1]), {
         getCtx: () => engine.ensure()
       });
@@ -122,7 +123,7 @@ async function go() {
     location.replace(`#/song/${SDIABR}/ueben`);
     return;
   }
-  const views = { sound: renderSound, pentatonik: (main) => { cleanup = renderPenta(main, { getCtx: () => engine.ensure() }); }, home: (main, songs) => renderHome(main, songs, parts[0] === 'bc-plan'), schule: renderSchool, fortschritt: renderProgress, tools: renderTools, einstellungen: renderSettings };
+  const views = { sound: renderSound, pentatonik: (main) => { cleanup = renderPenta(main, { getCtx: () => engine.ensure() }); }, home: (main, songs) => renderHome(main, songs, parts[0] === 'bc-plan'), schule: renderSchool, theorie: renderTheorie, fortschritt: renderProgress, tools: renderTools, einstellungen: renderSettings };
   if (!views[page]) page = 'home';
   await showShell(page, views[page]);
 }
@@ -132,7 +133,7 @@ window.addEventListener('hashchange', route);
 async function showShell(page, render) {
   const songs = await allSongs();
   const groups = [
-    ['Üben', [['home', 'Übersicht', I.home], ['studio', 'Practice Studio', I.studio], ['pentatonik', 'Riffs &amp; Licks', I.penta], ['schule', 'Gitarrenschule', I.school]]],
+    ['Üben', [['home', 'Übersicht', I.home], ['studio', 'Practice Studio', I.studio], ['pentatonik', 'Riffs &amp; Licks', I.penta], ['schule', 'Gitarrenschule', I.school], ['theorie', 'Theorie', I.idea]]],
     ['Werkzeug', [['sound', 'Sound', I.sound], ['tools', 'Tools', I.tools]]],
     ['Dein Weg', [['fortschritt', 'Fortschritt', I.progress], ['einstellungen', 'Einstellungen', I.gear]]]
   ];
@@ -167,7 +168,7 @@ function renderHome(main, songs, toPlan) {
         <div><div class="bc-h"><h2>Deine Passagen</h2></div>
           ${recent.map(({ s, p }) => `<a class="row" href="#/song/${encodeURIComponent(s.id)}/ueben?p=${encodeURIComponent(p.id)}"><span class="nm">${versionOf(s.id)}: ${esc(p.name)}</span><span class="r">${p.safe ? `sitzt bei ${p.safe} BPM` : p.lastAt ? ago(p.lastAt) : 'neu'}</span></a>`).join('') || '<p class="muted">Dein Song wird geladen …</p>'}</div>
       </section>
-      <nav class="bc-more" aria-label="Weitere Bereiche">${[['schule', 'Gitarrenschule', I.school], ['tools', 'Tools', I.tools], ['fortschritt', 'Fortschritt', I.progress], ['einstellungen', 'Einstellungen', I.gear]].map(([k, n, ic]) => `<a href="#/${k}">${ic}${n}</a>`).join('')}</nav>
+      <nav class="bc-more" aria-label="Weitere Bereiche">${[['schule', 'Gitarrenschule', I.school], ['theorie', 'Theorie', I.idea], ['tools', 'Tools', I.tools], ['fortschritt', 'Fortschritt', I.progress], ['einstellungen', 'Einstellungen', I.gear]].map(([k, n, ic]) => `<a href="#/${k}">${ic}${n}</a>`).join('')}</nav>
       </div></div>`;
     return bc.bind(main, draw);
   }
