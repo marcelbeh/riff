@@ -6,6 +6,7 @@ import { noteName } from './pitch.js';
 import { Guitar } from './synth.js';
 import { mountPhrase } from './phrase.js';
 import { runExam } from './exam.js';
+import { halsCard } from './hals.js';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const pick = (a) => a[Math.floor(Math.random() * a.length)];
@@ -49,7 +50,7 @@ function refresh(all, c) {
 }
 
 // ---------- Griffbrett ----------
-function board(el, { frets: [from, to], dots = [], tap = false, strings }) {
+export function board(el, { frets: [from, to], dots = [], tap = false, strings }) {
   const showOpen = from === 0;
   const first = showOpen ? 1 : from;
   const cols = to - first + 1;
@@ -107,7 +108,7 @@ function board(el, { frets: [from, to], dots = [], tap = false, strings }) {
 }
 
 // ---------- Konfetti ----------
-function confetti() {
+export function confetti() {
   const c = document.createElement('canvas');
   c.className = 'confetti';
   document.body.appendChild(c);
@@ -143,6 +144,7 @@ export function renderSchool(main, _songs, kurs = 'schule') {
     <div class="page-head"><div><h1>${c.title}</h1><div class="sub">${c.sub(order.length)}</div></div></div>
     ${nx ? `<a class="sc-next" href="#/${c.path}/${nx.id}"><div><span>${started ? 'Hier geht es weiter' : n ? 'Deine nächste Einheit' : 'Hier fängst du an'}</span><h2>${esc(nx.title)}</h2><p>${esc(nx.goal)}</p><small>Etwa ${nx.minutes} Minuten · ${esc(nx.song)}</small></div><b class="btn amber">${started ? 'Weiter' : 'Starten'}</b></a>` : '<div class="sc-next"><div><span>Geschafft</span><h2>${c.end[0]}</h2><p>${c.end[1]}</p></div></div>'}
     <div class="sc-sum"><div class="sc-meter" role="img" aria-label="${n} von ${order.length} Einheiten bestanden">${order.map((id) => `<i class="${passed(all[id]) ? 'ok' : nx && nx.id === id ? 'now' : ''}"></i>`).join('')}</div><span><b>${n} von ${order.length}</b> Einheiten bestanden</span></div>
+    ${kurs === 'theorie' ? halsCard() : ''}
     ${re ? `<a class="sc-re" href="#/${c.path}/${re}"><span><b>Zum Aufwärmen wiederholen:</b> ${esc(LESSONS[re].title)}</span><span>Öffnen</span></a>` : ''}
     ${c.stages.map((s) => `<section class="sc-stage"><div class="sc-sh"><h2>${esc(s.title)}</h2><p>${esc(s.sub)}</p></div>
       <div class="sc-list">${s.lessons.map((id) => {

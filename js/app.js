@@ -6,7 +6,8 @@ import * as stats from './stats.js';
 import { MicPitch, BendTracker, freqToMidi, noteName } from './pitch.js';
 import { createTabPlayer } from './tabplay.js';
 import { Guide } from './guitar.js';
-import { renderSchool, renderTheorie, renderLesson } from './school.js';
+import { renderSchool, renderTheorie, renderLesson, board, confetti } from './school.js';
+import { renderHals } from './hals.js';
 import { bootcampHome, SDIABR } from './bootcamp.js';
 import { logo, FULL_NAME } from './logo.js';
 import { loadSong } from './phrase.js';
@@ -14,7 +15,7 @@ import { VERSIONS, packKey, unlockLink, unlock, seedPack } from './pack.js';
 import { renderPenta } from './penta.js';
 import { renderSound } from './sound.js';
 
-export const APP_VERSION = '50';
+export const APP_VERSION = '51';
 const app = document.getElementById('app');
 const engine = new Engine();
 let cleanup = null;
@@ -109,7 +110,9 @@ async function go() {
   }
   if (page === 'schule' || page === 'pentatonik') await loadSong();
   if ((page === 'schule' || page === 'theorie') && parts[1]) {
+    const hals = page === 'theorie' && parts[1].startsWith('hals-');
     await showShell(page, (main) => {
+      if (hals) { cleanup = renderHals(main, parts[1].slice(5), { getCtx: () => engine.ensure(), board, confetti }); return; }
       cleanup = renderLesson(main, decodeURIComponent(parts[1]), {
         getCtx: () => engine.ensure()
       });
