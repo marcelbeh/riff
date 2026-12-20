@@ -8,8 +8,8 @@ import { THEORIE_LESSONS } from './theorie.js';
 export const OPEN = { 1: 64, 2: 59, 3: 55, 4: 50, 5: 45, 6: 40 };
 // Ein Weg vom ersten Ton bis zum ganzen Song. skills = passende Spiele im Hals-Trainer, bonus = freiwillig.
 export const STAGES = [
-  { id: 'los', title: 'Loslegen', sub: 'Gitarre nehmen, ausprobieren, staunen', lessons: ['t-formen', 't-zufall', 't-ton', 't-ueben'] },
-  { id: 'hals', title: 'Das Griffbrett knacken', sub: 'Der Code dahinter ist kleiner, als du denkst', skills: ['toene', 'tonleitern'], lessons: ['t-halbtoene', 'grundton', 'box', 't-durleiter', 't-durlage'] },
+  { id: 'los', title: 'Loslegen', sub: 'Gitarre nehmen, ausprobieren, staunen', lessons: ['t-saiten', 't-formen', 't-zufall', 't-ton', 't-ueben'] },
+  { id: 'hals', title: 'Das Griffbrett knacken', sub: 'Der Code dahinter ist kleiner, als du denkst', skills: ['toene', 'tonleitern'], lessons: ['t-halbtoene', 't-wegweiser', 'grundton', 'box', 't-durleiter', 't-durlage'] },
   { id: 'akk', title: 'Akkorde mit Gefühl', sub: 'Hell, dunkel, spannend: Du stellst die Stimmung ein', skills: ['abstaende', 'dreiklaenge'], lessons: ['t-intervalle', 't-farben', 't-stufen', 't-nummern', 'akkorde', 't-umkehrungen'] },
   { id: 'rhy', title: 'Rhythmus und Ruhe', sub: 'Saubere Töne, trockener Schlag, kleine Füller', lessons: ['lueckenlos', 't-daempfen', 'chuck', 'fuellen'] },
   { id: 'aus', title: 'Töne, die singen', sub: 'Drei Handgriffe, die dein Spiel lebendig machen', lessons: ['legato', 'bending', 'vibrato'] },
@@ -37,7 +37,7 @@ const SONG_LESSONS = {
       { say: 'Der ganze Song dreht sich um einen Ton: <b>C♯</b>. Landest du dort, klingt es fertig. Hör mal auf den letzten Ton.', play: { seq: [68, 64, 61], gap: [0.6, 0.6, 1.8] }, board: B([8, 13], [d(2, 9, 'G♯'), d(3, 9, 'E'), d(4, 11, 'C♯', 'root')]) },
       { say: 'Endet dieselbe Linie woanders, bleibt sie offen. Als würde jemand mitten im Satz aufhören.', play: { seq: [68, 64, 66], gap: [0.6, 0.6, 1.8] }, board: B([8, 13], [d(2, 9, 'G♯'), d(3, 9, 'E'), d(3, 11, 'F♯')]) },
       { say: 'C♯ wohnt gleich dreimal in deiner Nähe: <b>tiefe E-Saite 9</b>, <b>D-Saite 11</b>, <b>hohe e-Saite 9</b>. Alle liegen unter einer Hand.', play: { seq: [49, 61, 73], gap: 0.9 }, board: B([8, 13], HOME) },
-      { say: 'Solche Zwillinge findest du zu jedem Ton. Von den dicken Saiten aus gilt: <b>zwei Saiten weiter, zwei Bünde höher</b>. Hier mit A.', play: { seq: [45, 57], gap: 1.1 }, board: B([4, 10], [d(6, 5, 'A', 'root'), d(4, 7, 'A', 'root')]) },
+      { say: 'Erkennst du den Zwilling wieder? Von den dicken Saiten aus gilt immer: <b>zwei Saiten weiter, zwei Bünde höher</b>. Hier mit A.', play: { seq: [45, 57], gap: 1.1 }, board: B([4, 10], [d(6, 5, 'A', 'root'), d(4, 7, 'A', 'root')]) },
       { say: 'Für die Übung bleibt deine Hand stehen: <b>Zeigefinger im 9. Bund, Ringfinger im 11.</b> In dieser Lage spielst du fast den ganzen Song.' }
     ],
     drill: { was: 'Die drei C♯ nacheinander, jeder Ton einen Schlag lang.', wie: 'Zeigefinger für die beiden 9. Bünde, Ringfinger für D 11. Schau nur die erste Minute auf die Finger.', warum: 'Wer das Zuhause blind findet, kann sich beim Solo nicht mehr verlaufen.', fehler: 'Die Hand rutscht mit. Lass den Daumen hinten am Hals stehen.', aufgabe: 'Zwei Minuten am Tag: C♯ an allen drei Stellen, Augen zu.', bars: phrase(['E9:4 D11:4 e9:4 D11:4', 'E9:4 D11:4 e9~:8']), tempi: [40, 45, 50] },

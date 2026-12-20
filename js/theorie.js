@@ -31,6 +31,48 @@ const notes = (text) => text.split(' ').map((x) => [midi(x), `${x[0]}-Saite ${x.
 const E = [[0, 'E']], A = [[0, 'A']], CM = [[0, 'C♯m']];
 
 export const THEORIE_LESSONS = {
+  't-saiten': {
+    title: 'So liest du das Griffbrett', goal: 'Du weißt, wie deine Saiten heißen und welcher Bund gemeint ist.', power: 'Kartenleser: Du verstehst jedes Griffbild', song: 'Brauchst du in jeder Einheit', minutes: 9,
+    learn: [
+      { say: 'So sieht dein Griffbrett in der App aus. <b>Unten im Bild liegt die dickste Saite</b>, oben die dünnste. Auf der Gitarre ist es andersherum: Die dickste ist deinem Kinn am nächsten.', play: seq('E0 e0', 1.4), board: board(0, 5, 'E0! e0=e') },
+      { say: 'Jede Saite heißt wie der Ton, den sie <b>ohne Greifen</b> spielt. Von dick nach dünn: <b>E A D G B E</b>. Eselsbrücke: <b>E</b>in <b>A</b>nfänger <b>d</b>er <b>G</b>itarre <b>b</b>raucht <b>E</b>ifer.', play: seq('E0 A0 D0 G0 B0 e0', 0.8), board: board(0, 5, 'E0! A0! D0! G0! B0! e0!=e') },
+      { say: 'E gibt es zweimal. Darum schreiben wir die dicke groß als <b>E</b> und die dünne klein als <b>e</b>. In der App liest du auch <b>tiefe E-Saite</b> und <b>hohe e-Saite</b>. Gemeint ist der Klang: dick klingt tief, dünn klingt hoch.', play: seq('E0 e0', 1.2), board: board(0, 5, 'E0! e0!=e') },
+      { say: 'Die Zahlen unter dem Bild sind die <b>Bünde</b>, vom Kopf der Gitarre aus gezählt. <b>0</b> heißt: nicht greifen. „A 3“ heißt also: <b>A-Saite, 3. Bund</b>.', play: seq('A0 A3', 1.2), board: board(0, 5, 'A0! A3*') },
+      { say: 'Niemand zählt jedes Mal von vorn. Dafür gibt es die <b>Punkte</b> auf dem Hals: Bund <b>3, 5, 7 und 9</b>. Der doppelte Punkt ist Bund <b>12</b>.', play: seq('A3 A5 A7 A9 A12', 0.7), board: board(0, 12, 'A3=3 A5=5 A7=7 A9=9 A12!=12') },
+      { say: 'Jeder Bund weiter zum Korpus klingt ein kleines Stück <b>höher</b>. Im 12. Bund heißt der Ton wieder genau wie die leere Saite.', play: seq('A0 A1 A2 A3 A12', 0.7), board: board(0, 12, 'A0! A1=1 A2=2 A3=3 A12!') }
+    ],
+    drill: { was: 'Alle sechs leeren Saiten von dick nach dünn. Danach die Punkte auf der A-Saite.', wie: 'Sag bei jedem Ton laut, wo du bist: „E“, „A“, „D“, später „A 3“, „A 5“.', warum: 'So werden Saite und Bund zu einer Adresse. Jede Übung in der App nennt dir solche Adressen.', fehler: 'Das Bild auf den Kopf stellen. Unten im Bild ist die dicke Saite.', aufgabe: 'Schließ die Augen, schlag irgendeine leere Saite an und sag ihren Namen. Dann nachsehen.', bars: phrase(['E0:4 A0:4 D0:4 G0:4', 'B0:4 e0:4 -:8', 'A3:4 A5:4 A7:4 A9:4', 'A12:16'], [[]]), tempi: [40, 50, 60] },
+    quiz: [
+      mc('Wie heißt die dickste Saite?', ['E', 'A', 'G'], 0, 'E wie „Ein“ aus der Eselsbrücke.'),
+      find('Tippe A 5 an: A-Saite, 5. Bund.', 'A5', 'Zweite Saite von unten im Bild, beim zweiten Punkt.', [0, 7]),
+      find('Und jetzt D 7.', 'D7', 'D ist die dritte Saite von unten.', [0, 7]),
+      mc('Welcher Bund hat den doppelten Punkt?', ['Bund 7', 'Bund 9', 'Bund 12'], 2, 'Dort fangen die Namen wieder von vorn an.')
+    ],
+    exam: { type: 'seq', say: 'Spiel alle sechs leeren Saiten, von der dicksten zur dünnsten. Es gibt kein Tempo.', notes: [[40, 'dicke E-Saite'], [45, 'A-Saite'], [50, 'D-Saite'], [55, 'G-Saite'], [59, 'B-Saite'], [64, 'dünne e-Saite']] },
+    self: ['Ich kann alle sechs Saiten beim Namen nennen.', 'Ich finde die Bünde 3, 5, 7, 9 und 12 an den Punkten.', 'Wenn da „D 7“ steht, weiß ich sofort, wohin.']
+  },
+
+  't-wegweiser': {
+    title: 'Sechs Wegweiser für den ganzen Hals', goal: 'Du findest einen Ton, ohne von vorn zu zählen.', power: 'Wegfinder: sechs Punkte, alle Töne', song: 'Hilft dir überall', minutes: 12,
+    learn: [
+      { say: 'Niemand lernt das ganze Griffbrett auswendig. Du merkst dir <b>sechs Wegweiser</b> und zählst von dort höchstens ein oder zwei Schritte.', board: board(0, 8, 'E3! E5! E7! A3! A5! A7!') },
+      { say: 'Dicke <b>E-Saite</b>, Punkte 3, 5 und 7: <b>G, A, B</b>.', play: seq('E3 E5 E7', 0.8), board: board(0, 8, 'E3! E5! E7!') },
+      { say: '<b>A-Saite</b>, dieselben Punkte: <b>C, D, E</b>. Die sechs zusammen: G A B, C D E. Einfach das Alphabet, nur nach G geht es bei A weiter.', play: seq('A3 A5 A7', 0.8), board: board(0, 8, 'A3! A5! A7!') },
+      { say: 'Jetzt suchst du <b>F auf der A-Saite</b>. Nächster Wegweiser: E im 7. Bund. E und F kleben aneinander, also ein Bund weiter: <b>Bund 8</b>. Fertig.', play: seq('A7 A8', 1), board: board(0, 8, 'A7! A8*') },
+      { say: 'Für D- und G-Saite nimmst du den <b>Zwilling</b>: zwei Saiten weiter, zwei Bünde höher. Von G auf E 3 kommst du zu <b>G auf D 5</b>, von C auf A 3 zu <b>C auf G 5</b>.', play: seq('E3 D5 A3 G5', 0.9), board: board(0, 8, 'E3! D5* A3! G5*') },
+      { say: 'Die dünne e-Saite ist geschenkt: <b>dieselben Namen wie auf der dicken E-Saite</b>. Für die B-Saite merkst du dir Bund 1, 3 und 5: <b>C, D, E</b>.', play: seq('e3 e5 e7 B1 B3 B5', 0.7), board: board(0, 8, 'e3 e5 e7 B1* B3* B5*') }
+    ],
+    drill: { was: 'Die sechs Wegweiser, erst auf der E-Saite, dann auf der A-Saite.', wie: 'Schau auf die Punkte am Hals und sprich den Namen mit.', warum: 'Diese sechs Orte sind dein Ausgangspunkt für jeden anderen Ton.', fehler: 'Doch wieder ab Bund 0 zählen. Such immer zuerst den nächsten Wegweiser.', aufgabe: 'Nimm dir jeden Tag einen Ton vor, zum Beispiel C, und such ihn auf allen sechs Saiten.', bars: phrase(['E3:4 E5:4 E7:8', 'A3:4 A5:4 A7:8', 'E7:4 E5:4 E3:8', 'A7:4 A5:4 A3:8'], [[]]), tempi: [40, 50, 60] },
+    quiz: [
+      find('Wo ist C auf der A-Saite?', 'A3', 'Der erste Wegweiser: Punkt 3.', [0, 8], [5]),
+      find('Wo ist A auf der dicken E-Saite?', 'E5', 'G, A, B auf 3, 5, 7.', [0, 8], [6]),
+      mc('Auf der E-Saite liegt B im 7. Bund. Wo ist C?', ['Bund 8', 'Bund 9'], 0, 'B und C kleben aneinander, also nur ein Bund.'),
+      find('D liegt auf A 5. Tippe den Zwilling auf der G-Saite an.', 'G7', 'Zwei Saiten weiter, zwei Bünde höher.', [0, 8], [3])
+    ],
+    exam: { type: 'seq', say: 'Spiel die sechs Wegweiser: G, A, B, C, D, E.', notes: notes('E3 E5 E7 A3 A5 A7') },
+    self: ['Ich nenne die sechs Wegweiser, ohne nachzusehen.', 'Ich finde F und C über den Nachbarn.', 'Ich finde zu jedem Wegweiser den Zwilling.']
+  },
+
   't-halbtoene': {
     title: 'Der Geheimcode der Bünde', goal: 'Du findest jeden Ton auf einer Saite.', power: 'Codeknacker: Du kannst das Griffbrett lesen', song: 'Hilft dir überall', minutes: 10,
     learn: [

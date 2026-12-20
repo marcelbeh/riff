@@ -1373,3 +1373,8 @@ input[type=range] { accent-color: var(--amber) !important; }
   .tm-pill { right: 12px; bottom: calc(84px + var(--sb)); min-height: 44px; font-size: 15px; } .has-timer .main > * { padding-bottom: 150px; }
 }
 .tm-pill.in-studio { right: auto; bottom: auto; min-height: 32px; padding: 0 12px; font-size: 14px; box-shadow: none; }
+
+/* Hals-Trainer: erst erklären, dann fragen */
+.hs-first { display: flex; align-items: center; gap: 14px; padding: 14px 16px; margin-bottom: 16px; border-radius: 14px; border: 1px solid var(--c); color: var(--ivory); }
+.hs-first span { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; font-size: 17px; } .hs-first small { font-size: 14px; color: var(--muted); } .hs-first i { font-style: normal; font-weight: 700; font-size: 14px; color: var(--c); white-space: nowrap; }
+.hs-say { margin: 0; font-size: 18px; line-height: 1.5; min-height: 108px; }

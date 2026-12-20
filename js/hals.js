@@ -1,6 +1,6 @@
 // Hals-Trainer: kleines Spiel für das ganze Griffbrett. Fünf Skills, je fünf Level, acht Fragen pro Runde.
 // Jede Frage zeigt einen Ausschnitt von sechs Bünden. Falsche Fragen kommen am Ende der Runde noch einmal.
-import { OPEN } from './lessons.js';
+import { OPEN, LESSONS } from './lessons.js';
 import { noteName } from './pitch.js';
 import { Guitar } from './synth.js';
 
@@ -16,6 +16,51 @@ const mod = (x) => ((x % 12) + 12) % 12;
 const LABEL = ['1', '♭2', '2', '♭3', '3', '4', '♭5', '5', '♭6', '6', '♭7', '7'];
 const cells = (from, strings) => strings.flatMap((s) => Array.from({ length: 6 }, (_, i) => [s, from + i]));
 
+// ---------- Erst zeigen, dann fragen ----------
+// Vor der ersten Runde jedes Töne-Levels: kurze Erklärung, dann vier Töne antippen, während die Namen noch dastehen.
+const line = (s, from, to, hi = []) => Array.from({ length: to - from + 1 }, (_, i) => from + i).filter((f) => nm(midi(s, f)).length === 1).map((f) => ({ s, f, t: nm(midi(s, f)), c: hi.includes(f) ? 'root' : 'note' }));
+const both = (a, b, from, to, hi = []) => [...line(a, from, to, hi), ...line(b, from, to, hi)];
+const SHOW = [
+  { frets: [0, 5], strings: [5, 6], steps: [
+    ['Das ist die dicke <b>E-Saite</b>, im Bild ganz unten. Leer klingt sie als E. Danach kommen <b>F, G und A</b>: Bund 1, 3 und 5.', () => line(6, 0, 5, [0])],
+    ['Die Saite daneben heißt <b>A</b>. Danach kommen <b>B, C und D</b>: Bund 2, 3 und 5.', () => line(5, 0, 5, [0])],
+    ['Von Name zu Name sind es <b>zwei Bünde</b>. Nur zwei Paare kleben direkt aneinander: <b>E–F</b> und <b>B–C</b>.', () => [[6, 0], [6, 1], [5, 2], [5, 3]].map(([s, f]) => ({ s, f, t: nm(midi(s, f)), c: 'target' }))]] },
+  { frets: [5, 12], strings: [5, 6], steps: [
+    ['Jetzt weiter oben. Im <b>12. Bund</b> heißt jeder Ton wieder wie die leere Saite: E und A.', () => [...line(6, 12, 12, [12]), ...line(5, 12, 12, [12])]],
+    ['Die Punkte 5 und 7 sind deine Wegweiser: <b>A und B</b> auf der E-Saite, <b>D und E</b> auf der A-Saite.', () => [5, 7].flatMap((f) => both(6, 5, f, f, [f]))],
+    ['Dazwischen füllst du auf. Nach B kommt direkt <b>C</b>, nach E direkt <b>F</b>, beide im 8. Bund. Bund 10 ist <b>D und G</b>.', () => both(6, 5, 5, 12, [5, 7, 12])]] },
+  { frets: [0, 7], strings: [3, 4], steps: [
+    ['Die <b>D-Saite</b>: leer D, dann <b>E, F, G und A</b> auf Bund 2, 3, 5 und 7.', () => line(4, 0, 7, [0])],
+    ['Die <b>G-Saite</b>: leer G, dann <b>A, B, C und D</b> auf Bund 2, 4, 5 und 7.', () => line(3, 0, 7, [0])],
+    ['Weiter oben gilt wieder: <b>Bund 12 heißt wie die leere Saite</b>. Dazwischen liegen auf der D-Saite B und C, auf der G-Saite E und F.', () => both(4, 3, 7, 12, [12]), [7, 12]]] },
+  { frets: [0, 8], strings: [1, 2], steps: [
+    ['Die dünne <b>e-Saite</b> kennst du schon. Sie hat dieselben Namen wie die dicke: <b>F, G, A, B, C</b> auf Bund 1, 3, 5, 7 und 8.', () => line(1, 0, 8, [0])],
+    ['Die <b>B-Saite</b>: Nach B kommt direkt <b>C</b>. Dann <b>D, E, F und G</b> auf Bund 3, 5, 6 und 8.', () => line(2, 0, 8, [0])],
+    ['Weiter oben folgt auf der e-Saite <b>D</b> im 10. Bund, auf der B-Saite <b>A</b>. Bund 12 heißt wieder wie die leere Saite.', () => both(1, 2, 7, 12, [12]), [7, 12]]] },
+  { frets: [0, 5], strings: [5, 6], sharp: true, steps: [
+    ['Zwischen zwei Namen liegt oft noch ein Bund. Er heißt wie der Ton davor, mit einem <b>♯</b>. Zwischen F und G liegt also <b>F♯</b>.', () => [...line(6, 1, 3), { s: 6, f: 2, t: 'F♯', c: 'target' }]],
+    ['Zwischen <b>E und F</b> und zwischen <b>B und C</b> ist kein Platz. Dort gibt es kein ♯.', () => [[6, 0], [6, 1], [5, 2], [5, 3]].map(([s, f]) => ({ s, f, t: nm(midi(s, f)), c: 'note' }))],
+    ['Dein Weg: erst den Ton ohne ♯ suchen, dann <b>einen Bund höher</b>. C liegt auf A 3, also liegt C♯ auf <b>A 4</b>.', () => [{ s: 5, f: 3, t: 'C', c: 'root' }, { s: 5, f: 4, t: 'C♯', c: 'target' }]]] }
+];
+const SEEN = 'riff.hals.erklaert';
+const seen = () => { try { return JSON.parse(localStorage.getItem(SEEN)) || []; } catch (e) { return []; } };
+const setSeen = (l) => { try { localStorage.setItem(SEEN, JSON.stringify([...new Set([...seen(), l])])); } catch (e) { /* privat */ } };
+// Tipp bei „Töne“: der Weg vom nächsten bekannten Ton aus, nicht nur ein allgemeiner Satz
+function wayTo(s, f) {
+  const t = nm(midi(s, f)); const name = { 1: 'e', 2: 'B', 3: 'G', 4: 'D', 5: 'A', 6: 'E' }[s];
+  const at = (x) => (x === 0 ? 'ist die leere Saite' : `liegt im ${x}. Bund`);
+  if (t.length > 1) return `${t} liegt einen Bund über ${t[0]}. ${t[0]} ${at(f - 1)}.`;
+  if (f === 0) return `So heißt die ${name}-Saite selbst. Bund 0 ist die leere Saite.`;
+  if (f === 12) return 'Bund 12 heißt wie die leere Saite.';
+  let y = f - 1; while (nm(midi(s, y)).length > 1) y--;
+  const p = nm(midi(s, y));
+  return `Auf der ${name}-Saite kommt ${t} direkt nach ${p}. ${p} ${at(y)}. ${f - y === 1 ? `${p} und ${t} kleben aneinander: ein Bund weiter.` : 'Von dort zwei Bünde weiter.'}`;
+}
+
+// Welche Einheit der Schule erklärt, was das Spiel abfragt
+const BASIS = { toene: ['t-saiten', 't-halbtoene', 't-wegweiser'], abstaende: ['t-intervalle'], dreiklaenge: ['t-farben'], tonleitern: ['box'], arpeggios: ['t-arpeggio'] };
+const missing = (id) => { let p = {}; try { p = JSON.parse(localStorage.getItem('riff.school')) || {}; } catch (e) { /* privat */ } return BASIS[id].find((x) => !(p[x] && p[x].quiz && p[x].exam)); };
+
 // Eine Frage: { text, hint, frets, strings, show, steps, done }
 // steps = Liste der gesuchten Töne, jeweils { hits: [[s, f]], t }. ordered: in dieser Reihenfolge, sonst beliebig.
 const GEN = {
@@ -24,7 +69,7 @@ const GEN = {
     const s = pick(strings); const from = rnd(lo, hi); const f = from + rnd(0, 5);
     const t = nm(midi(s, f));
     if (!sharp && t.length > 1) return null;
-    return { key: `${t}${s}${from}`, text: `Wo ist ${t} auf der ${SAITE[s]}?`, hint: 'Zähl von einem Ton aus, den du sicher kennst.', frets: [from, from + 5], strings: [s], show: [], steps: [{ hits: [[s, f]], t }], end: [midi(s, f)] };
+    return { key: `${t}${s}${from}`, text: `Wo ist ${t} auf der ${SAITE[s]}?`, hint: wayTo(s, f), frets: [from, from + 5], strings: [s], show: [], steps: [{ hits: [[s, f]], t }], end: [midi(s, f)] };
   },
   abstaende(l) {
     const iv = pick([[7, 12], [3, 4], [3, 4, 5, 7], [9, 10, 11], [2, 3, 4, 5, 7, 9, 10, 11, 12]][l]);
@@ -90,8 +135,8 @@ const row = (n) => `<span class="hs-stars" role="img" aria-label="${n} von 3 Ste
 
 const sumOf = (id) => stars(id).reduce((a, b) => a + b, 0);
 export const starCount = () => SKILLS.reduce((n, s) => n + sumOf(s.id), 0);
-// Aufwärmen: der Skill mit den wenigsten Sternen
-export const nextSkill = () => [...SKILLS].sort((a, b) => sumOf(a.id) - sumOf(b.id))[0];
+// Aufwärmen: der Skill mit den wenigsten Sternen. Nur was schon erklärt oder gespielt wurde, sonst die Töne
+export const nextSkill = () => SKILLS.filter((s) => s.id === 'toene' || sumOf(s.id) || !missing(s.id)).sort((a, b) => sumOf(a.id) - sumOf(b.id))[0];
 export function halsCard() {
   const total = starCount();
   return `<section class="hs-card" aria-label="Hals-Trainer"><div class="hs-h"><div><h2>Hals-Trainer</h2><p>Das Spiel für zwischendurch, zwei Minuten pro Runde.</p></div><span>${STAR(true)}<b>${total}</b> von 75</span></div>
@@ -119,8 +164,43 @@ export function renderHals(main, id, { getCtx, board, confetti }) {
   function menu() {
     clear();
     const st = stars(id);
-    frame(`<div class="hs-levels">${S.levels.map((n, i) => `<button data-l="${i}" ${open(st, i) ? '' : 'disabled'}><i>${i + 1}</i><span><b>${n}</b>${open(st, i) ? '' : `<small>Hol dir erst einen Stern in Level ${i}</small>`}</span>${row(st[i])}</button>`).join('')}</div>`);
-    main.querySelectorAll('[data-l]').forEach((b) => { b.onclick = () => play(Number(b.dataset.l)); });
+    const need = missing(id);
+    frame(`${need ? `<a class="hs-first" href="#/schule/${need}"><span><small>Neu für dich? Hier wird es erklärt:</small><b>${LESSONS[need].title}</b></span><i>Zur Einheit</i></a>` : ''}<div class="hs-levels">${S.levels.map((n, i) => `<button data-l="${i}" ${open(st, i) ? '' : 'disabled'}><i>${i + 1}</i><span><b>${n}</b>${open(st, i) ? '' : `<small>Hol dir erst einen Stern in Level ${i}</small>`}</span>${row(st[i])}</button>`).join('')}</div>`);
+    main.querySelectorAll('[data-l]').forEach((b) => { b.onclick = () => start(Number(b.dataset.l)); });
+  }
+
+  // Neue Töne werden erst gezeigt. Wer das Level schon geschafft hat, spielt direkt
+  const start = (l) => (id === 'toene' && !seen().includes(l) && !stars(id)[l] ? explain(l) : play(l));
+
+  function explain(level) {
+    const X = SHOW[level]; let k = 0;
+    const dotsAll = X.strings.flatMap((s) => line(s, X.frets[0], X.frets[1]));
+    const tasks = []; // vier Töne zum Mitspielen, abwechselnd auf beiden Saiten
+    const pool = X.sharp ? X.strings.flatMap((s) => Array.from({ length: X.frets[1] }, (_, f) => ({ s, f, t: nm(midi(s, f)) })).filter((d) => d.t.length > 1)) : dotsAll;
+    for (let g = 0; tasks.length < 4 && g < 200; g++) { const d = pick(pool); if (d.s === X.strings[tasks.length % 2] && !tasks.includes(d)) tasks.push(d); }
+    const all = X.steps.length + tasks.length;
+    const step = () => {
+      clear();
+      const look = k < X.steps.length; const S1 = X.steps[k]; const T = tasks[k - X.steps.length];
+      const dots = look ? S1[1]() : dotsAll;
+      frame(`<section class="card station hs-game"><div class="hs-top"><div class="hs-prog" role="img" aria-label="Schritt ${k + 1} von ${all}">${Array.from({ length: all }, (_, i) => `<i class="${i < k ? 'ok' : i === k ? 'now' : ''}"></i>`).join('')}</div><b class="hs-combo">${look ? 'Ansehen' : 'Mitspielen'}</b></div>
+        ${look ? `<p class="hs-say">${S1[0]}</p>` : `<h2>Tippe ${T.t} auf der ${SAITE[T.s]}.</h2>`}<div class="fb-wrap tap" id="fb"></div><p class="x-why" id="why" role="status">${look ? 'Tippe auf die Töne, um sie zu hören.' : X.sharp ? 'Die Töne ohne ♯ siehst du noch.' : 'Die Namen siehst du noch.'}</p></section>
+        <div class="lesson-nav"><button class="btn" id="bk">${k ? 'Zurück' : 'Alle Level'}</button><button class="btn amber" id="nx" ${look ? '' : 'hidden'}>${k === all - 1 ? 'Spiel starten' : 'Weiter'}</button></div>`);
+      const el = main.querySelector('#fb'), why = main.querySelector('#why'), nx = main.querySelector('#nx');
+      const b = board(el, { frets: (look && S1[2]) || X.frets, tap: true, strings: X.strings, dots });
+      let over = look;
+      main.querySelector('#bk').onclick = () => { if (k) { k--; step(); } else menu(); };
+      nx.onclick = () => { if (k === all - 1) { setSeen(level); play(level); } else { k++; step(); } };
+      el.addEventListener('click', (e) => {
+        const h = e.target.closest('.fb-hit'); if (!h) return;
+        const s = Number(h.dataset.s), f = Number(h.dataset.f);
+        guitar.play({ seq: [midi(s, f)], gap: 1 });
+        const it = b.items.find((x) => x.d.s === s && x.d.f === f); if (it) b.pulse(it);
+        if (over) return;
+        if (s === T.s && f === T.f) { over = true; b.pulse(b.add({ s, f, t: T.t, c: 'target' })); why.innerHTML = '<b>Genau!</b>'; nx.hidden = false; nx.focus({ preventScroll: true }); } else why.textContent = `Das ist ${nm(midi(s, f))} auf der ${SAITE[s]}. Gesucht ist ${T.t} auf der ${SAITE[T.s]}.`;
+      });
+    };
+    step();
   }
 
   function play(level) {
@@ -135,7 +215,8 @@ export function renderHals(main, id, { getCtx, board, confetti }) {
       const again = k >= N;
       frame(`<section class="card station hs-game"><div class="hs-top"><div class="hs-prog" role="img" aria-label="Frage ${k + 1} von ${list.length}">${list.map((_, i) => `<i class="${i < k ? 'ok' : i === k ? 'now' : ''}"></i>`).join('')}</div><b class="hs-combo" aria-live="polite">${combo > 1 ? `${combo} in Folge` : ''}</b></div>
         ${again ? '<span class="hs-again">Noch einmal, diesmal klappt es</span>' : ''}<h2>${q.text}</h2><div class="fb-wrap tap" id="fb"></div><p class="x-why" id="why" role="status"></p></section>
-        <div class="lesson-nav"><button class="btn" id="tip">Tipp</button><button class="btn amber" id="nx" hidden>Weiter</button></div>`);
+        <div class="lesson-nav"><button class="btn" id="tip">Tipp</button>${id === 'toene' && k === 0 ? '<button class="btn" id="ex">Noch einmal erklären</button>' : ''}<button class="btn amber" id="nx" hidden>Weiter</button></div>`);
+      const ex = main.querySelector('#ex'); if (ex) ex.onclick = () => explain(level);
       const el = main.querySelector('#fb'), why = main.querySelector('#why');
       const b = board(el, { frets: q.frets, tap: true, strings: q.strings, dots: q.show });
       const todo = [...q.steps]; const got = []; const used = new Set(q.show.map((d) => `${d.s}:${d.f}`));
@@ -173,7 +254,7 @@ export function renderHals(main, id, { getCtx, board, confetti }) {
         why.innerHTML = `<b>${ok ? pick(['Genau!', 'Sitzt!', 'Stark!', 'Ja!']) : 'Geschafft.'}</b>`;
         if (ok && combo > 1 && !again) main.querySelector('.hs-combo').textContent = `${combo} in Folge`;
         const nx = main.querySelector('#nx'); nx.hidden = false; nx.focus({ preventScroll: true });
-        main.querySelector('#tip').hidden = true;
+        main.querySelector('#tip').hidden = true; if (ex) ex.hidden = true;
         later(() => { if (q.chord) guitar.play({ chords: [[midi(q.show[0].s, q.show[0].f), ...got].sort((x, y) => x - y)], gap: 1.6 }); else if (q.end.length > 1) guitar.play({ seq: q.end, gap: q.end.length > 6 ? 0.14 : 0.3 }); }, 450);
       });
     }
@@ -187,7 +268,7 @@ export function renderHals(main, id, { getCtx, board, confetti }) {
         <div class="lesson-nav"><button class="btn" id="${more ? 'ag' : 'mn'}">${more ? 'Noch einmal' : 'Alle Level'}</button><button class="btn amber" id="${more ? 'up' : 'ag'}">${more ? `Level ${level + 2}` : 'Noch einmal'}</button></div>`);
       if (n === 3) confetti(); if (n) guitar.ding();
       const on = (q, f) => { const x = main.querySelector(q); if (x) x.onclick = f; };
-      on('#ag', () => play(level)); on('#up', () => play(level + 1)); on('#mn', menu);
+      on('#ag', () => play(level)); on('#up', () => start(level + 1)); on('#mn', menu);
     }
     show();
   }
