@@ -1,12 +1,11 @@
-// Zwei Kurse mit demselben Ablauf: Gitarrenschule („Slow Dancing in a Burning Room“) und Theorie (für Anfänger).
+// Gitarrenschule: ein Weg vom ersten Ton bis zum ganzen Song, dazu der Hals-Trainer.
 // Jede Einheit: Lernen (Verstehen, Üben) und Prüfung (Wissen, Spielen).
-import { STAGES, LESSONS as SONG_LESSONS, OPEN } from './lessons.js';
-import { THEORIE_STAGES, THEORIE_LESSONS } from './theorie.js';
+import { STAGES, LESSONS, OPEN } from './lessons.js';
 import { noteName } from './pitch.js';
 import { Guitar } from './synth.js';
 import { mountPhrase } from './phrase.js';
 import { runExam } from './exam.js';
-import { halsCard } from './hals.js';
+import { halsCard, halsLink } from './hals.js';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const pick = (a) => a[Math.floor(Math.random() * a.length)];
@@ -20,33 +19,21 @@ export const progress = {
   get(id) { return this.all()[id] || {}; },
   set(id, patch) { const a = this.all(); a[id] = { ...(a[id] || {}), ...patch }; try { localStorage.setItem(KEY, JSON.stringify(a)); } catch (e) { /* privat */ } }
 };
-const LESSONS = { ...SONG_LESSONS, ...THEORIE_LESSONS };
-const COURSES = {
-  schule: {
-    path: 'schule', stages: STAGES, title: 'Gitarrenschule', sub: (n) => `In ${n} Einheiten zu „Slow Dancing in a Burning Room“. Ohne Zeitdruck.`,
-    end: ['Alle Prüfungen bestanden', 'Du kannst den Song. Ab jetzt zählt nur noch dein Ausdruck.'],
-    steps: ['Verstehen', 'Üben', 'Wissen', 'Spielen'], blocks: ['Lernen', 'Prüfung'], tags: ['Wissen', 'Spiel'],
-    skip: 'Kann ich schon: zur Prüfung', drill: 'Jetzt üben', toQuiz: 'Zur Prüfung', quiz: 'Prüfung, Teil 1: Wissen', exam: 'Prüfung, Teil 2: Spielen', toExam: 'Weiter zur Spielprüfung', done: 'Einheit bestanden'
-  },
-  theorie: {
-    path: 'theorie', stages: THEORIE_STAGES, title: 'Theorie zum Anfassen', sub: () => 'Erst hören, dann spielen. Kleine Aha-Momente, fast ohne Fachwörter.',
-    end: ['Alle Superkräfte gesammelt', 'Du verstehst jetzt, warum Musik klingt, wie sie klingt.'],
-    steps: ['Entdecken', 'Spielen', 'Quiz', 'Mission'], blocks: ['Ausprobieren', 'Superkraft holen'], tags: ['Quiz', 'Mission'],
-    skip: 'Kenne ich schon: zum Quiz', drill: 'Jetzt du', toQuiz: 'Zum Mini-Quiz', quiz: 'Mini-Quiz', exam: 'Deine Mission', toExam: 'Weiter zur Mission', done: 'Superkraft freigeschaltet'
-  }
+const order = STAGES.flatMap((s) => s.lessons); // Bonus steht am Ende
+const core = STAGES.filter((s) => !s.bonus).flatMap((s) => s.lessons);
+const W = {
+  steps: ['Entdecken', 'Üben', 'Quiz', 'Mission'], blocks: ['Ausprobieren', 'Superkraft holen'],
+  skip: 'Kenne ich schon: zum Quiz', drill: 'Jetzt du', toQuiz: 'Zum Mini-Quiz', quiz: 'Mini-Quiz', exam: 'Deine Mission', toExam: 'Weiter zur Mission', done: 'Superkraft freigeschaltet'
 };
-const orderOf = (c) => c.stages.flatMap((s) => s.lessons);
-const courseOf = (id) => (THEORIE_LESSONS[id] ? COURSES.theorie : COURSES.schule);
 const passed = (p) => !!(p && p.quiz && p.exam);
-export function nextLesson(c = COURSES.schule) {
-  const order = orderOf(c);
+export function nextLesson() {
   const all = progress.all();
   const id = order.find((x) => !passed(all[x]));
   return id ? { id, ...LESSONS[id] } : null;
 }
 // Wiederholen: die bestandene Einheit, die am längsten liegt (ab vier Tagen)
-function refresh(all, c) {
-  return orderOf(c).filter((id) => passed(all[id]) && Date.now() - (all[id].at || 0) > 4 * DAY).sort((a, b) => (all[a].at || 0) - (all[b].at || 0))[0];
+function refresh(all) {
+  return order.filter((id) => passed(all[id]) && Date.now() - (all[id].at || 0) > 4 * DAY).sort((a, b) => (all[a].at || 0) - (all[b].at || 0))[0];
 }
 
 // ---------- Griffbrett ----------
@@ -131,27 +118,31 @@ export function confetti() {
 const CHECK = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>';
 
 // ---------- Übersicht ----------
-export const renderTheorie = (main) => renderSchool(main, null, 'theorie');
-export function renderSchool(main, _songs, kurs = 'schule') {
-  const c = COURSES[kurs];
-  const order = orderOf(c);
+const OPENED = 'riff.schule.offen'; // welche Kapitel aufgeklappt sind (nur für diese Sitzung)
+export function renderSchool(main) {
   const all = progress.all();
-  const nx = nextLesson(c);
-  const n = order.filter((id) => passed(all[id])).length;
-  const re = refresh(all, c);
+  const nx = nextLesson();
+  const n = core.filter((id) => passed(all[id])).length;
+  const re = refresh(all);
   const started = nx && all[nx.id] && all[nx.id].step;
+  let opened = []; try { opened = JSON.parse(sessionStorage.getItem(OPENED)) || []; } catch (e) { /* privat */ }
   main.innerHTML = `<div class="wrap sc">
-    <div class="page-head"><div><h1>${c.title}</h1><div class="sub">${c.sub(order.length)}</div></div></div>
-    ${nx ? `<a class="sc-next" href="#/${c.path}/${nx.id}"><div><span>${started ? 'Hier geht es weiter' : n ? 'Deine nächste Einheit' : 'Hier fängst du an'}</span><h2>${esc(nx.title)}</h2><p>${esc(nx.goal)}</p><small>Etwa ${nx.minutes} Minuten · ${esc(nx.song)}</small></div><b class="btn amber">${started ? 'Weiter' : 'Starten'}</b></a>` : '<div class="sc-next"><div><span>Geschafft</span><h2>${c.end[0]}</h2><p>${c.end[1]}</p></div></div>'}
-    <div class="sc-sum"><div class="sc-meter" role="img" aria-label="${n} von ${order.length} Einheiten bestanden">${order.map((id) => `<i class="${passed(all[id]) ? 'ok' : nx && nx.id === id ? 'now' : ''}"></i>`).join('')}</div><span><b>${n} von ${order.length}</b> Einheiten bestanden</span></div>
-    ${kurs === 'theorie' ? halsCard() : ''}
-    ${re ? `<a class="sc-re" href="#/${c.path}/${re}"><span><b>Zum Aufwärmen wiederholen:</b> ${esc(LESSONS[re].title)}</span><span>Öffnen</span></a>` : ''}
-    ${c.stages.map((s) => `<section class="sc-stage"><div class="sc-sh"><h2>${esc(s.title)}</h2><p>${esc(s.sub)}</p></div>
+    <div class="page-head"><div><h1>Gitarrenschule</h1><div class="sub">Vom ersten Ton bis zu „Slow Dancing in a Burning Room“. Erst hören, dann spielen, ohne Zeitdruck.</div></div></div>
+    ${nx ? `<a class="sc-next" href="#/schule/${nx.id}"><div><span>${started ? 'Hier geht es weiter' : n ? 'Deine nächste Einheit' : 'Hier fängst du an'}</span><h2>${esc(nx.title)}</h2><p>${esc(nx.goal)}</p><small>Etwa ${nx.minutes} Minuten · ${esc(nx.song)}</small></div><b class="btn amber">${started ? 'Weiter' : 'Starten'}</b></a>` : '<div class="sc-next"><div><span>Geschafft</span><h2>Alle Superkräfte gesammelt</h2><p>Du kannst den Song und verstehst, warum er so klingt. Ab jetzt zählt nur noch dein Ausdruck.</p></div></div>'}
+    <div class="sc-sum"><div class="sc-meter" role="img" aria-label="${n} von ${core.length} Einheiten geschafft">${core.map((id) => `<i class="${passed(all[id]) ? 'ok' : nx && nx.id === id ? 'now' : ''}"></i>`).join('')}</div><span><b>${n} von ${core.length}</b> geschafft</span></div>
+    ${re ? `<a class="sc-re" href="#/schule/${re}"><span><b>Zum Aufwärmen wiederholen:</b> ${esc(LESSONS[re].title)}</span><span>Öffnen</span></a>` : ''}
+    ${halsCard()}
+    <div class="sc-caps">${STAGES.map((s, k) => {
+      const ok = s.lessons.filter((id) => passed(all[id])).length; const full = ok === s.lessons.length;
+      return `<details class="sc-cap ${full ? 'ok' : ''}" data-id="${s.id}" ${opened.includes(s.id) || (nx && s.lessons.includes(nx.id)) ? 'open' : ''}>
+      <summary><span class="sc-nr">${full ? CHECK : s.bonus ? '+' : k + 1}</span><span class="sc-ct"><b>${esc(s.title)}</b><small>${esc(s.sub)}</small></span><span class="sc-cn">${ok} von ${s.lessons.length}</span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary>
       <div class="sc-list">${s.lessons.map((id) => {
-        const L = LESSONS[id]; const p = all[id] || {}; const ok = passed(p);
-        return `<a class="sc-row ${ok ? 'ok' : ''} ${nx && nx.id === id ? 'now' : ''}" href="#/${c.path}/${id}"><span class="sc-nr">${ok ? CHECK : order.indexOf(id) + 1}</span><span class="sc-tx"><b>${esc(L.title)}</b><span>${esc(ok && L.power ? L.power : L.goal)}</span><small>${esc(L.song)}</small></span><span class="sc-st"><i class="${p.quiz ? 'ok' : ''}">${c.tags[0]}</i><i class="${p.exam ? 'ok' : ''}">${c.tags[1]}</i></span></a>`;
-      }).join('')}</div></section>`).join('')}
+        const L = LESSONS[id]; const p = all[id] || {}; const done = passed(p);
+        return `<a class="sc-row ${done ? 'ok' : ''} ${nx && nx.id === id ? 'now' : ''}" href="#/schule/${id}"><span class="sc-nr">${done ? CHECK : order.indexOf(id) + 1}</span><span class="sc-tx"><b>${esc(L.title)}</b><span>${esc(done ? L.power : L.goal)}</span></span><span class="sc-st"><i class="${p.quiz ? 'ok' : ''}">Quiz</i><i class="${p.exam ? 'ok' : ''}">Mission</i></span></a>`;
+      }).join('')}${(s.skills || []).map(halsLink).join('')}</div></details>`;
+    }).join('')}</div>
   </div>`;
+  main.querySelectorAll('.sc-cap').forEach((el) => el.addEventListener('toggle', () => { try { sessionStorage.setItem(OPENED, JSON.stringify([...main.querySelectorAll('.sc-cap[open]')].map((x) => x.dataset.id))); } catch (e) { /* privat */ } }));
 }
 
 // ---------- Eine Einheit ----------
@@ -159,8 +150,6 @@ const STEPS = ['learn', 'drill', 'quiz', 'exam'];
 export function renderLesson(main, id, { getCtx }) {
   const L = LESSONS[id];
   if (!L) { location.replace('#/schule'); return () => {}; }
-  const c = courseOf(id);
-  const home = `#/${c.path}`;
   const guitar = new Guitar(getCtx);
   let off = null; // räumt den aktuellen Schritt auf
   const saved = progress.get(id);
@@ -173,11 +162,11 @@ export function renderLesson(main, id, { getCtx }) {
     const p = progress.get(id);
     if (!passed(p)) progress.set(id, { step: si });
     const is = (k) => (k === 2 ? p.quiz : k === 3 ? p.exam : k === 0 ? p.learn : p.drill);
-    const btn = (k) => `<button data-go="${k}" class="${is(k) ? 'ok' : ''}" ${k === si ? 'aria-current="step"' : ''}><span>${is(k) ? CHECK : k + 1}</span>${c.steps[k]}</button>`;
+    const btn = (k) => `<button data-go="${k}" class="${is(k) ? 'ok' : ''}" ${k === si ? 'aria-current="step"' : ''}><span>${is(k) ? CHECK : k + 1}</span>${W.steps[k]}</button>`;
     main.innerHTML = `<div class="wrap lesson">
-      <div class="lesson-top"><a class="round" href="${home}" aria-label="Zur Übersicht"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a>
+      <div class="lesson-top"><a class="round" href="#/schule" aria-label="Zur Übersicht"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a>
         <div><h1 class="lesson-title">${esc(L.title)}</h1><div class="lesson-goal">${esc(L.goal)}</div></div></div>
-      <div class="sc-steps"><div role="group" aria-label="Lerneinheit"><small>${c.blocks[0]}</small>${btn(0)}${btn(1)}</div><div role="group" aria-label="Prüfungseinheit"><small>${c.blocks[1]}</small>${btn(2)}${btn(3)}</div></div>
+      <div class="sc-steps"><div role="group" aria-label="Lerneinheit"><small>${W.blocks[0]}</small>${btn(0)}${btn(1)}</div><div role="group" aria-label="Prüfungseinheit"><small>${W.blocks[1]}</small>${btn(2)}${btn(3)}</div></div>
       <section class="card station" id="st"></section></div>`;
     main.querySelectorAll('[data-go]').forEach((b) => { b.onclick = () => go(Number(b.dataset.go)); });
     const box = main.querySelector('#st');
@@ -195,7 +184,7 @@ export function renderLesson(main, id, { getCtx }) {
         <p class="ln-say">${s.say}</p>
         ${s.play ? '<button class="btn" id="lp">▶ Anhören</button>' : ''}
         ${s.board ? '<div class="fb-wrap" id="fb"></div>' : ''}</div>
-        <div class="lesson-nav"><button class="btn" id="bk" ${k ? '' : 'hidden'}>Zurück</button>${k ? '' : `<button class="btn" id="skip">${c.skip}</button>`}<button class="btn amber" id="nx">${last ? c.drill : 'Weiter'}</button></div>`;
+        <div class="lesson-nav"><button class="btn" id="bk" ${k ? '' : 'hidden'}>Zurück</button>${k ? '' : `<button class="btn" id="skip">${W.skip}</button>`}<button class="btn amber" id="nx">${last ? W.drill : 'Weiter'}</button></div>`;
       let b = null;
       if (s.board) {
         b = board(box.querySelector('#fb'), { frets: s.board.frets, dots: s.board.dots });
@@ -222,7 +211,7 @@ export function renderLesson(main, id, { getCtx }) {
       <div id="ph"></div>
       <p class="dr-hint">Erst anhören, dann im Wechsel, dann allein. Nach drei sauberen Durchgängen geht es eine Tempostufe weiter. Bleib ruhig mehrere Tage auf einer Stufe.</p>
       <div class="dr-two"><div><b>Häufiger Fehler</b><p>${esc(D.fehler)}</p></div><div><b>Hausaufgabe</b><p>${esc(D.aufgabe)}</p></div></div>
-      <div class="lesson-nav"><button class="btn" id="bk">Zurück</button><button class="btn amber" id="nx">${c.toQuiz}</button></div>`;
+      <div class="lesson-nav"><button class="btn" id="bk">Zurück</button><button class="btn amber" id="nx">${W.toQuiz}</button></div>`;
     const ph = mountPhrase(box.querySelector('#ph'), D.bars, { guitar, tempi: D.tempi, ladder: true, onStep: () => progress.set(id, { drill: true }) });
     off = () => ph.destroy();
     box.querySelector('#bk').onclick = () => go(0);
@@ -234,7 +223,7 @@ export function renderLesson(main, id, { getCtx }) {
     let k = 0, score = 0;
     const need = L.quiz.length - 1;
     const intro = () => {
-      box.innerHTML = `<div class="x-intro"><h2>${c.quiz}</h2><p>${L.quiz.length} kurze Fragen. ${need} richtige Antworten reichen. Du kannst jederzeit wiederholen.</p><button class="btn amber" id="go">Los</button></div>`;
+      box.innerHTML = `<div class="x-intro"><h2>${W.quiz}</h2><p>${L.quiz.length} kurze Fragen. ${need} richtige Antworten reichen. Du kannst jederzeit wiederholen.</p><button class="btn amber" id="go">Los</button></div>`;
       box.querySelector('#go').onclick = show;
     };
     const next = () => { k++; if (k < L.quiz.length) show(); else finish(); };
@@ -289,7 +278,7 @@ export function renderLesson(main, id, { getCtx }) {
       const ok = score >= need;
       const before = passed(progress.get(id));
       if (ok) progress.set(id, { quiz: true, ...(before ? { at: Date.now() } : {}) });
-      result(box, { ok, lines: [[`${score} von ${L.quiz.length} richtig`, ok]] }, { again: () => { k = 0; score = 0; show(); }, next: [c.toExam, () => go(3)], back: ['Noch einmal nachlesen', () => go(0)], tip: `Das ist normal. Lies die Schritte unter „${c.steps[0]}“ noch einmal in Ruhe, dann klappt es.` });
+      result(box, { ok, lines: [[`${score} von ${L.quiz.length} richtig`, ok]] }, { again: () => { k = 0; score = 0; show(); }, next: [W.toExam, () => go(3)], back: ['Noch einmal nachlesen', () => go(0)], tip: `Das ist normal. Lies die Schritte unter „${W.steps[0]}“ noch einmal in Ruhe, dann klappt es.` });
     }
     intro();
   }
@@ -299,7 +288,7 @@ export function renderLesson(main, id, { getCtx }) {
     const X = L.exam;
     const self = () => {
       clear();
-      box.innerHTML = `<div class="x-intro"><h2>${X.type === 'self' ? c.exam : 'Selbstprüfung'}</h2><p>${X.type === 'self' ? esc(X.say) : 'Sei ehrlich mit dir. Bestanden ist, wenn alle drei Punkte stimmen.'}</p>
+      box.innerHTML = `<div class="x-intro"><h2>${X.type === 'self' ? W.exam : 'Selbstprüfung'}</h2><p>${X.type === 'self' ? esc(X.say) : 'Sei ehrlich mit dir. Bestanden ist, wenn alle drei Punkte stimmen.'}</p>
         ${X.href ? `<a class="btn amber" href="${X.href}">Im Practice Studio öffnen</a>` : ''}
         <div class="tasks">${L.self.map((t) => `<label><input type="checkbox"><span>${esc(t)}</span></label>`).join('')}</div></div>
         <div class="lesson-nav">${X.type === 'self' ? '<button class="btn" id="bk">Noch einmal üben</button>' : '<button class="btn" id="bk">Zurück zur Mikrofon-Prüfung</button>'}<button class="btn amber" id="ok" disabled>Bestanden</button></div>`;
@@ -315,12 +304,12 @@ export function renderLesson(main, id, { getCtx }) {
       const all = passed(p);
       if (res.ok) main.querySelectorAll('[data-go]').forEach((b) => { if (b.dataset.go !== '2') { b.classList.add('ok'); b.firstElementChild.innerHTML = CHECK; } });
       if (all && res.ok) confetti();
-      const nx = nextLesson(c);
-      const forward = !p.quiz ? [`Noch offen: ${c.steps[2]}`, () => go(2)] : nx ? [`Nächste Einheit: ${nx.title}`, () => { location.hash = `${home}/${nx.id}`; }] : ['Zur Übersicht', () => { location.hash = home; }];
-      result(box, { ...res, title: res.ok && all ? c.done : res.title, lines: res.ok && all && L.power ? [[L.power, true], ...res.lines] : res.lines }, { again: () => draw(), next: forward, back: ['Zurück zur Übung', () => go(1)], link: res.ok && L.link, tip: X.bars ? 'Das ist normal. Geh eine Tempostufe zurück, spiel drei ruhige Durchgänge und versuch es dann noch einmal.' : 'Das ist normal. Mach eine kurze Pause und üb noch ein paar Minuten ohne Prüfung.' });
+      const nx = nextLesson();
+      const forward = !p.quiz ? [`Noch offen: ${W.steps[2]}`, () => go(2)] : nx ? [`Nächste Einheit: ${nx.title}`, () => { location.hash = `#/schule/${nx.id}`; }] : ['Zur Übersicht', () => { location.hash = '#/schule'; }];
+      result(box, { ...res, title: res.ok && all ? W.done : res.title, lines: res.ok && all && L.power ? [[L.power, true], ...res.lines] : res.lines }, { again: () => draw(), next: forward, back: ['Zurück zur Übung', () => go(1)], link: res.ok && L.link, tip: X.bars ? 'Das ist normal. Geh eine Tempostufe zurück, spiel drei ruhige Durchgänge und versuch es dann noch einmal.' : 'Das ist normal. Mach eine kurze Pause und üb noch ein paar Minuten ohne Prüfung.' });
     }
     if (X.type === 'self' || X.bars === null) { self(); return; }
-    box.innerHTML = `<div class="x-intro"><h2>${c.exam}</h2></div><div id="xtab"></div><div id="xbox"></div><button class="x-self" id="xs">Ohne Mikrofon selbst prüfen</button>`;
+    box.innerHTML = `<div class="x-intro"><h2>${W.exam}</h2></div><div id="xtab"></div><div id="xbox"></div><button class="x-self" id="xs">Ohne Mikrofon selbst prüfen</button>`;
     let ph = null;
     if (X.bars) {
       const t = box.querySelector('#xtab');

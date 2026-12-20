@@ -90,20 +90,26 @@ const row = (n) => `<span class="hs-stars" role="img" aria-label="${n} von 3 Ste
 
 export function halsCard() {
   const total = SKILLS.reduce((n, s) => n + stars(s.id).reduce((a, b) => a + b, 0), 0);
-  return `<section class="hs-card" aria-label="Hals-Trainer"><div class="hs-h"><div><h2>Hals-Trainer</h2><p>Such dir einen Skill aus. Eine Runde dauert etwa zwei Minuten.</p></div><span>${STAR(true)}<b>${total}</b> von 75</span></div>
-    <div class="hs-tiles">${SKILLS.map((s) => { const st = stars(s.id); const lv = st.filter(Boolean).length; return `<a class="hs-tile" style="--c:${s.c};--d:${s.d}" href="#/theorie/hals-${s.id}">${icon(s.icon)}<span><b>${s.name}</b><small>${s.sub}</small></span><i>${lv === 5 ? 'Geschafft' : `Level ${lv + 1}`}</i></a>`; }).join('')}</div></section>`;
+  return `<section class="hs-card" aria-label="Hals-Trainer"><div class="hs-h"><div><h2>Hals-Trainer</h2><p>Das Spiel für zwischendurch, zwei Minuten pro Runde.</p></div><span>${STAR(true)}<b>${total}</b> von 75</span></div>
+    <div class="hs-tiles">${SKILLS.map((s) => { const st = stars(s.id); const lv = st.filter(Boolean).length; return `<a class="hs-tile" style="--c:${s.c};--d:${s.d}" href="#/schule/hals-${s.id}">${icon(s.icon)}<span><b>${s.name}</b><small>${s.sub}</small></span><i>${lv === 5 ? 'Geschafft' : `Level ${lv + 1}`}</i></a>`; }).join('')}</div></section>`;
+}
+
+// Verweis aus einem Kapitel der Schule auf das passende Spiel
+export function halsLink(id) {
+  const s = SKILLS.find((x) => x.id === id); const lv = stars(id).filter(Boolean).length;
+  return `<a class="hs-link" style="--c:${s.c}" href="#/schule/hals-${id}">${icon(s.icon, 22)}<span><b>Spiel dazu: ${s.name}</b><small>${s.sub}</small></span><i>${lv === 5 ? 'Geschafft' : `Level ${lv + 1}`}</i></a>`;
 }
 
 // ---------- Spiel ----------
 export function renderHals(main, id, { getCtx, board, confetti }) {
   const S = SKILLS.find((s) => s.id === id);
-  if (!S) { location.replace('#/theorie'); return () => {}; }
+  if (!S) { location.replace('#/schule'); return () => {}; }
   const guitar = new Guitar(getCtx);
   const timers = new Set();
   const later = (fn, ms) => { const t = setTimeout(() => { timers.delete(t); fn(); }, ms); timers.add(t); };
   const clear = () => { timers.forEach(clearTimeout); timers.clear(); guitar.stop(); };
   const frame = (html) => {
-    main.innerHTML = `<div class="wrap lesson hs" style="--c:${S.c};--d:${S.d}"><div class="lesson-top"><a class="round" href="#/theorie" aria-label="Zur Übersicht"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a><div><h1 class="lesson-title">${S.name}</h1><div class="lesson-goal">${S.sub}</div></div></div>${html}</div>`;
+    main.innerHTML = `<div class="wrap lesson hs" style="--c:${S.c};--d:${S.d}"><div class="lesson-top"><a class="round" href="#/schule" aria-label="Zur Übersicht"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a><div><h1 class="lesson-title">${S.name}</h1><div class="lesson-goal">${S.sub}</div></div></div>${html}</div>`;
   };
 
   function menu() {

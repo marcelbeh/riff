@@ -60,7 +60,7 @@ const chev = svg('<path d="M9 6l6 6-6 6"/>');
 const play = '<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>';
 const gear = svg('<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/>', 22);
 const MODULES = [
-  { img: 'technik-metronom', t: 'Gitarrenschule', s: '16 Einheiten bis zum ganzen Song', href: '#/schule' },
+  { img: 'technik-metronom', t: 'Gitarrenschule', s: 'Vom ersten Ton bis zum ganzen Song', href: '#/schule' },
   { img: 'sound-amp', t: 'Sound', s: 'ToneX-Werte für Clean und Lead', href: '#/sound' },
   { img: 'riff-notizbuch', t: 'Riffs & Licks', s: '14 komplette Licks für den Song', href: '#/pentatonik' },
   { img: 'songcover', t: 'Practice Studio', s: 'Tab, Loop und Tempo-Leiter', href: '#/studio' }

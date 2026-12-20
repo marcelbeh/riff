@@ -1,15 +1,21 @@
-// Lehrplan der Gitarrenschule. Jede Einheit führt einen Schritt näher an „Slow Dancing in a Burning Room“.
+// Lehrplan der Gitarrenschule: Reihenfolge aller Einheiten, dazu die Einheiten zu Technik, Rhythmus und Song.
+// Die Einheiten zum Verstehen (Kennung t-…) liegen in js/theorie.js. power = „Superkraft“ nach bestandener Einheit.
 // Aufbau: learn (Verstehen) → drill (Üben) → quiz (Wissen prüfen) → exam (Spiel prüfen)
 // Saiten wie in Tabs: 1 = hohe e-Saite … 6 = tiefe E-Saite. Töne als MIDI-Nummern (E2 = 40).
 import { phrase, song } from './phrase.js';
+import { THEORIE_LESSONS } from './theorie.js';
 
 export const OPEN = { 1: 64, 2: 59, 3: 55, 4: 50, 5: 45, 6: 40 };
+// Ein Weg vom ersten Ton bis zum ganzen Song. skills = passende Spiele im Hals-Trainer, bonus = freiwillig.
 export const STAGES = [
-  { id: 'a', title: 'Fundament', sub: 'Wo die Töne liegen und wie sie ineinanderfließen', lessons: ['grundton', 'box', 'lueckenlos'] },
-  { id: 'b', title: 'Rhythmus', sub: 'Die drei Akkorde, der Schlag auf 2 und 4, die kleinen Füller', lessons: ['akkorde', 'chuck', 'fuellen'] },
-  { id: 'c', title: 'Ausdruck', sub: 'Damit einzelne Töne anfangen zu singen', lessons: ['bending', 'vibrato', 'legato'] },
-  { id: 'd', title: 'Eigene Stimme', sub: 'Phrasen bilden, die zu den Akkorden passen', lessons: ['pausen', 'zieltoene', 'lick'] },
-  { id: 'e', title: 'Der Song', sub: 'Teil für Teil zum großen Ziel', lessons: ['s-intro', 's-badd', 's-lead', 's-ganz'] }
+  { id: 'los', title: 'Loslegen', sub: 'Gitarre nehmen, ausprobieren, staunen', lessons: ['t-formen', 't-zufall', 't-ton', 't-ueben'] },
+  { id: 'hals', title: 'Das Griffbrett knacken', sub: 'Der Code dahinter ist kleiner, als du denkst', skills: ['toene', 'tonleitern'], lessons: ['t-halbtoene', 'grundton', 'box', 't-durleiter', 't-durlage'] },
+  { id: 'akk', title: 'Akkorde mit Gefühl', sub: 'Hell, dunkel, spannend: Du stellst die Stimmung ein', skills: ['abstaende', 'dreiklaenge'], lessons: ['t-intervalle', 't-farben', 't-stufen', 't-nummern', 'akkorde', 't-umkehrungen'] },
+  { id: 'rhy', title: 'Rhythmus und Ruhe', sub: 'Saubere Töne, trockener Schlag, kleine Füller', lessons: ['lueckenlos', 't-daempfen', 'chuck', 'fuellen'] },
+  { id: 'aus', title: 'Töne, die singen', sub: 'Drei Handgriffe, die dein Spiel lebendig machen', lessons: ['legato', 'bending', 'vibrato'] },
+  { id: 'solo', title: 'Dein eigenes Solo', sub: 'Aus Tönen werden Geschichten', skills: ['arpeggios'], lessons: ['pausen', 't-muster', 'zieltoene', 't-arpeggio', 'lick'] },
+  { id: 'song', title: 'Der Song', sub: '„Slow Dancing in a Burning Room“, Teil für Teil', lessons: ['s-intro', 's-badd', 's-lead', 's-ganz'] },
+  { id: 'bonus', title: 'Bonus für Neugierige', sub: 'Freiwillig. Spring hinein, wenn du Lust hast', bonus: true, lessons: ['t-septakkorde', 't-tausch', 't-kirchentoene'] }
 ];
 
 const d = (s, f, t, c, extra = {}) => ({ s, f, t, c, ...extra });
@@ -24,20 +30,21 @@ const studio = (from, to, name) => `#/song/sdiabr/ueben?von=${from}&bis=${to}&bp
 const mc = (q, options, correct, why, play, board) => ({ q, options, correct, why, play, board });
 const find = (q, hits, why, opt = {}) => ({ q, find: hits, why, frets: [5, 14], strings: [1, 2, 3, 4, 5, 6], ...opt });
 
-export const LESSONS = {
+const SONG_LESSONS = {
   grundton: {
-    title: 'Dein Zuhause heißt C♯', goal: 'Du findest den Grundton des Songs an drei Stellen, ohne zu suchen.', song: 'Basis für alle Takte', minutes: 10,
+    title: 'Dein Zuhause heißt C♯', goal: 'Du findest den Grundton des Songs an drei Stellen, ohne zu suchen.', power: 'Heimatfinder: Du verläufst dich nie', song: 'Basis für alle Takte', minutes: 10,
     learn: [
       { say: 'Der ganze Song dreht sich um einen Ton: <b>C♯</b>. Landest du dort, klingt es fertig. Hör mal auf den letzten Ton.', play: { seq: [68, 64, 61], gap: [0.6, 0.6, 1.8] }, board: B([8, 13], [d(2, 9, 'G♯'), d(3, 9, 'E'), d(4, 11, 'C♯', 'root')]) },
       { say: 'Endet dieselbe Linie woanders, bleibt sie offen. Als würde jemand mitten im Satz aufhören.', play: { seq: [68, 64, 66], gap: [0.6, 0.6, 1.8] }, board: B([8, 13], [d(2, 9, 'G♯'), d(3, 9, 'E'), d(3, 11, 'F♯')]) },
-      { say: 'Merk dir drei Plätze: <b>tiefe E-Saite 9</b>, <b>D-Saite 11</b>, <b>hohe e-Saite 9</b>. Alle liegen unter einer Hand.', play: { seq: [49, 61, 73], gap: 0.9 }, board: B([8, 13], HOME) },
-      { say: 'Deine Hand bleibt dabei stehen: <b>Zeigefinger im 9. Bund, Ringfinger im 11.</b> In dieser Lage spielst du fast den ganzen Song.' }
+      { say: 'C♯ wohnt gleich dreimal in deiner Nähe: <b>tiefe E-Saite 9</b>, <b>D-Saite 11</b>, <b>hohe e-Saite 9</b>. Alle liegen unter einer Hand.', play: { seq: [49, 61, 73], gap: 0.9 }, board: B([8, 13], HOME) },
+      { say: 'Solche Zwillinge findest du zu jedem Ton. Von den dicken Saiten aus gilt: <b>zwei Saiten weiter, zwei Bünde höher</b>. Hier mit A.', play: { seq: [45, 57], gap: 1.1 }, board: B([4, 10], [d(6, 5, 'A', 'root'), d(4, 7, 'A', 'root')]) },
+      { say: 'Für die Übung bleibt deine Hand stehen: <b>Zeigefinger im 9. Bund, Ringfinger im 11.</b> In dieser Lage spielst du fast den ganzen Song.' }
     ],
     drill: { was: 'Die drei C♯ nacheinander, jeder Ton einen Schlag lang.', wie: 'Zeigefinger für die beiden 9. Bünde, Ringfinger für D 11. Schau nur die erste Minute auf die Finger.', warum: 'Wer das Zuhause blind findet, kann sich beim Solo nicht mehr verlaufen.', fehler: 'Die Hand rutscht mit. Lass den Daumen hinten am Hals stehen.', aufgabe: 'Zwei Minuten am Tag: C♯ an allen drei Stellen, Augen zu.', bars: phrase(['E9:4 D11:4 e9:4 D11:4', 'E9:4 D11:4 e9~:8']), tempi: [40, 45, 50] },
     quiz: [
       find('Tippe alle drei C♯ in deiner Lage an.', [[6, 9], [4, 11], [1, 9]], 'E 9, D 11 und e 9.', { frets: [8, 13] }),
       mc('Kommt diese Linie nach Hause?', ['Ja, sie klingt fertig', 'Nein, sie bleibt offen'], 0, 'Sie endet auf C♯.', { seq: [64, 66, 64, 61], gap: [0.5, 0.5, 0.5, 1.6] }),
-      mc('Und diese?', ['Ja, sie klingt fertig', 'Nein, sie bleibt offen'], 1, 'Sie endet auf F♯, das wartet auf eine Fortsetzung.', { seq: [61, 64, 68, 66], gap: [0.5, 0.5, 0.5, 1.6] }),
+      find('Tiefe E-Saite, Bund 7 ist ein B. Tippe den Zwilling auf der D-Saite an.', [[4, 9]], 'Zwei Saiten weiter, zwei Bünde höher.', { frets: [6, 11], strings: [4], show: [d(6, 7, 'B', 'root')] }),
       mc('Welcher Finger greift D 11?', ['Zeigefinger', 'Ringfinger', 'Kleiner Finger'], 1, 'Zeigefinger im 9., Ringfinger im 11. Bund.')
     ],
     exam: { type: 'seq', say: 'Spiel die vier Töne der Reihe nach. Es gibt kein Tempo. Höchstens zwei falsche Töne sind erlaubt.', notes: [[49, 'E-Saite 9'], [61, 'D-Saite 11'], [73, 'e-Saite 9'], [61, 'D-Saite 11']] },
@@ -45,9 +52,9 @@ export const LESSONS = {
   },
 
   box: {
-    title: 'Fünf Töne, eine Hand', goal: 'Du kennst die Töne, aus denen die Licks des Songs gebaut sind.', song: 'Takte 6–12 und 20–22', minutes: 12,
+    title: 'Fünf Töne für fast jedes Lick', goal: 'Du kennst die Töne, aus denen die Licks des Songs gebaut sind.', power: 'Lick-Vorrat: fünf Töne, tausend Ideen', song: 'Takte 6–12 und 20–22', minutes: 12,
     learn: [
-      { say: 'Die Licks kommen fast immer aus <b>fünf Tönen</b>: C♯, E, F♯, G♯ und B. Das nennt man Moll-Pentatonik, „penta“ heißt fünf.', play: { seq: [61, 64, 66, 68, 71, 73], gap: 0.5 }, board: B([8, 13], BOX.slice(5)) },
+      { say: 'Dein Zauberkästchen bekommt Zuwachs. Fast alle Licks des Songs kommen aus <b>fünf Tönen</b>: C♯, E, F♯, G♯ und B. (Fachwort: Moll-Pentatonik, „penta“ heißt fünf.)', play: { seq: [61, 64, 66, 68, 71, 73], gap: 0.5 }, board: B([8, 13], BOX.slice(5)) },
       { say: 'Auf dem Griffbrett ergibt das ein Muster mit <b>zwei Tönen pro Saite</b>. Links immer der Zeigefinger.', play: { seq: [49, 52, 54, 56, 59, 61, 64, 66, 68, 71, 73, 76], gap: 0.32 }, board: B([8, 13], BOX) },
       { say: 'Für den Song brauchst du zuerst nur die <b>drei mittleren Saiten</b>: D, G und B. Sechs Töne, mehr nicht.', play: { seq: [59, 61, 64, 66, 68, 71], gap: 0.5 }, board: B([8, 13], BOX.slice(4, 10)) },
       { say: 'Bund 12 auf der B-Saite greifst du mit dem <b>Ringfinger oder kleinen Finger</b>. Nimm den, der weniger Kraft braucht.' }
@@ -64,7 +71,7 @@ export const LESSONS = {
   },
 
   lueckenlos: {
-    title: 'Töne ohne Loch', goal: 'Zwischen deinen Tönen entstehen keine Pausen mehr.', song: 'Takte 1–13', minutes: 12,
+    title: 'Töne ohne Loch', goal: 'Zwischen deinen Tönen entstehen keine Pausen mehr.', power: 'Klebstoff-Finger: Deine Töne halten zusammen', song: 'Takte 1–13', minutes: 12,
     learn: [
       { say: 'Hör den Unterschied. Beide Male dieselben Töne, einmal mit Löchern, einmal verbunden.', play: { seq: [64, 66, 68, 66], gap: 0.7, dry: 1, then: { seq: [64, 66, 68, 66], gap: 0.7 } } },
       { say: 'Das Loch entsteht, weil der Finger <b>zu früh loslässt</b>. Der neue Finger ist noch unterwegs, der alte schon weg.' },
@@ -83,7 +90,7 @@ export const LESSONS = {
   },
 
   akkorde: {
-    title: 'C♯m, A, E: das Gerüst', goal: 'Du greifst die drei Akkorde, auf denen Intro, Strophe und Solo stehen.', song: 'Takte 6–7', minutes: 12,
+    title: 'Die drei Akkorde deines Songs', goal: 'Du greifst die drei Akkorde, auf denen Intro, Strophe und Solo stehen.', power: 'Songfundament: Die drei Akkorde sitzen', song: 'Takte 6–7', minutes: 12,
     learn: [
       { say: 'Das Intro wiederholt eine kleine Reise über zwei Takte: ein Takt <b>C♯m</b>, dann <b>A</b> und <b>E</b>.', play: { chords: [cm, a, e], gap: [2.2, 1, 1.8] } },
       { say: '<b>C♯m</b>: Zeigefinger flach über B und G im 9. Bund, Ringfinger auf D 11. Den Bass E 9 greifst du vorher einzeln mit dem Zeigefinger.', play: { chords: [cm], gap: 2 }, board: B([8, 13], CM) },
@@ -94,7 +101,7 @@ export const LESSONS = {
     drill: { was: 'Ein Takt C♯m, dann A und E. Jeder Akkord wird nur einmal angeschlagen.', wie: 'Vor dem Anschlag den Griff in Ruhe setzen. Zuerst nur die Wechsel ohne Anschlag üben.', warum: 'A kommt auf die Eins, E schon kurz nach der Zwei. Dieses Vorziehen gibt dem Song seinen schwebenden Gang.', fehler: 'E kommt zu spät. Zähl „eins und zwei UND“, auf dem letzten „und“ liegt E.', aufgabe: 'Zehn langsame Wechsel A → E am Tag, ohne Tempo.', bars: phrase(['E9:4 B9+G9+D11:12', 'B5+G6+D7:6 B5+G4+D6:10']), tempi: [40, 45, 50] },
     quiz: [
       mc('Welcher Akkord ist das?', ['C♯m', 'A', 'E'], 1, 'Das war A.', { chords: [a], gap: 2 }),
-      mc('Hell oder dunkel: Welcher der drei klingt traurig?', ['C♯m', 'A', 'E'], 0, 'Das „m“ steht für Moll, den dunkleren Klang.', { chords: [cm, a, e], gap: 1.4 }),
+      mc('Hell oder dunkel: Welcher der drei klingt traurig?', ['C♯m', 'A', 'E'], 0, 'Das „m“ steht für Moll, den dunklen Klang. Sein Stimmungston liegt einen Bund tiefer.', { chords: [cm, a, e], gap: 1.4 }),
       find('Tippe die drei Töne des A-Griffs an.', [[4, 7], [3, 6], [2, 5]], 'D 7, G 6, B 5.', { frets: [3, 9], strings: [2, 3, 4] }),
       mc('Wann kommt E im zweiten Takt?', ['Auf der Drei', 'Auf dem „und“ nach der Zwei', 'Auf der Vier'], 1, 'E wird vorgezogen.')
     ],
@@ -103,10 +110,10 @@ export const LESSONS = {
   },
 
   chuck: {
-    title: 'Der Schlag auf 2 und 4', goal: 'Du spielst das trockene „Tschak“, das den Song trägt.', song: 'Takte 2, 4 und 7', minutes: 12,
+    title: 'Tschak! Du bist das Schlagzeug', goal: 'Du spielst das trockene „Tschak“, das den Song trägt.', power: 'Ein-Mann-Band: Gitarre und Schlagzeug zugleich', song: 'Takte 2, 4 und 7', minutes: 12,
     learn: [
       { say: 'Zähl gleichmäßig <b>eins – zwei – drei – vier</b>. In diesem Song sitzt auf der <b>Zwei</b> und der <b>Vier</b> ein kurzer, stummer Schlag: der Chuck.' },
-      { say: 'So geht er: Die Greifhand <b>liegt locker auf den Saiten</b>, ohne sie herunterzudrücken. Anschlagen ergibt „Tschak“ statt Ton.' },
+      { say: 'Dämpfen kannst du schon, jetzt wird ein Rhythmus daraus: Die Greifhand <b>liegt locker auf den Saiten</b>, ohne sie herunterzudrücken. Anschlagen ergibt „Tschak“ statt Ton.' },
       { say: 'In der Tab steht dafür ein <b>×</b>. Die Anschlagshand bewegt sich genauso wie beim Akkord, nur die Greifhand lässt nach.' },
       { say: 'Der Chuck ersetzt das Schlagzeug. Darum muss er <b>pünktlich</b> sein, nicht laut.' }
     ],
@@ -122,7 +129,7 @@ export const LESSONS = {
   },
 
   fuellen: {
-    title: 'Kleine Füller zwischen den Akkorden', goal: 'Du verbindest die Akkorde mit den Doppelgriffen aus dem Intro.', song: 'Takte 4–5', minutes: 15,
+    title: 'Was zwischen den Akkorden passiert', goal: 'Du verbindest die Akkorde mit den Doppelgriffen aus dem Intro.', power: 'Lückenfüller: Zwischen deinen Akkorden passiert etwas', song: 'Takte 4–5', minutes: 15,
     learn: [
       { say: 'Mayer spielt selten nur Akkorde. In die Lücken setzt er <b>zwei Töne auf einmal</b>, die sich bewegen.', play: { chords: [[64, 61], [63, 59], [61, 56], [59, 54]], gap: [0.6, 0.6, 0.6, 1.2] } },
       { say: 'Die ersten zwei Griffe: <b>G 9 mit D 11</b>, dann <b>G 8 mit D 9</b>. Zeigefinger oben, Ringfinger unten, dann mit der Hand ein Stück nach links.', play: { chords: [[64, 61], [63, 59]], gap: 1 }, board: B([7, 12], [d(3, 9, 'E'), d(4, 11, 'C♯', 'root'), d(3, 8, 'D♯', 'target'), d(4, 9, 'B', 'target')]) },
@@ -141,7 +148,7 @@ export const LESSONS = {
   },
 
   bending: {
-    title: 'Ziehen mit Ziel', goal: 'Dein Bending kommt genau an und nicht nur auf halbem Weg.', song: 'Takte 20–22 und fast jedes Lick', minutes: 12,
+    title: 'Ziehen mit Ziel', goal: 'Dein Bending kommt genau an und nicht nur auf halbem Weg.', power: 'Punktzieher: Dein Bending kommt an', song: 'Takte 20–22 und fast jedes Lick', minutes: 12,
     learn: [
       { say: 'Zweimal dasselbe Bending. Das erste kommt an, das zweite bleibt zu tief.', play: { bends: [[66, 2], [66, 1.4]] }, board: B([8, 14], [d(3, 11, 'F♯', 'root', { bend: '1' }), d(3, 13, 'G♯', 'target')]) },
       { say: 'Der Zielton liegt <b>zwei Bünde höher</b>. Für G 11 ist das G 13. Spiel ihn zuerst ganz normal, dann weiß dein Ohr, wohin.', play: { seq: [68], gap: 1.4, then: { bends: [[66, 2]] } }, board: B([8, 14], [d(3, 11, 'F♯', 'root', { bend: '1' }), d(3, 13, 'G♯', 'target')]) },
@@ -161,7 +168,7 @@ export const LESSONS = {
   },
 
   vibrato: {
-    title: 'Den Ton atmen lassen', goal: 'Lange Töne leben bei dir, statt einfach stehen zu bleiben.', song: 'Alle langen Töne im Lead-Teil', minutes: 10,
+    title: 'Den Ton atmen lassen', goal: 'Lange Töne leben bei dir, statt einfach stehen zu bleiben.', power: 'Tonatmer: Lange Töne leben bei dir', song: 'Alle langen Töne im Lead-Teil', minutes: 10,
     learn: [
       { say: 'Ein gerader Ton und einer mit Vibrato. Welcher klingt nach einem Menschen?', play: { seq: [61], gap: 2, then: { vib: [61, 0.45, 4.5] } }, board: B([8, 13], [d(4, 11, 'C♯', 'root')]) },
       { say: 'Vibrato ist eine Reihe <b>winziger, gleich großer Bendings</b>: hoch, zurück, hoch, zurück. Immer wieder ganz zum Ausgangston.' },
@@ -180,7 +187,7 @@ export const LESSONS = {
   },
 
   legato: {
-    title: 'Hammer-on, Pull-off, Slide', goal: 'Du spielst zwei Töne mit einem Anschlag.', song: 'Takte 6, 8, 19 und 21', minutes: 12,
+    title: 'Zwei Töne, ein Anschlag', goal: 'Du spielst zwei Töne mit einem Anschlag.', power: 'Sparfuchs: zwei Töne, ein Anschlag', song: 'Takte 6, 8, 19 und 21', minutes: 12,
     learn: [
       { say: '<b>Hammer-on</b>: ersten Ton anschlagen, den zweiten mit dem Ringfinger aufklopfen. In der Tab steht H.', play: { seq: [59, 61], gap: [0.45, 1.6] }, board: B([8, 13], [d(4, 9, 'B'), d(4, 11, 'C♯', 'root')]) },
       { say: '<b>Pull-off</b>: der Rückweg. Beide Finger liegen schon. Der Ringfinger zupft beim Loslassen leicht nach unten. In der Tab steht P.', play: { seq: [66, 64], gap: [0.45, 1.6] }, board: B([8, 13], [d(3, 11, 'F♯'), d(3, 9, 'E')]) },
@@ -199,7 +206,7 @@ export const LESSONS = {
   },
 
   pausen: {
-    title: 'Frage, Antwort, Stille', goal: 'Du spielst Sätze statt Tonleitern.', song: 'Alles zwischen den Gesangszeilen', minutes: 12,
+    title: 'Frage, Antwort, Stille', goal: 'Du spielst Sätze statt Tonleitern.', power: 'Geschichtenerzähler: Du spielst Sätze', song: 'Alles zwischen den Gesangszeilen', minutes: 12,
     learn: [
       { say: 'Gute Licks sind gebaut wie ein Gespräch. Erst eine <b>Frage</b>, die offen endet …', play: { seq: [61, 64, 66, 64], gap: [0.45, 0.45, 0.9, 1.4] } },
       { say: '… dann eine <b>Antwort</b>, die zur Ruhe kommt.', play: { seq: [61, 64, 66, 64], gap: [0.45, 0.45, 0.9, 1.8], then: { seq: [64, 61, 59], gap: [0.45, 0.45, 2] } } },
@@ -218,9 +225,10 @@ export const LESSONS = {
   },
 
   zieltoene: {
-    title: 'Mit den Akkorden mitgehen', goal: 'Dein langer Ton passt immer zum Akkord darunter.', song: 'Intro, Strophe und Solo', minutes: 12,
+    title: 'Punktlandung', goal: 'Dein langer Ton passt immer zum Akkord darunter.', power: 'Punktlander: Der letzte Ton sitzt immer', song: 'Intro, Strophe und Solo', minutes: 12,
     learn: [
-      { say: 'Alle fünf Töne passen. Aber manche passen <b>besonders gut</b>: die, aus denen der Akkord selbst besteht.' },
+      { say: 'Hör genau hin: zweimal <b>fast dieselben Töne</b>. Erst klingt es nach Sonne, dann nach Regen.', play: { chords: [[52, 56, 59]], gap: 0.9, then: { seq: [68, 66, 64], gap: [0.4, 0.4, 1.5], then: { chords: [[49, 52, 56]], gap: 0.9, then: { seq: [68, 64, 61], gap: [0.4, 0.4, 1.6] } } } } },
+      { say: 'Das Geheimnis ist der <b>letzte Ton</b>. Auf E wird es hell, auf C♯ dunkel. Am besten klingt er, wenn er <b>zum Akkord darunter gehört</b>. Darum hat jeder Akkord seinen Landeplatz.' },
       { say: 'Über <b>C♯m</b> lande auf <b>C♯</b> (D 11).', play: { chords: [cm], gap: 1, then: { seq: [61], gap: 1.8 } }, board: B([8, 13], [d(4, 11, 'C♯', 'root'), d(3, 9, 'E'), d(2, 9, 'G♯')]) },
       { say: 'Über <b>A</b> lande auf <b>E</b> (G 9) oder bleib auf C♯.', play: { chords: [a], gap: 1, then: { seq: [64], gap: 1.8 } }, board: B([8, 13], [d(3, 9, 'E', 'target'), d(4, 11, 'C♯', 'root')]) },
       { say: 'Über <b>E</b> lande auf <b>G♯</b> (B 9) oder B (D 9).', play: { chords: [e], gap: 1, then: { seq: [68], gap: 1.8 } }, board: B([8, 13], [d(2, 9, 'G♯', 'target'), d(4, 9, 'B', 'target')]) },
@@ -238,7 +246,7 @@ export const LESSONS = {
   },
 
   lick: {
-    title: 'Dein erstes komplettes Lick', goal: 'Bending, Vibrato, Landeplatz: alles in zwei Takten.', song: 'Intro, Strophe und Solo', minutes: 15,
+    title: 'Dein erstes komplettes Lick', goal: 'Bending, Vibrato, Landeplatz: alles in zwei Takten.', power: 'Lick-Baumeister: Dein erstes Lick steht', song: 'Intro, Strophe und Solo', minutes: 15,
     learn: [
       { say: 'Jetzt kommt alles zusammen. Das Lick heißt <b>Seufzer und Heimkehr</b>. Du kennst jeden einzelnen Baustein schon.' },
       { say: '<b>Baustein 1:</b> das Bending auf G 11 mit Vibrato. Das ist der Seufzer.', play: { bends: [[66, 2]] }, board: B([8, 14], [d(3, 11, 'F♯', 'root', { bend: '1' }), d(3, 13, 'G♯', 'target')]) },
@@ -258,7 +266,7 @@ export const LESSONS = {
   },
 
   's-intro': {
-    title: 'Das Intro am Stück', goal: 'Takte 1 bis 13 ohne Stehenbleiben, ruhig und lückenlos.', song: 'Takte 1–13', minutes: 20,
+    title: 'Das Intro am Stück', goal: 'Takte 1 bis 13 ohne Stehenbleiben, ruhig und lückenlos.', power: 'Türöffner: Das Intro erkennt jeder sofort', song: 'Takte 1–13', minutes: 20,
     learn: [
       { say: 'Das Intro besteht aus <b>zwei Takten, die sich immer wiederholen</b>: C♯m, dann A und E. Nur die Füller dazwischen ändern sich.' },
       { say: 'Teile es in drei Stücke: <b>Takte 1–5</b>, <b>6–9</b> und <b>10–13</b>. Jedes Stück endet auf E.' },
@@ -277,7 +285,7 @@ export const LESSONS = {
   },
 
   's-badd': {
-    title: 'Der schwebende Teil', goal: 'Das Flackern zwischen zwei Tönen läuft gleichmäßig durch.', song: 'Takte 14–19', minutes: 15,
+    title: 'Der schwebende Teil', goal: 'Das Flackern zwischen zwei Tönen läuft gleichmäßig durch.', power: 'Schwebekünstler: Dein Handgelenk bleibt locker', song: 'Takte 14–19', minutes: 15,
     learn: [
       { say: 'Hier heißt der Akkord <b>Badd11</b>. Klingt kompliziert, ist aber ein Griff mit offener e-Saite.', play: { chords: [[59, 63, 66, 64]], gap: 2.2 }, board: B([6, 11], [d(4, 9, 'B', 'root'), d(3, 8, 'D♯'), d(2, 7, 'F♯'), d(2, 9, 'G♯', 'target')]) },
       { say: 'Zeigefinger B 7, Mittelfinger G 8, Ringfinger D 9. Der <b>kleine Finger</b> tippt auf B 9, immer an und aus. Das ist das Flackern.', play: { chords: [[59, 63, 66, 64], [59, 63, 68, 64], [59, 63, 66, 64], [59, 63, 68, 64]], gap: 0.45 } },
@@ -296,7 +304,7 @@ export const LESSONS = {
   },
 
   's-lead': {
-    title: 'Der Lead-Teil', goal: 'Du spielst die vier Takte, die alle kennen, mit Gefühl statt mit Hektik.', song: 'Takte 20–23', minutes: 20,
+    title: 'Der Lead-Teil', goal: 'Du spielst die vier Takte, die alle kennen, mit Gefühl statt mit Hektik.', power: 'Gänsehaut-Garant: Du spielst den berühmtesten Teil', song: 'Takte 20–23', minutes: 20,
     learn: [
       { say: 'Der Teil beginnt mit <b>einem einzigen langen Ton</b>: B 14, gezogen und langsam wieder heruntergelassen.', play: { bends: [[73, 2]] }, board: B([8, 15], [d(2, 14, 'C♯', 'root', { bend: '1' }), d(2, 12, 'B'), d(2, 9, 'G♯')]) },
       { say: 'Danach geht es <b>zurück in deine Lage</b> ab dem 9. Bund. Das Bending auf G 11 kennst du schon.', play: { bends: [[66, 2]] }, board: B([8, 14], [d(3, 11, 'F♯', 'root', { bend: '1' }), d(3, 13, 'G♯', 'target')]) },
@@ -315,7 +323,7 @@ export const LESSONS = {
   },
 
   's-ganz': {
-    title: 'Der ganze Song', goal: 'Alle 35 Takte am Stück. Dafür war alles davor.', song: 'Takte 1–35', minutes: 25,
+    title: 'Das große Finale', goal: 'Alle 35 Takte am Stück. Dafür war alles davor.', power: 'Bühnenreif: ein ganzer Song am Stück', song: 'Takte 1–35', minutes: 25,
     learn: [
       { say: 'Du kennst jetzt jeden Teil. Es fehlt nur noch der <b>große Bogen</b>: leise beginnen, zum Lead-Teil wachsen, am Ende loslassen.' },
       { say: 'Markier dir die Übergänge: <b>13 → 14</b>, <b>19 → 20</b> und <b>23 → 24</b>. Übe nur diese drei, jeweils einen Takt davor und danach.' },
@@ -333,3 +341,5 @@ export const LESSONS = {
     self: ['Einmal von Takt 1 bis 35, ohne stehen zu bleiben.', 'Das Intro ist hörbar leiser als der Lead-Teil.', 'Ich habe an mindestens einer Stelle Gänsehaut gehabt.']
   }
 };
+
+export const LESSONS = { ...THEORIE_LESSONS, ...SONG_LESSONS };

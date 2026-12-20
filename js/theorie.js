@@ -1,6 +1,6 @@
-// Bereich „Theorie“: 22 Einheiten für Anfänger in E-Dur / C♯-Moll, Format wie js/lessons.js.
+// Verstehen und Ausprobieren: Einheiten der Gitarrenschule in E-Dur / C♯-Moll. Die Reihenfolge steht in js/lessons.js (STAGES).
 // Regeln für neue Texte: erst hören oder ausprobieren, kurze Sätze, Fachwort höchstens am Ende in Klammern.
-// power = „Superkraft“, die nach bestandener Einheit in der Übersicht steht. bonus = freiwillig.
+// power = „Superkraft“, die nach bestandener Einheit in der Übersicht steht.
 // Themenfolge angelehnt an ein Gitarrenbuch, Texte, Beispiele und Übungen sind eigenständig.
 import { phrase } from './phrase.js';
 
@@ -30,15 +30,6 @@ const find = (q, hits, why, frets = [7, 14], strings = [1, 2, 3, 4, 5, 6]) => ({
 const notes = (text) => text.split(' ').map((x) => [midi(x), `${x[0]}-Saite ${x.slice(1)}`]);
 const E = [[0, 'E']], A = [[0, 'A']], CM = [[0, 'C♯m']];
 
-export const THEORIE_STAGES = [
-  { id: 'ta', title: 'Sofort loslegen', sub: 'Gitarre nehmen, ausprobieren, staunen', lessons: ['t-formen', 't-zufall', 't-ton'] },
-  { id: 'tb', title: 'Das Griffbrett knacken', sub: 'Der Code dahinter ist kleiner, als du denkst', lessons: ['t-halbtoene', 't-oktaven', 't-durleiter', 't-intervalle'] },
-  { id: 'tc', title: 'Akkorde mit Gefühl', sub: 'Hell, dunkel, spannend: Du stellst die Stimmung ein', lessons: ['t-farben', 't-stufen', 't-nummern', 't-umkehrungen'] },
-  { id: 'td', title: 'Dein eigenes Solo', sub: 'Aus Tönen werden Geschichten', lessons: ['t-durlage', 't-muster', 't-formeln', 't-arpeggio'] },
-  { id: 'te', title: 'Klingen wie ein Profi', sub: 'Zwei Gewohnheiten, die jeder sofort hört', lessons: ['t-daempfen', 't-ueben'] },
-  { id: 'tf', title: 'Bonus für Neugierige', sub: 'Freiwillig. Spring hinein, wenn du Lust hast', bonus: true, lessons: ['t-quintenzirkel', 't-septakkorde', 't-tausch', 't-parallel', 't-kirchentoene'] }
-];
-
 export const THEORIE_LESSONS = {
   't-halbtoene': {
     title: 'Der Geheimcode der Bünde', goal: 'Du findest jeden Ton auf einer Saite.', power: 'Codeknacker: Du kannst das Griffbrett lesen', song: 'Hilft dir überall', minutes: 10,
@@ -56,23 +47,6 @@ export const THEORIE_LESSONS = {
     ],
     exam: { type: 'seq', say: 'Spiel E, F, G, A, B auf der hohen e-Saite.', notes: notes('e0 e1 e3 e5 e7') },
     self: ['Ich kenne die beiden Ausnahmen auswendig.', 'Ich finde auf der hohen e-Saite jeden Ton ohne Vorzeichen.', 'Ich kann die Namen beim Spielen mitsprechen.']
-  },
-
-  't-oktaven': {
-    title: 'Jeder Ton hat einen Zwilling', goal: 'Du findest denselben Ton blitzschnell an drei Stellen.', power: 'Zwillingsfinder: ein Ton, viele Orte', song: 'Hilft beim Wechsel nach oben', minutes: 8,
-    learn: [
-      { say: 'Hör dir diese beiden Töne an. Verschieden hoch und trotzdem <b>irgendwie gleich</b>. Es sind Zwillinge: beide heißen A.', play: seq('E5 D7', 1.1), board: board(4, 11, 'E5! D7!') },
-      { say: 'Die Schatzkarte dazu: Von den dicken Saiten aus <b>zwei Saiten weiter, zwei Bünde höher</b>. Das klappt mit jedem Ton.', play: seq('A7 G9', 1.1), board: board(4, 11, 'E5! D7! A7* G9*') },
-      { say: 'Weiter oben sind es <b>drei Bünde</b>. Die B-Saite ist ein kleiner Quertreiber, sie ist anders gestimmt.', play: seq('D7 B10', 1.1), board: board(4, 11, 'D7! B10!') }
-    ],
-    drill: { was: 'Das A auf drei Saiten.', wie: 'Zeigefinger auf E 5, Ringfinger auf D 7. Für B 10 rutschst du mit der Hand nach oben.', warum: 'Du brauchst nur die Töne der tiefen E-Saite zu kennen. Den Rest liefern die Zwillinge.', fehler: 'Die Saite dazwischen klingt mit. Dämpf sie mit der Spitze des Zeigefingers.', aufgabe: 'Würfle einen Ton aus und finde ihn in zehn Sekunden an drei Stellen.', bars: phrase(['E5:4 D7:4 B10:4 D7:4', 'E5:4 D7:4 B10~:8'], [A]), tempi: [40, 50, 60] },
-    quiz: [
-      find('E-Saite 7 ist ein B. Tippe den Zwilling auf der D-Saite an.', 'D9', 'Zwei Saiten weiter, zwei Bünde höher.', [5, 12], [4]),
-      find('D-Saite 9 ist ein B. Wo liegt der Zwilling auf der B-Saite?', 'B12', 'Ab der D-Saite sind es drei Bünde.', [7, 14], [2]),
-      mc('Tiefe E-Saite, 8. Bund ist C. Was ist hohe e-Saite, 8. Bund?', ['Auch C', 'G', 'F'], 0, 'Beide Saiten heißen E.')
-    ],
-    exam: { type: 'seq', say: 'Spiel das A an drei Stellen und wieder zurück.', notes: notes('E5 D7 B10 D7') },
-    self: ['Ich kenne beide Zwillings-Griffe.', 'Ich finde A, C und E je an drei Stellen.', 'Die Saite dazwischen bleibt stumm.']
   },
 
   't-durleiter': {
@@ -111,24 +85,6 @@ export const THEORIE_LESSONS = {
     self: ['Ich höre den Unterschied zwischen hell und dunkel.', 'Ich greife 1, 3, 5 und 8, ohne zu suchen.', 'Ich kann erklären, was ein Powerchord ist.']
   },
 
-  't-quintenzirkel': {
-    title: 'Die Nachbarschafts-Karte', goal: 'Du findest zu jedem Akkord sofort passende Freunde.', power: 'Kartenleser: passende Akkorde in Sekunden', song: 'A, E und B rund um den Song', minutes: 10,
-    learn: [
-      { say: 'Stell dir eine Straße vor: <b>C – G – D – A – E – B</b>. Wer nebeneinander wohnt, versteht sich gut.', play: seq('A3 D5 D0 A0 E0 A2', 0.7) },
-      { say: '<b>E wohnt zwischen A und B.</b> Hör, wie gut die drei zusammen klingen. Damit kannst du schon unzählige Rock- und Bluessongs begleiten.', play: chords(['E0+A2+D2', 'A0+D2+G2', 'A2+D4+G4', 'E0+A2+D2'], 1.3) },
-      { say: 'Jeder helle Akkord hat einen <b>dunklen Bruder, drei Bünde tiefer</b>. Zu E gehört C♯m. Genau dieses Paar trägt deinen Song.', play: chords(['A7+D6+G4', 'A4+D2+G1'], 1.6) },
-      { say: 'Diese Karte heißt <b>Quintenzirkel</b>. Auswendig lernen musst du sie nicht. Nachbarn finden reicht.' }
-    ],
-    drill: { was: 'E, A, B und zurück zu E als Powerchords.', wie: 'Nur Abschläge, mit dem Handballen leicht gedämpft.', warum: 'Diese drei Akkorde tragen unzählige Rock- und Blues-Songs.', fehler: 'Den Kreis auswendig lernen wollen. Drei Nachbarn reichen.', aufgabe: 'Finde die drei Nachbarn von G und spiel sie. (Lösung: C, G, D.)', bars: phrase(['E0+A2+D2:8 A0+D2+G2:8', 'A2+D4+G4:8 E0+A2+D2:8'], [[[0, 'E'], [8, 'A']], [[0, 'B'], [8, 'E']]]), tempi: [45, 55, 65] },
-    quiz: [
-      mc('Welche Dur-Akkorde sind die Nachbarn von E?', ['A und B', 'D und G', 'C und F'], 0, 'Einer links, einer rechts.'),
-      mc('Wie heißt der dunkle Bruder von E?', ['Am', 'C♯m', 'Bm'], 1, 'Drei Bünde tiefer.'),
-      mc('Du spielst in G. Welche Akkorde passen sicher?', ['C und D', 'A♯ und F♯'], 0, 'Die Nachbarn von G im Kreis.')
-    ],
-    exam: { type: 'rhythm', bpm: 50, say: 'E, A, B, E im Takt. Die Griffe beurteilst du selbst. Kopfhörer helfen.', bars: phrase(['E0+A2+D2:8 A0+D2+G2:8', 'A2+D4+G4:8 E0+A2+D2:8'], [[[0, 'E'], [8, 'A']], [[0, 'B'], [8, 'E']]]) },
-    self: ['Ich kann zu E und G die Nachbarn nennen.', 'Ich finde den dunklen Bruder drei Bünde tiefer.', 'Die Wechsel klappen ohne Pause.']
-  },
-
   't-durlage': {
     title: 'Alles unter einer Hand', goal: 'Du bekommst zwei neue Töne für deine Licks.', power: 'Vielfarbig: sieben statt fünf Töne', song: 'Dieselbe Stelle wie deine Licks', minutes: 10,
     learn: [
@@ -136,14 +92,14 @@ export const THEORIE_LESSONS = {
       { say: 'Fünf davon spielst du in deinen Licks längst. Neu sind nur die <b>zwei grünen</b>: A und D♯. Sie sind das Gewürz.', play: seq('B12 B10 B9 G9 e12 e11 e12', 0.5), board: board(8, 13, 'B10* e11*') },
       { say: 'Nach unten geht es genauso weiter. Nur bei <b>G 8</b> streckst du den Zeigefinger kurz zurück.', play: seq('E12 A9 A11 A12 D9 D11 G8 G9', 0.45), board: board(8, 13, 'E12! A9 A11 A12 D9 D11 G8* G9!') }
     ],
-    drill: { was: 'Eine Oktave E-Dur hoch und runter.', wie: 'Kleiner Finger auf E 12 und A 12, Ringfinger auf A 11 und D 11. Wechselschlag.', warum: 'A und D♯ machen deine Licks melodischer.', fehler: 'Die Hand springt für G 8 zurück. Nur der Finger streckt sich.', aufgabe: 'Nimm ein Lick, das du kennst, und bau einmal das A auf B 10 ein.', bars: phrase(['E12:2 A9:2 A11:2 A12:2 D9:2 D11:2 G8:2 G9:2', 'G9:2 G8:2 D11:2 D9:2 A12:2 A11:2 A9:2 E12:2'], [E]), tempi: [40, 45, 50] },
+    drill: { was: 'Die Leiter in dieser Lage hoch und runter.', wie: 'Kleiner Finger auf E 12 und A 12, Ringfinger auf A 11 und D 11. Wechselschlag.', warum: 'A und D♯ machen deine Licks melodischer.', fehler: 'Die Hand springt für G 8 zurück. Nur der Finger streckt sich.', aufgabe: 'Nimm ein Lick, das du kennst, und bau einmal das A auf B 10 ein.', bars: phrase(['E12:2 A9:2 A11:2 A12:2 D9:2 D11:2 G8:2 G9:2', 'G9:2 G8:2 D11:2 D9:2 A12:2 A11:2 A9:2 E12:2'], [E]), tempi: [40, 45, 50] },
     quiz: [
       mc('Welche zwei Töne sind neu?', ['A und D♯', 'G und C', 'F♯ und B'], 0, 'Fünf plus zwei macht sieben.'),
       find('Tippe das neue A auf der B-Saite an.', 'B10', 'B-Saite, 10. Bund.', [8, 13], [2]),
-      find('Wo liegen die beiden E in der unteren Oktave?', 'E12 G9', 'Start auf E 12, Ziel auf G 9.', [8, 13], [3, 4, 5, 6])
+      find('Wo beginnt die Leiter unten, und wo endet sie? Tippe beide E an.', 'E12 G9', 'Start auf E 12, Ziel auf G 9.', [8, 13], [3, 4, 5, 6])
     ],
-    exam: { type: 'seq', say: 'E-Dur in der Lage, eine Oktave aufwärts.', notes: notes('E12 A9 A11 A12 D9 D11 G8 G9') },
-    self: ['Ich spiele die Oktave hoch und runter, ohne hinzusehen.', 'Meine Hand bleibt in der Lage.', 'Ich weiß, welche zwei Töne neu sind.']
+    exam: { type: 'seq', say: 'Die Leiter in deiner Lage, einmal nach oben.', notes: notes('E12 A9 A11 A12 D9 D11 G8 G9') },
+    self: ['Ich spiele die Leiter hoch und runter, ohne hinzusehen.', 'Meine Hand bleibt in der Lage.', 'Ich weiß, welche zwei Töne neu sind.']
   },
 
   't-muster': {
@@ -164,31 +120,14 @@ export const THEORIE_LESSONS = {
     self: ['Ich spiele die vier Hüpfer gleichmäßig.', 'Ich habe ein eigenes Muster gefunden.', 'Ich beende Muster mit einem langen Ton.']
   },
 
-  't-formeln': {
-    title: 'Der Stimmungs-Trick', goal: 'Dieselben Töne klingen bei dir mal fröhlich, mal traurig.', power: 'Stimmungswechsler: gleiche Töne, anderes Gefühl', song: 'C♯m und E im Song', minutes: 10,
-    learn: [
-      { say: 'Hör genau hin. Zweimal <b>fast dieselben Töne</b>. Erst klingt es nach Sonne, dann nach Regen.', play: { chords: [grip('A7+D6+G4')], gap: 0.9, then: { seq: tones('B9 G11 G9'), gap: [0.4, 0.4, 1.5], then: { chords: [grip('A4+D2+G1')], gap: 0.9, then: { seq: tones('B9 G9 D11'), gap: [0.4, 0.4, 1.6] } } } } },
-      { say: 'Das Geheimnis ist der <b>letzte Ton</b>. Landest du auf E, wird es hell. Landest du auf C♯, wird es dunkel.', play: seq('G9 D11', 1.5), board: board(8, 13, 'D11!=C♯ G9*=E G11 B9 B12') },
-      { say: 'Der Akkord darunter hilft mit. <b>Über E landest du auf E, über C♯m auf C♯.</b> Dazwischen machst du, was du willst.' },
-      { say: 'Du brauchst also <b>keine zwei Skalen</b>. Ein Muster, zwei Stimmungen. (E-Dur und C♯-Moll teilen sich einfach dieselben Töne.)' }
-    ],
-    drill: { was: 'Fast dieselbe Linie zweimal: erst über E, dann über C♯m.', wie: 'Takt 1 endet auf E (G 9), Takt 2 auf C♯ (D 11).', warum: 'Du kannst mit einem Muster zwei Stimmungen spielen. Mehr Skalen brauchst du dafür nicht.', fehler: 'Immer auf demselben Ton landen. Hör auf den Akkord.', aufgabe: 'Spiel ein Lick, das du kennst, einmal mit Ende auf E und einmal auf C♯.', bars: phrase(['G9:2 G11:2 B9:2 G11:2 G9~:8', 'G9:2 G11:2 B9:2 G9:2 D11~:8'], [E, CM]), tempi: [40, 45, 50] },
-    quiz: [
-      mc('Du willst es dunkel. Auf welchem Ton landest du?', ['E', 'C♯'], 1, 'C♯ ist das dunkle Zuhause, E das helle.'),
-      mc('Was entscheidet über die Stimmung?', ['Das Tempo', 'Akkord und letzter Ton'], 1, 'Die Töne allein entscheiden es nicht.'),
-      find('Der Akkord ist E. Tippe den Heimatton auf der G-Saite an.', 'G9', 'E liegt auf G 9.', [8, 13], [3])
-    ],
-    exam: { type: 'timing', bpm: 45, say: 'Beide Enden hintereinander. Der Landeton soll genau auf die Drei kommen.', bars: phrase(['G9:2 G11:2 B9:2 G11:2 G9~:8', 'G9:2 G11:2 B9:2 G9:2 D11~:8'], [E, CM]) },
-    self: ['Ich spiele dieselbe Linie einmal hell und einmal dunkel.', 'Ich lande bewusst auf E oder auf C♯.', 'Ich höre, wann das Ende passt.']
-  },
-
   't-stufen': {
     title: 'Die Akkord-Familie', goal: 'Du weißt, welche Akkorde immer gut zusammen klingen.', power: 'Familienkenner: Deine Akkorde passen immer', song: 'C♯m, A und E', minutes: 12,
     learn: [
       { say: 'Warum klingen manche Akkorde zusammen so gut? Weil sie <b>zur selben Familie</b> gehören. Hier ist die Familie von E:', play: chords(['A7+D6+G4', 'A9+D7+G6', 'A11+D9+G8', 'A12+D11+G9', 'A14+D13+G11', 'A16+D14+G13'], 0.95) },
-      { say: 'Drei sind <b>hell: E, A und B</b>. Drei sind <b>dunkel: C♯m, F♯m und G♯m</b>. Mit diesen sechs kannst du Hunderte Songs spielen.' },
+      { say: 'Drei sind <b>hell: E, A und B</b>. Jeder hat einen <b>dunklen Bruder, drei Bünde tiefer</b>: C♯m, F♯m und G♯m. Das Paar E und C♯m trägt deinen Song.', play: chords(['A7+D6+G4', 'A4+D2+G1'], 1.6) },
       { say: 'Ein Akkord ist übrigens kein Hexenwerk: <b>ein Ton, einer wird übersprungen, der nächste, wieder überspringen, noch einer.</b> 1, 3, 5. Fertig.', play: { seq: tones('A7 D6 G4'), gap: 0.6, then: chords(['A7+D6+G4'], 1.6) }, board: board(3, 8, 'A7!=1 D6*=3 G4=5') },
-      { say: 'Und noch besser: Den hellen Griff kannst du <b>einfach verschieben</b>. Bund 7 ist E, Bund 12 ist A, Bund 14 ist B. Drei Akkorde, ein Griff.', play: chords(['A7+D6+G4', 'A12+D11+G9', 'A14+D13+G11'], 1.2) }
+      { say: 'Und noch besser: Den hellen Griff kannst du <b>einfach verschieben</b>. Bund 7 ist E, Bund 12 ist A, Bund 14 ist B. Drei Akkorde, ein Griff.', play: chords(['A7+D6+G4', 'A12+D11+G9', 'A14+D13+G11'], 1.2) },
+      { say: 'Und andere Familien? Stell dir eine Straße vor: <b>C – G – D – A – E – B</b>. Die Nachbarn links und rechts gehören immer dazu. Zu G also C und D. (Die Straße heißt Quintenzirkel.)', play: seq('A3 D5 D0 A0 E0 A2', 0.6) }
     ],
     drill: { was: 'E, A, B, A, E mit einem einzigen Griff.', wie: 'Der Dur-Griff bleibt stehen und wandert am Hals entlang. A liegt bei Bund 12, B bei 14.', warum: 'Du begleitest einen ganzen Song und brauchst nur einen Griff.', fehler: 'Alle sechs Saiten anschlagen. Nur A, D und G sollen klingen.', aufgabe: 'Schieb den Griff frei herum, bis dir eine Folge gefällt. Schreib dir die Bünde auf.', bars: phrase(['A7+D6+G4:8 A12+D11+G9:8', 'A14+D13+G11:8 A12+D11+G9:4 A7+D6+G4:4'], [[[0, 'E'], [8, 'A']], [[0, 'B'], [8, 'A'], [12, 'E']]]), tempi: [40, 45, 50] },
     quiz: [
@@ -281,7 +220,8 @@ export const THEORIE_LESSONS = {
       { say: 'Film 1: <b>traurig</b>. Film 2: <b>cool, Sonnenbrille auf</b>. Der Unterschied ist ein einziger Ton.', play: { seq: tones('D11 D13 G9 G11 B9 B10 B12 e9'), gap: 0.38, then: seq('D11 D13 G9 G11 B9 B11 B12 e9', 0.38) } },
       { say: 'Der coole Ton liegt auf der <b>B-Saite im 11. Bund</b>. Spiel ihn über C♯m, einmal kurz, wie eine Prise Salz. (Der Klang heißt dorisch.)', play: seq('B9 B11 B12 B11 B9 G9 D11', 0.4), board: board(8, 14, 'D11! D13 G9 G11 B9 B11* B12 e9!') },
       { say: 'Film 3: <b>Roadmovie</b>. In der hellen Leiter rutscht ein Ton tiefer, e 10 statt e 11. Das klingt nach Blues und altem Rock. (Heißt mixolydisch.)', play: seq('G9 G11 B9 B10 B12 e9 e10 e12', 0.38), board: board(8, 14, 'G9! G11 B9 B10 B12 e9 e10* e12!') },
-      { say: 'Es gibt noch mehr solcher Filme, sie heißen zusammen <b>Kirchentonleitern</b>. Such dir einen aus und genieß ihn ein paar Wochen.' }
+      { say: 'Film 4: <b>Fenster auf</b>. Nimm ein Lick, das du kennst, und spiel über C♯m <b>G 8 statt G 9</b>. Sofort wird es luftig.', play: { chords: [grip('A4+D6')], gap: 0.5, then: seq('D11 G8 G11 B9 B12', 0.4) }, board: board(7, 13, 'D11! G8* G11 B9 B12') },
+      { say: 'Cool und Roadmovie gehören zu den <b>Kirchentonleitern</b>. Den Namen darfst du wieder vergessen. Such dir einen Film aus und genieß ihn ein paar Wochen.' }
     ],
     drill: { was: 'Die coole Leiter hoch, dann zurück nach Hause.', wie: 'Halt das A♯ auf B 11 bewusst etwas länger im Ohr. Es ist der Farbton.', warum: 'Ein Farbton an der richtigen Stelle sagt mehr als eine ganze Skala.', fehler: 'Alle Leitern auf einmal lernen. Nimm dir einen und koste ihn aus.', aufgabe: 'Spiel ein Moll-Lick und ersetz einen Ton durch B 11. Achtung: Über dem A-Akkord reibt das A♯, also nur über C♯m.', bars: phrase(['D11:2 D13:2 G9:2 G11:2 B9:2 B11:2 B12:2 e9:2', 'B12:2 B11:2 B9:4 G9:2 D11~:6'], [CM]), tempi: [40, 45, 50] },
     quiz: [
@@ -359,28 +299,10 @@ export const THEORIE_LESSONS = {
     quiz: [
       mc('In welchen Bünden beginnen die drei Kästchen?', ['7, 9 und 12', '5, 7 und 9', '9, 11 und 14'], 0, 'Von tief nach hoch.'),
       find('Tippe das C♯ im hohen Kästchen an.', 'B14', 'B-Saite, 14. Bund.', [11, 15], [1, 2]),
-      mc('Warum klingt das Motiv in allen dreien gleich?', ['Es sind dieselben Töne in anderer Oktave', 'Das ist Zufall'], 0, 'Immer B, C♯, E und F♯.')
+      mc('Warum klingt das Motiv in allen dreien gleich?', ['Es sind dieselben Töne, nur höher oder tiefer', 'Das ist Zufall'], 0, 'Immer B, C♯, E und F♯.')
     ],
     exam: { type: 'timing', bpm: 40, say: 'Durch alle drei Kästchen nach oben.', bars: phrase(['E7:2 E9:2 A7:2 A9:2 D9:2 D11:2 G9:2 G11:2', 'B12:2 B14:2 e12:4 B14~:8'], [CM]) },
     self: ['Ich finde alle drei Kästchen sofort.', 'Der Lagenwechsel klingt flüssig.', 'Ich spiele ein eigenes Motiv an drei Orten.']
-  },
-
-  't-parallel': {
-    title: 'Drei Farben für dein Solo', goal: 'Du tauschst einen Ton und dein Lick klingt neu.', power: 'Farbmischer: drei Stimmungen, ein Lick', song: 'Alle C♯m-Stellen', minutes: 12,
-    learn: [
-      { say: 'Das ist dein <b>gewohntes Lick-Material</b> über C♯m. Merk dir den Klang.', play: { chords: [grip('A4+D6')], gap: 0.5, then: seq('D11 G9 G11 B9 B12', 0.4) }, board: board(7, 13, 'D11! G9 G11 B9 B12') },
-      { say: 'Tausch einen Ton: <b>G 8 statt G 9</b>. Plötzlich geht ein Fenster auf.', play: { chords: [grip('A4+D6')], gap: 0.5, then: seq('D11 G8 G11 B9 B12', 0.4) }, board: board(7, 13, 'D11! G8* G11 B9 B12') },
-      { say: 'Oder diesen: <b>B 10 statt B 9</b>. Jetzt klingt es nach Sehnsucht.', play: { chords: [grip('A4+D6')], gap: 0.5, then: seq('D11 G9 G11 B10 B12', 0.4) }, board: board(7, 13, 'D11! G9 G11 B10* B12') },
-      { say: 'Kurz Farbe, dann <b>zurück nach Hause</b>. Der Wechsel macht es spannend. (Dahinter stecken die Pentatoniken G♯m und F♯m.)' }
-    ],
-    drill: { was: 'Takt 1 vertraut, Takt 2 mit offenem Fenster.', wie: 'In Takt 2 streckt sich der Zeigefinger auf G 8, der Ringfinger oder kleine Finger nimmt G 11.', warum: 'Gleiche Bewegung, neuer Klang. Das ist der billigste Trick für interessantere Soli.', fehler: 'Nur noch in der Farbe bleiben. Sie wirkt durch den Kontrast.', aufgabe: 'Spiel dieselbe Übung mit Sehnsucht: B 10 statt B 9.', bars: phrase(['D11:2 G9:2 G11:2 B9:2 G11:2 G9:2 D11:4', 'D11:2 G8:2 G11:2 B9:2 G11:2 G8:2 D11~:4'], [CM]), tempi: [40, 45, 50] },
-    quiz: [
-      mc('Wie viele Töne tauschst du für eine neue Farbe?', ['Einen', 'Alle fünf'], 0, 'Mehr braucht es nicht.'),
-      mc('Vertraut oder luftig?', ['Vertraut', 'Luftig'], 1, 'G 8 statt G 9.', { chords: [grip('A4+D6')], gap: 0.5, then: seq('D11 G8 G11 B9', 0.5) }),
-      find('Tippe den luftigen Ton auf der G-Saite an.', 'G8', 'D♯, G-Saite 8.', [7, 13], [3])
-    ],
-    exam: { type: 'timing', bpm: 40, say: 'Beide Takte, erst vertraut, dann mit Farbe.', bars: phrase(['D11:2 G9:2 G11:2 B9:2 G11:2 G9:2 D11:4', 'D11:2 G8:2 G11:2 B9:2 G11:2 G8:2 D11~:4'], [CM]) },
-    self: ['Ich weiß, welcher Ton sich jeweils ändert.', 'Ich höre den Unterschied der drei Farben.', 'Ich kehre nach der Farbe zum vertrauten Klang zurück.']
   },
 
   't-ton': {
@@ -391,7 +313,7 @@ export const THEORIE_LESSONS = {
       { say: 'Jetzt das Plektrum: so festhalten, dass man es dir <b>gerade noch aus der Hand ziehen</b> könnte. Locker klingt besser.' },
       { say: 'Schultern runter, weiteratmen. <b>Wenn etwas wehtut, mach Pause.</b> Durchbeißen bringt hier nichts.' }
     ],
-    drill: { was: 'Viermal C♯, jeder Anschlag an einer anderen Stelle. Dann ein langer Ton mit Vibrato.', wie: 'Wandere vom Steg Richtung Hals. Dieselbe Lautstärke, nur der Ort ändert sich.', warum: 'Wer seinen Klang mit der Hand steuert, klingt über jeden Amp nach sich selbst.', fehler: 'Gleich am Amp drehen. Erst die Hände, dann die Regler.', aufgabe: 'Such deinen Lieblingsort für die Anschlagshand und spiel dort ein Lick, das du kennst.', bars: phrase(['D11:4 D11:4 D11:4 D11:4', 'D11~:16'], [CM]), tempi: [40, 50] },
+    drill: { was: 'Viermal C♯, jeder Anschlag an einer anderen Stelle. Dann ein langer Ton, den du ausklingen lässt.', wie: 'Wandere vom Steg Richtung Hals. Dieselbe Lautstärke, nur der Ort ändert sich.', warum: 'Wer seinen Klang mit der Hand steuert, klingt über jeden Amp nach sich selbst.', fehler: 'Gleich am Amp drehen. Erst die Hände, dann die Regler.', aufgabe: 'Such deinen Lieblingsort für die Anschlagshand und spiel dort ein Lick, das du kennst.', bars: phrase(['D11:4 D11:4 D11:4 D11:4', 'D11:16'], [CM]), tempi: [40, 50] },
     quiz: [
       mc('Wo klingt der Anschlag am wärmsten?', ['Nah am Steg', 'Über dem Halstonabnehmer'], 1, 'Am Steg wird es dünn und bissig.'),
       mc('Wo greifst du im Bund?', ['Dicht hinter dem Bundstäbchen', 'Genau in der Mitte'], 0, 'Weniger Kraft, weniger Schnarren.'),
