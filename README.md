@@ -4,13 +4,15 @@ Persönliches Gitarren-Übungsstudio, kein offizielles Angebot von John Mayer.
 
 Web-App, für den Mac optimiert, auch für iPad und iPhone. Design „Petrol & Gold“ (Entwurf in Claude Design).
 
-- **Übersicht:** Startseite mit Taktleiste, Wochenfokus, vier Tagesblöcken und Trainingsplan in fünf Phasen.
+- **Heute:** Startseite mit einem Tagesplan (10 bis 30 Minuten) aus Hals-Trainer, Gitarrenschule, Song und Lick.
+- **Gitarrenschule:** der eine Lernweg, 34 Einheiten in acht Kapiteln, dazu der Hals-Trainer.
 - **Sechs Tabs:** Andy Hillier (Kurzfassung), Intro, Take 2 (Hedberg), Solo, iSlash (Rhythmusgitarre) und Zero2Hero (kompletter Song), umschaltbar im Practice Studio. Alle Tabs und Tracks liegen verschlüsselt in `content/pack/` (AES-GCM) und werden einmal pro Gerät per Freischalt-Link geöffnet (`js/pack.js`).
 - **Interaktive Tab:** Continuum zeichnet Bundzahlen, Rhythmus, Akkorde, Anschlag und Spieltechniken im eigenen Stil. Läuft mit dem Backing-Track mit, Note antippen = hinspringen, über Takte ziehen = Loop, Mitspiel-Gitarre per Regler.
 - **Tempo-Leiter:** fünf saubere Durchgänge in Folge, dann wechselt Continuum zur nächsten Tempo-Version.
 - **Sound:** ToneX-Startwerte für Clean und Lead, eigene Werte werden gespeichert.
 - **Song-Studio (Üben):** mitlaufendes Tab, Loop von–bis, Passagen, Taktraster, Tempo-Versionen, Einzähler, Metronom, Taktleiste; iPhone mit Bottom Sheet; maximierbar.
-- **Fortschritt / Tagebuch:** Vorstufe – Tempo-Kurven und Aufnahmen folgen mit dem Fokus-Modus.
+- **Fortschritt:** Übungszeit aus allen Bereichen, Superkräfte, Sterne, Licks, Takte, Meilensteine und Notizen.
+- **Datensicherung:** Fortschritt als Datei sichern und auf anderen Geräten zusammenführen (Einstellungen).
 - **Pedal/Tastatur:** Leertaste oder → = Start/Stopp, ← = zurück zum Loop- bzw. Taktanfang, F = maximieren.
 
 Alle Daten (Fortschritt, Audio) bleiben lokal auf dem Gerät (IndexedDB). Kein Konto, kein Server.
@@ -30,11 +32,14 @@ Lokal: `python3 -m http.server 8000` im Projektordner, dann `http://localhost:80
 | `js/app.js` | Ansichten: Übersicht, Practice Studio, Song-Dialog, Einstellungen |
 | `js/audio.js` | Audio-Engine (Web Audio): Wiedergabe, Loop, Einzähler, Metronom, Tempo-Wechsel |
 | `js/grid.js` | Taktraster: Umrechnung Takt ↔ Sekunden |
-| `js/bootcamp.js` | Übersicht, Trainingsplan, Songabschnitte |
+| `js/bootcamp.js` | Startseite „Heute“, Songabschnitte, Meilensteine |
+| `js/plan.js` | Zeitvorgabe pro Tag |
+| `js/fortschritt.js` | Seite Fortschritt |
+| `js/sicherung.js` | Sicherung als Datei, Einspielen, Zusammenführen |
 | `js/lessons.js`, `js/theorie.js` | Lehrplan und Inhalte der Gitarrenschule (34 Einheiten, 8 Kapitel) |
 | `js/hals.js` | Hals-Trainer: Spiel fürs ganze Griffbrett, Teil der Gitarrenschule |
 | `js/school.js` | Übersicht und Ablauf der Gitarrenschule |
-| `js/sound.js` | Sound-Seite |
+| `js/sound.js` | Werkzeuge: Sound |
 | `js/pack.js` | verschlüsselte Tabs und Tracks freischalten und laden |
 | `js/tabplay.js` | interaktive Tab-Anzeige |
 | `js/guitar.js` | Mitspiel-Gitarre |

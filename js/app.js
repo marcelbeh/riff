@@ -13,12 +13,12 @@ import { logo, FULL_NAME } from './logo.js';
 import { loadSong } from './phrase.js';
 import { VERSIONS, packKey, unlockLink, unlock, seedPack } from './pack.js';
 import { renderPenta } from './penta.js';
-import { renderSound } from './sound.js';
+import { renderSound, toolTabs } from './sound.js';
 import { Guitar } from './synth.js';
 import { renderFortschritt } from './fortschritt.js';
 import { save, readBackup, restore, lastSave } from './sicherung.js';
 
-export const APP_VERSION = '56';
+export const APP_VERSION = '57';
 const app = document.getElementById('app');
 const engine = new Engine();
 let cleanup = null;
@@ -156,8 +156,8 @@ async function showShell(page, render) {
   const songs = await allSongs();
   const groups = [
     ['Üben', [['home', 'Heute', I.home], ['schule', 'Gitarrenschule', I.school], ['studio', 'Practice Studio', I.studio], ['pentatonik', 'Riffs &amp; Licks', I.penta]]],
-    ['Werkzeug', [['sound', 'Sound', I.sound], ['tools', 'Tools', I.tools]]],
-    ['Dein Weg', [['fortschritt', 'Fortschritt', I.progress], ['einstellungen', 'Einstellungen', I.gear]]]
+    
+    ['Mehr', [['fortschritt', 'Fortschritt', I.progress], ['tools', 'Werkzeuge', I.tools], ['einstellungen', 'Einstellungen', I.gear]]]
   ];
   const tabs = [['home', 'Heute', I.home], ['schule', 'Schule', I.school], ['studio', 'Studio', I.play('currentColor', 20)], ['pentatonik', 'Licks', I.penta], ['fortschritt', 'Fortschritt', I.progress]];
   const at = { abschnitte: 'home', sound: 'tools' }[page] || page; // Unterseiten gehören zu diesem Menüpunkt
@@ -196,11 +196,11 @@ function renderTools(main) {
   let a4 = Number(localStorage.getItem('riff.a4')) || 440;
   const STRINGS = [['E', 40], ['A', 45], ['D', 50], ['G', 55], ['B', 59], ['e', 64]];
   main.innerHTML = `<div class="wrap">
-    <div class="page-head"><div><div class="sub">Stimmgerät · Bending-Check · Metronom</div><h1>Tools</h1></div></div>
+    <div class="page-head"><div><h1>Werkzeuge</h1><div class="sub">Stimmgerät, Bending-Check und Metronom</div></div>${toolTabs('tools')}</div>
     <section class="card mic-bar">
       <span class="mic-dot" id="micDot"></span>
       <div style="flex:1;min-width:0"><div style="font-weight:700" id="micState">Mikrofon aus</div>
-        <div class="muted" style="font-size:12px;margin-top:2px" id="micHint">Für Stimmgerät und Bending-Check. Am Mac am besten ToneX per USB als Eingang wählen – dann stören keine Raumgeräusche.</div></div>
+        <div class="muted" style="font-size:14px;margin-top:2px" id="micHint">Für Stimmgerät und Bending-Check. Am Mac am besten ToneX per USB als Eingang wählen – dann stören keine Raumgeräusche.</div></div>
       <select id="micSel" class="mic-sel" aria-label="Audio-Eingang" hidden></select>
       <button class="btn amber" id="micGo">Mikrofon starten</button>
     </section>
@@ -212,7 +212,7 @@ function renderTools(main) {
         <div class="tn-meter" aria-hidden="true"><div class="tn-scale">${Array.from({ length: 11 }, (_, i) => `<i class="${i === 5 ? 'mid' : ''}"></i>`).join('')}</div><span class="tn-needle" id="tnNeedle"></span></div>
         <div class="tn-read"><span>zu tief</span><span class="mono" id="tnCents">— ct</span><span>zu hoch</span></div>
         <div class="tn-strings" id="tnStrings">${STRINGS.map(([n, m]) => `<span data-m="${m}">${n}</span>`).join('')}</div>
-        <div class="mono muted" style="font-size:12px;text-align:center" id="tnHz">— Hz</div>
+        <div class="mono muted" style="font-size:14px;text-align:center" id="tnHz">— Hz</div>
       </section>
       <section class="card bend">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><span class="label">Bending-Check</span>
@@ -228,10 +228,10 @@ function renderTools(main) {
       </section>
     </div>
     <section class="card" style="max-width:520px">
-      <div style="display:flex;justify-content:space-between"><span class="label">Metronom</span><span class="mono muted" style="font-size:12px">4/4</span></div>
+      <div style="display:flex;justify-content:space-between"><span class="label">Metronom</span><span class="mono muted" style="font-size:14px">4/4</span></div>
       <div style="display:flex;align-items:center;justify-content:space-between;margin-top:12px">
         <button class="circle-btn" id="dn" aria-label="Langsamer">−</button>
-        <div><div class="metro-bpm" id="bpm">${bpm}</div><div class="muted" style="font-size:12px;text-align:center;margin-top:4px">BPM</div></div>
+        <div><div class="metro-bpm" id="bpm">${bpm}</div><div class="muted" style="font-size:14px;text-align:center;margin-top:4px">BPM</div></div>
         <button class="circle-btn" id="up" aria-label="Schneller">+</button>
       </div>
       <div class="beats" id="beats"><i></i><i></i><i></i><i></i></div>
@@ -507,7 +507,7 @@ async function renderSettings(main, songs) {
         <div class="set-row"><span class="nm">Belegter Speicher</span><span class="v">${usage}</span></div>
         <div class="set-row"><span class="nm">Dauerhaft gespeichert</span><span class="v ${persisted ? 'olive' : ''}">${persisted ? 'ja' : 'nein – App vom Home-Bildschirm starten'}</span></div>
       </div></div>
-    <p class="mono muted" style="font-size:12px;text-align:center">Continuum · Version ${APP_VERSION}</p>
+    <p class="mono muted" style="font-size:14px;text-align:center">Continuum · Version ${APP_VERSION}</p>
   </div>`;
   const info = (t) => { const el = main.querySelector('#bkInfo'); if (el) el.textContent = t; };
   main.querySelector('#bkSave').onclick = async () => { stats.flush(); try { await save(); info('Gesichert. Leg die Datei an einem Ort ab, den du wiederfindest.'); } catch (e) { if (e.name !== 'AbortError') info('Das Sichern hat nicht geklappt. Versuch es noch einmal.'); } };
