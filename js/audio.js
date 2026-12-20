@@ -291,18 +291,22 @@ export class Engine {
     for (const [key, at] of this.guideDone) if (at < now - 1) this.guideDone.delete(key);
   }
 
+  // quiet: so viele Takte am Anfang des Tracks sind leer. Dort zählt der Klick weiter, damit es nie ganz still ist
   scheduleClicks() {
-    if (!this.metronome || !this.playing) return;
+    const quiet = (this.track && this.track.quiet) || 0;
+    if (!(this.metronome || quiet) || !this.playing) return;
     const now = this.ctx.currentTime;
     if (now < this.startCtx) return;
     const windows = this.lookahead();
     for (const [a, b, base] of windows) {
       for (const beat of beatsInWindow(a, b, this.track, this.beatsPerBar)) {
+        const empty = quiet && beat.time < barToTime(1 + quiet, this.track, this.beatsPerBar) - 0.01;
+        if (!this.metronome && !empty) continue;
         const at = base + (beat.time - a);
         const key = Math.round(at * 100);
         if (this.scheduled.has(key)) continue;
         this.scheduled.set(key, at);
-        this.click(at, beat.downbeat);
+        this.click(at, beat.downbeat, this.metronome ? this.clickGain : this.countGain);
       }
     }
     for (const [key, at] of this.scheduled) if (at < now - 1) this.scheduled.delete(key);

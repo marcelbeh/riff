@@ -20,7 +20,7 @@ import { Guitar } from './synth.js';
 import { renderFortschritt } from './fortschritt.js';
 import { save, readBackup, restore, lastSave } from './sicherung.js';
 
-export const APP_VERSION = '61';
+export const APP_VERSION = '62';
 const app = document.getElementById('app');
 const engine = new Engine();
 let cleanup = null;
@@ -606,6 +606,7 @@ async function showStudio(id, passageId, params = new URLSearchParams()) {
   const canOwn = OWN_SONGS.includes(id);
   const own = id === SDIABR || canOwn ? await db.get('songs', bandId(id)) : null;
   const ownReady = !!(own && own.tracks.length);
+  if (canOwn && ownReady) own.tracks.forEach((t) => { t.quiet = 1; }); // die Band setzt erst in Takt 2 ein
   const isOwn = () => ownReady && song.view.band === 'own';
   let tracks = sortTracks(isOwn() ? own.tracks : song.tracks);
   const target = targetOf(song);
@@ -798,7 +799,9 @@ async function showStudio(id, passageId, params = new URLSearchParams()) {
     }
   }
 
+  let trackError = '';
   async function selectTrack(track) {
+    trackError = '';
     const ld = $('#loading');
     if (ld) ld.textContent = 'lädt …';
     try {
@@ -816,6 +819,8 @@ async function showStudio(id, passageId, params = new URLSearchParams()) {
     } catch (e) {
       console.error(e);
       if (ld) ld.textContent = 'Datei nicht lesbar';
+      trackError = `Der Track „${track.name}“ lässt sich auf diesem Gerät nicht öffnen (${e && (e.name || e.message) || 'unbekannt'}).`;
+      if (alive) toast(trackError);
     }
   }
 
@@ -921,7 +926,7 @@ async function showStudio(id, passageId, params = new URLSearchParams()) {
     const passage = () => song.passages.find((x) => x.id === b.dataset.id);
     const bar = () => Math.max(1, Math.floor(engine.currentBar() + 1e-6));
     switch (act) {
-      case 'play': if (engine.track) engine.toggle(); else { toast('Der Backing-Track fehlt noch und wird jetzt geladen …'); if (!tracks.length) seedPack().then((ok) => { if (!alive) return; if (ok) route(); else toast('Der Track ließ sich nicht laden. Prüfe die Verbindung.'); }); } break;
+      case 'play': if (engine.track) engine.toggle(); else if (trackError) toast(trackError); else if (tracks.length) toast('Der Track wird noch geöffnet. Einen Moment, dann noch einmal Play.'); else { toast('Der Backing-Track fehlt noch und wird jetzt geladen …'); if (!tracks.length) seedPack().then((ok) => { if (!alive) return; if (ok) route(); else toast('Der Track ließ sich nicht laden. Prüfe die Verbindung.'); }); } break;
       case 'prev': if (engine.track) engine.seekBar(Math.max(1, bar() - 1)); break;
       case 'next': if (engine.track) engine.seekBar(Math.min(totalBarCount() || 999, bar() + 1)); break;
       case 'band': {
