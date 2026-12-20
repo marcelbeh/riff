@@ -44,6 +44,7 @@ Lokal: `python3 -m http.server 8000` im Projektordner, dann `http://localhost:80
 | `js/pack.js` | verschlüsselte Tabs und Tracks freischalten und laden |
 | `js/tabplay.js` | interaktive Tab-Anzeige |
 | `js/guitar.js` | Mitspiel-Gitarre |
+| `js/urlaub.js`, `js/ohr.js` | Urlaubsmodus (Tagesplan ohne Gitarre) und Hör-Training |
 | `js/eigen.js` | eigenen Backing-Track oder eigene Tab als Paket auf dem Gerät einspielen |
 | `js/db.js` | lokaler Speicher (IndexedDB) |
 | `sw.js` | Service Worker für Offline-Betrieb |

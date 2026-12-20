@@ -1388,3 +1388,8 @@ input[type=range] { accent-color: var(--amber) !important; }
 .fb.aim .fb-inlay { fill: #4A5A60; } .fb-string.ask { stroke: var(--c, var(--amber)); } .fb-sname.ask { fill: var(--c, var(--amber)); font-size: 14px; font-weight: 800; }
 
 .band.one { grid-template-columns: 1fr; }
+
+/* Urlaubsmodus und Hör-Training */
+.ur-bar { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin: 0 0 14px; padding: 12px 16px; border-radius: 14px; border: 1px solid #8FB8D8; } .ur-bar span { min-width: 0; font-size: 15px; color: var(--ivory-2); } .ur-bar b { display: block; font-size: 17px; color: var(--ivory); } .ur-bar .btn { flex: none; min-height: 44px; }
+.ur-foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 18px; } button.bc-tune { border: 0; background: none; cursor: pointer; }
+.ohr-link { margin: 14px 0 0; } .ohr-say { min-height: 0; }

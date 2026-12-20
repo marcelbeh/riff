@@ -6,6 +6,8 @@ import { Guitar } from './synth.js';
 import { mountPhrase } from './phrase.js';
 import { runExam } from './exam.js';
 import { halsCard, halsLink } from './hals.js';
+import { ohrLink } from './ohr.js';
+import { urlaub, setUrlaub } from './urlaub.js';
 import { dayMin, setDay, schoolMin, daySeg } from './plan.js';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -57,7 +59,11 @@ export function nextLesson() {
 const sameDay = (t) => t && new Date(t).toDateString() === new Date().toDateString();
 const full = (id) => ({ id, ...LESSONS[id] });
 export function passedToday() { const all = progress.all(); return order.filter((x) => passed(all[x]) && sameDay(all[x].at)).sort((a, b) => all[a].at - all[b].at).map(full); }
-export function openLessons() { const all = progress.all(); return order.filter((x) => !passed(all[x])).map(full); }
+export function openLessons() { const all = progress.all(); return order.filter((x) => !passed(all[x])).map((x) => ({ ...full(x), ready: !!(all[x] && all[x].quiz) })); }
+// Urlaubsmodus: Theorie heißt Entdecken und Quiz. Die Mission bleibt für zu Hause offen
+export function theoryToday() { const all = progress.all(); return order.filter((x) => all[x] && all[x].quiz && sameDay(all[x].qAt)).sort((a, b) => all[a].qAt - all[b].qAt).map(full); }
+export function theoryOpen() { const all = progress.all(); return order.filter((x) => !(all[x] && all[x].quiz)).map(full); }
+export function theoryCount() { const all = progress.all(); return { n: order.filter((x) => all[x] && all[x].quiz).length, all: order.length, wait: order.filter((x) => all[x] && all[x].quiz && !all[x].exam).length }; }
 export function reviewLesson() { const id = refresh(progress.all()); return id ? { id, ...LESSONS[id] } : null; }
 export function schoolCount() { const all = progress.all(); return { n: core.filter((id) => passed(all[id])).length, all: core.length, powers: order.filter((id) => passed(all[id])).map((id) => LESSONS[id].power) }; }
 // Wiederholen: die bestandene Einheit, die am längsten liegt (ab vier Tagen)
@@ -181,7 +187,8 @@ const CHECK = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" strok
 const OPENED = 'riff.schule.offen'; // welche Kapitel aufgeklappt sind (nur für diese Sitzung)
 export function renderSchool(main, _songs, toHals) {
   const all = progress.all();
-  const nx = nextLesson();
+  const away = urlaub();
+  const nx = away ? theoryOpen()[0] : nextLesson();
   const n = core.filter((id) => passed(all[id])).length;
   const re = refresh(all);
   const rest = sum(core.filter((id) => !passed(all[id])));
@@ -189,14 +196,15 @@ export function renderSchool(main, _songs, toHals) {
   let opened = []; try { opened = JSON.parse(sessionStorage.getItem(OPENED)) || []; } catch (e) { /* privat */ }
   main.innerHTML = `<div class="wrap sc">
     <div class="page-head"><div><h1>Gitarrenschule</h1><div class="sub">Vom ersten Ton bis zu „Slow Dancing in a Burning Room“. Erst hören, dann spielen, ohne Zeitdruck.</div></div></div>
-    ${nx ? `<a class="sc-next" href="#/schule/${nx.id}"><div><span>${started ? 'Hier geht es weiter' : n ? 'Deine nächste Einheit' : 'Hier fängst du an'}</span><h2>${esc(nx.title)}</h2><p>${esc(nx.goal)}</p><small>Etwa ${timeOf(nx.id).all} Minuten: ${timeOf(nx.id).theorie} Theorie, ${timeOf(nx.id).praxis} Praxis</small></div><b class="btn amber">${started ? 'Weiter' : 'Starten'}</b></a>` : '<div class="sc-next"><div><span>Geschafft</span><h2>Alle Superkräfte gesammelt</h2><p>Du kannst den Song und verstehst, warum er so klingt. Ab jetzt zählt nur noch dein Ausdruck.</p></div></div>'}
+    ${nx ? `<a class="sc-next" href="#/schule/${nx.id}"><div><span>${started ? 'Hier geht es weiter' : n || (away && theoryCount().n) ? 'Deine nächste Einheit' : 'Hier fängst du an'}</span><h2>${esc(nx.title)}</h2><p>${esc(nx.goal)}</p><small>${away ? `Etwa ${timeOf(nx.id).theorie} Minuten Theorie, ohne Gitarre` : `Etwa ${timeOf(nx.id).all} Minuten: ${timeOf(nx.id).theorie} Theorie, ${timeOf(nx.id).praxis} Praxis`}</small></div><b class="btn amber">${started ? 'Weiter' : 'Starten'}</b></a>` : away ? '<div class="sc-next"><div><span>Theorie komplett</span><h2>Alles gelesen und geprüft</h2><p>Zu Hause warten nur noch die Missionen. Bis dahin: Hals-Trainer und Hör-Training.</p></div></div>' : '<div class="sc-next"><div><span>Geschafft</span><h2>Alle Superkräfte gesammelt</h2><p>Du kannst den Song und verstehst, warum er so klingt. Ab jetzt zählt nur noch dein Ausdruck.</p></div></div>'}
     <div class="sc-sum"><div class="sc-meter" role="img" aria-label="${n} von ${core.length} Einheiten geschafft">${core.map((id) => `<i class="${passed(all[id]) ? 'ok' : nx && nx.id === id ? 'now' : ''}"></i>`).join('')}</div><span><b>${n} von ${core.length}</b> geschafft</span></div>
-    <section class="sc-plan" aria-label="Zeitplan"><div><h2>Dein Zeitplan</h2><span>Noch etwa ${dur(r5(rest))}</span></div>
+    ${away ? `<div class="ur-bar"><span><b>Urlaubsmodus</b>${theoryCount().n} von ${order.length} Einheiten in der Theorie geschafft</span><button class="btn" id="urOff">Wieder zu Hause</button></div>` : `<section class="sc-plan" aria-label="Zeitplan"><div><h2>Dein Zeitplan</h2><span>Noch etwa ${dur(r5(rest))}</span></div>
       <p>Wie lange übst du pro Tag?</p>
       ${daySeg()}
-      <p id="plan" aria-live="polite">${planText(rest, dayMin())}</p><small>Gerechnet ist ein Durchgang pro Einheit. Für schwere Stellen darfst du ruhig mehrere Tage einplanen.</small></section>
+      <p id="plan" aria-live="polite">${planText(rest, dayMin())}</p><small>Gerechnet ist ein Durchgang pro Einheit. Für schwere Stellen darfst du ruhig mehrere Tage einplanen.</small></section>`}
     ${re ? `<a class="sc-re" href="#/schule/${re}"><span><b>Zum Aufwärmen wiederholen:</b> ${esc(LESSONS[re].title)}</span><span>Öffnen</span></a>` : ''}
     ${halsCard()}
+    ${ohrLink()}
     <div class="sc-caps">${STAGES.map((s, k) => {
       const ok = s.lessons.filter((id) => passed(all[id])).length; const full = ok === s.lessons.length;
       return `<details class="sc-cap ${full ? 'ok' : ''}" data-id="${s.id}" ${opened.includes(s.id) || (nx && s.lessons.includes(nx.id)) ? 'open' : ''}>
@@ -207,6 +215,7 @@ export function renderSchool(main, _songs, toHals) {
       }).join('')}${(s.skills || []).map(halsLink).join('')}</div></details>`;
     }).join('')}</div>
   </div>`;
+  if (away) main.querySelector('#urOff').onclick = () => { setUrlaub(false); renderSchool(main, _songs, toHals); };
   if (toHals) requestAnimationFrame(() => main.querySelector('.hs-card').scrollIntoView());
   main.querySelectorAll('[data-day]').forEach((b) => { b.onclick = () => { setDay(b.dataset.day); main.querySelectorAll('[data-day]').forEach((x) => x.setAttribute('aria-pressed', String(x === b))); main.querySelector('#plan').innerHTML = planText(rest, Number(b.dataset.day)); }; });
   main.querySelectorAll('.sc-cap').forEach((el) => el.addEventListener('toggle', () => { try { sessionStorage.setItem(OPENED, JSON.stringify([...main.querySelectorAll('.sc-cap[open]')].map((x) => x.dataset.id))); } catch (e) { /* privat */ } }));
@@ -221,7 +230,10 @@ export function renderLesson(main, id, { getCtx }) {
   const guitar = new Guitar(getCtx);
   let off = null; // räumt den aktuellen Schritt auf
   const saved = progress.get(id);
+  const away = urlaub();
   let si = passed(saved) ? 0 : Math.min(saved.step || 0, 3);
+  if (away && si % 2) si = saved.learn && !saved.quiz ? 2 : 0; // ohne Gitarre: nur Entdecken und Quiz
+  else if (!away && saved.quiz && !saved.exam && si !== 3) si = 1; // Theorie ist schon da: gleich spielen
   const clear = () => { if (off) { off(); off = null; } guitar.stop(); };
   const go = (k) => { si = k; draw(); main.querySelector('.lesson').scrollIntoView({ block: 'start' }); };
 
@@ -230,10 +242,10 @@ export function renderLesson(main, id, { getCtx }) {
     const p = progress.get(id);
     if (!passed(p)) progress.set(id, { step: si });
     const is = (k) => (k === 2 ? p.quiz : k === 3 ? p.exam : k === 0 ? p.learn : p.drill);
-    const btn = (k) => `<button data-go="${k}" class="${is(k) ? 'ok' : ''}" ${k === si ? 'aria-current="step"' : ''}><span>${is(k) ? CHECK : k + 1}</span><em>${W.steps[k]}<small>${T.parts[k]} Min.</small></em></button>`;
+    const btn = (k) => `<button data-go="${k}" class="${is(k) ? 'ok' : ''}" ${k === si ? 'aria-current="step"' : ''}><span>${is(k) ? CHECK : k + 1}</span><em>${W.steps[k]}<small>${away && k % 2 ? 'Zu Hause' : `${T.parts[k]} Min.`}</small></em></button>`;
     main.innerHTML = `<div class="wrap lesson">
       <div class="lesson-top"><a class="round" href="#/schule" aria-label="Zur Übersicht"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a>
-        <div><h1 class="lesson-title">${esc(L.title)}</h1><div class="lesson-goal">${esc(L.goal)}</div><div class="lesson-time">Etwa ${T.all} Minuten: ${T.theorie} Theorie, ${T.praxis} Praxis</div></div></div>
+        <div><h1 class="lesson-title">${esc(L.title)}</h1><div class="lesson-goal">${esc(L.goal)}</div><div class="lesson-time">${away ? `Urlaubsmodus: etwa ${T.theorie} Minuten Theorie. Üben und Mission warten zu Hause.` : `Etwa ${T.all} Minuten: ${T.theorie} Theorie, ${T.praxis} Praxis`}</div></div></div>
       <div class="sc-steps"><div role="group" aria-label="Lerneinheit"><small>${W.blocks[0]}</small>${btn(0)}${btn(1)}</div><div role="group" aria-label="Prüfungseinheit"><small>${W.blocks[1]}</small>${btn(2)}${btn(3)}</div></div>
       <div class="lesson-kind ${si % 2 ? 'praxis' : ''}"><b>${KIND[si]}</b> ${['Verstehen, worum es geht', 'Mit der Gitarre festigen', 'Prüfen, ob es sitzt', 'Auf der Gitarre zeigen'][si]}</div>
       <section class="card station" id="st"></section></div>`;
@@ -253,7 +265,7 @@ export function renderLesson(main, id, { getCtx }) {
         <p class="ln-say">${s.say}</p>
         ${s.play ? '<button class="btn" id="lp">▶ Anhören</button>' : ''}
         ${s.board ? '<div class="fb-wrap" id="fb"></div>' : ''}</div>
-        <div class="lesson-nav"><button class="btn" id="bk" ${k ? '' : 'hidden'}>Zurück</button>${k ? '' : `<button class="btn" id="skip">${W.skip}</button>`}<button class="btn amber" id="nx">${last ? W.drill : 'Weiter'}</button></div>`;
+        <div class="lesson-nav"><button class="btn" id="bk" ${k ? '' : 'hidden'}>Zurück</button>${k ? '' : `<button class="btn" id="skip">${W.skip}</button>`}<button class="btn amber" id="nx">${last ? (away ? W.toQuiz : W.drill) : 'Weiter'}</button></div>`;
       let b = null;
       if (s.board) {
         b = board(box.querySelector('#fb'), { frets: s.board.frets, dots: s.board.dots });
@@ -268,7 +280,7 @@ export function renderLesson(main, id, { getCtx }) {
       const skip = box.querySelector('#skip');
       if (skip) skip.onclick = () => go(2);
       box.querySelector('#bk').onclick = () => { k--; show(); };
-      box.querySelector('#nx').onclick = () => { if (last) { progress.set(id, { learn: true }); go(1); } else { k++; show(); } };
+      box.querySelector('#nx').onclick = () => { if (last) { progress.set(id, { learn: true }); go(away ? 2 : 1); } else { k++; show(); } };
     };
     show();
   }
@@ -346,7 +358,12 @@ export function renderLesson(main, id, { getCtx }) {
     function finish() {
       const ok = score >= need;
       const before = passed(progress.get(id));
-      if (ok) progress.set(id, { quiz: true, ...(before ? { at: Date.now() } : {}) });
+      if (ok) progress.set(id, { quiz: true, qAt: Date.now(), ...(before ? { at: Date.now() } : {}) });
+      if (ok && away) {
+        const nt = theoryOpen()[0];
+        result(box, { ok, title: 'Theorie geschafft', lines: [[`${score} von ${L.quiz.length} richtig`, true], ...(before ? [] : [['Die Mission wartet zu Hause auf dich', false]])] }, { again: () => { k = 0; score = 0; show(); }, next: nt ? [`Weiter: ${nt.title}`, () => { location.hash = `#/schule/${nt.id}`; }] : ['Zur Übersicht', () => { location.hash = '#/schule'; }], back: ['', null], tip: '' });
+        return;
+      }
       result(box, { ok, lines: [[`${score} von ${L.quiz.length} richtig`, ok]] }, { again: () => { k = 0; score = 0; show(); }, next: [W.toExam, () => go(3)], back: ['Noch einmal nachlesen', () => go(0)], tip: `Das ist normal. Lies die Schritte unter „${W.steps[0]}“ noch einmal in Ruhe, dann klappt es.` });
     }
     intro();

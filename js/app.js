@@ -8,6 +8,7 @@ import { createTabPlayer } from './tabplay.js';
 import { Guide } from './guitar.js';
 import { renderSchool, renderLesson, board, confetti } from './school.js';
 import { renderHals } from './hals.js';
+import { renderOhr } from './ohr.js';
 import { importTrack, restoreTab, linkBand, fitBuffer, OWN_SONGS, OWN_TABS, bandId } from './eigen.js';
 import { renderHeute, renderAbschnitte, markPause, upNext, SDIABR } from './bootcamp.js';
 import { mountTimer, resting } from './timer.js';
@@ -20,7 +21,7 @@ import { Guitar } from './synth.js';
 import { renderFortschritt } from './fortschritt.js';
 import { save, readBackup, restore, lastSave } from './sicherung.js';
 
-export const APP_VERSION = '65';
+export const APP_VERSION = '66';
 const app = document.getElementById('app');
 const engine = new Engine();
 let cleanup = null;
@@ -126,7 +127,7 @@ async function go() {
   const parts = path.split('/').filter(Boolean);
   const alias = { heute: 'home', bibliothek: 'studio', songs: 'studio', songbook: 'studio', buehne: 'studio', tagebuch: 'fortschritt', theorie: 'schule', 'bc-plan': 'home' };
   let page = alias[parts[0]] || parts[0] || 'home';
-  area = page === 'schule' && parts[1] ? (parts[1].startsWith('hals-') ? 'hals' : 'schule') : { pentatonik: 'licks', tools: 'werkzeug' }[page] || null;
+  area = page === 'schule' && parts[1] ? (parts[1].startsWith('hals-') ? 'hals' : parts[1] === 'hoeren' ? 'ohr' : 'schule') : { pentatonik: 'licks', tools: 'werkzeug' }[page] || null;
   if (page === 'song' && parts[1]) {
     const id = decodeURIComponent(parts[1]);
     await showStudio(id, params.get('p'), params);
@@ -145,6 +146,7 @@ async function go() {
     const hals = parts[1].startsWith('hals-');
     await showShell(page, (main) => {
       if (hals) { cleanup = renderHals(main, parts[1].slice(5), { getCtx: audioCtx, board, confetti }); return; }
+      if (parts[1] === 'hoeren') { cleanup = renderOhr(main, { getCtx: audioCtx, confetti }); return; }
       cleanup = renderLesson(main, decodeURIComponent(parts[1]), {
         getCtx: audioCtx
       });

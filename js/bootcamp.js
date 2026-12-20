@@ -1,6 +1,8 @@
 // Startseite („Heute“), Songabschnitte und Meilensteine. Der Lernweg selbst ist die Gitarrenschule.
 import { logo, FULL_NAME } from './logo.js';
-import { passedToday, openLessons, reviewLesson } from './school.js';
+import { passedToday, openLessons, reviewLesson, theoryToday, theoryOpen, theoryCount } from './school.js';
+import { ohrNext } from './ohr.js';
+import { urlaub, setUrlaub, urlaubRows, urlaubSeg, urlaubMin, setUrlaubMin } from './urlaub.js';
 import { nextSkill } from './hals.js';
 import { LICKS } from './licks.js';
 import { rows as planRows, dayMin, setDay, daySeg, pauseMin } from './plan.js';
@@ -49,8 +51,28 @@ function save(s) { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (
 // Startadresse ins Practice Studio: Takte als Loop. Ohne Freischaltung fragt das Studio nach dem Code
 const studioHref = (w) => `#/song/${ZERO}/ueben?von=${w.from}&bis=${w.to}&bpm=${w.bpm}&name=${encodeURIComponent(w.name)}`;
 
+// Im Urlaub: Theorie, Hals-Trainer, Hören und Mitlesen
+function awaySteps(s) {
+  const w = focus(s); const art = stats.todayBy(); const man = s.days[today()] || [];
+  const did = theoryToday(); const todo = theoryOpen(); const sk = nextSkill();
+  const lesson = (i) => {
+    if (did[i]) return { t: did[i].title, s: 'Heute geschafft', href: `#/schule/${did[i].id}`, auto: true };
+    const L = todo[i - Math.min(i, did.length)];
+    return L ? { t: L.title, s: L.goal, href: `#/schule/${L.id}`, auto: false } : { t: 'Lieblingseinheit noch einmal lesen', s: 'Alle Quizze sind schon geschafft.', href: '#/schule', auto: false };
+  };
+  const make = {
+    theorie: () => ({ tag: 'Theorie', ...lesson(0) }),
+    theorie2: () => ({ tag: 'Theorie, zweite Einheit', ...lesson(1) }),
+    spiel: () => ({ tag: 'Hals-Trainer', t: sk.name, s: sk.sub, href: `#/schule/hals-${sk.id}`, auto: (art.hals || 0) >= 150 }),
+    ohr: () => ({ tag: 'Hör-Training', t: ohrNext(), s: 'Am besten mit Kopfhörern.', href: '#/schule/hoeren', auto: (art.ohr || 0) >= 120 }),
+    lesen: () => ({ tag: 'Mitlesen: Track hören, Tab verfolgen', t: w.name, s: 'Track abspielen, Regler GITARRE aufdrehen, mit den Augen folgen.', href: studioHref(w), auto: (art.song || 0) >= 180 })
+  };
+  return urlaubRows().map(([k, min]) => { const x = make[k](); const id = `u-${k}`; return { k: id, min, ...x, done: x.auto || man.includes(id) }; });
+}
+
 // Die Bausteine für heute, passend zur gewählten Zeit. Was die App selbst merkt, hakt sie selbst ab
 function steps(s) {
+  if (urlaub()) return awaySteps(s);
   const w = focus(s);
   const art = stats.todayBy();
   const man = s.days[today()] || [];
@@ -65,7 +87,7 @@ function steps(s) {
   const lesson = (i) => {
     if (did[i]) return { t: did[i].title, s: 'Heute geschafft', href: `#/schule/${did[i].id}`, auto: true };
     const L = todo[i - Math.min(i, did.length)] || again;
-    return { t: L ? L.title : 'Lieblingseinheit wiederholen', s: L ? L.goal : 'Such dir aus, was dir Spaß macht.', href: L ? `#/schule/${L.id}` : '#/schule', auto: false };
+    return { t: L ? L.title : 'Lieblingseinheit wiederholen', s: L ? (L.ready ? 'Die Theorie hast du schon. Jetzt spielst du es.' : L.goal) : 'Such dir aus, was dir Spaß macht.', href: L ? `#/schule/${L.id}` : '#/schule', auto: false };
   };
   const make = {
     warm: () => ({ tag: 'Aufwärmen', t: `Hals-Trainer: ${sk.name}`, s: sk.sub, href: `#/schule/hals-${sk.id}`, auto: (art.hals || 0) >= 90 }),
@@ -118,11 +140,12 @@ const flip = (a, v) => (a.includes(v) ? a.filter((y) => y !== v) : [...a, v]);
 // ---------- Startseite ----------
 export function renderHeute(main) {
   const s = load();
+  const away = urlaub(); const th = away ? theoryCount() : null;
   const rows = steps(s);
   const total = rows.reduce((n, x) => n + x.min, 0);
   const left = !rows.some((x) => !x.done && !x.pause) ? 0 : rows.filter((x) => !x.done).reduce((n, x) => n + x.min, 0);
   const next = pickNext(rows);
-  const pm = pauseMin();
+  const pm = away ? 0 : pauseMin();
   const { known } = knownBars();
   const wk = stats.week();
   const max = Math.max(20, ...wk.map((d) => d.minutes));
@@ -131,7 +154,7 @@ export function renderHeute(main) {
     <div class="bc-hero-in">
       <h1 class="bc-logo"><span class="vh">${FULL_NAME}</span>${logo('hero')}</h1>
       <p class="bc-focus">${next ? `${rows.every((x) => !x.done) ? 'Los geht’s mit' : 'Weiter mit'}: <b>${esc(next.t)}</b>` : 'Für heute ist alles geschafft. Stark.'}</p>
-      <div class="bc-actions">${next ? `<a class="btn amber" id="goOn" href="${next.href}">${play}${rows.some((x) => x.done) ? 'Weiter üben' : 'Üben starten'}</a>` : '<a class="btn" href="#/schule">Noch mehr üben</a>'}</div>
+      <div class="bc-actions">${next ? `<a class="btn amber" id="goOn" href="${next.href}">${play}${rows.some((x) => x.done) ? 'Weiter üben' : away ? 'Loslegen' : 'Üben starten'}</a>` : '<a class="btn" href="#/schule">Noch mehr üben</a>'}</div>
     </div>
     <div class="bc-pic" aria-hidden="true"></div>
     <a class="round bc-gear" href="#/einstellungen" aria-label="Einstellungen">${gear}</a>
@@ -140,16 +163,16 @@ export function renderHeute(main) {
   <div class="bc-grid">
     <section aria-labelledby="bc-today">
       <div class="bc-h"><h2 id="bc-today">Heute</h2><span aria-live="polite">${left ? (left === total ? stats.formatMinutes(total) : `Noch ${stats.formatMinutes(left)}`) : 'Alles geschafft'}</span></div>
-      ${daySeg()}
+      ${away ? `<div class="ur-bar"><span><b>Urlaubsmodus</b>Alles hier geht ohne Gitarre.</span><button class="btn" data-ur="0">Wieder zu Hause</button></div>${urlaubSeg()}` : daySeg()}
       <div class="bc-meter" aria-hidden="true"><i style="width:${((total - left) / total) * 100}%"></i></div>
       ${pm ? `<p class="bc-pn">${pm} Minuten Pause sind eingerechnet. ${timer.running() ? 'Der Timer läuft mit.' : 'Mit „Üben starten“ läuft der Pausen-Timer mit.'}</p>` : ''}
       ${rows.map((x) => x.pause ? `<div class="bc-pause ${x.done ? 'done' : ''}"><span>Pause</span><span>${x.min} Min.</span></div>` : `<div class="bc-row ${x === next ? 'now' : ''} ${x.done ? 'done' : ''}">
           <button class="bc-chk" data-bcd="${x.k}" aria-pressed="${x.done}" ${x.auto ? 'disabled' : ''} aria-label="${esc(x.t)} erledigt"><span>${x.done ? check : ''}</span></button>
           <a href="${x.href}"><span class="bc-tx"><small>${esc(x.tag)}</small><b>${esc(x.t)}</b><span>${esc(x.s)}</span></span><span class="bc-min">${x.min} Min.</span>${chev}</a></div>`).join('')}
-      <a class="bc-tune" href="#/tools">Vorher kurz stimmen ${chev}</a>
+      ${away ? '' : `<div class="ur-foot"><a class="bc-tune" href="#/tools">Vorher kurz stimmen ${chev}</a><button class="bc-tune" data-ur="1">Ohne Gitarre unterwegs? ${chev}</button></div>`}
     </section>
     <div class="bc-side">
-      <a class="bc-card" href="#/abschnitte"><div class="bc-h"><h2>Dein Song</h2><span>${known} von ${BARS} Takten</span></div>${strip(s)}<p>Dran: ${esc(focus(s).name)} ${chev}</p></a>
+      ${away ? `<a class="bc-card" href="#/schule"><div class="bc-h"><h2>Deine Theorie</h2><span>${th.n} von ${th.all}</span></div><div class="bc-meter" style="margin:0" aria-hidden="true"><i style="width:${(th.n / th.all) * 100}%"></i></div><p>${th.wait ? `${th.wait === 1 ? 'Eine Mission wartet' : `${th.wait} Missionen warten`} zu Hause` : 'Zur Gitarrenschule'} ${chev}</p></a>` : `<a class="bc-card" href="#/abschnitte"><div class="bc-h"><h2>Dein Song</h2><span>${known} von ${BARS} Takten</span></div>${strip(s)}<p>Dran: ${esc(focus(s).name)} ${chev}</p></a>`}
       <a class="bc-card" href="#/fortschritt"><div class="bc-h"><h2>Deine Woche</h2><span>${stats.formatMinutes(wk.reduce((n, d) => n + d.minutes, 0))}</span></div>
         <div class="week">${wk.map((d) => `<div class="col"><div class="b ${d.today ? 'is-today' : d.minutes ? '' : 'zero'}" style="height:${d.minutes ? Math.max(8, (d.minutes / max) * 100) : 5}%"></div><span class="${d.today ? 'is-today' : ''}">${d.label}</span></div>`).join('')}</div></a>
     </div>
@@ -161,7 +184,9 @@ export function renderHeute(main) {
   const redraw = () => renderHeute(main);
   wire(main, redraw, 'bcd', (x, v) => { const t = today(); x.days = { [t]: flip(x.days[t] || [], v) }; });
   const go = main.querySelector('#goOn');
-  if (go) go.onclick = () => { if (timer.hasPauses() && !timer.running()) timer.begin(); };
+  if (go && !away) go.onclick = () => { if (timer.hasPauses() && !timer.running()) timer.begin(); };
+  main.querySelectorAll('[data-ur]').forEach((el) => { el.onclick = () => { if (timer.running()) timer.stop(); setUrlaub(el.dataset.ur === '1'); redraw(); window.scrollTo(0, 0); const b = main.querySelector('[data-ur]'); if (b) b.focus({ preventScroll: true }); }; });
+  main.querySelectorAll('[data-uday]').forEach((el) => { el.onclick = () => { setUrlaubMin(el.dataset.uday); redraw(); main.querySelector(`[data-uday="${urlaubMin()}"]`).focus({ preventScroll: true }); }; });
   main.querySelectorAll('[data-day]').forEach((el) => { el.onclick = () => { if (timer.running() && Number(el.dataset.day) !== dayMin()) timer.stop(); setDay(el.dataset.day); redraw(); main.querySelector(`[data-day="${dayMin()}"]`).focus({ preventScroll: true }); }; });
 }
 

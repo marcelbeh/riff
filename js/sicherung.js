@@ -14,6 +14,7 @@ const maxNum = (a, b) => Math.max(num(a), num(b));
 const MERGE = {
   'riff.school': (a, b) => mapKeys(a, b, (x, y) => { const p = obj(x), q = obj(y); const r = { step: Math.max(num(p.step, 0, 3), num(q.step, 0, 3)) }; ['learn', 'drill', 'quiz', 'exam'].forEach((f) => { if (p[f] || q[f]) r[f] = true; }); const at = maxNum(p.at, q.at); if (at) r.at = at; return r; }),
   'riff.hals': (a, b) => mapKeys(a, b, (x, y) => [0, 1, 2, 3, 4].map((i) => Math.max(num((x || [])[i], 0, 3), num((y || [])[i], 0, 3)))),
+  'riff.ohr': (a, b) => ({ level: [0, 1, 2, 3, 4].map((i) => Math.max(num((obj(a).level || [])[i], 0, 3), num((obj(b).level || [])[i], 0, 3))) }),
   'riff.licks': (a, b) => mapKeys(a, b, (x, y) => !!(x || y)),
   'riff.practice': (a, b) => mapKeys(a, b, (x, y) => Math.max(num(x, 0, 86400), num(y, 0, 86400))),
   'riff.practice.art': (a, b) => mapKeys(a, b, (x, y) => mapKeys(x, y, (m, n) => Math.max(num(m, 0, 86400), num(n, 0, 86400)))),

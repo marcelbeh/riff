@@ -6,7 +6,7 @@ import { LICKS } from './licks.js';
 import { knownBars, milestones } from './bootcamp.js';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const NAME = { song: 'Song im Studio', schule: 'Gitarrenschule', hals: 'Hals-Trainer', licks: 'Licks', werkzeug: 'Stimmen und Bending' };
+const NAME = { song: 'Song im Studio', schule: 'Gitarrenschule', hals: 'Hals-Trainer', ohr: 'Hör-Training', licks: 'Licks', werkzeug: 'Stimmen und Bending' };
 const NOTE = 'riff.notiz';
 // Die bisherige Coach-Notiz ist der Anfang, danach gehört das Feld dir
 const FIRST = { text: 'Zur Aufnahme vom 14. Dezember:\n• Aufnahme übersteuert: Eingang leiser stellen.\n• Gitarre ca. 10 Cent zu tief: vorher stimmen.\n• Full-Bend auf der G-Saite, 11. Bund, kommt nur halb hoch.', at: 0 };

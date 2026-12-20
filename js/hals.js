@@ -60,7 +60,7 @@ function wayTo(s, f) {
 
 // Welche Einheit der Schule erklärt, was das Spiel abfragt
 const BASIS = { toene: ['t-saiten', 't-halbtoene', 't-wegweiser'], abstaende: ['t-intervalle'], dreiklaenge: ['t-farben'], tonleitern: ['box'], arpeggios: ['t-arpeggio'] };
-const missing = (id) => { let p = {}; try { p = JSON.parse(localStorage.getItem('riff.school')) || {}; } catch (e) { /* privat */ } return BASIS[id].find((x) => !(p[x] && p[x].quiz && p[x].exam)); };
+const missing = (id) => { let p = {}; try { p = JSON.parse(localStorage.getItem('riff.school')) || {}; } catch (e) { /* privat */ } return BASIS[id].find((x) => !(p[x] && p[x].quiz)); };
 
 // Eine Frage: { text, hint, frets, strings, show, steps, done }
 // steps = Liste der gesuchten Töne, jeweils { hits: [[s, f]], t }. ordered: in dieser Reihenfolge, sonst beliebig.
