@@ -55,6 +55,9 @@ export function yin(buf, sampleRate, scratch, { threshold = 0.15, minF = 65, max
 }
 
 // Mikrofon (oder ToneX per USB) abhören und je Bildschirmbild eine Tonhöhe liefern
+// iOS: „playback“ erlaubt kein Mikrofon, „play-and-record“ klingt danach leise. Darum hin und zurück
+const session = (type) => { try { if (navigator.audioSession) navigator.audioSession.type = type; } catch (e) { /* ältere Systeme */ } };
+
 export class MicPitch {
   constructor(onFrame) {
     this.onFrame = onFrame;
@@ -71,6 +74,7 @@ export class MicPitch {
   async start(deviceId) {
     this.stop();
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) throw new Error('Dieser Browser erlaubt keinen Mikrofonzugriff.');
+    session('play-and-record');
     this.stream = await navigator.mediaDevices.getUserMedia({
       audio: {
         deviceId: deviceId ? { exact: deviceId } : undefined,
@@ -106,7 +110,11 @@ export class MicPitch {
   stop() {
     this.running = false;
     cancelAnimationFrame(this.raf);
-    if (this.stream) this.stream.getTracks().forEach((t) => t.stop());
+    if (this.stream) {
+      this.stream.getTracks().forEach((t) => t.stop());
+      session('playback');
+      window.dispatchEvent(new Event('mic-aus'));
+    }
     if (this.ctx) this.ctx.close().catch(() => {});
     this.stream = null;
     this.ctx = null;

@@ -15,7 +15,7 @@ import { VERSIONS, packKey, unlockLink, unlock, seedPack } from './pack.js';
 import { renderPenta } from './penta.js';
 import { renderSound } from './sound.js';
 
-export const APP_VERSION = '52';
+export const APP_VERSION = '53';
 const app = document.getElementById('app');
 const engine = new Engine();
 let cleanup = null;
@@ -83,6 +83,12 @@ const I = {
   school: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c3 2.5 9 2.5 12 0v-5M22 9v6"/></svg>'
 };
 
+// Tonausgabe für alle kurzen Klänge. Nach App-Wechsel oder Mikrofon ist sie auf iPhone und iPad oft eingefroren
+const audioCtx = () => engine.ensure();
+audioCtx.renew = (force) => engine.renew(force);
+document.addEventListener('visibilitychange', () => { if (document.hidden && navigator.maxTouchPoints > 1) engine.stale = true; });
+window.addEventListener('mic-aus', () => { engine.stale = true; });
+
 // ---------- Router ----------
 // Seitenwechsel laufen nacheinander, damit keiner den anderen überholt
 let routing = Promise.resolve();
@@ -111,9 +117,9 @@ async function go() {
   if (page === 'schule' && parts[1]) {
     const hals = parts[1].startsWith('hals-');
     await showShell(page, (main) => {
-      if (hals) { cleanup = renderHals(main, parts[1].slice(5), { getCtx: () => engine.ensure(), board, confetti }); return; }
+      if (hals) { cleanup = renderHals(main, parts[1].slice(5), { getCtx: audioCtx, board, confetti }); return; }
       cleanup = renderLesson(main, decodeURIComponent(parts[1]), {
-        getCtx: () => engine.ensure()
+        getCtx: audioCtx
       });
     });
     return;
@@ -125,7 +131,7 @@ async function go() {
     location.replace(`#/song/${SDIABR}/ueben`);
     return;
   }
-  const views = { sound: renderSound, pentatonik: (main) => { cleanup = renderPenta(main, { getCtx: () => engine.ensure() }); }, home: (main, songs) => renderHome(main, songs, parts[0] === 'bc-plan'), schule: renderSchool, fortschritt: renderProgress, tools: renderTools, einstellungen: renderSettings };
+  const views = { sound: renderSound, pentatonik: (main) => { cleanup = renderPenta(main, { getCtx: audioCtx }); }, home: (main, songs) => renderHome(main, songs, parts[0] === 'bc-plan'), schule: renderSchool, fortschritt: renderProgress, tools: renderTools, einstellungen: renderSettings };
   if (!views[page]) page = 'home';
   await showShell(page, views[page]);
 }

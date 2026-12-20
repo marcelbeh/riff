@@ -34,13 +34,25 @@ function pluckBuffer(ctx, midi) {
 export class Guitar {
   constructor(getCtx) { this.getCtx = getCtx; this.nodes = []; this.timers = []; }
   get ctx() { return this.getCtx(); }
+  // Direkt im Tipp aufrufen: holt eine frische Tonausgabe, falls iOS die alte nach App-Wechsel, Anruf oder Mikrofon eingefroren hat
+  wake() { if (this.getCtx.renew) this.getCtx.renew(false); return this.ctx; }
+  // Läuft die Uhr der Tonausgabe nach 1,2 s nicht, ist sie eingefroren: neu aufbauen und onStuck melden
+  watch(onStuck) {
+    const { ctx } = this; const t0 = ctx.currentTime;
+    clearTimeout(this.watcher);
+    this.watcher = setTimeout(() => { if (ctx.currentTime > t0) return; if (this.getCtx.renew) this.getCtx.renew(true); onStuck(); }, 1200);
+  }
+  // Klänge vorab berechnen, damit die ersten Töne pünktlich kommen
+  warm(list) { new Set(list).forEach((m) => { if (Number.isFinite(m)) pluckBuffer(this.ctx, m); }); }
   stop() {
+    clearTimeout(this.watcher);
     this.nodes.forEach((n) => { try { n.stop(); } catch (e) { /* schon beendet */ } });
     this.timers.forEach(clearTimeout);
     this.nodes = []; this.timers = [];
   }
   // curve(x) liefert die Verstimmung in Halbtönen, x = Sekunden seit Anschlag
   note(midi, t, { dur = 1.6, gain = 0.5, bend = 0, bendAt = 0.35, bendTime = 0.28, curve, dest } = {}) {
+    if (!Number.isFinite(midi) || !(dur > 0)) return null;
     const ctx = this.ctx;
     const src = ctx.createBufferSource();
     src.buffer = pluckBuffer(ctx, midi);
@@ -50,7 +62,7 @@ export class Guitar {
     if (bend && !curve) curve = (x) => bend * Math.max(0, Math.min(1, (x - bendAt) / bendTime));
     if (curve) {
       const n = Math.max(2, Math.ceil(dur * 80));
-      src.playbackRate.setValueCurveAtTime(Float32Array.from({ length: n }, (_, i) => 2 ** (curve((i / (n - 1)) * dur) / 12)), t, dur);
+      try { src.playbackRate.setValueCurveAtTime(Float32Array.from({ length: n }, (_, i) => 2 ** (curve((i / (n - 1)) * dur) / 12)), t, dur); } catch (e) { /* dann ohne Bending, aber hörbar */ }
     }
     src.connect(g).connect(dest || ctx.destination);
     src.start(t);
@@ -85,8 +97,14 @@ export class Guitar {
   }
   play(item, onNote, onEnd) {
     this.stop();
-    const end = this.sched(item, this.ctx.currentTime + 0.06, onNote);
-    if (onEnd) this.at(end + 0.2, onEnd);
+    this.wake();
+    const go = () => {
+      const end = this.sched(item, this.ctx.currentTime + 0.06, onNote);
+      if (onEnd) this.at(end + 0.2, onEnd);
+      return end;
+    };
+    const end = go();
+    this.watch(() => { this.stop(); go(); });
     return end;
   }
   ding() { const t = this.ctx.currentTime + 0.02; [73, 76, 80].forEach((m, i) => this.note(m, t + i * 0.06, { gain: 0.2, dur: 0.6 })); }

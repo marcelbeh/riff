@@ -212,7 +212,7 @@ export function renderLesson(main, id, { getCtx }) {
       <p class="dr-hint">Erst anhören, dann im Wechsel, dann allein. Nach drei sauberen Durchgängen geht es eine Tempostufe weiter. Bleib ruhig mehrere Tage auf einer Stufe.</p>
       <div class="dr-two"><div><b>Häufiger Fehler</b><p>${esc(D.fehler)}</p></div><div><b>Hausaufgabe</b><p>${esc(D.aufgabe)}</p></div></div>
       <div class="lesson-nav"><button class="btn" id="bk">Zurück</button><button class="btn amber" id="nx">${W.toQuiz}</button></div>`;
-    const ph = mountPhrase(box.querySelector('#ph'), D.bars, { guitar, tempi: D.tempi, ladder: true, onStep: () => progress.set(id, { drill: true }) });
+    const ph = mountPhrase(box.querySelector('#ph'), D.bars, { guitar, tempi: D.tempi, ladder: true, onReady: () => go(1), onStep: () => progress.set(id, { drill: true }) });
     off = () => ph.destroy();
     box.querySelector('#bk').onclick = () => go(0);
     box.querySelector('#nx').onclick = () => { progress.set(id, { drill: true }); go(2); };

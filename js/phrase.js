@@ -64,13 +64,17 @@ export function expected(bars) {
   return out;
 }
 
+// Bundzahl, auch aus Schreibweisen wie „(9)“; × ergibt NaN
+const fret = (n) => parseInt(String(n.f).replace(/[^0-9]/g, ''), 10);
+
 export function playEvent(g, band, e, t, per) { // per = Sekunden je 32stel
   const dur = e.d * per;
   if (!e.n.length) return;
-  if (e.n[0].f === 'X') { band.hit(t, 900, 0.05, 0.9, 'bandpass'); return; }
+  if (e.n.every((n) => !Number.isFinite(fret(n)))) { band.hit(t, 900, 0.05, 0.9, 'bandpass'); return; }
   const gain = (e.leg ? 0.34 : 0.5) / Math.sqrt(e.n.length);
   e.n.forEach((n, i) => {
-    const midi = OPEN[n.s] + Number(n.f);
+    const midi = OPEN[n.s] + fret(n);
+    if (!Number.isFinite(midi)) return; // gedämpfte Saite im Griff
     const grace = (e.grace || []).find((q) => q.s === n.s);
     const amt = i === 0 ? BEND[e.bend] || 0 : 0;
     const up = Math.min(0.26, dur * 0.4);
@@ -92,10 +96,12 @@ export function playEvent(g, band, e, t, per) { // per = Sekunden je 32stel
 const NOTE = { hoeren: 'Die App spielt vor. Hör zu und schau auf die Tab.', wechsel: 'Einmal die App, einmal du. Immer im Wechsel.', allein: 'Nur die Begleitung. Die Gitarre bist du.' };
 
 // Bedienelement: Tab + Play + Tempo + Rolle. tempi = langsame Stufen, onClean(stufe) nach drei sauberen Durchgängen
-export function mountPhrase(el, bars, { guitar, tempi = [40, 50, 60], ladder = false, onStep } = {}) {
+export function mountPhrase(el, bars, { guitar, tempi = [40, 50, 60], ladder = false, onStep, onReady } = {}) {
   if (!bars) {
+    // Tab kommt noch: nachsehen, bis sie da ist
+    const wait = packKey() && onReady ? setInterval(async () => { if (!el.isConnected) { clearInterval(wait); return; } await loadSong(); if (SONG) { clearInterval(wait); onReady(); } }, 1200) : 0;
     el.innerHTML = packKey() ? '<p class="ph-lock" role="status">Diese Songstelle wird gerade geladen …</p>' : '<div class="ph-lock"><p>Diese Stelle stammt direkt aus dem Song und ist geschützt. Gib einmal deinen Code ein, dann ist sie da.</p><a class="btn amber" href="#/einstellungen">Code eingeben</a></div>';
-    return { stop() {}, destroy() {} };
+    return { stop() {}, destroy() { clearInterval(wait); } };
   }
   const band = new Band(guitar);
   let bpm = tempi[0];
@@ -135,13 +141,15 @@ export function mountPhrase(el, bars, { guitar, tempi = [40, 50, 60], ladder = f
     guitar.stop(); band.close(); tab.setPosition(null); icon(false);
     note.textContent = NOTE[mode];
   }
-  function start() {
+  function start(retry) {
     stop();
-    const { ctx } = guitar;
+    const ctx = guitar.wake();
+    guitar.warm(bars.flatMap((b) => b.ev.flatMap((e) => e.n.map((n) => OPEN[n.s] + fret(n)))));
     band.open();
     const per = 60 / bpm / 8;
     const t0 = ctx.currentTime + 0.15;
-    const begin = t0 + 4 * 8 * per; // ein Takt Einzähler
+    const lead = mode === 'allein' ? 4 : 0; // Einzähler nur, wenn du anfängst
+    const begin = t0 + lead * 8 * per;
     const len = bars.length * 32;
     const list = []; // eine Runde
     bars.forEach((b, i) => {
@@ -150,7 +158,7 @@ export function mountPhrase(el, bars, { guitar, tempi = [40, 50, 60], ladder = f
       for (let k = 0; k < 4; k++) list.push({ at: i * 32 + k * 8, beat: k });
     });
     list.sort((a, b) => a.at - b.at);
-    for (let k = 0; k < 4; k++) band.click(t0 + k * 8 * per, k === 0);
+    for (let k = 0; k < lead; k++) band.click(t0 + k * 8 * per, k === 0);
     const me = run = { i: 0, round: 0 };
     const guide = (r) => mode === 'hoeren' || (mode === 'wechsel' && r % 2 === 0);
     const tick = () => {
@@ -158,7 +166,8 @@ export function mountPhrase(el, bars, { guitar, tempi = [40, 50, 60], ladder = f
         const x = list[me.i];
         const t = begin + (me.round * len + x.at) * per;
         if (t > ctx.currentTime + 0.2) break;
-        if (x.e) { if (guide(me.round)) playEvent(guitar, band, x.e, t, per); } else if (x.chord) band.chord(x.chord, t, x.d * per); else band.drums(t, x.beat, 8 * per);
+        // Ein Fehler in einem Ton darf nie die ganze Wiedergabe anhalten
+        try { if (x.e) { if (guide(me.round)) playEvent(guitar, band, x.e, t, per); } else if (x.chord) band.chord(x.chord, t, x.d * per); else band.drums(t, x.beat, 8 * per); } catch (e) { console.warn('Tab-Ton übersprungen', e); }
         if (++me.i >= list.length) { me.i = 0; me.round++; }
       }
     };
@@ -170,7 +179,7 @@ export function mountPhrase(el, bars, { guitar, tempi = [40, 50, 60], ladder = f
       me.raf = requestAnimationFrame(draw);
       const p = (ctx.currentTime - begin) / per;
       let txt;
-      if (p < 0) txt = `Einzähler: ${Math.min(4, Math.max(1, Math.floor(p / 8) + 5))}`;
+      if (p < 0) txt = !lead ? NOTE[mode] : `Gleich du: ${Math.min(4, Math.max(1, Math.floor(p / 8) + 5))}`;
       else {
         tab.setPosition(first + (p % len) / 32, true);
         txt = mode === 'wechsel' ? (Math.floor(p / len) % 2 ? 'Jetzt du!' : 'Hör zu …') : NOTE[mode];
@@ -178,13 +187,14 @@ export function mountPhrase(el, bars, { guitar, tempi = [40, 50, 60], ladder = f
       if (txt !== shown) { note.textContent = shown = txt; note.classList.toggle('you', txt === 'Jetzt du!'); }
     };
     draw(); tick(); icon(true);
+    guitar.watch(() => { if (run !== me) return; if (!retry) start(true); else { stop(); note.textContent = 'Der Ton war blockiert. Tipp noch einmal auf Abspielen.'; } });
   }
-  function tempo(v) { bpm = Math.max(30, Math.min(80, v)); clean = 0; q('.ph-bpm b').textContent = bpm; rungs(); if (run) start(); }
+  function tempo(v) { bpm = Math.max(30, Math.min(80, v)); clean = 0; q('.ph-bpm b').textContent = bpm; rungs(); if (run) start(false); }
   el.querySelector('.ph').addEventListener('click', (ev) => {
     const b = ev.target.closest('button');
     if (!b) return;
-    if (b.dataset.m) { mode = b.dataset.m; el.querySelectorAll('[data-m]').forEach((x) => x.setAttribute('aria-pressed', String(x === b))); note.textContent = NOTE[mode]; if (run) start(); }
-    if (b.dataset.a === 'play') { if (run) stop(); else start(); }
+    if (b.dataset.m) { mode = b.dataset.m; el.querySelectorAll('[data-m]').forEach((x) => x.setAttribute('aria-pressed', String(x === b))); note.textContent = NOTE[mode]; if (run) start(false); }
+    if (b.dataset.a === 'play') { if (run) stop(); else start(false); }
     if (b.dataset.a === 'dn') tempo(bpm - 5);
     if (b.dataset.a === 'up') tempo(bpm + 5);
     if (b.dataset.a === 'clean') {

@@ -28,6 +28,12 @@ export class Engine {
     this.guideDone = new Map();
   }
 
+  // Für kurze Klänge (Schule, Licks, Hals-Trainer). force: Ausgabe ist sicher eingefroren
+  renew(force) {
+    if (!this.ctx || this.playing) return;
+    if (force || this.stale || this.ctx.state === 'interrupted' || this.ctx.state === 'closed') this.release();
+    this.stale = false;
+  }
   ensure() {
     if (!this.ctx) {
       const AC = window.AudioContext || window.webkitAudioContext;
