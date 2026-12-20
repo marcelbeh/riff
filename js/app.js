@@ -8,7 +8,7 @@ import { createTabPlayer } from './tabplay.js';
 import { Guide } from './guitar.js';
 import { renderSchool, renderLesson, board, confetti } from './school.js';
 import { renderHals } from './hals.js';
-import { importTrack, restoreTab, OWN_SONGS, OWN_TABS, bandId } from './eigen.js';
+import { importTrack, restoreTab, linkBand, fitBuffer, OWN_SONGS, OWN_TABS, bandId } from './eigen.js';
 import { renderHeute, renderAbschnitte, markPause, upNext, SDIABR } from './bootcamp.js';
 import { mountTimer, resting } from './timer.js';
 import { logo, FULL_NAME } from './logo.js';
@@ -20,7 +20,7 @@ import { Guitar } from './synth.js';
 import { renderFortschritt } from './fortschritt.js';
 import { save, readBackup, restore, lastSave } from './sicherung.js';
 
-export const APP_VERSION = '64';
+export const APP_VERSION = '65';
 const app = document.getElementById('app');
 const engine = new Engine();
 let cleanup = null;
@@ -608,6 +608,7 @@ async function showStudio(id, passageId, params = new URLSearchParams()) {
   // Zwei Bands zur Wahl: die Studio-Band und der eigene Track (Kurzfassung: wird auf dem Gerät eingespielt)
   const canOwn = OWN_SONGS.includes(id);
   const ownTab = OWN_TABS.includes(id);
+  if (ownTab) await linkBand(song);
   const own = id === SDIABR || canOwn ? await db.get('songs', bandId(id)) : null;
   const ownReady = !!(own && own.tracks.length);
   if (canOwn && ownReady) own.tracks.forEach((t) => { t.quiet = 1; }); // die Band setzt erst in Takt 2 ein
@@ -811,7 +812,8 @@ async function showStudio(id, passageId, params = new URLSearchParams()) {
     if (ld) ld.textContent = 'lädt …';
     try {
       const file = await db.get('files', track.fileId);
-      const buf = await engine.decode(track.fileId, file.data);
+      const full = await engine.decode(track.fileId, file.data);
+      const buf = track.cut ? fitBuffer(full, track, bpb) : full;
       if (!alive) return;
       engine.setTrack(track, buf);
       engine.setVolume(song.view.vol ?? 1);
