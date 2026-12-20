@@ -1328,3 +1328,18 @@ input[type=range] { accent-color: var(--amber) !important; }
 @media (max-width: 700px) { .sc-plan { padding: 16px; } .sc-plan .seg { width: 100%; } .sc-plan .seg button { flex: 1; padding: 0 4px; } .sc-steps button { gap: 5px; padding: 0 4px; } }
 .sc-steps button em, .sc-steps button em small { white-space: nowrap; }
 @media (max-width: 700px) { .sc-steps button span { width: 18px; height: 18px; } .sc-steps button span svg { width: 12px; } .sc-steps button { font-size: 14px; gap: 4px; padding: 0 2px; } }
+
+/* Startseite „Heute“ */
+.bc-focus { max-width: 460px; } .bc-focus b { color: var(--ivory); font-weight: 600; }
+.day-seg { margin-bottom: 18px; } .day-seg button { min-height: 44px; font-size: 15px; white-space: nowrap; }
+.bc-chk:disabled { cursor: default; opacity: 1; }
+.bc-tune { min-height: 44px; display: inline-flex; align-items: center; gap: 6px; padding-left: 8px; font-size: 15px; font-weight: 600; color: var(--amber); }
+.bc-side { display: flex; flex-direction: column; gap: 16px; }
+.bc-card { display: block; padding: 20px 22px; border-radius: 16px; background: var(--panel); } .bc-card:hover { background: var(--panel-2); } .bc-card h2 { font-size: 22px; } .bc-card .bc-h { margin-bottom: 14px; flex-wrap: nowrap; } .bc-card .bc-h > span { white-space: nowrap; }
+.bc-card p { margin: 12px 0 0; display: flex; align-items: center; gap: 6px; font-size: 15px; color: var(--ivory-2); } .bc-card .bc-bars { height: 34px; } .bc-card .bc-bars i { height: 22px; } .bc-card .bc-bars i.focus { height: 34px; }
+.bc-mods img { aspect-ratio: 16 / 7; }
+.bc-song .bc-total { margin: 0; } .bc-song > .btn { align-self: flex-start; } .bc-hint { margin: 0; font-size: 15px; line-height: 1.5; color: var(--muted); max-width: 44em; }
+@media (max-width: 760px) {
+  .bc-hero .bc-pic { height: 190px; } .bc-hero-in { padding-bottom: 24px; } .bc-body { gap: 32px; }
+  .day-seg { width: 100%; } .day-seg button { flex: 1; padding: 0 4px; }
+}

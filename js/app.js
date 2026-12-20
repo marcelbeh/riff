@@ -8,14 +8,14 @@ import { createTabPlayer } from './tabplay.js';
 import { Guide } from './guitar.js';
 import { renderSchool, renderLesson, board, confetti } from './school.js';
 import { renderHals } from './hals.js';
-import { bootcampHome, SDIABR } from './bootcamp.js';
+import { renderHeute, renderAbschnitte, SDIABR } from './bootcamp.js';
 import { logo, FULL_NAME } from './logo.js';
 import { loadSong } from './phrase.js';
 import { VERSIONS, packKey, unlockLink, unlock, seedPack } from './pack.js';
 import { renderPenta } from './penta.js';
 import { renderSound } from './sound.js';
 
-export const APP_VERSION = '54';
+export const APP_VERSION = '55';
 const app = document.getElementById('app');
 const engine = new Engine();
 let cleanup = null;
@@ -131,7 +131,7 @@ async function go() {
     location.replace(`#/song/${SDIABR}/ueben`);
     return;
   }
-  const views = { sound: renderSound, pentatonik: (main) => { cleanup = renderPenta(main, { getCtx: audioCtx }); }, home: (main, songs) => renderHome(main, songs, parts[0] === 'bc-plan'), schule: renderSchool, fortschritt: renderProgress, tools: renderTools, einstellungen: renderSettings };
+  const views = { sound: renderSound, pentatonik: (main) => { cleanup = renderPenta(main, { getCtx: audioCtx }); }, home: renderHeute, abschnitte: renderAbschnitte, schule: (main, songs) => renderSchool(main, songs, params.has('hals')), fortschritt: renderProgress, tools: renderTools, einstellungen: renderSettings };
   if (!views[page]) page = 'home';
   await showShell(page, views[page]);
 }
@@ -141,12 +141,13 @@ window.addEventListener('hashchange', route);
 async function showShell(page, render) {
   const songs = await allSongs();
   const groups = [
-    ['Üben', [['home', 'Übersicht', I.home], ['studio', 'Practice Studio', I.studio], ['pentatonik', 'Riffs &amp; Licks', I.penta], ['schule', 'Gitarrenschule', I.school]]],
+    ['Üben', [['home', 'Heute', I.home], ['schule', 'Gitarrenschule', I.school], ['studio', 'Practice Studio', I.studio], ['pentatonik', 'Riffs &amp; Licks', I.penta]]],
     ['Werkzeug', [['sound', 'Sound', I.sound], ['tools', 'Tools', I.tools]]],
     ['Dein Weg', [['fortschritt', 'Fortschritt', I.progress], ['einstellungen', 'Einstellungen', I.gear]]]
   ];
-  const tabs = [['home', 'Heute', I.home], ['pentatonik', 'Licks', I.penta], ['studio', 'Studio', I.play('currentColor', 20)], ['sound', 'Sound', I.sound], ['fortschritt', 'Fortschritt', I.progress]];
-  const cur = (k) => (k === page ? 'aria-current="page"' : '');
+  const tabs = [['home', 'Heute', I.home], ['schule', 'Schule', I.school], ['studio', 'Studio', I.play('currentColor', 20)], ['pentatonik', 'Licks', I.penta], ['fortschritt', 'Fortschritt', I.progress]];
+  const at = { abschnitte: 'home', sound: 'tools' }[page] || page; // Unterseiten gehören zu diesem Menüpunkt
+  const cur = (k) => (k === at ? 'aria-current="page"' : '');
   app.innerHTML = `
     <div class="shell">
       <nav class="sidebar" aria-label="Hauptnavigation">
@@ -161,28 +162,6 @@ async function showShell(page, render) {
 }
 
 // ---------- Home ----------
-function renderHome(main, songs, toPlan) {
-  const recent = songs.flatMap((s) => (s.passages || []).map((p) => ({ s, p }))).sort((a, b) => (b.p.lastAt || 0) - (a.p.lastAt || 0)).slice(0, 4);
-  function draw() {
-    const wk = stats.week();
-    const max = Math.max(20, ...wk.map((d) => d.minutes));
-    const total = wk.reduce((n, d) => n + d.minutes, 0);
-    const bc = bootcampHome();
-    main.innerHTML = `<div class="bc">
-      ${bc.html}
-      <section class="bc-log" aria-label="Deine Übungswoche und Passagen">
-        <div><div class="bc-h"><h2>Deine Woche</h2><span>${stats.formatMinutes(total)} geübt</span></div>
-          <div class="week">${wk.map((d) => `<div class="col"><div class="b ${d.today ? 'is-today' : d.minutes ? '' : 'zero'}" style="height:${d.minutes ? Math.max(8, (d.minutes / max) * 100) : 5}%"></div><span class="${d.today ? 'is-today' : ''}">${d.label}</span></div>`).join('')}</div></div>
-        <div><div class="bc-h"><h2>Deine Passagen</h2></div>
-          ${recent.map(({ s, p }) => `<a class="row" href="#/song/${encodeURIComponent(s.id)}/ueben?p=${encodeURIComponent(p.id)}"><span class="nm">${versionOf(s.id)}: ${esc(p.name)}</span><span class="r">${p.safe ? `sitzt bei ${p.safe} BPM` : p.lastAt ? ago(p.lastAt) : 'neu'}</span></a>`).join('') || '<p class="muted">Dein Song wird geladen …</p>'}</div>
-      </section>
-      <nav class="bc-more" aria-label="Weitere Bereiche">${[['schule', 'Gitarrenschule', I.school], ['tools', 'Tools', I.tools], ['fortschritt', 'Fortschritt', I.progress], ['einstellungen', 'Einstellungen', I.gear]].map(([k, n, ic]) => `<a href="#/${k}">${ic}${n}</a>`).join('')}</nav>
-      </div></div>`;
-    return bc.bind(main, draw);
-  }
-  const { scrollPlan } = draw();
-  if (toPlan) requestAnimationFrame(scrollPlan);
-}
 
 // ---------- Fortschritt ----------
 function renderProgress(main, songs) {

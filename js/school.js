@@ -6,6 +6,7 @@ import { Guitar } from './synth.js';
 import { mountPhrase } from './phrase.js';
 import { runExam } from './exam.js';
 import { halsCard, halsLink } from './hals.js';
+import { dayMin, setDay, share, daySeg } from './plan.js';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const pick = (a) => a[Math.floor(Math.random() * a.length)];
@@ -40,12 +41,10 @@ const sum = (ids) => ids.reduce((n, id) => n + timeOf(id).all, 0);
 const dur = (m) => (m < 60 ? `${m} Min.` : `${Math.floor(m / 60)} Std.${m % 60 ? ` ${m % 60} Min.` : ''}`);
 const r5 = (m) => Math.round(m / 5) * 5; // Summen nicht genauer angeben, als sie sind
 const KIND = ['Theorie', 'Praxis', 'Theorie', 'Praxis'];
-const DAYS = 'riff.schule.tag'; // geplante Minuten pro Übungstag
-const dayMin = () => { try { return Number(localStorage.getItem(DAYS)) || 15; } catch (e) { return 15; } };
 function planText(rest, day) {
   if (!rest) return 'Alle Einheiten geschafft. Ab jetzt ist jede Minute Kür.';
-  const d = Math.ceil(rest / day); const w = Math.ceil(d / 5);
-  return `Das sind noch etwa <b>${d} ${d === 1 ? 'Übungstag' : 'Übungstage'}</b>. Bei fünf Tagen pro Woche bist du in rund <b>${w} ${w === 1 ? 'Woche' : 'Wochen'}</b> durch.`;
+  const d = Math.ceil(rest / share(day).schule); const w = Math.ceil(d / 5);
+  return `Davon gehen ${share(day).schule} Minuten in die Schule. Das sind noch etwa <b>${d} ${d === 1 ? 'Übungstag' : 'Übungstage'}</b>. Bei fünf Tagen pro Woche bist du in rund <b>${w} ${w === 1 ? 'Woche' : 'Wochen'}</b> durch.`;
 }
 
 const passed = (p) => !!(p && p.quiz && p.exam);
@@ -54,6 +53,11 @@ export function nextLesson() {
   const id = order.find((x) => !passed(all[x]));
   return id ? { id, ...LESSONS[id] } : null;
 }
+// Für die Startseite: heute bestandene Einheit, sonst eine zum Auffrischen
+const sameDay = (t) => t && new Date(t).toDateString() === new Date().toDateString();
+export function passedToday() { const all = progress.all(); const id = order.find((x) => passed(all[x]) && sameDay(all[x].at)); return id ? { id, ...LESSONS[id] } : null; }
+export function reviewLesson() { const id = refresh(progress.all()); return id ? { id, ...LESSONS[id] } : null; }
+export function schoolCount() { const all = progress.all(); return { n: core.filter((id) => passed(all[id])).length, all: core.length, powers: order.filter((id) => passed(all[id])).map((id) => LESSONS[id].power) }; }
 // Wiederholen: die bestandene Einheit, die am längsten liegt (ab vier Tagen)
 function refresh(all) {
   return order.filter((id) => passed(all[id]) && Date.now() - (all[id].at || 0) > 4 * DAY).sort((a, b) => (all[a].at || 0) - (all[b].at || 0))[0];
@@ -142,7 +146,7 @@ const CHECK = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" strok
 
 // ---------- Übersicht ----------
 const OPENED = 'riff.schule.offen'; // welche Kapitel aufgeklappt sind (nur für diese Sitzung)
-export function renderSchool(main) {
+export function renderSchool(main, _songs, toHals) {
   const all = progress.all();
   const nx = nextLesson();
   const n = core.filter((id) => passed(all[id])).length;
@@ -156,7 +160,7 @@ export function renderSchool(main) {
     <div class="sc-sum"><div class="sc-meter" role="img" aria-label="${n} von ${core.length} Einheiten geschafft">${core.map((id) => `<i class="${passed(all[id]) ? 'ok' : nx && nx.id === id ? 'now' : ''}"></i>`).join('')}</div><span><b>${n} von ${core.length}</b> geschafft</span></div>
     <section class="sc-plan" aria-label="Zeitplan"><div><h2>Dein Zeitplan</h2><span>Noch etwa ${dur(r5(rest))}</span></div>
       <p>Wie lange übst du pro Tag?</p>
-      <div class="seg" role="group" aria-label="Minuten pro Übungstag">${[10, 15, 20, 30].map((m) => `<button data-day="${m}" aria-pressed="${m === dayMin()}">${m} Min.</button>`).join('')}</div>
+      ${daySeg()}
       <p id="plan" aria-live="polite">${planText(rest, dayMin())}</p><small>Gerechnet ist ein Durchgang pro Einheit. Für schwere Stellen darfst du ruhig mehrere Tage einplanen.</small></section>
     ${re ? `<a class="sc-re" href="#/schule/${re}"><span><b>Zum Aufwärmen wiederholen:</b> ${esc(LESSONS[re].title)}</span><span>Öffnen</span></a>` : ''}
     ${halsCard()}
@@ -170,7 +174,8 @@ export function renderSchool(main) {
       }).join('')}${(s.skills || []).map(halsLink).join('')}</div></details>`;
     }).join('')}</div>
   </div>`;
-  main.querySelectorAll('[data-day]').forEach((b) => { b.onclick = () => { try { localStorage.setItem(DAYS, b.dataset.day); } catch (e) { /* privat */ } main.querySelectorAll('[data-day]').forEach((x) => x.setAttribute('aria-pressed', String(x === b))); main.querySelector('#plan').innerHTML = planText(rest, Number(b.dataset.day)); }; });
+  if (toHals) requestAnimationFrame(() => main.querySelector('.hs-card').scrollIntoView());
+  main.querySelectorAll('[data-day]').forEach((b) => { b.onclick = () => { setDay(b.dataset.day); main.querySelectorAll('[data-day]').forEach((x) => x.setAttribute('aria-pressed', String(x === b))); main.querySelector('#plan').innerHTML = planText(rest, Number(b.dataset.day)); }; });
   main.querySelectorAll('.sc-cap').forEach((el) => el.addEventListener('toggle', () => { try { sessionStorage.setItem(OPENED, JSON.stringify([...main.querySelectorAll('.sc-cap[open]')].map((x) => x.dataset.id))); } catch (e) { /* privat */ } }));
 }
 

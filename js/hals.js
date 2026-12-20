@@ -88,8 +88,12 @@ const icon = (d, s = 26) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24"
 const STAR = (on) => `<svg class="${on ? 'on' : ''}" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.500l2.900 6.200 6.800.800-5 4.600 1.300 6.700-6-3.400-6 3.400 1.300-6.700-5-4.600 6.800-.800z"/></svg>`;
 const row = (n) => `<span class="hs-stars" role="img" aria-label="${n} von 3 Sternen">${[1, 2, 3].map((k) => STAR(n >= k)).join('')}</span>`;
 
+const sumOf = (id) => stars(id).reduce((a, b) => a + b, 0);
+export const starCount = () => SKILLS.reduce((n, s) => n + sumOf(s.id), 0);
+// Aufwärmen: der Skill mit den wenigsten Sternen
+export const nextSkill = () => [...SKILLS].sort((a, b) => sumOf(a.id) - sumOf(b.id))[0];
 export function halsCard() {
-  const total = SKILLS.reduce((n, s) => n + stars(s.id).reduce((a, b) => a + b, 0), 0);
+  const total = starCount();
   return `<section class="hs-card" aria-label="Hals-Trainer"><div class="hs-h"><div><h2>Hals-Trainer</h2><p>Das Spiel für zwischendurch, zwei Minuten pro Runde.</p></div><span>${STAR(true)}<b>${total}</b> von 75</span></div>
     <div class="hs-tiles">${SKILLS.map((s) => { const st = stars(s.id); const lv = st.filter(Boolean).length; return `<a class="hs-tile" style="--c:${s.c};--d:${s.d}" href="#/schule/hals-${s.id}">${icon(s.icon)}<span><b>${s.name}</b><small>${s.sub}</small></span><i>${lv === 5 ? 'Geschafft' : `Level ${lv + 1}`}</i></a>`; }).join('')}</div></section>`;
 }

@@ -1,5 +1,10 @@
-// Startseite: Trainingsplan, Tagesmission und Songabschnitte.
+// Startseite („Heute“), Songabschnitte und Meilensteine. Der Lernweg selbst ist die Gitarrenschule.
 import { logo, FULL_NAME } from './logo.js';
+import { nextLesson, passedToday, reviewLesson } from './school.js';
+import { nextSkill } from './hals.js';
+import { LICKS } from './licks.js';
+import { share, dayMin, setDay, daySeg } from './plan.js';
+import * as stats from './stats.js';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const KEY = 'riff.bootcamp';
@@ -13,7 +18,7 @@ export const PHASES = [
   { nr: 5, title: 'Take 2 & Solo', sub: 'Die zwei schweren Versionen', goals: ['Take 2 Takt für Takt sauber', 'Solo: jedes Bending auf Tonhöhe', 'Beides am Stück zum Band-Track'], song: 'Slow Dancing · Take 2 und Solo' }
 ];
 
-// Der ganze Song in der Fassung „Zero2Hero“: Abschnitte mit erstem und letztem Takt
+// Der komplette Song (Tab-Fassung „Zero2Hero“, eigene Taktzählung; die Schule nutzt die Kurzfassung mit 35 Takten): Abschnitte mit erstem und letztem Takt
 export const ZERO = 'sdiabr-zero';
 const PARTS = [['Live-Intro', 1, 14], ['Intro', 15, 23], ['Strophe 1', 24, 31], ['Refrain 1', 32, 37], ['Break', 38, 41], ['Strophe 2', 42, 49], ['Refrain 2', 50, 55], ['Solo', 56, 59], ['Bridge', 60, 67], ['Outro live', 68, 98], ['2. Gitarre: Intro, Break', 99, 103], ['2. Gitarre: Outro', 104, 132]];
 const BARS = 132;
@@ -30,8 +35,6 @@ function focus(s) {
   return { name: `${name}, ${takte(from, to)}`, from, to, first: a, all, bpm: all ? 55 : 50 };
 }
 
-const COACH = { date: '14. Dezember', notes: ['Aufnahme übersteuert: Eingang leiser stellen.', 'Gitarre ca. 10 Cent zu tief: vorher stimmen.', 'Full-Bend auf der G-Saite, 11. Bund, kommt nur halb hoch.'] };
-
 const today = () => { const d = new Date(); return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`; };
 export function load() {
   let s = {};
@@ -45,13 +48,23 @@ function save(s) { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (
 // Startadresse ins Practice Studio: Takte als Loop. Ohne Freischaltung fragt das Studio nach dem Code
 const studioHref = (w) => `#/song/${ZERO}/ueben?von=${w.from}&bis=${w.to}&bpm=${w.bpm}&name=${encodeURIComponent(w.name)}`;
 
-function mission(w, song) {
+// Die Bausteine für heute, passend zur gewählten Zeit. Was die App selbst merkt, hakt sie selbst ab
+function steps(s) {
+  const t = share();
+  const w = focus(s);
+  const art = stats.todayBy();
+  const man = s.days[today()] || [];
+  const L = nextLesson() || reviewLesson();
+  const did = passedToday();
+  const sk = nextSkill();
+  let sits = {}; try { sits = JSON.parse(localStorage.getItem('riff.licks')) || {}; } catch (e) { /* leer */ }
+  const lick = LICKS.find((x) => !sits[x.id]) || LICKS[0];
   return [
-    { k: 'warm', tag: 'Aufwärmen', min: 5, t: 'Pentatonik Box 1', s: 'C♯-Moll ab dem 9. Bund. Erst anhören, dann mitspielen.', href: '#/schule/box' },
-    { k: 'tech', tag: 'Technik', min: 5, t: 'Bending mit Zielton', s: 'G-Saite, 11. Bund: ziehen bis G♯ (klingt wie der 13. Bund).', href: '#/tools' },
-    { k: 'song', tag: 'Song', min: 10, t: w.name, s: w.all ? `Den ganzen Abschnitt am Stück bei ${w.bpm} BPM.` : w.from > w.first ? `Ab Takt ${w.first} einmal durch, dann das neue Stück bei ${w.bpm} BPM.` : `Langsam anfangen, bei ${w.bpm} BPM.`, href: song },
-    { k: 'jam', tag: 'Frei spielen', min: 5, t: 'Ein Lick über den Backing-Track', s: 'Wenig Töne, viel Gefühl.', href: '#/pentatonik' }
-  ];
+    { k: 'warm', tag: 'Aufwärmen', t: `Hals-Trainer: ${sk.name}`, s: sk.sub, href: `#/schule/hals-${sk.id}`, auto: (art.hals || 0) >= 90 },
+    { k: 'schule', tag: 'Gitarrenschule', t: did ? did.title : L ? L.title : 'Lieblingseinheit wiederholen', s: did ? 'Heute geschafft' : L ? L.goal : 'Such dir aus, was dir Spaß macht.', href: L ? `#/schule/${L.id}` : '#/schule', auto: !!did },
+    { k: 'song', tag: 'Kompletter Song', t: w.name, s: w.all ? `Den ganzen Abschnitt am Stück bei ${w.bpm} BPM.` : w.from > w.first ? `Ab Takt ${w.first} einmal durch, dann das neue Stück bei ${w.bpm} BPM.` : `Langsam anfangen, bei ${w.bpm} BPM.`, href: studioHref(w), auto: (art.song || 0) >= t.song * 60 },
+    { k: 'jam', tag: 'Frei spielen', t: `Lick: ${lick.name}`, s: 'Über den Backing-Track. Wenig Töne, viel Gefühl.', href: '#/pentatonik', auto: (art.licks || 0) >= 180 }
+  ].filter((x) => t[x.k]).map((x) => ({ ...x, min: t[x.k], done: x.auto || man.includes(x.k) }));
 }
 
 const svg = (d, s = 18, w = 2) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">${d}</svg>`;
@@ -60,103 +73,98 @@ const chev = svg('<path d="M9 6l6 6-6 6"/>');
 const play = '<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>';
 const gear = svg('<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/>', 22);
 const MODULES = [
-  { img: 'technik-metronom', t: 'Gitarrenschule', s: 'Vom ersten Ton bis zum ganzen Song', href: '#/schule' },
+  { img: 'riff-notizbuch', t: 'Hals-Trainer', s: 'Töne und Formen als Spiel', href: '#/schule?hals' },
+  { img: 'technik-metronom', t: 'Stimmen & Metronom', s: 'Dazu der Bending-Check', href: '#/tools' },
   { img: 'sound-amp', t: 'Sound', s: 'ToneX-Werte für Clean und Lead', href: '#/sound' },
-  { img: 'riff-notizbuch', t: 'Riffs & Licks', s: '14 komplette Licks für den Song', href: '#/pentatonik' },
-  { img: 'songcover', t: 'Practice Studio', s: 'Tab, Loop und Tempo-Leiter', href: '#/studio' }
+  { img: 'songcover', t: 'Songabschnitte', s: 'Alle 132 Takte im Überblick', href: '#/abschnitte' }
 ];
+const partBars = (s, i) => Math.min(size(PARTS[i]), s.bars[i] || 0);
+export function knownBars() { const s = load(); return { known: PARTS.reduce((n, _, i) => n + partBars(s, i), 0), all: BARS }; }
+const strip = (s) => `<div class="bc-bars" aria-hidden="true" style="grid-template-columns:${PARTS.map((x) => `minmax(0, ${size(x)}fr)`).join(' ')}">${PARTS.map((x, i) => `<i class="${i === s.part ? 'focus' : ''}"><b style="width:${(partBars(s, i) / size(x)) * 100}%"></b></i>`).join('')}</div>`;
+// Ändern, speichern, neu zeichnen – der Fokus bleibt auf der gedrückten Taste
+const wire = (root, redraw, attr, change) => root.querySelectorAll(`[data-${attr}]`).forEach((el) => {
+  el.onclick = () => {
+    const v = el.dataset[attr];
+    const x = load();
+    change(x, v);
+    save(x);
+    redraw();
+    const again = root.querySelector(`[data-${attr}="${v}"]`);
+    if (again) again.focus({ preventScroll: true });
+  };
+});
+const flip = (a, v) => (a.includes(v) ? a.filter((y) => y !== v) : [...a, v]);
 
-// Oberer Teil der Startseite. Gibt HTML zurück und bindet danach die Ereignisse.
-export function bootcampHome() {
+// ---------- Startseite ----------
+export function renderHeute(main) {
   const s = load();
-  const w = focus(s);
-  const done = s.days[today()] || [];
-  const start = studioHref(w);
-  const rows = mission(w, start);
-  const mins = rows.filter((r) => done.includes(r.k)).reduce((n, r) => n + r.min, 0);
-  const next = rows.find((r) => !done.includes(r.k));
-  const part = PARTS[s.part] || PARTS[0];
-  const kn = (i) => Math.min(size(PARTS[i]), s.bars[i] || 0);
-  const here = kn(s.part);
-  const known = PARTS.reduce((n, _, i) => n + kn(i), 0);
-  const html = `
+  const rows = steps(s);
+  const total = rows.reduce((n, x) => n + x.min, 0);
+  const left = rows.filter((x) => !x.done).reduce((n, x) => n + x.min, 0);
+  const next = rows.find((x) => !x.done);
+  const { known } = knownBars();
+  const wk = stats.week();
+  const max = Math.max(20, ...wk.map((d) => d.minutes));
+  main.innerHTML = `<div class="bc">
   <section class="bc-hero">
     <div class="bc-hero-in">
       <h1 class="bc-logo"><span class="vh">${FULL_NAME}</span>${logo('hero')}</h1>
-      <p class="bc-focus">Heute: ${esc(w.name)} bei ${w.bpm} BPM.</p>
-      <div class="bc-actions"><a class="btn amber" href="${start}">${play}Session starten</a><button class="btn" data-plan>Trainingsplan</button></div>
+      <p class="bc-focus">${next ? `${next === rows[0] || rows.every((x) => !x.done) ? 'Los geht’s mit' : 'Weiter mit'}: <b>${esc(next.t)}</b>` : 'Für heute ist alles geschafft. Stark.'}</p>
+      <div class="bc-actions">${next ? `<a class="btn amber" href="${next.href}">${play}${rows.some((x) => x.done) ? 'Weiter üben' : 'Üben starten'}</a>` : '<a class="btn" href="#/schule">Noch mehr üben</a>'}</div>
     </div>
     <div class="bc-pic" aria-hidden="true"></div>
     <a class="round bc-gear" href="#/einstellungen" aria-label="Einstellungen">${gear}</a>
   </section>
   <div class="bc-body">
-  <section aria-labelledby="bc-song">
-    <div class="bc-h"><h2 id="bc-song">Slow Dancing in a Burning Room</h2><span>Zero2Hero, kompletter Song</span></div>
-    <p class="bc-total" aria-live="polite"><b>${known} von ${BARS}</b> Takten spielst du schon</p>
-    <div class="bc-bars" aria-hidden="true" style="grid-template-columns:${PARTS.map((x) => `minmax(0, ${size(x)}fr)`).join(' ')}">${PARTS.map((x, i) => `<i class="${i === s.part ? 'focus' : ''}"><b style="width:${(kn(i) / size(x)) * 100}%"></b></i>`).join('')}</div>
-    <div class="bc-known"><span aria-live="polite">${esc(part[0])}: <b>${here} von ${size(part)}</b> Takten</span><button class="bc-step" data-known="-1" aria-label="Einen Takt weniger" ${here <= 0 ? 'disabled' : ''}>−</button><button class="bc-step" data-known="1" aria-label="Einen Takt mehr" ${here >= size(part) ? 'disabled' : ''}>+</button></div>
-    <div class="bc-parts" role="group" aria-label="Abschnitt wählen">${PARTS.map((x, i) => `<button data-part="${i}" aria-pressed="${i === s.part}"><b>${x[0]}</b><span>${takte(x[1], x[2])}</span><em>${kn(i) >= size(x) ? 'Sitzt' : `${kn(i)}/${size(x)}`}</em></button>`).join('')}</div>
-  </section>
-
   <div class="bc-grid">
     <section aria-labelledby="bc-today">
-      <div class="bc-h"><h2 id="bc-today">Heute im Studio</h2><span aria-live="polite">${mins === 25 ? 'Alles geschafft. Stark.' : mins ? `Noch ${25 - mins} Minuten` : 'Vier Blöcke, 25 Minuten'}</span></div>
-      <div class="bc-meter" aria-hidden="true"><i style="width:${mins * 4}%"></i></div>
-      ${rows.map((r) => {
-        const on = done.includes(r.k);
-        return `<div class="bc-row ${r === next ? 'now' : ''} ${on ? 'done' : ''}">
-          <button class="bc-chk" data-bcd="${r.k}" aria-pressed="${on}" aria-label="${esc(r.t)} erledigt"><span>${on ? check : ''}</span></button>
-          <a href="${r.href}"><span class="bc-tx"><small>${esc(r.tag)}</small><b>${esc(r.t)}</b><span>${esc(r.s)}</span></span><span class="bc-min">${r.min} Min</span>${chev}</a></div>`;
-      }).join('')}
+      <div class="bc-h"><h2 id="bc-today">Heute</h2><span aria-live="polite">${left ? (left === total ? `${total} Minuten` : `Noch ${left} Minuten`) : 'Alles geschafft'}</span></div>
+      ${daySeg()}
+      <div class="bc-meter" aria-hidden="true"><i style="width:${((total - left) / total) * 100}%"></i></div>
+      ${rows.map((x) => `<div class="bc-row ${x === next ? 'now' : ''} ${x.done ? 'done' : ''}">
+          <button class="bc-chk" data-bcd="${x.k}" aria-pressed="${x.done}" ${x.auto ? 'disabled' : ''} aria-label="${esc(x.t)} erledigt"><span>${x.done ? check : ''}</span></button>
+          <a href="${x.href}"><span class="bc-tx"><small>${esc(x.tag)}</small><b>${esc(x.t)}</b><span>${esc(x.s)}</span></span><span class="bc-min">${x.min} Min.</span>${chev}</a></div>`).join('')}
+      <a class="bc-tune" href="#/tools">Vorher kurz stimmen ${chev}</a>
     </section>
-    <section class="bc-coach" aria-labelledby="bc-coach"><h2 id="bc-coach">Notiz vom Coach</h2><p>Zu deiner Aufnahme vom ${COACH.date}</p>
-      <ol>${COACH.notes.map((n) => `<li>${esc(n)}</li>`).join('')}</ol><a href="#/tools">Bending-Check öffnen ${chev}</a></section>
+    <div class="bc-side">
+      <a class="bc-card" href="#/abschnitte"><div class="bc-h"><h2>Dein Song</h2><span>${known} von ${BARS} Takten</span></div>${strip(s)}<p>Dran: ${esc(focus(s).name)} ${chev}</p></a>
+      <a class="bc-card" href="#/fortschritt"><div class="bc-h"><h2>Deine Woche</h2><span>${stats.formatMinutes(wk.reduce((n, d) => n + d.minutes, 0))}</span></div>
+        <div class="week">${wk.map((d) => `<div class="col"><div class="b ${d.today ? 'is-today' : d.minutes ? '' : 'zero'}" style="height:${d.minutes ? Math.max(8, (d.minutes / max) * 100) : 5}%"></div><span class="${d.today ? 'is-today' : ''}">${d.label}</span></div>`).join('')}</div></a>
+    </div>
   </div>
-
-  <section aria-labelledby="bc-mod"><h2 id="bc-mod">Gezielt üben</h2>
+  <section aria-labelledby="bc-mod"><h2 id="bc-mod">Schnell hin</h2>
     <div class="bc-mods">${MODULES.map((m) => `<a href="${m.href}"><img src="./assets/images/${m.img}.webp" alt="" width="1448" height="1086" loading="lazy"><span><b>${esc(m.t)}</b><small>${esc(m.s)}</small></span></a>`).join('')}</div>
   </section>
+  </div></div>`;
+  const redraw = () => renderHeute(main);
+  wire(main, redraw, 'bcd', (x, v) => { const t = today(); x.days = { [t]: flip(x.days[t] || [], v) }; });
+  main.querySelectorAll('[data-day]').forEach((el) => { el.onclick = () => { setDay(el.dataset.day); redraw(); main.querySelector(`[data-day="${dayMin()}"]`).focus({ preventScroll: true }); }; });
+}
 
-  <section id="bc-plan" aria-labelledby="bc-planh" tabindex="-1"><div class="bc-h"><h2 id="bc-planh">Dein Weg in fünf Phasen</h2><span>Ziele antippen, wenn sie sitzen</span></div>
-    <ol class="bc-phases">${PHASES.map((p, i) => {
-      const gg = s.goals[`p${i}`] || [];
-      const full = gg.length === p.goals.length;
-      return `<li class="${full ? 'past' : i === s.phase ? 'active' : ''}"><small>${full ? 'Geschafft' : i === s.phase ? 'Jetzt dran' : esc(p.song)}</small><h3>${esc(p.title)}</h3><p>${esc(p.sub)}</p>
-        ${p.goals.map((x, j) => `<button data-bcg="${i}:${j}" aria-pressed="${gg.includes(j)}"><span>${gg.includes(j) ? check : ''}</span>${esc(x)}</button>`).join('')}</li>`;
-    }).join('')}</ol>
-  </section>`;
+// ---------- Songabschnitte ----------
+export function renderAbschnitte(main) {
+  const s = load();
+  const w = focus(s);
+  const part = PARTS[s.part] || PARTS[0];
+  const here = partBars(s, s.part);
+  const { known } = knownBars();
+  main.innerHTML = `<div class="wrap bc-song">
+    <div class="page-head"><div><h1>Songabschnitte</h1><div class="sub">„Slow Dancing in a Burning Room“, kompletter Song mit ${BARS} Takten</div></div></div>
+    <p class="bc-total" aria-live="polite"><b>${known} von ${BARS}</b> Takten spielst du schon</p>
+    ${strip(s)}
+    <div class="bc-known"><span aria-live="polite">${esc(part[0])}: <b>${here} von ${size(part)}</b> Takten</span><button class="bc-step" data-known="-1" aria-label="Einen Takt weniger" ${here <= 0 ? 'disabled' : ''}>−</button><button class="bc-step" data-known="1" aria-label="Einen Takt mehr" ${here >= size(part) ? 'disabled' : ''}>+</button></div>
+    <a class="btn amber" href="${studioHref(w)}">${play}${esc(w.name)} üben</a>
+    <div class="bc-parts" role="group" aria-label="Abschnitt wählen">${PARTS.map((x, i) => `<button data-part="${i}" aria-pressed="${i === s.part}"><b>${x[0]}</b><span>${takte(x[1], x[2])}</span><em>${partBars(s, i) >= size(x) ? 'Sitzt' : `${partBars(s, i)}/${size(x)}`}</em></button>`).join('')}</div>
+    <p class="bc-hint">Zur Taktzählung: Hier zählt der komplette Song (Tab „Zero2Hero“). Schule und Licks nutzen die Kurzfassung mit 35 Takten (Tab „Andy Hillier“). Darum beginnt das Intro dort bei Takt 1 und hier bei Takt 15.</p></div>`;
+  const redraw = () => renderAbschnitte(main);
+  wire(main, redraw, 'part', (x, v) => { x.part = Number(v); });
+  wire(main, redraw, 'known', (x, v) => { x.bars = { ...x.bars, [x.part]: Math.max(0, Math.min(size(PARTS[x.part]), (x.bars[x.part] || 0) + Number(v))) }; });
+}
 
-  function bind(root, redraw) {
-    const scrollPlan = () => {
-      const el = root.querySelector('#bc-plan');
-      el.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
-      el.focus({ preventScroll: true });
-    };
-    root.querySelector('[data-plan]').onclick = scrollPlan;
-    // Ändern, speichern, neu zeichnen – der Fokus bleibt auf der gedrückten Taste
-    const on = (attr, change) => root.querySelectorAll(`[data-${attr}]`).forEach((b) => {
-      b.onclick = () => {
-        const v = b.dataset[attr];
-        const x = load();
-        change(x, v);
-        save(x);
-        redraw();
-        const again = root.querySelector(`[data-${attr}="${v}"]`);
-        if (again) again.focus({ preventScroll: true });
-      };
-    });
-    const flip = (a, v) => (a.includes(v) ? a.filter((y) => y !== v) : [...a, v]);
-    on('part', (x, v) => { x.part = Number(v); });
-    on('known', (x, v) => { x.bars = { ...x.bars, [x.part]: Math.max(0, Math.min(size(PARTS[x.part]), (x.bars[x.part] || 0) + Number(v))) }; });
-    on('bcd', (x, v) => { const t = today(); x.days = { [t]: flip(x.days[t] || [], v) }; });
-    on('bcg', (x, v) => {
-      const [p, j] = v.split(':').map(Number);
-      x.goals[`p${p}`] = flip(x.goals[`p${p}`] || [], j);
-      // Jetzt dran = erste Phase mit offenem Ziel
-      const open = PHASES.findIndex((ph, i) => (x.goals[`p${i}`] || []).length < ph.goals.length);
-      x.phase = open < 0 ? PHASES.length - 1 : open;
-    });
-    return { scrollPlan };
-  }
-  return { html, bind };
+// ---------- Meilensteine (auf der Seite Fortschritt) ----------
+export function milestones(root) {
+  const s = load();
+  const all = PHASES.flatMap((p, i) => p.goals.map((x, j) => ({ x, i, j, on: (s.goals[`p${i}`] || []).includes(j) })));
+  root.innerHTML = `<div class="label">Meilensteine <b>${all.filter((g) => g.on).length} von ${all.length}</b></div><div class="ms">${all.map((g) => `<button data-bcg="${g.i}:${g.j}" aria-pressed="${g.on}"><span>${g.on ? check : ''}</span>${esc(g.x)}</button>`).join('')}</div>`;
+  wire(root, () => milestones(root), 'bcg', (x, v) => { const [p, j] = v.split(':').map(Number); x.goals[`p${p}`] = flip(x.goals[`p${p}`] || [], j); });
 }

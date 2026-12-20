@@ -9,11 +9,18 @@ export function dayKey(d = new Date()) {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 }
 
+// Zusätzlich je Bereich: song, schule, hals, licks, werkzeug
+const ART = 'riff.practice.art';
+const loadArt = () => { try { return JSON.parse(localStorage.getItem(ART)) || {}; } catch (e) { return {}; } };
+let byKind = {};
+export function todayBy() { flush(); return loadArt()[dayKey()] || {}; }
+
 let pending = 0;
 let lastFlush = 0;
-export function addPractice(seconds) {
+export function addPractice(seconds, kind = 'song') {
   if (!(seconds > 0) || seconds > 5) return; // Ausreißer (z. B. App im Hintergrund) ignorieren
   pending += seconds;
+  byKind[kind] = (byKind[kind] || 0) + seconds;
   const now = Date.now();
   if (now - lastFlush > 5000) flush();
 }
@@ -23,9 +30,12 @@ export function flush() {
   const data = load();
   const k = dayKey();
   data[k] = (data[k] || 0) + pending;
+  const art = loadArt(); art[k] = art[k] || {};
+  Object.entries(byKind).forEach(([a, s]) => { art[k][a] = Math.round((art[k][a] || 0) + s); });
+  byKind = {};
   pending = 0;
   lastFlush = Date.now();
-  try { localStorage.setItem(KEY, JSON.stringify(data)); } catch (e) { /* voll oder gesperrt */ }
+  try { localStorage.setItem(KEY, JSON.stringify(data)); localStorage.setItem(ART, JSON.stringify(art)); } catch (e) { /* voll oder gesperrt */ }
 }
 
 // Montag bis Sonntag der aktuellen Woche: [{ label, minutes, today }]

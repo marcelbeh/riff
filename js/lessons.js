@@ -14,7 +14,7 @@ export const STAGES = [
   { id: 'rhy', title: 'Rhythmus und Ruhe', sub: 'Saubere Töne, trockener Schlag, kleine Füller', lessons: ['lueckenlos', 't-daempfen', 'chuck', 'fuellen'] },
   { id: 'aus', title: 'Töne, die singen', sub: 'Drei Handgriffe, die dein Spiel lebendig machen', lessons: ['legato', 'bending', 'vibrato'] },
   { id: 'solo', title: 'Dein eigenes Solo', sub: 'Aus Tönen werden Geschichten', skills: ['arpeggios'], lessons: ['pausen', 't-muster', 'zieltoene', 't-arpeggio', 'lick'] },
-  { id: 'song', title: 'Der Song', sub: '„Slow Dancing in a Burning Room“, Teil für Teil', lessons: ['s-intro', 's-badd', 's-lead', 's-ganz'] },
+  { id: 'song', title: 'Der Song', sub: '„Slow Dancing in a Burning Room“ in der Kurzfassung, 35 Takte', lessons: ['s-intro', 's-badd', 's-lead', 's-ganz'] },
   { id: 'bonus', title: 'Bonus für Neugierige', sub: 'Freiwillig. Spring hinein, wenn du Lust hast', bonus: true, lessons: ['t-septakkorde', 't-tausch', 't-kirchentoene'] }
 ];
 
@@ -323,7 +323,7 @@ const SONG_LESSONS = {
   },
 
   's-ganz': {
-    title: 'Das große Finale', goal: 'Alle 35 Takte am Stück. Dafür war alles davor.', power: 'Bühnenreif: ein ganzer Song am Stück', song: 'Takte 1–35', minutes: 25,
+    title: 'Das große Finale', goal: 'Alle 35 Takte der Kurzfassung am Stück. Dafür war alles davor.', power: 'Bühnenreif: ein ganzer Song am Stück', song: 'Takte 1–35', minutes: 25,
     learn: [
       { say: 'Du kennst jetzt jeden Teil. Es fehlt nur noch der <b>große Bogen</b>: leise beginnen, zum Lead-Teil wachsen, am Ende loslassen.' },
       { say: 'Markier dir die Übergänge: <b>13 → 14</b>, <b>19 → 20</b> und <b>23 → 24</b>. Übe nur diese drei, jeweils einen Takt davor und danach.' },
@@ -338,7 +338,7 @@ const SONG_LESSONS = {
       mc('Ein Fehler passiert. Was zählt?', ['Der Takt läuft weiter', 'Der Ton wird wiederholt'], 0, 'Immer der Takt.')
     ],
     exam: { type: 'self', say: 'Das große Finale: alle 35 Takte bei 50 BPM zum Track. Nimm dich auf, hör es dir in Ruhe an und prüf dich dann selbst.', href: studio(1, 35, 'Ganzer Song') },
-    self: ['Einmal von Takt 1 bis 35, ohne stehen zu bleiben.', 'Das Intro ist hörbar leiser als der Lead-Teil.', 'Ich habe an mindestens einer Stelle Gänsehaut gehabt.']
+    self: ['Einmal von Takt 1 bis 35, ohne stehen zu bleiben.', 'Das Intro ist hörbar leiser als der Lead-Teil.', 'Ich habe an mindestens einer Stelle Gänsehaut gehabt.'], link: ['#/abschnitte', 'Weiter geht es mit dem kompletten Song, 132 Takte']
   }
 };
 
