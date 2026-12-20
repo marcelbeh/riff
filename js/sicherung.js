@@ -1,0 +1,83 @@
+// Datensicherung als Datei. Einspielen führt zusammen und löscht nie etwas, damit iPhone und iPad
+// sich gegenseitig ergänzen. Der Freischalt-Code und die geschützten Tabs sind nie enthalten.
+import * as db from './db.js';
+
+const read = (k) => { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } };
+const obj = (x) => (x && typeof x === 'object' && !Array.isArray(x) ? x : {});
+const num = (x, lo = 0, hi = 1e14) => { const n = Number(x); return Number.isFinite(n) ? Math.min(hi, Math.max(lo, n)) : lo; };
+const okKey = (k) => /^[\w.:-]{1,80}$/.test(k) && k !== '__proto__' && k !== 'constructor' && k !== 'prototype';
+const keys = (...o) => [...new Set(o.flatMap((x) => Object.keys(obj(x))))].filter(okKey);
+const mapKeys = (a, b, fn) => Object.fromEntries(keys(a, b).map((k) => [k, fn(obj(a)[k], obj(b)[k])]));
+const maxNum = (a, b) => Math.max(num(a), num(b));
+
+// Je Bereich: wie zwei Stände zusammenkommen (a = hier, b = Datei). Alles wird dabei auf erlaubte Werte geprüft
+const MERGE = {
+  'riff.school': (a, b) => mapKeys(a, b, (x, y) => { const p = obj(x), q = obj(y); const r = { step: Math.max(num(p.step, 0, 3), num(q.step, 0, 3)) }; ['learn', 'drill', 'quiz', 'exam'].forEach((f) => { if (p[f] || q[f]) r[f] = true; }); const at = maxNum(p.at, q.at); if (at) r.at = at; return r; }),
+  'riff.hals': (a, b) => mapKeys(a, b, (x, y) => [0, 1, 2, 3, 4].map((i) => Math.max(num((x || [])[i], 0, 3), num((y || [])[i], 0, 3)))),
+  'riff.licks': (a, b) => mapKeys(a, b, (x, y) => !!(x || y)),
+  'riff.practice': (a, b) => mapKeys(a, b, (x, y) => Math.max(num(x, 0, 86400), num(y, 0, 86400))),
+  'riff.practice.art': (a, b) => mapKeys(a, b, (x, y) => mapKeys(x, y, (m, n) => Math.max(num(m, 0, 86400), num(n, 0, 86400)))),
+  'riff.bootcamp': (a, b) => {
+    const p = obj(a), q = obj(b); const list = (x) => (Array.isArray(x) ? x : []);
+    const own = a != null;
+    return { phase: num(own ? p.phase : q.phase, 0, 4), part: num(own ? p.part : q.part, 0, 11), bars: mapKeys(p.bars, q.bars, (x, y) => Math.max(num(x, 0, 132), num(y, 0, 132))), goals: mapKeys(p.goals, q.goals, (x, y) => [...new Set([...list(x), ...list(y)].map((n) => num(n, 0, 9)))]), days: obj(p.days) };
+  },
+  'riff.sound': (a, b) => {
+    const p = obj(a), q = obj(b); const amp = (v) => (Array.isArray(v) && v.length === 5 ? v.map((n) => num(n, 0, 10)) : null);
+    const own = {}; keys(q.own, p.own).forEach((k) => { const v = amp(obj(p.own)[k]) || amp(obj(q.own)[k]); if (v) own[k] = v; });
+    const pick = (k) => String(p[k] || q[k] || '').slice(0, 20); return { guitar: pick('guitar'), preset: pick('preset'), own };
+  },
+  'riff.notiz': (a, b) => { const p = obj(a), q = obj(b); const x = num(q.at) > num(p.at) ? q : p; return { text: String(x.text || '').slice(0, 4000), at: num(x.at) }; }
+};
+// Persönliche Einstellungen gelten nur, wenn hier noch nichts steht
+const PLAIN = ['riff.schule.tag', 'riff.metro', 'riff.a4', 'riff.bendSteps'];
+
+const cleanPassage = (p) => {
+  const q = obj(p); if (!okKey(String(q.id))) return null;
+  const out = { ...q, id: String(q.id), name: String(q.name || 'Passage').slice(0, 80), from: num(q.from, 1, 999), to: num(q.to, 1, 999) };
+  ['safe', 'lastAt'].forEach((k) => { if (k in out) out[k] = out[k] == null ? null : num(out[k], 0, 1e14); });
+  return out;
+};
+
+export async function collect() {
+  const ls = {};
+  [...Object.keys(MERGE), ...PLAIN].forEach((k) => { const v = read(k); if (v != null) ls[k] = v; });
+  const passages = {};
+  for (const s of await db.getAll('songs')) if ((s.passages || []).length) passages[s.id] = s.passages;
+  return { app: 'continuum', format: 1, at: Date.now(), ls, passages };
+}
+
+export async function save() {
+  const d = new Date(); const day = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  const file = new File([JSON.stringify(await collect())], `Continuum-Sicherung-${day}.json`, { type: 'application/json' });
+  const touch = navigator.maxTouchPoints > 1;
+  if (touch && navigator.canShare && navigator.canShare({ files: [file] })) await navigator.share({ files: [file] }); // iPhone, iPad: „In Dateien sichern“ oder AirDrop
+  else {
+    const a = document.createElement('a'); a.href = URL.createObjectURL(file); a.download = file.name; a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+  }
+  try { localStorage.setItem('riff.sicherung', String(Date.now())); } catch (e) { /* privat */ }
+}
+export const lastSave = () => { try { return Number(localStorage.getItem('riff.sicherung')) || 0; } catch (e) { return 0; } };
+
+// Prüfen, bevor etwas geändert wird
+export async function readBackup(file) {
+  if (!file || file.size > 5e6) throw new Error('Diese Datei ist keine Continuum-Sicherung.');
+  let d; try { d = JSON.parse(await file.text()); } catch (e) { throw new Error('Diese Datei ist keine Continuum-Sicherung.'); }
+  if (!d || d.app !== 'continuum' || d.format !== 1 || typeof d.ls !== 'object') throw new Error('Diese Datei ist keine Continuum-Sicherung.');
+  return d;
+}
+export async function restore(d) {
+  Object.entries(MERGE).forEach(([k, fn]) => { if (d.ls[k] != null) localStorage.setItem(k, JSON.stringify(fn(read(k), d.ls[k]))); });
+  PLAIN.forEach((k) => { if (read(k) == null && Number.isFinite(Number(d.ls[k])) && d.ls[k] != null) localStorage.setItem(k, String(Number(d.ls[k]))); });
+  let skipped = 0;
+  for (const [id, list] of Object.entries(obj(d.passages))) {
+    if (!Array.isArray(list)) continue;
+    const s = await db.get('songs', id);
+    if (!s) { skipped += list.length; continue; }
+    const mine = new Map((s.passages || []).map((p) => [String(p.id), p]));
+    list.map(cleanPassage).filter(Boolean).forEach((p) => { const o = mine.get(p.id); if (!o || num(p.lastAt) > num(o.lastAt)) mine.set(p.id, p); });
+    await db.put('songs', { ...s, passages: [...mine.values()] });
+  }
+  return skipped;
+}

@@ -32,6 +32,7 @@ function pluckBuffer(ctx, midi) {
 }
 
 export class Guitar {
+  static lastSound = 0; // für die Übungszeit
   constructor(getCtx) { this.getCtx = getCtx; this.nodes = []; this.timers = []; }
   get ctx() { return this.getCtx(); }
   // Direkt im Tipp aufrufen: holt eine frische Tonausgabe, falls iOS die alte nach App-Wechsel, Anruf oder Mikrofon eingefroren hat
@@ -68,6 +69,7 @@ export class Guitar {
     src.start(t);
     src.stop(t + dur + 0.5);
     this.nodes.push(src);
+    Guitar.lastSound = Date.now();
     if (this.nodes.length > 300) this.nodes.splice(0, 100);
     return src;
   }

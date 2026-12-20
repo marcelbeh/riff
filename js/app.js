@@ -14,8 +14,11 @@ import { loadSong } from './phrase.js';
 import { VERSIONS, packKey, unlockLink, unlock, seedPack } from './pack.js';
 import { renderPenta } from './penta.js';
 import { renderSound } from './sound.js';
+import { Guitar } from './synth.js';
+import { renderFortschritt } from './fortschritt.js';
+import { save, readBackup, restore, lastSave } from './sicherung.js';
 
-export const APP_VERSION = '55';
+export const APP_VERSION = '56';
 const app = document.getElementById('app');
 const engine = new Engine();
 let cleanup = null;
@@ -89,6 +92,16 @@ audioCtx.renew = (force) => engine.renew(force);
 document.addEventListener('visibilitychange', () => { if (document.hidden && navigator.maxTouchPoints > 1) engine.stale = true; });
 window.addEventListener('mic-aus', () => { engine.stale = true; });
 
+// Übungszeit außerhalb des Studios: zählt, solange die Seite offen ist und in den letzten zwei Minuten getippt oder etwas abgespielt wurde
+let area = null;
+let active = 0;
+const alive = () => { active = Date.now(); };
+['pointerdown', 'keydown'].forEach((t) => window.addEventListener(t, alive, { passive: true }));
+setInterval(() => {
+  if (!area || document.hidden) return;
+  if (Date.now() - Math.max(active, Guitar.lastSound) < 120000) stats.addPractice(1, area);
+}, 1000);
+
 // ---------- Router ----------
 // Seitenwechsel laufen nacheinander, damit keiner den anderen überholt
 let routing = Promise.resolve();
@@ -101,6 +114,7 @@ async function go() {
   const parts = path.split('/').filter(Boolean);
   const alias = { heute: 'home', bibliothek: 'studio', songs: 'studio', songbook: 'studio', buehne: 'studio', tagebuch: 'fortschritt', theorie: 'schule', 'bc-plan': 'home' };
   let page = alias[parts[0]] || parts[0] || 'home';
+  area = page === 'schule' && parts[1] ? (parts[1].startsWith('hals-') ? 'hals' : 'schule') : { pentatonik: 'licks', tools: 'werkzeug' }[page] || null;
   if (page === 'song' && parts[1]) {
     const id = decodeURIComponent(parts[1]);
     await showStudio(id, params.get('p'), params);
@@ -165,36 +179,10 @@ async function showShell(page, render) {
 
 // ---------- Fortschritt ----------
 function renderProgress(main, songs) {
-  const wk = stats.week();
-  const weekMin = wk.reduce((n, d) => n + d.minutes, 0);
-  const played = wk.filter((d) => d.minutes > 0).length;
-  const all = songs.flatMap((s) => (s.passages || []).map((p) => ({ s, p })));
-  const done = all.filter((x) => passagePct(x.s, x.p) >= 1).length;
-  const hist = stats.days(84);
-  const maxM = Math.max(10, ...hist.map((d) => d.minutes));
-  const shade = (m) => (!m ? 'var(--track)' : m < maxM * 0.25 ? '#C9D3BF' : m < maxM * 0.5 ? '#A3B394' : m < maxM * 0.75 ? '#7E8F73' : '#5E6E52');
-  main.innerHTML = `<div class="wrap">
-    <div class="page-head"><div><div class="sub">Sicheres Tempo · Übungszeit</div><h1>Fortschritt</h1></div></div>
-    <div class="kpis">
-      <div class="kpi"><b>${stats.formatMinutes(weekMin).replace(' Min', '′')}</b><div>diese Woche</div></div>
-      <div class="kpi"><b>${played}<small>/7</small></b><div>Übungstage</div></div>
-      <div class="kpi"><b class="olive">${done}<small>/${all.length}</small></b><div>Passagen im Ziel</div></div>
-    </div>
-    <div class="two-col">
-      <section class="card">
-        <div class="label">Sicheres Tempo je Passage</div>
-        ${all.length ? all.sort((a, b) => (b.p.lastAt || 0) - (a.p.lastAt || 0)).map(({ s, p }) => {
-          const t = targetOf(s);
-          const pc = passagePct(s, p);
-          return `<a class="prow" href="#/song/${encodeURIComponent(s.id)}/ueben?p=${encodeURIComponent(p.id)}"><div style="min-width:0"><div class="nm">${esc(p.name)}</div><div class="sg">${versionOf(s.id)} · ${span(p)}</div></div><div class="v ${pc >= 1 ? 'olive' : ''}">${p.safe || '–'}<span class="muted"> / ${t || '–'}</span></div><div class="bar"><i style="width:${Math.round(pc * 100)}%"></i></div></a>`;
-        }).join('') : '<p class="muted" style="font-size:14px;line-height:1.5">Noch keine Passagen. Im Practice Studio: Loop wählen, als Passage speichern und jeden Durchgang mit „Sauber“, „Fast“ oder „Wackelig“ bewerten. Nach fünf sauberen Durchgängen in Folge zählt das Tempo als sicher.</p>'}
-      </section>
-      <section class="card">
-        <div style="display:flex;justify-content:space-between"><span class="label">Letzte 12 Wochen</span><span class="muted" style="font-size:11px">Minuten pro Tag</span></div>
-        <div class="heat">${hist.map((d) => `<i style="background:${shade(d.minutes)}" title="${d.key}: ${d.minutes} Min"></i>`).join('')}</div>
-      </section>
-    </div>
-  </div>`;
+  const rows = songs.flatMap((s) => (s.passages || []).map((q) => ({ s, q }))).sort((a, b) => (b.q.lastAt || 0) - (a.q.lastAt || 0)).map(({ s, q }) => ({
+    href: `#/song/${encodeURIComponent(s.id)}/ueben?p=${encodeURIComponent(q.id)}`, name: q.name, sub: `${versionOf(s.id)} · ${span(q)} · ${ago(q.lastAt)}`, safe: q.safe, target: targetOf(s), pct: passagePct(s, q)
+  }));
+  renderFortschritt(main, rows, lastSave());
 }
 
 // ---------- Tools: Metronom ----------
@@ -482,6 +470,12 @@ async function renderSettings(main, songs) {
   } catch (e) { /* nicht verfügbar */ }
   main.innerHTML = `<div class="wrap" style="max-width:640px">
     <div class="page-head"><h1>Einstellungen</h1></div>
+    <div id="sicherung"><div class="label" style="margin:0 4px 6px">Datensicherung</div>
+      <div class="set-group bk">
+        <p>Dein Fortschritt liegt nur auf diesem Gerät. Sichere ihn als Datei, zum Beispiel in iCloud Drive. Auf einem anderen Gerät eingespielt, werden beide Stände zusammengeführt. Es geht nichts verloren.</p>
+        <div class="bk-b"><button class="btn amber" id="bkSave">Jetzt sichern</button><button class="btn" id="bkLoad">Sicherung einspielen</button><input type="file" id="bkFile" accept=".json,application/json" hidden></div>
+        <p class="muted" id="bkInfo" role="status">${lastSave() ? `Letzte Sicherung: ${new Date(lastSave()).toLocaleDateString('de-DE', { day: 'numeric', month: 'long', year: 'numeric' })}.` : 'Noch keine Sicherung auf diesem Gerät.'} Tabs, Tracks und dein Freischalt-Code sind nicht enthalten.</p>
+      </div></div>
     <div><div class="label" style="margin:0 4px 6px">Üben</div>
       <div class="set-group">
         <div class="set-row"><span class="nm">Einzähler (Standard)</span><button class="switch" role="switch" id="ci" aria-checked="${pref.countIn}" aria-label="Einzähler"></button></div>
@@ -513,8 +507,16 @@ async function renderSettings(main, songs) {
         <div class="set-row"><span class="nm">Belegter Speicher</span><span class="v">${usage}</span></div>
         <div class="set-row"><span class="nm">Dauerhaft gespeichert</span><span class="v ${persisted ? 'olive' : ''}">${persisted ? 'ja' : 'nein – App vom Home-Bildschirm starten'}</span></div>
       </div></div>
-    <p class="mono muted" style="font-size:12px;text-align:center">Continuum · Version ${APP_VERSION} · Daten nur auf diesem Gerät</p>
+    <p class="mono muted" style="font-size:12px;text-align:center">Continuum · Version ${APP_VERSION}</p>
   </div>`;
+  const info = (t) => { const el = main.querySelector('#bkInfo'); if (el) el.textContent = t; };
+  main.querySelector('#bkSave').onclick = async () => { stats.flush(); try { await save(); info('Gesichert. Leg die Datei an einem Ort ab, den du wiederfindest.'); } catch (e) { if (e.name !== 'AbortError') info('Das Sichern hat nicht geklappt. Versuch es noch einmal.'); } };
+  main.querySelector('#bkLoad').onclick = () => main.querySelector('#bkFile').click();
+  main.querySelector('#bkFile').onchange = async (e) => {
+    const f = e.target.files[0]; e.target.value = '';
+    if (!f) return;
+    try { stats.flush(); const skipped = await restore(await readBackup(f)); info(skipped ? `Eingespielt. ${skipped} Passagen aus dem Studio fehlen noch: Schalte zuerst die Tabs frei und spiel die Datei dann noch einmal ein.` : 'Eingespielt. Beide Stände sind jetzt zusammengeführt.'); } catch (err) { info(err.message || 'Das Einspielen hat nicht geklappt.'); }
+  };
   if (packKey()) main.querySelector('#copyKey').onclick = async () => { try { await navigator.clipboard.writeText(unlockLink()); toast('Link kopiert. Öffne ihn auf dem anderen Gerät.'); } catch (e) { prompt('Link kopieren:', unlockLink()); } };
   else unlockForm(main.querySelector('#ulBox'), () => renderSettings(main, songs));
   main.querySelectorAll('[data-ton]').forEach((b) => {
@@ -1024,7 +1026,7 @@ async function showStudio(id, passageId, params = new URLSearchParams()) {
     const dt = (now - lastT) / 1000;
     lastT = now;
     const playing = engine.playing;
-    if (playing && !engine.inCountIn()) stats.addPractice(dt);
+    if (playing && !engine.inCountIn()) stats.addPractice(dt, 'song');
     $$('[data-act=play]').forEach((pb) => {
       if (pb.dataset.state !== String(playing)) {
         pb.dataset.state = String(playing);

@@ -1,4 +1,4 @@
-// Übungszeit pro Tag (lokal im Browser gespeichert). Gezählt wird, solange ein Track läuft.
+// Übungszeit pro Tag (lokal im Browser gespeichert): im Studio, solange ein Track läuft, sonst solange geübt wird.
 const KEY = 'riff.practice';
 
 function load() {
@@ -55,10 +55,10 @@ export function week() {
 }
 
 export function formatMinutes(min) {
-  if (min < 60) return `${min} Min`;
+  if (min < 60) return `${min} Min.`;
   const h = Math.floor(min / 60);
   const m = min % 60;
-  return m ? `${h} h ${m}` : `${h} h`;
+  return m ? `${h} Std. ${m} Min.` : `${h} Std.`;
 }
 
 // Die letzten n Tage (älteste zuerst): [{ key, minutes, date }]
@@ -74,4 +74,17 @@ export function days(n) {
     out.push({ key: k, date: d, minutes: Math.round((data[k] || 0) / 60) });
   }
   return out;
+}
+
+// Summe der laufenden Woche je Bereich, in Minuten
+export function weekBy() {
+  flush();
+  const art = loadArt(); const total = load(); const now = new Date(); const out = {}; let known = 0, all = 0;
+  for (let i = 0; i < (now.getDay() + 6) % 7 + 1; i++) {
+    const d = new Date(now); d.setDate(now.getDate() - i); const k = dayKey(d);
+    Object.entries(art[k] || {}).forEach(([a, s]) => { out[a] = (out[a] || 0) + s; known += s; });
+    all += total[k] || 0;
+  }
+  if (all - known > 30) out.song = (out.song || 0) + all - known; // früher wurde nur das Studio gezählt
+  return Object.entries(out).map(([k, s]) => ({ k, min: Math.round(s / 60) })).filter((x) => x.min > 0).sort((a, b) => b.min - a.min);
 }
