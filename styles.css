@@ -1317,3 +1317,14 @@ input[type=range] { accent-color: var(--amber) !important; }
   .sc-cap summary { padding: 12px; gap: 12px; } .sc-cap .sc-list { padding: 0 4px 12px; } .sc-meter { gap: 2px; }
   .hs-tiles { grid-template-columns: 1fr 1fr; gap: 14px 10px; } .hs-tile { min-height: 58px; padding: 10px 12px; gap: 10px; } .hs-tile b { font-size: 16px; } .hs-tile small, .hs-tile i { display: none; } .hs-tile:last-child { grid-column: 1 / -1; }
 }
+
+/* Gitarrenschule: Zeiten und Zeitplan */
+.sc-plan { display: flex; flex-direction: column; gap: 12px; padding: 18px 22px; border-radius: 16px; background: var(--panel); align-items: flex-start; }
+.sc-plan > div:first-child { width: 100%; display: flex; justify-content: space-between; align-items: baseline; gap: 12px; } .sc-plan h2 { margin: 0; } .sc-plan > div:first-child span { font-weight: 700; white-space: nowrap; }
+.sc-plan .seg { background: var(--bg); } .sc-plan .seg button { min-height: 44px; font-size: 15px; white-space: nowrap; } .sc-plan p { margin: 0; font-size: 16px; line-height: 1.5; } .sc-plan small { font-size: 14px; line-height: 1.45; color: var(--muted); }
+.sc-cn { text-align: right; line-height: 1.4; } .sc-st { align-items: center; } .sc-st > b { min-width: 60px; font-size: 14px; white-space: nowrap; color: var(--ivory); }
+.sc-steps button em { font-style: normal; display: flex; flex-direction: column; line-height: 1.2; } .sc-steps button em small { grid-column: auto; font-size: 13px; font-weight: 500; color: inherit; opacity: .8; } .sc-steps button { min-height: 56px; }
+.lesson-time { margin-top: 4px; font-size: 14px; color: var(--muted); } .lesson-kind { font-size: 15px; color: var(--ivory-2); } .lesson-kind b { display: inline-block; margin-right: 6px; padding: 3px 10px; border-radius: 8px; background: #6FBFBB; color: #14201F; font-size: 14px; } .lesson-kind.praxis b { background: #E9BD70; }
+@media (max-width: 700px) { .sc-plan { padding: 16px; } .sc-plan .seg { width: 100%; } .sc-plan .seg button { flex: 1; padding: 0 4px; } .sc-steps button { gap: 5px; padding: 0 4px; } }
+.sc-steps button em, .sc-steps button em small { white-space: nowrap; }
+@media (max-width: 700px) { .sc-steps button span { width: 18px; height: 18px; } .sc-steps button span svg { width: 12px; } .sc-steps button { font-size: 14px; gap: 4px; padding: 0 2px; } }

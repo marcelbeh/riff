@@ -22,9 +22,32 @@ export const progress = {
 const order = STAGES.flatMap((s) => s.lessons); // Bonus steht am Ende
 const core = STAGES.filter((s) => !s.bonus).flatMap((s) => s.lessons);
 const W = {
-  steps: ['Entdecken', 'Üben', 'Quiz', 'Mission'], blocks: ['Ausprobieren', 'Superkraft holen'],
+  steps: ['Entdecken', 'Üben', 'Quiz', 'Mission'], blocks: ['Lernen', 'Superkraft holen'],
   skip: 'Kenne ich schon: zum Quiz', drill: 'Jetzt du', toQuiz: 'Zum Mini-Quiz', quiz: 'Mini-Quiz', exam: 'Deine Mission', toExam: 'Weiter zur Mission', done: 'Superkraft freigeschaltet'
 };
+// ---------- Zeiten ----------
+// Richtwerte in Minuten für einen Durchgang: Entdecken und Quiz sind Theorie, Üben und Mission sind Praxis
+const EXAM_MIN = { 't-ueben': 15, 's-intro': 5, 's-lead': 5, 's-ganz': 10 };
+const timeOf = (id) => {
+  const L = LESSONS[id];
+  const learn = Math.max(2, Math.round(L.learn.length * 0.6));
+  const quiz = 2;
+  const exam = EXAM_MIN[id] || 3;
+  const drill = Math.max(5, L.minutes - learn - quiz);
+  return { parts: [learn, drill, quiz, exam], theorie: learn + quiz, praxis: drill + exam, all: learn + drill + quiz + exam };
+};
+const sum = (ids) => ids.reduce((n, id) => n + timeOf(id).all, 0);
+const dur = (m) => (m < 60 ? `${m} Min.` : `${Math.floor(m / 60)} Std.${m % 60 ? ` ${m % 60} Min.` : ''}`);
+const r5 = (m) => Math.round(m / 5) * 5; // Summen nicht genauer angeben, als sie sind
+const KIND = ['Theorie', 'Praxis', 'Theorie', 'Praxis'];
+const DAYS = 'riff.schule.tag'; // geplante Minuten pro Übungstag
+const dayMin = () => { try { return Number(localStorage.getItem(DAYS)) || 15; } catch (e) { return 15; } };
+function planText(rest, day) {
+  if (!rest) return 'Alle Einheiten geschafft. Ab jetzt ist jede Minute Kür.';
+  const d = Math.ceil(rest / day); const w = Math.ceil(d / 5);
+  return `Das sind noch etwa <b>${d} ${d === 1 ? 'Übungstag' : 'Übungstage'}</b>. Bei fünf Tagen pro Woche bist du in rund <b>${w} ${w === 1 ? 'Woche' : 'Wochen'}</b> durch.`;
+}
+
 const passed = (p) => !!(p && p.quiz && p.exam);
 export function nextLesson() {
   const all = progress.all();
@@ -124,24 +147,30 @@ export function renderSchool(main) {
   const nx = nextLesson();
   const n = core.filter((id) => passed(all[id])).length;
   const re = refresh(all);
+  const rest = sum(core.filter((id) => !passed(all[id])));
   const started = nx && all[nx.id] && all[nx.id].step;
   let opened = []; try { opened = JSON.parse(sessionStorage.getItem(OPENED)) || []; } catch (e) { /* privat */ }
   main.innerHTML = `<div class="wrap sc">
     <div class="page-head"><div><h1>Gitarrenschule</h1><div class="sub">Vom ersten Ton bis zu „Slow Dancing in a Burning Room“. Erst hören, dann spielen, ohne Zeitdruck.</div></div></div>
-    ${nx ? `<a class="sc-next" href="#/schule/${nx.id}"><div><span>${started ? 'Hier geht es weiter' : n ? 'Deine nächste Einheit' : 'Hier fängst du an'}</span><h2>${esc(nx.title)}</h2><p>${esc(nx.goal)}</p><small>Etwa ${nx.minutes} Minuten · ${esc(nx.song)}</small></div><b class="btn amber">${started ? 'Weiter' : 'Starten'}</b></a>` : '<div class="sc-next"><div><span>Geschafft</span><h2>Alle Superkräfte gesammelt</h2><p>Du kannst den Song und verstehst, warum er so klingt. Ab jetzt zählt nur noch dein Ausdruck.</p></div></div>'}
+    ${nx ? `<a class="sc-next" href="#/schule/${nx.id}"><div><span>${started ? 'Hier geht es weiter' : n ? 'Deine nächste Einheit' : 'Hier fängst du an'}</span><h2>${esc(nx.title)}</h2><p>${esc(nx.goal)}</p><small>Etwa ${timeOf(nx.id).all} Minuten: ${timeOf(nx.id).theorie} Theorie, ${timeOf(nx.id).praxis} Praxis</small></div><b class="btn amber">${started ? 'Weiter' : 'Starten'}</b></a>` : '<div class="sc-next"><div><span>Geschafft</span><h2>Alle Superkräfte gesammelt</h2><p>Du kannst den Song und verstehst, warum er so klingt. Ab jetzt zählt nur noch dein Ausdruck.</p></div></div>'}
     <div class="sc-sum"><div class="sc-meter" role="img" aria-label="${n} von ${core.length} Einheiten geschafft">${core.map((id) => `<i class="${passed(all[id]) ? 'ok' : nx && nx.id === id ? 'now' : ''}"></i>`).join('')}</div><span><b>${n} von ${core.length}</b> geschafft</span></div>
+    <section class="sc-plan" aria-label="Zeitplan"><div><h2>Dein Zeitplan</h2><span>Noch etwa ${dur(r5(rest))}</span></div>
+      <p>Wie lange übst du pro Tag?</p>
+      <div class="seg" role="group" aria-label="Minuten pro Übungstag">${[10, 15, 20, 30].map((m) => `<button data-day="${m}" aria-pressed="${m === dayMin()}">${m} Min.</button>`).join('')}</div>
+      <p id="plan" aria-live="polite">${planText(rest, dayMin())}</p><small>Gerechnet ist ein Durchgang pro Einheit. Für schwere Stellen darfst du ruhig mehrere Tage einplanen.</small></section>
     ${re ? `<a class="sc-re" href="#/schule/${re}"><span><b>Zum Aufwärmen wiederholen:</b> ${esc(LESSONS[re].title)}</span><span>Öffnen</span></a>` : ''}
     ${halsCard()}
     <div class="sc-caps">${STAGES.map((s, k) => {
       const ok = s.lessons.filter((id) => passed(all[id])).length; const full = ok === s.lessons.length;
       return `<details class="sc-cap ${full ? 'ok' : ''}" data-id="${s.id}" ${opened.includes(s.id) || (nx && s.lessons.includes(nx.id)) ? 'open' : ''}>
-      <summary><span class="sc-nr">${full ? CHECK : s.bonus ? '+' : k + 1}</span><span class="sc-ct"><b>${esc(s.title)}</b><small>${esc(s.sub)}</small></span><span class="sc-cn">${ok} von ${s.lessons.length}</span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary>
+      <summary><span class="sc-nr">${full ? CHECK : s.bonus ? '+' : k + 1}</span><span class="sc-ct"><b>${esc(s.title)}</b><small>${esc(s.sub)}</small></span><span class="sc-cn">${ok} von ${s.lessons.length}<br>${dur(r5(sum(s.lessons)))}</span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary>
       <div class="sc-list">${s.lessons.map((id) => {
         const L = LESSONS[id]; const p = all[id] || {}; const done = passed(p);
-        return `<a class="sc-row ${done ? 'ok' : ''} ${nx && nx.id === id ? 'now' : ''}" href="#/schule/${id}"><span class="sc-nr">${done ? CHECK : order.indexOf(id) + 1}</span><span class="sc-tx"><b>${esc(L.title)}</b><span>${esc(done ? L.power : L.goal)}</span></span><span class="sc-st"><i class="${p.quiz ? 'ok' : ''}">Quiz</i><i class="${p.exam ? 'ok' : ''}">Mission</i></span></a>`;
+        return `<a class="sc-row ${done ? 'ok' : ''} ${nx && nx.id === id ? 'now' : ''}" href="#/schule/${id}"><span class="sc-nr">${done ? CHECK : order.indexOf(id) + 1}</span><span class="sc-tx"><b>${esc(L.title)}</b><span>${esc(done ? L.power : L.goal)}</span></span><span class="sc-st"><b>${timeOf(id).all} Min.</b><i class="${p.quiz ? 'ok' : ''}">Quiz</i><i class="${p.exam ? 'ok' : ''}">Mission</i></span></a>`;
       }).join('')}${(s.skills || []).map(halsLink).join('')}</div></details>`;
     }).join('')}</div>
   </div>`;
+  main.querySelectorAll('[data-day]').forEach((b) => { b.onclick = () => { try { localStorage.setItem(DAYS, b.dataset.day); } catch (e) { /* privat */ } main.querySelectorAll('[data-day]').forEach((x) => x.setAttribute('aria-pressed', String(x === b))); main.querySelector('#plan').innerHTML = planText(rest, Number(b.dataset.day)); }; });
   main.querySelectorAll('.sc-cap').forEach((el) => el.addEventListener('toggle', () => { try { sessionStorage.setItem(OPENED, JSON.stringify([...main.querySelectorAll('.sc-cap[open]')].map((x) => x.dataset.id))); } catch (e) { /* privat */ } }));
 }
 
@@ -150,6 +179,7 @@ const STEPS = ['learn', 'drill', 'quiz', 'exam'];
 export function renderLesson(main, id, { getCtx }) {
   const L = LESSONS[id];
   if (!L) { location.replace('#/schule'); return () => {}; }
+  const T = timeOf(id);
   const guitar = new Guitar(getCtx);
   let off = null; // räumt den aktuellen Schritt auf
   const saved = progress.get(id);
@@ -162,11 +192,12 @@ export function renderLesson(main, id, { getCtx }) {
     const p = progress.get(id);
     if (!passed(p)) progress.set(id, { step: si });
     const is = (k) => (k === 2 ? p.quiz : k === 3 ? p.exam : k === 0 ? p.learn : p.drill);
-    const btn = (k) => `<button data-go="${k}" class="${is(k) ? 'ok' : ''}" ${k === si ? 'aria-current="step"' : ''}><span>${is(k) ? CHECK : k + 1}</span>${W.steps[k]}</button>`;
+    const btn = (k) => `<button data-go="${k}" class="${is(k) ? 'ok' : ''}" ${k === si ? 'aria-current="step"' : ''}><span>${is(k) ? CHECK : k + 1}</span><em>${W.steps[k]}<small>${T.parts[k]} Min.</small></em></button>`;
     main.innerHTML = `<div class="wrap lesson">
       <div class="lesson-top"><a class="round" href="#/schule" aria-label="Zur Übersicht"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a>
-        <div><h1 class="lesson-title">${esc(L.title)}</h1><div class="lesson-goal">${esc(L.goal)}</div></div></div>
+        <div><h1 class="lesson-title">${esc(L.title)}</h1><div class="lesson-goal">${esc(L.goal)}</div><div class="lesson-time">Etwa ${T.all} Minuten: ${T.theorie} Theorie, ${T.praxis} Praxis</div></div></div>
       <div class="sc-steps"><div role="group" aria-label="Lerneinheit"><small>${W.blocks[0]}</small>${btn(0)}${btn(1)}</div><div role="group" aria-label="Prüfungseinheit"><small>${W.blocks[1]}</small>${btn(2)}${btn(3)}</div></div>
+      <div class="lesson-kind ${si % 2 ? 'praxis' : ''}"><b>${KIND[si]}</b> ${['Verstehen, worum es geht', 'Mit der Gitarre festigen', 'Prüfen, ob es sitzt', 'Auf der Gitarre zeigen'][si]}</div>
       <section class="card station" id="st"></section></div>`;
     main.querySelectorAll('[data-go]').forEach((b) => { b.onclick = () => go(Number(b.dataset.go)); });
     const box = main.querySelector('#st');
