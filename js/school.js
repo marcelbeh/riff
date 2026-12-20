@@ -66,34 +66,38 @@ function refresh(all) {
 }
 
 // ---------- Griffbrett ----------
-export function board(el, { frets: [from, to], dots = [], tap = false, strings }) {
+// full = ganzer Hals, passt immer in die Breite, mit Zielhilfe beim Antippen. zone = heller Bereich, um den es geht
+export function board(el, { frets: [from, to], dots = [], tap = false, strings, full = false, zone }) {
   const showOpen = from === 0;
   const first = showOpen ? 1 : from;
   const cols = to - first + 1;
-  const left = showOpen ? 64 : 40;
+  const left = full ? 50 : showOpen ? 64 : 40;
   const room = el.clientWidth; // am Handy passt das ganze Griffbrett ins Bild
-  const fw = room && room < 560 ? Math.max(34, (room - left - 36) / cols) : Math.max(48, Math.min(78, 760 / cols));
-  const W = left + cols * fw + 24;
-  const top = 26, sg = 30;
+  const fw = full ? Math.max(20, Math.min(78, ((room || 760) - 12 - left - 8) / cols)) : room && room < 560 ? Math.max(34, (room - left - 36) / cols) : Math.max(48, Math.min(78, 760 / cols));
+  const W = left + cols * fw + (full ? 8 : 24);
+  const top = full ? 46 : 26, sg = full ? 34 : 30;
+  const R = full ? Math.min(13, fw * 0.48) : 13;
   const H = top + sg * 5 + 46;
   const sy = (s) => top + (s - 1) * sg;
-  const fx = (f) => (f === 0 ? left - 26 : left + (f - first) * fw + fw / 2);
+  const fx = (f) => (f === 0 ? left - (full ? 18 : 26) : left + (f - first) * fw + fw / 2);
   let svg = `<svg class="fb" viewBox="0 0 ${W} ${H}" role="img" aria-label="Griffbrett">`;
+  if (zone) { const x0 = zone[0] === 0 ? left - 34 : left + (zone[0] - first) * fw; svg += `<rect class="fb-zone" x="${x0}" y="${top - 18}" width="${left + (zone[1] - first + 1) * fw - x0}" height="${sg * 5 + 36}" rx="8"/>`; }
+  if (full) svg += '<g class="fb-aim" visibility="hidden"><rect class="fb-col"/><circle r="5"/><rect class="fb-tag" y="2" width="64" height="24" rx="8"/><text y="19"></text></g>';
   [3, 5, 7, 9, 15].forEach((f) => { if (f >= first && f <= to) svg += `<circle cx="${fx(f)}" cy="${sy(3.5)}" r="6" class="fb-inlay"/>`; });
   if (12 >= first && 12 <= to) svg += `<circle cx="${fx(12)}" cy="${sy(2.5)}" r="6" class="fb-inlay"/><circle cx="${fx(12)}" cy="${sy(4.5)}" r="6" class="fb-inlay"/>`;
   for (let i = 0; i <= cols; i++) { const x = left + i * fw; svg += `<line x1="${x}" y1="${sy(1) - 4}" x2="${x}" y2="${sy(6) + 4}" class="${showOpen && i === 0 ? 'fb-nut' : 'fb-fret'}"/>`; }
   for (let s = 1; s <= 6; s++) {
     const dim = strings && !strings.includes(s);
-    svg += `<line x1="${showOpen ? left - 40 : left}" y1="${sy(s)}" x2="${left + cols * fw}" y2="${sy(s)}" class="fb-string${dim ? ' dim' : ''}" style="stroke-width:${0.8 + s * 0.35}"/>`;
-    svg += `<text x="${showOpen ? 12 : 14}" y="${sy(s) + 4}" class="fb-sname">${['e', 'B', 'G', 'D', 'A', 'E'][s - 1]}</text>`;
+    svg += `<line x1="${showOpen ? left - (full ? 34 : 40) : left}" y1="${sy(s)}" x2="${left + cols * fw}" y2="${sy(s)}" class="fb-string${dim ? ' dim' : full && strings && strings.length === 1 ? ' ask' : ''}" style="stroke-width:${0.8 + s * 0.35}"/>`;
+    svg += `<text x="${full ? 7 : showOpen ? 12 : 14}" y="${sy(s) + 4}" class="fb-sname${full && strings && strings.length === 1 && !dim ? ' ask' : ''}">${['e', 'B', 'G', 'D', 'A', 'E'][s - 1]}</text>`;
   }
   for (let f = first; f <= to; f++) svg += `<text x="${fx(f)}" y="${H - 12}" class="fb-num">${f}</text>`;
   if (tap) {
     for (let s = 1; s <= 6; s++) {
       if (strings && !strings.includes(s)) continue;
       for (let f = from; f <= to; f++) {
-        const x = f === 0 ? left - 44 : left + (f - first) * fw;
-        svg += `<rect class="fb-hit" data-s="${s}" data-f="${f}" x="${x}" y="${sy(s) - sg / 2}" width="${f === 0 ? 40 : fw}" height="${sg}"/>`;
+        const x = f === 0 ? left - (full ? 38 : 44) : left + (f - first) * fw;
+        svg += `<rect class="fb-hit" data-s="${s}" data-f="${f}" x="${x}" y="${sy(s) - sg / 2}" width="${f === 0 ? (full ? 38 : 40) : fw}" height="${sg}"/>`;
       }
     }
   }
@@ -107,7 +111,7 @@ export function board(el, { frets: [from, to], dots = [], tap = false, strings }
     g.setAttribute('class', `fb-dot ${d.c || 'note'}`);
     let inner = '';
     if (d.bend) inner += `<path d="M${x + 12} ${y - 6} q 12 -3 13 -15" class="fb-bend" marker-end="url(#arr)"/><text x="${x + 30}" y="${y - 16}" class="fb-bendlbl">${esc(d.bend)}</text>`;
-    inner += `<circle cx="${x}" cy="${y}" r="${d.c === 'ghost' ? 6 : 13}"/>${d.t && d.c !== 'ghost' ? `<text x="${x}" y="${y + 4.5}">${esc(d.t)}</text>` : ''}`;
+    inner += `<circle cx="${x}" cy="${y}" r="${d.c === 'ghost' ? 6 : R}"/>${d.t && d.c !== 'ghost' ? `<text x="${x}" y="${y + 4.5}">${esc(d.t)}</text>` : ''}`;
     g.innerHTML = inner;
     layer.appendChild(g);
     const it = { d, g, midi: posMidi(d.s, d.f) };
@@ -115,12 +119,39 @@ export function board(el, { frets: [from, to], dots = [], tap = false, strings }
     return it;
   }
   dots.forEach(add);
+  if (full && tap) aim(el, { left, fw, first, to, sy, fx, sg, W, strings: strings || [1, 2, 3, 4, 5, 6] });
   return {
     el, items, add,
     clear() { layer.innerHTML = ''; items.length = 0; },
     hot(fn) { items.forEach((it) => it.g.classList.toggle('hot', !!fn(it))); },
     pulse(it) { it.g.classList.remove('pop'); void it.g.getBBox(); it.g.classList.add('pop'); }
   };
+}
+
+// Zielhilfe: Beim Berühren leuchtet der Bund auf, die Nummer steht über dem Hals. Seitlich ziehen korrigiert, erst Loslassen zählt
+function aim(el, { left, fw, first, to, sy, fx, sg, W, strings }) {
+  const svg = el.querySelector('svg'), g = el.querySelector('.fb-aim');
+  const [col, tag] = g.querySelectorAll('rect'), dot = g.querySelector('circle'), txt = g.querySelector('text');
+  let at = null;
+  const locate = (e) => {
+    const r = svg.getBoundingClientRect(); const k = W / r.width;
+    const x = (e.clientX - r.left) * k, y = (e.clientY - r.top) * k;
+    const f = x < left ? 0 : Math.min(to, first + Math.floor((x - left) / fw));
+    const s = [...strings].sort((a, b) => Math.abs(sy(a) - y) - Math.abs(sy(b) - y))[0];
+    at = { s, f };
+    const cw = f === 0 ? 34 : fw, cx = fx(f); const tx = Math.max(34, Math.min(W - 34, cx));
+    col.setAttribute('x', f === 0 ? left - 36 : cx - cw / 2); col.setAttribute('y', sy(1) - sg / 2); col.setAttribute('width', cw); col.setAttribute('height', sg * 6);
+    dot.setAttribute('cx', cx); dot.setAttribute('cy', sy(s)); tag.setAttribute('x', tx - 32); txt.setAttribute('x', tx);
+    txt.textContent = f === 0 ? 'Leer' : `Bund ${f}`;
+    g.setAttribute('visibility', 'visible');
+  };
+  const stop = () => { at = null; g.setAttribute('visibility', 'hidden'); };
+  svg.classList.add('aim');
+  svg.addEventListener('pointerdown', (e) => { if (e.button) return; try { svg.setPointerCapture(e.pointerId); } catch (x) { /* egal */ } locate(e); });
+  svg.addEventListener('pointermove', (e) => { if (at) locate(e); });
+  svg.addEventListener('pointercancel', stop);
+  svg.addEventListener('pointerup', () => { if (!at) return; const h = el.querySelector(`.fb-hit[data-s="${at.s}"][data-f="${at.f}"]`); stop(); if (h) h.dispatchEvent(new MouseEvent('click', { bubbles: true })); });
+  svg.addEventListener('click', (e) => { if (e.isTrusted) e.stopPropagation(); }, true); // der echte Klick kommt nach dem Loslassen noch einmal
 }
 
 // ---------- Konfetti ----------

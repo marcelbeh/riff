@@ -1378,3 +1378,11 @@ input[type=range] { accent-color: var(--amber) !important; }
 .hs-first { display: flex; align-items: center; gap: 14px; padding: 14px 16px; margin-bottom: 16px; border-radius: 14px; border: 1px solid var(--c); color: var(--ivory); }
 .hs-first span { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; font-size: 17px; } .hs-first small { font-size: 14px; color: var(--muted); } .hs-first i { font-style: normal; font-weight: 700; font-size: 14px; color: var(--c); white-space: nowrap; }
 .hs-say { margin: 0; font-size: 18px; line-height: 1.5; min-height: 108px; }
+
+/* Ganzer Hals im Trainer, mit Zielhilfe beim Antippen */
+.fb.aim { touch-action: pan-y; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; cursor: pointer; }
+.fb-zone { fill: rgba(232, 228, 220, .09); } .fb-aim { pointer-events: none; }
+.fb-col { fill: var(--c, var(--amber)); opacity: .3; } .fb-aim circle, .fb-tag { fill: var(--c, var(--amber)); } .fb-aim text { font: 800 14px var(--sans); fill: #14201F; text-anchor: middle; }
+@media (max-width: 700px) { .hs-game { padding-left: 8px; padding-right: 8px; } .hs-game > :not(.fb-wrap) { margin-left: 8px; margin-right: 8px; } .hs-game .fb-wrap { padding: 8px 4px; } }
+.fb.aim { min-width: 0; }
+.fb.aim .fb-inlay { fill: #4A5A60; } .fb-string.ask { stroke: var(--c, var(--amber)); } .fb-sname.ask { fill: var(--c, var(--amber)); font-size: 14px; font-weight: 800; }

@@ -1,11 +1,12 @@
 // Hals-Trainer: kleines Spiel für das ganze Griffbrett. Fünf Skills, je fünf Level, acht Fragen pro Runde.
-// Jede Frage zeigt einen Ausschnitt von sechs Bünden. Falsche Fragen kommen am Ende der Runde noch einmal.
+// Das Bild zeigt immer den ganzen Hals, Bund 0 bis 12. Bei Formen ist der Bereich heller, um den es geht. Falsche Fragen kommen am Ende der Runde noch einmal.
 import { OPEN, LESSONS } from './lessons.js';
 import { noteName } from './pitch.js';
 import { Guitar } from './synth.js';
 
 const KEY = 'riff.hals';
 const N = 8;
+const HALS = [0, 12];
 const ALL = [1, 2, 3, 4, 5, 6];
 const SAITE = { 1: 'hohen e-Saite', 2: 'B-Saite', 3: 'G-Saite', 4: 'D-Saite', 5: 'A-Saite', 6: 'tiefen E-Saite' };
 const rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
@@ -32,11 +33,11 @@ const SHOW = [
   { frets: [0, 7], strings: [3, 4], steps: [
     ['Die <b>D-Saite</b>: leer D, dann <b>E, F, G und A</b> auf Bund 2, 3, 5 und 7.', () => line(4, 0, 7, [0])],
     ['Die <b>G-Saite</b>: leer G, dann <b>A, B, C und D</b> auf Bund 2, 4, 5 und 7.', () => line(3, 0, 7, [0])],
-    ['Weiter oben gilt wieder: <b>Bund 12 heißt wie die leere Saite</b>. Dazwischen liegen auf der D-Saite B und C, auf der G-Saite E und F.', () => both(4, 3, 7, 12, [12]), [7, 12]]] },
+    ['Weiter oben gilt wieder: <b>Bund 12 heißt wie die leere Saite</b>. Dazwischen liegen auf der D-Saite B und C, auf der G-Saite E und F.', () => both(4, 3, 7, 12, [12])]] },
   { frets: [0, 8], strings: [1, 2], steps: [
     ['Die dünne <b>e-Saite</b> kennst du schon. Sie hat dieselben Namen wie die dicke: <b>F, G, A, B, C</b> auf Bund 1, 3, 5, 7 und 8.', () => line(1, 0, 8, [0])],
     ['Die <b>B-Saite</b>: Nach B kommt direkt <b>C</b>. Dann <b>D, E, F und G</b> auf Bund 3, 5, 6 und 8.', () => line(2, 0, 8, [0])],
-    ['Weiter oben folgt auf der e-Saite <b>D</b> im 10. Bund, auf der B-Saite <b>A</b>. Bund 12 heißt wieder wie die leere Saite.', () => both(1, 2, 7, 12, [12]), [7, 12]]] },
+    ['Weiter oben folgt auf der e-Saite <b>D</b> im 10. Bund, auf der B-Saite <b>A</b>. Bund 12 heißt wieder wie die leere Saite.', () => both(1, 2, 7, 12, [12])]] },
   { frets: [0, 5], strings: [5, 6], sharp: true, steps: [
     ['Zwischen zwei Namen liegt oft noch ein Bund. Er heißt wie der Ton davor, mit einem <b>♯</b>. Zwischen F und G liegt also <b>F♯</b>.', () => [...line(6, 1, 3), { s: 6, f: 2, t: 'F♯', c: 'target' }]],
     ['Zwischen <b>E und F</b> und zwischen <b>B und C</b> ist kein Platz. Dort gibt es kein ♯.', () => [[6, 0], [6, 1], [5, 2], [5, 3]].map(([s, f]) => ({ s, f, t: nm(midi(s, f)), c: 'note' }))],
@@ -65,15 +66,15 @@ const missing = (id) => { let p = {}; try { p = JSON.parse(localStorage.getItem(
 // steps = Liste der gesuchten Töne, jeweils { hits: [[s, f]], t }. ordered: in dieser Reihenfolge, sonst beliebig.
 const GEN = {
   toene(l) {
-    const [strings, lo, hi, sharp] = [[[5, 6], 0, 0, 0], [[5, 6], 5, 7, 0], [[3, 4], 0, 7, 0], [[1, 2], 0, 7, 0], [ALL, 0, 9, 1]][l];
+    const [strings, lo, hi, sharp] = [[[5, 6], 0, 0, 0], [[5, 6], 6, 7, 0], [[3, 4], 0, 7, 0], [[1, 2], 0, 7, 0], [ALL, 0, 7, 1]][l];
     const s = pick(strings); const from = rnd(lo, hi); const f = from + rnd(0, 5);
     const t = nm(midi(s, f));
     if (!sharp && t.length > 1) return null;
-    return { key: `${t}${s}${from}`, text: `Wo ist ${t} auf der ${SAITE[s]}?`, hint: wayTo(s, f), frets: [from, from + 5], strings: [s], show: [], steps: [{ hits: [[s, f]], t }], end: [midi(s, f)] };
+    return { key: `${t}${s}`, text: `Wo ist ${t} auf der ${SAITE[s]}?`, hint: wayTo(s, f), frets: HALS, whole: true, strings: [s], show: [], steps: [{ hits: f % 12 === 0 ? [[s, 0], [s, 12]] : [[s, f]], t }], end: [midi(s, f)] };
   },
   abstaende(l) {
     const iv = pick([[7, 12], [3, 4], [3, 4, 5, 7], [9, 10, 11], [2, 3, 4, 5, 7, 9, 10, 11, 12]][l]);
-    const s = pick(l < 2 ? [5, 6] : l < 4 ? [4, 5, 6] : [2, 3, 4, 5, 6]); const from = rnd(0, 9); const f = from + rnd(1, 4);
+    const s = pick(l < 2 ? [5, 6] : l < 4 ? [4, 5, 6] : [2, 3, 4, 5, 6]); const from = rnd(0, 7); const f = from + rnd(1, 4);
     const root = midi(s, f);
     const hits = cells(from, ALL).filter(([x, y]) => midi(x, y) === root + iv);
     if (!hits.length) return null;
@@ -84,7 +85,7 @@ const GEN = {
     const DUR = ['Dur', [4, 7]], MOLL = ['Moll', [3, 7]];
     const [name, iv] = pick([[DUR], [MOLL], [DUR, MOLL], [DUR, MOLL], [DUR, MOLL, ['sus4', [5, 7]], ['sus2', [2, 7]], ['vermindert', [3, 6]]]][l]);
     const top = l < 2 ? 3 : l === 2 ? 1 : rnd(1, 4); const set = [top + 2, top + 1, top];
-    const s = l < 3 ? top + 2 : pick(set); const from = rnd(0, 9); const f = from + rnd(0, 5);
+    const s = l < 3 ? top + 2 : pick(set); const from = rnd(0, 7); const f = from + rnd(0, 5);
     const root = midi(s, f);
     const others = set.filter((x) => x !== s);
     const steps = iv.map((i) => ({ hits: cells(from, others).filter(([x, y]) => mod(midi(x, y) - root) === i), t: LABEL[i] }));
@@ -96,8 +97,8 @@ const GEN = {
   tonleitern(l) {
     const major = l >= 3; const set = major ? [0, 2, 4, 5, 7, 9, 11] : [0, 3, 5, 7, 10];
     // Level 1 und 2: die bekannte Box ab dem Grundton auf der tiefen E-Saite
-    const r = l === 0 ? 9 : rnd(1, 10); const root = midi(6, r);
-    const from = l < 2 ? r - 1 : rnd(0, 9);
+    const r = l === 0 ? 9 : rnd(1, 8); const root = midi(6, r);
+    const from = l < 2 ? r - 1 : rnd(0, 7);
     const inside = cells(from, ALL).filter(([x, y]) => set.includes(mod(midi(x, y) - root)) && (l > 1 || (y >= r - 1 && y <= r + 3)));
     const miss = []; const want = l === 4 ? 2 : 1;
     for (let guard = 0; miss.length < want && guard < 50; guard++) { const c = pick(inside); if (!miss.includes(c) && c[1] > from - (l < 2 ? 1 : 0)) miss.push(c); }
@@ -108,7 +109,7 @@ const GEN = {
   arpeggios(l) {
     const T = { d: ['-Dur', [0, 4, 7, 12]], m: ['-Moll', [0, 3, 7, 12]], m7: ['m7', [0, 3, 7, 10, 12]], j: ['maj7', [0, 4, 7, 11, 12]], 7: ['7', [0, 4, 7, 10, 12]] };
     const [name, iv] = T[pick([['d'], ['m'], ['d', 'm'], ['m7'], ['m7', 'j', '7', 'd', 'm']][l])];
-    const s = pick(l < 2 ? [5, 6] : [3, 4, 5, 6]); const from = rnd(0, 9); const f = from + rnd(0, 5); const root = midi(s, f);
+    const s = pick(l < 2 ? [5, 6] : [3, 4, 5, 6]); const from = rnd(0, 7); const f = from + rnd(0, 5); const root = midi(s, f);
     const steps = iv.map((i) => ({ hits: cells(from, ALL).filter(([x, y]) => midi(x, y) === root + i), t: i === 12 ? '8' : LABEL[i] }));
     if (steps.some((x) => !x.hits.length)) return null;
     return { key: `${name}${s}`, text: `Spiel ${nm(root)}${name} Ton für Ton: ${steps.map((x) => x.t).join(' – ')}`, hint: 'Immer zum nächsthöheren Ton. Oft liegt er eine Saite weiter.', frets: [from, from + 5], strings: ALL, ordered: true, show: [{ s, f, t: '1', c: 'root' }], steps: steps.slice(1), end: iv.map((i) => root + i) };
@@ -187,7 +188,7 @@ export function renderHals(main, id, { getCtx, board, confetti }) {
         ${look ? `<p class="hs-say">${S1[0]}</p>` : `<h2>Tippe ${T.t} auf der ${SAITE[T.s]}.</h2>`}<div class="fb-wrap tap" id="fb"></div><p class="x-why" id="why" role="status">${look ? 'Tippe auf die Töne, um sie zu hören.' : X.sharp ? 'Die Töne ohne ♯ siehst du noch.' : 'Die Namen siehst du noch.'}</p></section>
         <div class="lesson-nav"><button class="btn" id="bk">${k ? 'Zurück' : 'Alle Level'}</button><button class="btn amber" id="nx" ${look ? '' : 'hidden'}>${k === all - 1 ? 'Spiel starten' : 'Weiter'}</button></div>`);
       const el = main.querySelector('#fb'), why = main.querySelector('#why'), nx = main.querySelector('#nx');
-      const b = board(el, { frets: (look && S1[2]) || X.frets, tap: true, strings: X.strings, dots });
+      const b = board(el, { frets: HALS, full: true, tap: true, strings: X.strings, dots });
       let over = look;
       main.querySelector('#bk').onclick = () => { if (k) { k--; step(); } else menu(); };
       nx.onclick = () => { if (k === all - 1) { setSeen(level); play(level); } else { k++; step(); } };
@@ -214,11 +215,11 @@ export function renderHals(main, id, { getCtx, board, confetti }) {
       const q = list[k];
       const again = k >= N;
       frame(`<section class="card station hs-game"><div class="hs-top"><div class="hs-prog" role="img" aria-label="Frage ${k + 1} von ${list.length}">${list.map((_, i) => `<i class="${i < k ? 'ok' : i === k ? 'now' : ''}"></i>`).join('')}</div><b class="hs-combo" aria-live="polite">${combo > 1 ? `${combo} in Folge` : ''}</b></div>
-        ${again ? '<span class="hs-again">Noch einmal, diesmal klappt es</span>' : ''}<h2>${q.text}</h2><div class="fb-wrap tap" id="fb"></div><p class="x-why" id="why" role="status"></p></section>
+        ${again ? '<span class="hs-again">Noch einmal, diesmal klappt es</span>' : ''}<h2>${q.text}</h2><div class="fb-wrap tap" id="fb"></div><p class="x-why" id="why" role="status">${k === 0 ? 'Halt den Finger auf den Hals und zieh ihn zum richtigen Bund. Erst beim Loslassen zählt es.' : ''}</p></section>
         <div class="lesson-nav"><button class="btn" id="tip">Tipp</button>${id === 'toene' && k === 0 ? '<button class="btn" id="ex">Noch einmal erklären</button>' : ''}<button class="btn amber" id="nx" hidden>Weiter</button></div>`);
       const ex = main.querySelector('#ex'); if (ex) ex.onclick = () => explain(level);
       const el = main.querySelector('#fb'), why = main.querySelector('#why');
-      const b = board(el, { frets: q.frets, tap: true, strings: q.strings, dots: q.show });
+      const b = board(el, { frets: HALS, full: true, zone: q.whole ? null : q.frets, tap: true, strings: q.strings, dots: q.show });
       const todo = [...q.steps]; const got = []; const used = new Set(q.show.map((d) => `${d.s}:${d.f}`));
       const usedStrings = new Set(q.oneEach ? q.show.map((d) => d.s) : []);
       let miss = 0, over = false, helped = false;
@@ -233,6 +234,7 @@ export function renderHals(main, id, { getCtx, board, confetti }) {
         if (!h || over) return;
         const s = Number(h.dataset.s), f = Number(h.dataset.f), key = `${s}:${f}`;
         if (used.has(key)) return;
+        if (f < q.frets[0] || f > q.frets[1]) { why.textContent = 'Such im hellen Bereich. Das hier zählt nicht als Fehler.'; return; }
         guitar.play({ seq: [midi(s, f)], gap: 1 });
         const st = (q.ordered ? todo.slice(0, 1) : todo).find((x) => good(x).some(([y, z]) => y === s && z === f) && solvable(x, s));
         if (!st) {
@@ -249,6 +251,7 @@ export function renderHals(main, id, { getCtx, board, confetti }) {
         b.pulse(b.add({ s, f, t: st.t, c: 'target' }));
         if (todo.length) { why.textContent = q.ordered ? `Gut. Jetzt die ${todo[0].t}.` : 'Gut. Noch einer.'; return; }
         over = true;
+        if (q.whole) line(s, 0, 12).filter((d) => d.f !== f).forEach((d) => b.add(d)); // zur Orientierung: alle Namen dieser Saite
         const ok = miss === 0 && !helped;
         if (!again) { if (ok) { clean++; combo++; best = Math.max(best, combo); } else { combo = 0; list.push(q); } }
         why.innerHTML = `<b>${ok ? pick(['Genau!', 'Sitzt!', 'Stark!', 'Ja!']) : 'Geschafft.'}</b>`;
