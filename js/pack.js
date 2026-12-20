@@ -43,6 +43,7 @@ async function load() {
   let changed = false;
   for (const m of list) {
     const old = await db.get('songs', m.id);
+    if (old && old.before) continue; // eigene Tab eingespielt
     if (old && (old.tab || !m.tab) && old.rev === m.rev && old.tracks.length === m.tracks.length) continue;
     const tracks = [];
     const store = async () => {

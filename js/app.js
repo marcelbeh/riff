@@ -8,7 +8,7 @@ import { createTabPlayer } from './tabplay.js';
 import { Guide } from './guitar.js';
 import { renderSchool, renderLesson, board, confetti } from './school.js';
 import { renderHals } from './hals.js';
-import { importTrack, OWN_SONGS, bandId } from './eigen.js';
+import { importTrack, restoreTab, OWN_SONGS, OWN_TABS, bandId } from './eigen.js';
 import { renderHeute, renderAbschnitte, markPause, upNext, SDIABR } from './bootcamp.js';
 import { mountTimer, resting } from './timer.js';
 import { logo, FULL_NAME } from './logo.js';
@@ -20,7 +20,7 @@ import { Guitar } from './synth.js';
 import { renderFortschritt } from './fortschritt.js';
 import { save, readBackup, restore, lastSave } from './sicherung.js';
 
-export const APP_VERSION = '62';
+export const APP_VERSION = '63';
 const app = document.getElementById('app');
 const engine = new Engine();
 let cleanup = null;
@@ -604,6 +604,7 @@ async function showStudio(id, passageId, params = new URLSearchParams()) {
   const bpb = song.beatsPerBar || 4;
   // Zwei Bands zur Wahl: die Studio-Band und der eigene Track (Kurzfassung: wird auf dem Gerät eingespielt)
   const canOwn = OWN_SONGS.includes(id);
+  const ownTab = OWN_TABS.includes(id);
   const own = id === SDIABR || canOwn ? await db.get('songs', bandId(id)) : null;
   const ownReady = !!(own && own.tracks.length);
   if (canOwn && ownReady) own.tracks.forEach((t) => { t.quiet = 1; }); // die Band setzt erst in Takt 2 ein
@@ -659,6 +660,7 @@ async function showStudio(id, passageId, params = new URLSearchParams()) {
           <button class="tbtn sq" data-act="countin" aria-pressed="false" aria-label="Einzähler"><b>1·4</b>Einz.</button>
         </div>
         ${ownReady || canOwn ? `<div class="band" role="group" aria-label="Backing-Track wählen"><span>Backing-Track</span><button data-act="band" data-b="riff">Studio-Band</button><button data-act="band" data-b="own">${ownReady ? 'Mein Track' : 'Eigener Track …'}</button>${canOwn ? '<input type="file" id="ownFile" hidden>' : ''}</div>` : ''}
+        ${ownTab && !song.before ? '<div class="band one"><button data-act="own-new">Eigene Tab laden …</button></div>' : ''}${ownTab ? '<input type="file" id="ownFile" hidden>' : ''}
         <div class="tempo-row"><div class="tempo" role="group" aria-label="Tempo-Leiter">${tempoBtns() || '<span class="loading" style="padding:14px">Keine Tracks</span>'}</div><button class="sq-btn" data-act="sheet" aria-label="Loop, Passagen und Taktraster">${I.bars}</button></div>
         <div class="loop-info" id="loopInfo"><button data-act="sheet"><b>A</b><span id="liA">T.01</span></button><button data-act="sheet"><b>B</b><span id="liB">T.04</span></button></div>
         <div class="mixer"><label>TRACK<input type="range" min="0" max="1.2" step="0.05" data-act="vol" value="${song.view.vol ?? 1}" aria-label="Lautstärke Track"></label><label>GITARRE<input type="range" min="0" max="1" step="0.05" data-act="guide" value="${song.view.guide || 0}" aria-label="Lautstärke Mitspiel-Gitarre"></label><label>KLICK<input type="range" min="0" max="1" step="0.05" data-act="click" value="${song.view.click || 0}" aria-label="Lautstärke Klick"></label></div>
@@ -679,7 +681,7 @@ async function showStudio(id, passageId, params = new URLSearchParams()) {
         <div><div class="label" style="margin-bottom:10px">Taktraster</div>
           <button class="btn" style="width:100%" data-act="mark-one">Jetzt = Takt 1</button>
           <div style="display:flex;gap:8px;margin-top:8px"><button class="btn soft mono" style="flex:1;min-height:44px" data-act="off-">−0,02 s</button><button class="btn soft mono" style="flex:1;min-height:44px" data-act="off+">+0,02 s</button></div>
-          <div class="grid-info" id="gridInfo">Noch kein Track geladen.</div>${canOwn && ownReady ? '<button class="btn soft" style="width:100%;min-height:44px;margin-top:8px" data-act="own-new">Eigenen Track ersetzen</button>' : ''}</div>
+          <div class="grid-info" id="gridInfo">Noch kein Track geladen.</div>${canOwn && ownReady ? '<button class="btn soft" style="width:100%;min-height:44px;margin-top:8px" data-act="own-new">Eigenen Track ersetzen</button>' : ''}${ownTab && song.before ? '<button class="btn soft" style="width:100%;min-height:44px;margin-top:8px" data-act="own-new">Eigene Tab ersetzen</button><button class="btn soft" style="width:100%;min-height:44px;margin-top:8px" data-act="own-back">Ursprüngliches Solo zurückholen</button>' : ''}</div>
       </section>
         <div class="keys">Note antippen: hinspringen · Über Takte ziehen: Loop · <kbd>Leertaste</kbd> Play · <kbd>←</kbd><kbd>→</kbd> Takt · <kbd>A</kbd><kbd>B</kbd> Loop setzen · <kbd>L</kbd> Loop an/aus · <kbd>R</kbd> Loop-Anfang · <kbd>+</kbd><kbd>−</kbd> Tempo · <kbd>1</kbd><kbd>2</kbd><kbd>3</kbd> Bewerten · <kbd>F</kbd> Vollbild</div>
       </aside>
@@ -967,6 +969,7 @@ async function showStudio(id, passageId, params = new URLSearchParams()) {
         break;
       }
       case 'own-new': $('#ownFile').click(); break;
+      case 'own-back': engine.pause(); restoreTab(id).then(() => { toast('Das ursprüngliche Solo ist zurück.'); if (alive) route(); }); break;
       case 'rate': rate(b.dataset.r); break;
       case 'mark-one':
         if (!engine.playing || engine.inCountIn()) { toast('Erst abspielen, dann genau auf der Eins von Takt 1 tippen.'); break; }
@@ -1079,12 +1082,12 @@ async function showStudio(id, passageId, params = new URLSearchParams()) {
   if ($('#ownFile')) $('#ownFile').onchange = async (e) => {
     const f = e.target.files[0]; e.target.value = '';
     if (!f) return;
-    engine.pause(); toast('Dein Track wird eingespielt …');
+    engine.pause(); toast(ownTab ? 'Deine Tab wird eingespielt …' : 'Dein Track wird eingespielt …');
     try {
       await importTrack(f, id);
-      song.view.band = 'own'; await db.put('songs', song);
+      if (!ownTab) { song.view.band = 'own'; await db.put('songs', song); }
       if (!alive) return;
-      toast('Dein Track ist eingestellt.'); route();
+      toast(ownTab ? 'Deine Tab ist eingestellt.' : 'Dein Track ist eingestellt.'); route();
     } catch (x) { if (alive) toast(x.plain ? x.message : 'Das hat nicht geklappt. Ist auf dem Gerät noch genug Speicher frei?'); }
   };
   $('.ver-pick select').onchange = (e) => { location.hash = `#/song/${e.target.value}/ueben`; };

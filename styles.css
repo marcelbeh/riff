@@ -1386,3 +1386,5 @@ input[type=range] { accent-color: var(--amber) !important; }
 @media (max-width: 700px) { .hs-game { padding-left: 8px; padding-right: 8px; } .hs-game > :not(.fb-wrap) { margin-left: 8px; margin-right: 8px; } .hs-game .fb-wrap { padding: 8px 4px; } }
 .fb.aim { min-width: 0; }
 .fb.aim .fb-inlay { fill: #4A5A60; } .fb-string.ask { stroke: var(--c, var(--amber)); } .fb-sname.ask { fill: var(--c, var(--amber)); font-size: 14px; font-weight: 800; }
+
+.band.one { grid-template-columns: 1fr; }
