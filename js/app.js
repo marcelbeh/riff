@@ -13,14 +13,14 @@ import { renderHeute, renderAbschnitte, markPause, upNext, SDIABR } from './boot
 import { mountTimer, resting } from './timer.js';
 import { logo, FULL_NAME } from './logo.js';
 import { loadSong } from './phrase.js';
-import { VERSIONS, packKey, unlockLink, unlock, seedPack } from './pack.js';
+import { VERSIONS, packKey, extraKey, seedExtra, unlockLink, unlock, seedPack } from './pack.js';
 import { renderPenta } from './penta.js';
 import { renderSound, toolTabs } from './sound.js';
 import { Guitar } from './synth.js';
 import { renderFortschritt } from './fortschritt.js';
 import { save, readBackup, restore, lastSave } from './sicherung.js';
 
-export const APP_VERSION = '63';
+export const APP_VERSION = '64';
 const app = document.getElementById('app');
 const engine = new Engine();
 let cleanup = null;
@@ -135,6 +135,7 @@ async function go() {
   if (page === 'frei' && parts[1]) {
     const res = await unlock(parts[1]);
     history.replaceState(null, '', '#/studio');
+    if (res === 'ok' && extraKey() && packKey()) { toast('Freigeschaltet. Solo und Hillier-Track werden geladen …'); seedPack().then((c) => { if (c && !engine.playing && location.hash.startsWith('#/song/')) { toast('Solo und Hillier-Track sind eingestellt.'); route(); } }); location.replace('#/song/sdiabr-solo/ueben'); return; }
     if (res === 'ok') { toast('Freigeschaltet. Tabs und Tracks werden geladen …'); location.replace('#/song/sdiabr/ueben'); return; }
     toast(res === 'netz' ? 'Keine Verbindung. Öffne den Link gleich noch einmal.' : 'Der Freischalt-Link ist unvollständig.');
     page = 'studio';
@@ -513,7 +514,7 @@ async function renderSettings(main, songs) {
         <div class="set-row"><span class="nm">Bild ab / Bild auf</span><span class="v">Play-Pause / zum Loop-Anfang</span></div>
       </div></div>
     <div><div class="label" style="margin:0 4px 6px">Geschützte Tabs und Tracks</div>
-      <div class="set-group" id="ulBox">${packKey() ? '<div class="set-row"><span class="nm">Link für deine anderen Geräte</span><button class="btn soft" id="copyKey">Kopieren</button></div>' : ''}</div></div>
+      <div class="set-group" id="ulBox">${packKey() ? '<div class="set-row"><span class="nm">Link für deine anderen Geräte</span><button class="btn soft" id="copyKey">Kopieren</button></div>' : ''}</div>${packKey() && !extraKey() ? '<div class="set-group" id="ulBox2" style="margin-top:8px"></div>' : ''}</div>
     <div><div class="label" style="margin:0 4px 6px">Daten</div>
       <div class="set-group">
         <div class="set-row"><span class="nm">Belegter Speicher</span><span class="v">${usage}</span></div>
@@ -531,6 +532,8 @@ async function renderSettings(main, songs) {
   };
   if (packKey()) main.querySelector('#copyKey').onclick = async () => { try { await navigator.clipboard.writeText(unlockLink()); toast('Link kopiert. Öffne ihn auf dem anderen Gerät.'); } catch (e) { prompt('Link kopieren:', unlockLink()); } };
   else unlockForm(main.querySelector('#ulBox'), () => renderSettings(main, songs));
+  if (main.querySelector('#ulBox2')) unlockForm(main.querySelector('#ulBox2'), () => { toast('Solo und Hillier-Track sind eingestellt.'); location.hash = '#/song/sdiabr-solo/ueben'; }, 'Code für Solo-Fragmente und Hillier-Track', 'Einmal pro Gerät. Beides wird danach automatisch geladen.');
+  if (location.hash.includes('code=1') && main.querySelector('.unlock input')) setTimeout(() => { const el = main.querySelector('.unlock input'); if (el) { el.scrollIntoView({ block: 'center' }); el.focus(); } }, 100);
   main.querySelectorAll('[data-ton]').forEach((b) => {
     b.onclick = () => {
       const say = (t) => { const el = main.querySelector('#tonInfo'); if (el) el.textContent = t; };
@@ -553,8 +556,8 @@ async function renderSettings(main, songs) {
 }
 
 // ---------- Versionen freischalten ----------
-function unlockForm(box, done) {
-  box.innerHTML = `<form class="unlock"><label class="label" for="ulCode">Freischalt-Link oder Code</label><div class="ul-row"><input id="ulCode" name="code" autocomplete="off" autocapitalize="off" spellcheck="false" required><button class="btn amber">Freischalten</button></div><p class="muted" role="status">Einmal pro Gerät. Danach laufen alle sechs Tabs auch offline.</p></form>`;
+function unlockForm(box, done, label = 'Freischalt-Link oder Code', note = 'Einmal pro Gerät. Danach laufen alle sechs Tabs auch offline.') {
+  box.innerHTML = `<form class="unlock"><label class="label" for="ulCode">${label}</label><div class="ul-row"><input id="ulCode" name="code" autocomplete="off" autocapitalize="off" spellcheck="false" required><button class="btn amber">Freischalten</button></div><p class="muted" role="status">${note}</p></form>`;
   const f = box.querySelector('form');
   f.onsubmit = async (e) => {
     e.preventDefault();
@@ -660,7 +663,7 @@ async function showStudio(id, passageId, params = new URLSearchParams()) {
           <button class="tbtn sq" data-act="countin" aria-pressed="false" aria-label="Einzähler"><b>1·4</b>Einz.</button>
         </div>
         ${ownReady || canOwn ? `<div class="band" role="group" aria-label="Backing-Track wählen"><span>Backing-Track</span><button data-act="band" data-b="riff">Studio-Band</button><button data-act="band" data-b="own">${ownReady ? 'Mein Track' : 'Eigener Track …'}</button>${canOwn ? '<input type="file" id="ownFile" hidden>' : ''}</div>` : ''}
-        ${ownTab && !song.before ? '<div class="band one"><button data-act="own-new">Eigene Tab laden …</button></div>' : ''}${ownTab ? '<input type="file" id="ownFile" hidden>' : ''}
+        ${ownTab && !song.before ? '<div class="band one"><button data-act="extra">Solo in Fragmenten einstellen</button></div>' : ''}${ownTab ? '<input type="file" id="ownFile" hidden>' : ''}
         <div class="tempo-row"><div class="tempo" role="group" aria-label="Tempo-Leiter">${tempoBtns() || '<span class="loading" style="padding:14px">Keine Tracks</span>'}</div><button class="sq-btn" data-act="sheet" aria-label="Loop, Passagen und Taktraster">${I.bars}</button></div>
         <div class="loop-info" id="loopInfo"><button data-act="sheet"><b>A</b><span id="liA">T.01</span></button><button data-act="sheet"><b>B</b><span id="liB">T.04</span></button></div>
         <div class="mixer"><label>TRACK<input type="range" min="0" max="1.2" step="0.05" data-act="vol" value="${song.view.vol ?? 1}" aria-label="Lautstärke Track"></label><label>GITARRE<input type="range" min="0" max="1" step="0.05" data-act="guide" value="${song.view.guide || 0}" aria-label="Lautstärke Mitspiel-Gitarre"></label><label>KLICK<input type="range" min="0" max="1" step="0.05" data-act="click" value="${song.view.click || 0}" aria-label="Lautstärke Klick"></label></div>
@@ -681,7 +684,7 @@ async function showStudio(id, passageId, params = new URLSearchParams()) {
         <div><div class="label" style="margin-bottom:10px">Taktraster</div>
           <button class="btn" style="width:100%" data-act="mark-one">Jetzt = Takt 1</button>
           <div style="display:flex;gap:8px;margin-top:8px"><button class="btn soft mono" style="flex:1;min-height:44px" data-act="off-">−0,02 s</button><button class="btn soft mono" style="flex:1;min-height:44px" data-act="off+">+0,02 s</button></div>
-          <div class="grid-info" id="gridInfo">Noch kein Track geladen.</div>${canOwn && ownReady ? '<button class="btn soft" style="width:100%;min-height:44px;margin-top:8px" data-act="own-new">Eigenen Track ersetzen</button>' : ''}${ownTab && song.before ? '<button class="btn soft" style="width:100%;min-height:44px;margin-top:8px" data-act="own-new">Eigene Tab ersetzen</button><button class="btn soft" style="width:100%;min-height:44px;margin-top:8px" data-act="own-back">Ursprüngliches Solo zurückholen</button>' : ''}</div>
+          <div class="grid-info" id="gridInfo">Noch kein Track geladen.</div>${canOwn && ownReady ? '<button class="btn soft" style="width:100%;min-height:44px;margin-top:8px" data-act="own-new">Anderen Track vom Gerät laden</button>' : ''}${ownTab && song.before ? '<button class="btn soft" style="width:100%;min-height:44px;margin-top:8px" data-act="own-back">Ursprüngliches Solo zurückholen</button>' : ''}</div>
       </section>
         <div class="keys">Note antippen: hinspringen · Über Takte ziehen: Loop · <kbd>Leertaste</kbd> Play · <kbd>←</kbd><kbd>→</kbd> Takt · <kbd>A</kbd><kbd>B</kbd> Loop setzen · <kbd>L</kbd> Loop an/aus · <kbd>R</kbd> Loop-Anfang · <kbd>+</kbd><kbd>−</kbd> Tempo · <kbd>1</kbd><kbd>2</kbd><kbd>3</kbd> Bewerten · <kbd>F</kbd> Vollbild</div>
       </aside>
@@ -932,7 +935,7 @@ async function showStudio(id, passageId, params = new URLSearchParams()) {
       case 'prev': if (engine.track) engine.seekBar(Math.max(1, bar() - 1)); break;
       case 'next': if (engine.track) engine.seekBar(Math.min(totalBarCount() || 999, bar() + 1)); break;
       case 'band': {
-        if (b.dataset.b === 'own' && !ownReady) { $('#ownFile').click(); break; }
+        if (b.dataset.b === 'own' && !ownReady) { getExtra(); break; }
         if ((b.dataset.b === 'own') === isOwn()) break;
         const bpm = engine.track ? engine.track.bpm : 0;
         song.view.band = b.dataset.b;
@@ -969,6 +972,7 @@ async function showStudio(id, passageId, params = new URLSearchParams()) {
         break;
       }
       case 'own-new': $('#ownFile').click(); break;
+      case 'extra': getExtra(); break;
       case 'own-back': engine.pause(); restoreTab(id).then(() => { toast('Das ursprüngliche Solo ist zurück.'); if (alive) route(); }); break;
       case 'rate': rate(b.dataset.r); break;
       case 'mark-one':
@@ -1079,6 +1083,17 @@ async function showStudio(id, passageId, params = new URLSearchParams()) {
   }
   raf = requestAnimationFrame(tick);
 
+  // Liegt verschlüsselt in der App: mit Code sofort laden, sonst erst zum Codefeld
+  let getting = false;
+  async function getExtra() {
+    if (!extraKey()) { toast('Gib einmal den Code ein, dann wird alles automatisch geladen.'); location.hash = '#/einstellungen?code=1'; return; }
+    if (getting) return;
+    getting = true; engine.pause(); toast('Wird geladen …');
+    const ok = await seedExtra(id);
+    getting = false;
+    if (!alive) return;
+    if (ok) { toast('Ist eingestellt.'); route(); } else toast('Das hat nicht geklappt. Prüfe die Verbindung und versuch es noch einmal.');
+  }
   if ($('#ownFile')) $('#ownFile').onchange = async (e) => {
     const f = e.target.files[0]; e.target.value = '';
     if (!f) return;

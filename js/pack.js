@@ -1,7 +1,9 @@
 // Alle Tabs und Backing-Tracks liegen verschlüsselt im öffentlichen Repo.
 // Der Schlüssel steckt im Freischalt-Link und bleibt nur auf dem Gerät.
 import * as db from './db.js';
+import { importTrack, OWN_TABS, bandId } from './eigen.js';
 const KEY = 'riff.key';
+const KEY2 = 'riff.key2'; // zweiter Code: eigene Pakete (Solo-Fragmente, Hillier-Track) in content/extra
 // name: eindeutige Bezeichnung, sub: Inhalt bzw. Herkunft der Tab
 export const VERSIONS = [
   { id: 'sdiabr', name: 'Andy Hillier', sub: 'Kurzfassung' },
@@ -12,7 +14,8 @@ export const VERSIONS = [
   { id: 'sdiabr-zero', name: 'Zero2Hero', sub: 'Kompletter Song' }
 ];
 export const packKey = () => { try { return localStorage.getItem(KEY) || ''; } catch (e) { return ''; } };
-export const unlockLink = () => `${location.origin}${location.pathname}#/frei/${packKey()}`;
+export const extraKey = () => { try { return localStorage.getItem(KEY2) || ''; } catch (e) { return ''; } };
+export const unlockLink = () => `${location.origin}${location.pathname}#/frei/${[packKey(), extraKey()].filter(Boolean).join('.')}`;
 
 async function open(code, url) {
   const raw = Uint8Array.from(atob(code.replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0));
@@ -22,19 +25,51 @@ async function open(code, url) {
   const data = await r.arrayBuffer();
   return crypto.subtle.decrypt({ name: 'AES-GCM', iv: data.slice(0, 12) }, key, data.slice(12));
 }
-const manifest = async (code) => JSON.parse(new TextDecoder().decode(await open(code, 'content/pack/index.bin')));
+const manifest = async (code, dir = 'pack') => JSON.parse(new TextDecoder().decode(await open(code, `content/${dir}/index.bin`)));
 
 // Code oder ganzer Link. Ergebnis: 'ok', 'falsch' oder 'netz'
 export async function unlock(text) {
-  const code = String(text || '').trim().split('/').pop();
-  if (!/^[\w-]{22}$/.test(code)) return 'falsch';
-  try { await manifest(code); } catch (e) { return e.net || e instanceof TypeError ? 'netz' : 'falsch'; }
-  try { localStorage.setItem(KEY, code); } catch (e) { /* privat */ }
+  const codes = String(text || '').trim().split('/').pop().split('.'); // ein Link kann beide Codes tragen
+  if (codes.length > 2 || codes.some((c) => !/^[\w-]{22}$/.test(c))) return 'falsch';
+  for (const code of codes) {
+    let slot = '';
+    for (const [key, dir] of [[KEY, 'pack'], [KEY2, 'extra']]) {
+      if (slot) break;
+      try { await manifest(code, dir); slot = key; } catch (e) { if (e.net || e instanceof TypeError) return 'netz'; }
+    }
+    if (!slot) return 'falsch';
+    try { localStorage.setItem(slot, code); } catch (e) { /* privat */ }
+  }
   return 'ok';
 }
 
+// Eigene Pakete laden und einstellen. Was schon da ist, bleibt; only: nur dieser Song, auch wenn er zurückgesetzt wurde
+const DONE = 'riff.extra';
+const done = () => { try { return JSON.parse(localStorage.getItem(DONE)) || []; } catch (e) { return []; } };
+export async function seedExtra(only) {
+  const code = extraKey();
+  if (!code) return false;
+  let changed = false;
+  let list; try { list = await manifest(code, 'extra'); } catch (e) { return false; }
+  for (const x of list) {
+    if (only ? x.song !== only : done().includes(x.id)) continue;
+    const base = await db.get('songs', x.song);
+    if (!base || !base.tab) continue; // erst die Grundfassung
+    const band = OWN_TABS.includes(x.song) ? null : await db.get('songs', bandId(x.song));
+    try {
+      if (!(base.before && OWN_TABS.includes(x.song)) && !(band && band.tracks.length)) {
+        await importTrack(new Blob([await open(code, `content/extra/${x.src}`)]), x.song);
+        if (!OWN_TABS.includes(x.song)) { const s = await db.get('songs', x.song); await db.put('songs', { ...s, view: { ...(s.view || {}), band: 'own' } }); }
+        changed = true;
+      }
+      localStorage.setItem(DONE, JSON.stringify([...new Set([...done(), x.id])]));
+    } catch (e) { console.warn('Paket', e); }
+  }
+  return changed;
+}
+
 let running = null;
-export const seedPack = () => (running = running || load().finally(() => { running = null; }));
+export const seedPack = () => (running = running || load().then(async (a) => (await seedExtra()) || a).finally(() => { running = null; }));
 async function load() {
   const code = packKey();
   if (!code) return false;
