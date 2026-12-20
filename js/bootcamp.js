@@ -1,9 +1,10 @@
 // Startseite („Heute“), Songabschnitte und Meilensteine. Der Lernweg selbst ist die Gitarrenschule.
 import { logo, FULL_NAME } from './logo.js';
-import { nextLesson, passedToday, reviewLesson } from './school.js';
+import { passedToday, openLessons, reviewLesson } from './school.js';
 import { nextSkill } from './hals.js';
 import { LICKS } from './licks.js';
-import { share, dayMin, setDay, daySeg } from './plan.js';
+import { rows as planRows, dayMin, setDay, daySeg, pauseMin } from './plan.js';
+import * as timer from './timer.js';
 import * as stats from './stats.js';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -50,22 +51,41 @@ const studioHref = (w) => `#/song/${ZERO}/ueben?von=${w.from}&bis=${w.to}&bpm=${
 
 // Die Bausteine für heute, passend zur gewählten Zeit. Was die App selbst merkt, hakt sie selbst ab
 function steps(s) {
-  const t = share();
   const w = focus(s);
   const art = stats.todayBy();
   const man = s.days[today()] || [];
-  const L = nextLesson() || reviewLesson();
-  const did = passedToday();
+  const did = passedToday(); const todo = openLessons(); const again = reviewLesson();
   const sk = nextSkill();
+  const part = PARTS[s.part] || PARTS[0]; const till = part[1] + Math.max(1, Math.min(size(part), (s.bars[s.part] || 0) + (w.all ? 0 : 2))) - 1;
   let sits = {}; try { sits = JSON.parse(localStorage.getItem('riff.licks')) || {}; } catch (e) { /* leer */ }
   const lick = LICKS.find((x) => !sits[x.id]) || LICKS[0];
-  return [
-    { k: 'warm', tag: 'Aufwärmen', t: `Hals-Trainer: ${sk.name}`, s: sk.sub, href: `#/schule/hals-${sk.id}`, auto: (art.hals || 0) >= 90 },
-    { k: 'schule', tag: 'Gitarrenschule', t: did ? did.title : L ? L.title : 'Lieblingseinheit wiederholen', s: did ? 'Heute geschafft' : L ? L.goal : 'Such dir aus, was dir Spaß macht.', href: L ? `#/schule/${L.id}` : '#/schule', auto: !!did },
-    { k: 'song', tag: 'Kompletter Song', t: w.name, s: w.all ? `Den ganzen Abschnitt am Stück bei ${w.bpm} BPM.` : w.from > w.first ? `Ab Takt ${w.first} einmal durch, dann das neue Stück bei ${w.bpm} BPM.` : `Langsam anfangen, bei ${w.bpm} BPM.`, href: studioHref(w), auto: (art.song || 0) >= t.song * 60 },
-    { k: 'jam', tag: 'Frei spielen', t: `Lick: ${lick.name}`, s: 'Über den Backing-Track. Wenig Töne, viel Gefühl.', href: '#/pentatonik', auto: (art.licks || 0) >= 180 }
-  ].filter((x) => t[x.k]).map((x) => ({ ...x, min: t[x.k], done: x.auto || man.includes(x.k) }));
+  const plan = planRows();
+  const songMin = (k) => (plan.find((x) => x[0] === k) || [0, 0])[1];
+  // i-te Einheit des Tages: schon geschafft, sonst die nächste offene
+  const lesson = (i) => {
+    if (did[i]) return { t: did[i].title, s: 'Heute geschafft', href: `#/schule/${did[i].id}`, auto: true };
+    const L = todo[i - Math.min(i, did.length)] || again;
+    return { t: L ? L.title : 'Lieblingseinheit wiederholen', s: L ? L.goal : 'Such dir aus, was dir Spaß macht.', href: L ? `#/schule/${L.id}` : '#/schule', auto: false };
+  };
+  const make = {
+    warm: () => ({ tag: 'Aufwärmen', t: `Hals-Trainer: ${sk.name}`, s: sk.sub, href: `#/schule/hals-${sk.id}`, auto: (art.hals || 0) >= 90 }),
+    schule: () => ({ tag: 'Gitarrenschule', ...lesson(0) }),
+    schule2: () => ({ tag: 'Gitarrenschule, zweite Einheit', ...lesson(1) }),
+    song: () => ({ tag: 'Kompletter Song', t: w.name, s: w.all ? `Den ganzen Abschnitt am Stück bei ${w.bpm} BPM.` : w.from > w.first ? `Ab Takt ${w.first} einmal durch, dann das neue Stück bei ${w.bpm} BPM.` : `Langsam anfangen, bei ${w.bpm} BPM.`, href: studioHref(w), auto: (art.song || 0) >= songMin('song') * 60 }),
+    song2: () => ({ tag: 'Kompletter Song, am Stück', t: `${part[0]}, ${takte(part[1], till)}`, s: 'Alles zusammen, was du in diesem Abschnitt schon kannst.', href: studioHref({ ...w, from: part[1], to: till, name: `${part[0]}, ${takte(part[1], till)}` }), auto: (art.song || 0) >= (songMin('song') + songMin('song2')) * 60 }),
+    jam: () => ({ tag: 'Frei spielen', t: `Lick: ${lick.name}`, s: 'Über den Backing-Track. Wenig Töne, viel Gefühl.', href: '#/pentatonik', auto: (art.licks || 0) >= 180 })
+  };
+  let p = 0;
+  return plan.map(([k, min]) => {
+    if (k === 'pause') { const id = `p${p++}`; return { k: id, pause: true, t: 'Pause', min, done: man.includes(id) }; }
+    const x = make[k](); return { k, min, ...x, done: x.auto || man.includes(k) };
+  }).map((x, i, all) => (x.pause && !x.done && all.slice(i + 1).some((y) => !y.pause && y.done) ? { ...x, done: true } : x)); // weitergespielt heißt: Pause ist vorbei
 }
+// Für den Timer: Pause abhaken und sagen, was danach kommt
+export function markPause(i) { const x = load(); const t = today(); const d = x.days[t] || []; if (!d.includes(`p${i}`)) x.days = { [t]: [...d, `p${i}`] }; save(x); }
+// Nach einer Pause geht es mit dem Teil danach weiter, auch wenn davor etwas offen blieb
+const pickNext = (list) => { const from = list.findLastIndex((x) => x.pause && x.done) + 1; const open = (x) => !x.pause && !x.done; return list.slice(from).find(open) || list.find(open) || null; };
+export const upNext = () => pickNext(steps(load()));
 
 const svg = (d, s = 18, w = 2) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">${d}</svg>`;
 const check = svg('<path d="M5 12l5 5 9-10"/>', 16, 2.8);
@@ -100,8 +120,9 @@ export function renderHeute(main) {
   const s = load();
   const rows = steps(s);
   const total = rows.reduce((n, x) => n + x.min, 0);
-  const left = rows.filter((x) => !x.done).reduce((n, x) => n + x.min, 0);
-  const next = rows.find((x) => !x.done);
+  const left = !rows.some((x) => !x.done && !x.pause) ? 0 : rows.filter((x) => !x.done).reduce((n, x) => n + x.min, 0);
+  const next = pickNext(rows);
+  const pm = pauseMin();
   const { known } = knownBars();
   const wk = stats.week();
   const max = Math.max(20, ...wk.map((d) => d.minutes));
@@ -109,8 +130,8 @@ export function renderHeute(main) {
   <section class="bc-hero">
     <div class="bc-hero-in">
       <h1 class="bc-logo"><span class="vh">${FULL_NAME}</span>${logo('hero')}</h1>
-      <p class="bc-focus">${next ? `${next === rows[0] || rows.every((x) => !x.done) ? 'Los geht’s mit' : 'Weiter mit'}: <b>${esc(next.t)}</b>` : 'Für heute ist alles geschafft. Stark.'}</p>
-      <div class="bc-actions">${next ? `<a class="btn amber" href="${next.href}">${play}${rows.some((x) => x.done) ? 'Weiter üben' : 'Üben starten'}</a>` : '<a class="btn" href="#/schule">Noch mehr üben</a>'}</div>
+      <p class="bc-focus">${next ? `${rows.every((x) => !x.done) ? 'Los geht’s mit' : 'Weiter mit'}: <b>${esc(next.t)}</b>` : 'Für heute ist alles geschafft. Stark.'}</p>
+      <div class="bc-actions">${next ? `<a class="btn amber" id="goOn" href="${next.href}">${play}${rows.some((x) => x.done) ? 'Weiter üben' : 'Üben starten'}</a>` : '<a class="btn" href="#/schule">Noch mehr üben</a>'}</div>
     </div>
     <div class="bc-pic" aria-hidden="true"></div>
     <a class="round bc-gear" href="#/einstellungen" aria-label="Einstellungen">${gear}</a>
@@ -118,10 +139,11 @@ export function renderHeute(main) {
   <div class="bc-body">
   <div class="bc-grid">
     <section aria-labelledby="bc-today">
-      <div class="bc-h"><h2 id="bc-today">Heute</h2><span aria-live="polite">${left ? (left === total ? `${total} Minuten` : `Noch ${left} Minuten`) : 'Alles geschafft'}</span></div>
+      <div class="bc-h"><h2 id="bc-today">Heute</h2><span aria-live="polite">${left ? (left === total ? stats.formatMinutes(total) : `Noch ${stats.formatMinutes(left)}`) : 'Alles geschafft'}</span></div>
       ${daySeg()}
       <div class="bc-meter" aria-hidden="true"><i style="width:${((total - left) / total) * 100}%"></i></div>
-      ${rows.map((x) => `<div class="bc-row ${x === next ? 'now' : ''} ${x.done ? 'done' : ''}">
+      ${pm ? `<p class="bc-pn">${pm} Minuten Pause sind eingerechnet. ${timer.running() ? 'Der Timer läuft mit.' : 'Mit „Üben starten“ läuft der Pausen-Timer mit.'}</p>` : ''}
+      ${rows.map((x) => x.pause ? `<div class="bc-pause ${x.done ? 'done' : ''}"><span>Pause</span><span>${x.min} Min.</span></div>` : `<div class="bc-row ${x === next ? 'now' : ''} ${x.done ? 'done' : ''}">
           <button class="bc-chk" data-bcd="${x.k}" aria-pressed="${x.done}" ${x.auto ? 'disabled' : ''} aria-label="${esc(x.t)} erledigt"><span>${x.done ? check : ''}</span></button>
           <a href="${x.href}"><span class="bc-tx"><small>${esc(x.tag)}</small><b>${esc(x.t)}</b><span>${esc(x.s)}</span></span><span class="bc-min">${x.min} Min.</span>${chev}</a></div>`).join('')}
       <a class="bc-tune" href="#/tools">Vorher kurz stimmen ${chev}</a>
@@ -138,7 +160,9 @@ export function renderHeute(main) {
   </div></div>`;
   const redraw = () => renderHeute(main);
   wire(main, redraw, 'bcd', (x, v) => { const t = today(); x.days = { [t]: flip(x.days[t] || [], v) }; });
-  main.querySelectorAll('[data-day]').forEach((el) => { el.onclick = () => { setDay(el.dataset.day); redraw(); main.querySelector(`[data-day="${dayMin()}"]`).focus({ preventScroll: true }); }; });
+  const go = main.querySelector('#goOn');
+  if (go) go.onclick = () => { if (timer.hasPauses() && !timer.running()) timer.begin(); };
+  main.querySelectorAll('[data-day]').forEach((el) => { el.onclick = () => { if (timer.running() && Number(el.dataset.day) !== dayMin()) timer.stop(); setDay(el.dataset.day); redraw(); main.querySelector(`[data-day="${dayMin()}"]`).focus({ preventScroll: true }); }; });
 }
 
 // ---------- Songabschnitte ----------

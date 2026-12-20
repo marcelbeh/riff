@@ -4,7 +4,7 @@ Persönliches Gitarren-Übungsstudio, kein offizielles Angebot von John Mayer.
 
 Web-App, für den Mac optimiert, auch für iPad und iPhone. Design „Petrol & Gold“ (Entwurf in Claude Design).
 
-- **Heute:** Startseite mit einem Tagesplan (10 bis 30 Minuten) aus Hals-Trainer, Gitarrenschule, Song und Lick.
+- **Heute:** Startseite mit einem Tagesplan (10 Minuten bis 2 Stunden, mit Pausen-Timer) aus Hals-Trainer, Gitarrenschule, Song und Lick.
 - **Gitarrenschule:** der eine Lernweg, 34 Einheiten in acht Kapiteln, dazu der Hals-Trainer.
 - **Sechs Tabs:** Andy Hillier (Kurzfassung), Intro, Take 2 (Hedberg), Solo, iSlash (Rhythmusgitarre) und Zero2Hero (kompletter Song), umschaltbar im Practice Studio. Alle Tabs und Tracks liegen verschlüsselt in `content/pack/` (AES-GCM) und werden einmal pro Gerät per Freischalt-Link geöffnet (`js/pack.js`).
 - **Interaktive Tab:** Continuum zeichnet Bundzahlen, Rhythmus, Akkorde, Anschlag und Spieltechniken im eigenen Stil. Läuft mit dem Backing-Track mit, Note antippen = hinspringen, über Takte ziehen = Loop, Mitspiel-Gitarre per Regler.
@@ -33,7 +33,8 @@ Lokal: `python3 -m http.server 8000` im Projektordner, dann `http://localhost:80
 | `js/audio.js` | Audio-Engine (Web Audio): Wiedergabe, Loop, Einzähler, Metronom, Tempo-Wechsel |
 | `js/grid.js` | Taktraster: Umrechnung Takt ↔ Sekunden |
 | `js/bootcamp.js` | Startseite „Heute“, Songabschnitte, Meilensteine |
-| `js/plan.js` | Zeitvorgabe pro Tag |
+| `js/plan.js` | Zeitvorgabe pro Tag (10 Minuten bis 2 Stunden) samt Pausen |
+| `js/timer.js` | Pausen-Timer |
 | `js/fortschritt.js` | Seite Fortschritt |
 | `js/sicherung.js` | Sicherung als Datei, Einspielen, Zusammenführen |
 | `js/lessons.js`, `js/theorie.js` | Lehrplan und Inhalte der Gitarrenschule (34 Einheiten, 8 Kapitel) |

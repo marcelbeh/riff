@@ -6,7 +6,7 @@ import { Guitar } from './synth.js';
 import { mountPhrase } from './phrase.js';
 import { runExam } from './exam.js';
 import { halsCard, halsLink } from './hals.js';
-import { dayMin, setDay, share, daySeg } from './plan.js';
+import { dayMin, setDay, schoolMin, daySeg } from './plan.js';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const pick = (a) => a[Math.floor(Math.random() * a.length)];
@@ -43,8 +43,8 @@ const r5 = (m) => Math.round(m / 5) * 5; // Summen nicht genauer angeben, als si
 const KIND = ['Theorie', 'Praxis', 'Theorie', 'Praxis'];
 function planText(rest, day) {
   if (!rest) return 'Alle Einheiten geschafft. Ab jetzt ist jede Minute Kür.';
-  const d = Math.ceil(rest / share(day).schule); const w = Math.ceil(d / 5);
-  return `Davon gehen ${share(day).schule} Minuten in die Schule. Das sind noch etwa <b>${d} ${d === 1 ? 'Übungstag' : 'Übungstage'}</b>. Bei fünf Tagen pro Woche bist du in rund <b>${w} ${w === 1 ? 'Woche' : 'Wochen'}</b> durch.`;
+  const d = Math.ceil(rest / schoolMin(day)); const w = Math.ceil(d / 5);
+  return `Davon gehen ${schoolMin(day)} Minuten in die Schule. Das sind noch etwa <b>${d} ${d === 1 ? 'Übungstag' : 'Übungstage'}</b>. Bei fünf Tagen pro Woche bist du in rund <b>${w} ${w === 1 ? 'Woche' : 'Wochen'}</b> durch.`;
 }
 
 const passed = (p) => !!(p && p.quiz && p.exam);
@@ -55,7 +55,9 @@ export function nextLesson() {
 }
 // Für die Startseite: heute bestandene Einheit, sonst eine zum Auffrischen
 const sameDay = (t) => t && new Date(t).toDateString() === new Date().toDateString();
-export function passedToday() { const all = progress.all(); const id = order.find((x) => passed(all[x]) && sameDay(all[x].at)); return id ? { id, ...LESSONS[id] } : null; }
+const full = (id) => ({ id, ...LESSONS[id] });
+export function passedToday() { const all = progress.all(); return order.filter((x) => passed(all[x]) && sameDay(all[x].at)).sort((a, b) => all[a].at - all[b].at).map(full); }
+export function openLessons() { const all = progress.all(); return order.filter((x) => !passed(all[x])).map(full); }
 export function reviewLesson() { const id = refresh(progress.all()); return id ? { id, ...LESSONS[id] } : null; }
 export function schoolCount() { const all = progress.all(); return { n: core.filter((id) => passed(all[id])).length, all: core.length, powers: order.filter((id) => passed(all[id])).map((id) => LESSONS[id].power) }; }
 // Wiederholen: die bestandene Einheit, die am längsten liegt (ab vier Tagen)

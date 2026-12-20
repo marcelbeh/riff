@@ -1359,3 +1359,17 @@ input[type=range] { accent-color: var(--amber) !important; }
 .tool-tabs a { min-height: 44px; padding: 0 18px; font-size: 15px; white-space: nowrap; } .tool-tabs a[aria-current=page] { background: var(--amber); color: var(--on-accent); font-weight: 700; }
 .tools-grid .label, .wrap > .card > div > .label { font-size: 16px; color: var(--ivory); }
 @media (max-width: 760px) { .tool-tabs { width: 100%; } .tool-tabs a { flex: 1; padding: 0 8px; } }
+
+/* Übungszeit bis 2 Stunden, Pausen und Timer */
+.day-seg { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); width: 100%; max-width: 460px; } .day-seg button { padding: 0 6px; } .bc .day-seg { margin-bottom: 14px; }
+.bc-pn { margin: 0 0 14px; font-size: 15px; line-height: 1.45; color: var(--muted); }
+.bc-pause { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 2px 16px 6px 58px; padding: 7px 0; font-size: 15px; color: #6FBFBB; } .bc-pause::before { content: ''; order: 1; flex: 1; height: 1px; background: currentColor; opacity: .35; } .bc-pause span:last-child { order: 2; } .bc-pause.done { opacity: .5; }
+.tm-pill { position: fixed; z-index: 30; right: 24px; bottom: calc(24px + var(--sb)); min-height: 48px; padding: 0 18px; border: 0; border-radius: 24px; background: #6FBFBB; color: #14201F; font-size: 16px; display: inline-flex; align-items: center; gap: 8px; box-shadow: 0 6px 20px rgba(0, 0, 0, .45); } .tm-pill b { font-variant-numeric: tabular-nums; }
+.tm-sheet { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; padding: 20px; background: rgba(2, 9, 10, .88); }
+.tm-box { width: 100%; max-width: 420px; max-height: 100%; overflow: auto; padding: 28px 24px 24px; border-radius: 22px; background: var(--panel); display: flex; flex-direction: column; gap: 12px; text-align: center; } .tm-box h2 { margin: 0; font: 600 28px/1.2 var(--serif); } .tm-box p { margin: 0 0 8px; font-size: 17px; line-height: 1.5; color: var(--ivory-2); } .tm-box p b { color: var(--ivory); } .tm-box .btn { width: 100%; white-space: normal; }
+.tm-clock { font-size: 76px; line-height: 1.1; font-weight: 700; color: #6FBFBB; font-variant-numeric: tabular-nums; }
+@media (max-width: 760px) {
+  .day-seg { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .tm-pill { right: 12px; bottom: calc(84px + var(--sb)); min-height: 44px; font-size: 15px; } .has-timer .main > * { padding-bottom: 150px; }
+}
+.tm-pill.in-studio { right: auto; bottom: auto; min-height: 32px; padding: 0 12px; font-size: 14px; box-shadow: none; }

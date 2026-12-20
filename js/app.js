@@ -8,7 +8,8 @@ import { createTabPlayer } from './tabplay.js';
 import { Guide } from './guitar.js';
 import { renderSchool, renderLesson, board, confetti } from './school.js';
 import { renderHals } from './hals.js';
-import { renderHeute, renderAbschnitte, SDIABR } from './bootcamp.js';
+import { renderHeute, renderAbschnitte, markPause, upNext, SDIABR } from './bootcamp.js';
+import { mountTimer, resting } from './timer.js';
 import { logo, FULL_NAME } from './logo.js';
 import { loadSong } from './phrase.js';
 import { VERSIONS, packKey, unlockLink, unlock, seedPack } from './pack.js';
@@ -18,7 +19,7 @@ import { Guitar } from './synth.js';
 import { renderFortschritt } from './fortschritt.js';
 import { save, readBackup, restore, lastSave } from './sicherung.js';
 
-export const APP_VERSION = '57';
+export const APP_VERSION = '58';
 const app = document.getElementById('app');
 const engine = new Engine();
 let cleanup = null;
@@ -98,9 +99,19 @@ let active = 0;
 const alive = () => { active = Date.now(); };
 ['pointerdown', 'keydown'].forEach((t) => window.addEventListener(t, alive, { passive: true }));
 setInterval(() => {
-  if (!area || document.hidden) return;
+  if (!area || document.hidden || resting()) return;
   if (Date.now() - Math.max(active, Guitar.lastSound) < 120000) stats.addPractice(1, area);
 }, 1000);
+
+// Pausen-Timer über allen Seiten
+const gong = new Guitar(audioCtx);
+mountTimer({
+  busy: () => engine.playing || Date.now() - Guitar.lastSound < 4000,
+  chime: () => { try { if (engine.playing) engine.pause(); const { ctx } = gong; [64, 68, 71, 76].forEach((m, i) => gong.note(m, ctx.currentTime + 0.05 + i * 0.35, { gain: 0.45, dur: 2 })); } catch (e) { /* stumm */ } },
+  onPause: (i) => { markPause(i); if ((location.hash || '#/home') === '#/home') route(); },
+  nextName: () => { const n = upNext(); return n ? esc(n.t) : 'frei spielen, worauf du Lust hast'; },
+  nextHref: () => { const n = upNext(); return n ? n.href : ''; }
+});
 
 // ---------- Router ----------
 // Seitenwechsel laufen nacheinander, damit keiner den anderen überholt
