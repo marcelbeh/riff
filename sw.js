@@ -1,11 +1,11 @@
 // Offline-Fähigkeit: App-Dateien werden zwischengespeichert.
-const CACHE = 'riff-v76';
+const CACHE = 'riff-v77';
 const SHELL = [
   './', './index.html', './styles.css', './manifest.webmanifest',
   './js/app.js', './js/db.js', './js/audio.js', './js/grid.js', './js/stats.js', './js/instrument.js', './js/pitch.js', './js/tabplay.js', './js/guitar.js', './js/school.js', './js/lessons.js', './js/theorie.js', './js/hals.js', './js/eigen.js', './js/ohr.js', './js/urlaub.js', './js/plan.js', './js/timer.js', './js/fortschritt.js', './js/sicherung.js', './js/bootcamp.js', './js/penta.js', './js/synth.js', './js/phrase.js', './js/licks.js', './js/exam.js', './js/pack.js', './js/logo.js', './js/sound.js', './assets/images/play01-logo.webp', './assets/images/play01-quer.webp', './assets/images/hero-riff.webp', './assets/images/sound-amp.webp', './assets/images/technik-metronom.webp', './assets/images/riff-notizbuch.webp', './assets/images/songcover.webp', 
   './vendor/fonts/dm-sans-latin-wght-normal.woff2', './vendor/fonts/dm-sans-latin-ext-wght-normal.woff2', './vendor/fonts/archivo-breit-latin.woff2', './vendor/fonts/archivo-breit-latin-ext.woff2',
-  './pianova/', './pianova/index.html', './pianova/css/app.css', './pianova/js/base.js', './pianova/js/songs.js', './pianova/js/songs2.js', './pianova/js/songs3.js', './pianova/js/band.js', './pianova/js/kurse.js', './pianova/js/klang.js', './pianova/js/hoeren.js', './pianova/js/eingabe.js', './pianova/js/import.js', './pianova/js/noten.js', './pianova/js/studio.js', './pianova/js/app.js', './pianova/bilder/hero.webp', './pianova/bilder/kurse.webp', './pianova/bilder/songs.webp', './pianova/bilder/pop.webp', './pianova/bilder/klassiker.webp', './pianova/bilder/eigene.webp', './pianova/bilder/uebungen.webp',
-  './icons/app-180.png', './icons/app-192.png', './icons/app-512.png', './icons/favicon.png'
+  './pianova/', './pianova/index.html', './pianova/css/app.css', './pianova/js/base.js', './pianova/js/songs.js', './pianova/js/songs2.js', './pianova/js/songs3.js', './pianova/js/songs4.js', './pianova/js/band.js', './pianova/js/kurse.js', './pianova/js/klang.js', './pianova/js/hoeren.js', './pianova/js/eingabe.js', './pianova/js/import.js', './pianova/js/noten.js', './pianova/js/studio.js', './pianova/js/app.js', './pianova/bilder/hero.webp', './pianova/bilder/kurse.webp', './pianova/bilder/songs.webp', './pianova/bilder/pop.webp', './pianova/bilder/klassiker.webp', './pianova/bilder/eigene.webp', './pianova/bilder/uebungen.webp',
+  './icons/play01-180.png', './icons/play01-192.png', './icons/play01-512.png', './icons/play01-64.png'
 ];
 
 self.addEventListener('install', (event) => {

@@ -49,6 +49,7 @@ Lokal: `python3 -m http.server 8000` im Projektordner, dann `http://localhost:80
 | `js/eigen.js` | eigenen Backing-Track oder eigene Tab als Paket auf dem Gerät einspielen |
 | `pianova/` | Keyboard-Bereich, eigenständig: Kurse, Songs, Übungen, Studio mit fallenden Tönen. Teilt nur `riff.practice` und die Sicherung mit PLAY 01 |
 | `pianova/js/band.js`, `songs3.js` | Begleitband (Schlagzeug, Bass, Fläche, im Browser erzeugt) und ganze Songs mit Teilen; nur Akkorde und Ablauf, keine Melodien oder Texte |
+| `pianova/js/songs4.js` | Lieder mit Melodie, linker Hand und Band; nur gemeinfreie Melodien und eigene Stücke |
 | `js/instrument.js` | Schalter zwischen Gitarre und Keyboard |
 | `js/db.js` | lokaler Speicher (IndexedDB) |
 | `sw.js` | Service Worker für Offline-Betrieb |

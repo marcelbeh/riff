@@ -156,3 +156,4 @@ nav [aria-current=page]{color:#fff;background:linear-gradient(90deg,rgba(255,138
 @media(max-width:1000px){.hero h1{max-width:340px}}
 @media(max-width:760px){.brand .logo{width:min(140px,100%)}h1{font-size:29px}.hero h1{max-width:290px;margin:0 auto}nav [aria-current=page]{background:none;box-shadow:none;color:#FFB057}}
 .demo:not(.zwei){background:var(--brand);box-shadow:var(--glow)}.demo:not(.zwei):hover{background:var(--brand);filter:brightness(1.08)}
+.filt{margin:0}.filt[hidden]{display:none}
