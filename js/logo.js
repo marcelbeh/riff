@@ -2,5 +2,5 @@
 export const NAME = 'PLAY 01';
 export const SLOGAN = 'Your Music. Your Journey.';
 export const FULL_NAME = `${NAME} – ${SLOGAN}`;
-// withSub: ganzes Logo mit Unterzeile, sonst Zeichen und Schriftzug nebeneinander
-export const logo = (withSub = true) => `<img class="logo" src="./assets/images/play01-${withSub ? 'logo' : 'quer'}.webp" width="${withSub ? 944 : 1035}" height="${withSub ? 567 : 190}" alt="" decoding="async">`;
+// Am iPhone Zeichen und Schriftzug nebeneinander, sonst das ganze Logo mit Unterzeile
+export const logo = () => `<picture><source media="(max-width:760px)" srcset="./assets/images/play01-quer.webp" width="1035" height="190"><img class="logo" src="./assets/images/play01-logo.webp" width="944" height="567" alt="" decoding="async"></picture>`;

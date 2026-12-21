@@ -1,5 +1,5 @@
 // Startseite („Heute“), Songabschnitte und Meilensteine. Der Lernweg selbst ist die Gitarrenschule.
-import { logo, FULL_NAME } from './logo.js';
+import { logo } from './logo.js';
 import { passedToday, openLessons, reviewLesson, theoryToday, theoryOpen, theoryCount } from './school.js';
 import { ohrNext } from './ohr.js';
 import { urlaub, setUrlaub, urlaubRows, urlaubSeg, urlaubMin, setUrlaubMin } from './urlaub.js';
@@ -139,6 +139,8 @@ const wire = (root, redraw, attr, change) => root.querySelectorAll(`[data-${attr
 const flip = (a, v) => (a.includes(v) ? a.filter((y) => y !== v) : [...a, v]);
 
 // ---------- Startseite ----------
+// Name aus den Einstellungen im Keyboard-Teil, sonst der voreingestellte
+const wer = () => { try { const d = JSON.parse(localStorage.getItem('pianova.v1')); return d && typeof d.name === 'string' ? d.name : 'Marcel'; } catch (e) { return 'Marcel'; } };
 export function renderHeute(main) {
   const s = load();
   const away = urlaub(); const th = away ? theoryCount() : null;
@@ -153,9 +155,10 @@ export function renderHeute(main) {
   main.innerHTML = `<div class="bc">
   <section class="bc-hero">
     <div class="bc-hero-in">
-      <h1 class="bc-logo"><span class="vh">${FULL_NAME}</span>${logo()}</h1>
-      <p class="bc-focus">${next ? `${rows.every((x) => !x.done) ? 'Los geht’s mit' : 'Weiter mit'}: <b>${esc(next.t)}</b>` : 'Für heute ist alles geschafft. Stark.'}</p>
-      <div class="bc-actions">${next ? `<a class="btn amber" id="goOn" href="${next.href}">${play}${rows.some((x) => x.done) ? 'Weiter üben' : away ? 'Loslegen' : 'Üben starten'}</a>` : '<a class="btn" href="#/schule">Noch mehr üben</a>'}</div>
+      <div class="bc-logo" aria-hidden="true">${logo()}</div>
+      <h1 class="bc-hallo">Hallo${wer() ? ` <b>${esc(wer())}!</b>` : '!'}</h1>
+      <p class="bc-focus">${next ? 'Bereit für die nächste Session?' : 'Für heute ist alles geschafft. Stark.'}</p>
+      <div class="bc-actions">${next ? `<a class="go" id="goOn" href="${next.href}"><i>${play}</i><span><b>${rows.some((x) => x.done) ? 'Weiter üben' : away ? 'Loslegen' : 'Üben starten'}</b><small>${esc(next.t)}</small></span>${chev}</a>` : '<a class="btn" href="#/schule">Noch mehr üben</a>'}</div>
     </div>
     <div class="bc-pic" aria-hidden="true"></div>
     <a class="round bc-gear" href="#/einstellungen" aria-label="Einstellungen">${gear}</a>

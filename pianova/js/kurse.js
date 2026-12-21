@@ -25,7 +25,7 @@ P.KURSE = [
       { t: 'play', h: 'Erst ohne Eile', p: 'Hier wartet PLAY 01 noch auf dich.', r: 'C4/1 C/1 C:2/1|E/3 E/3 E:2/3|G/5 E/3 C/1 E/3|C:4/1', bpm: 60 },
       { t: 'play', h: 'Jetzt mit Klick', p: 'Diesmal läuft es weiter. Vier Klicks zählen vor, dann geht es los. Danebengreifen macht nichts, spiel einfach weiter.', flow: true, r: 'C4/1 C/1 C:2/1|E/3 E/3 E:2/3|G/5 E/3 C/1 E/3|C:4/1', bpm: 60 }] },
     { id: 'g5', title: 'Deine linke Hand', sub: 'Alles gespiegelt', steps: [
-      { t: 'info', h: 'Hier beginnt der kleine Finger', p: 'Links ist der Daumen auch die 1, liegt aber rechts. Der kleine Finger sitzt auf dem tieferen C. Links ist in PLAY 01 immer orange.', keys: L5 },
+      { t: 'info', h: 'Hier beginnt der kleine Finger', p: 'Links ist der Daumen auch die 1, liegt aber rechts. Der kleine Finger sitzt auf dem tieferen C. Links ist in PLAY 01 immer kupferfarben.', keys: L5 },
       { t: 'play', h: 'Hinauf und herunter', p: 'Die linke Hand ist am Anfang träger. Das geht allen so.', l: 'C3/5 D/4 E/3 F/2|G/1 F/2 E/3 D/4|C:4/5', bpm: 55 },
       { t: 'play', h: 'Zwei wichtige Töne', p: 'C und G. Damit begleitest du gleich dein erstes Lied.', l: 'C3:2/5 G:2/1|C:2/5 G:2/1|C/5 G/1 C/5 G/1|C:4/5', bpm: 60 }] },
     { id: 'g6', title: 'Beide Hände', sub: 'Zusammen, ganz langsam', steps: [
