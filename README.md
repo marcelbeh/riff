@@ -14,7 +14,7 @@ Web-App, für den Mac optimiert, auch für iPad und iPhone. Design „Petrol & G
 - **Fortschritt:** Übungszeit aus allen Bereichen, Superkräfte, Sterne, Licks, Takte, Meilensteine und Notizen.
 - **Datensicherung:** Fortschritt als Datei sichern und auf anderen Geräten zusammenführen (Einstellungen).
 - **Pedal/Tastatur:** Leertaste oder → = Start/Stopp, ← = zurück zum Loop- bzw. Taktanfang, F = maximieren.
-- **Instrumenten-Schalter:** wechselt zu Pianova, der Keyboard-App im Ordner `pianova/`. Übungszeit, Tage und Datensicherung sind gemeinsam.
+- **Instrumenten-Schalter:** wechselt zu Pianova, der Keyboard-App im Ordner `pianova/`. Gleicher Look „Petrol & Gold“, Gold = linke Hand, Petrol = rechte Hand; eigene Bilder in `pianova/bilder/`. Übungszeit, Tage und Datensicherung sind gemeinsam.
 
 Alle Daten (Fortschritt, Audio) bleiben lokal auf dem Gerät (IndexedDB). Kein Konto, kein Server.
 

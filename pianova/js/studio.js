@@ -15,7 +15,7 @@ P.studio = (root, song, opt = {}) => {
       ${avail === 'b' ? `<div class="box seg hand" role="group" aria-label="Welche Hand übst du?"><button data-h="l">Links</button><button data-h="r">Rechts</button><button data-h="b">Beide</button></div>` : ''}
       <div class="box nt"><span>Noten</span><button class="sw" role="switch" aria-label="Noten"></button></div>
     </div>
-    <canvas class="sheet" aria-label="Noten, rechte Hand lila, linke Hand orange" role="img"></canvas>
+    <canvas class="sheet" aria-label="Noten, rechte Hand petrol, linke Hand gold" role="img"></canvas>
     <div class="fall"><canvas aria-hidden="true"></canvas><div class="over"></div></div><div class="glow"></div><div class="keys"></div>
     <footer class="sfoot"><span class="bar"></span><div class="prog"><i></i><input type="range" min="0" max="1000" value="0" aria-label="Stelle im Stück"></div><button class="rnd" data-a="back" aria-label="Zurück">${I('rueck', 28)}</button><button class="play"></button><button class="rnd" data-a="fwd" aria-label="Weiter">${I('vor', 28)}</button><button class="box again">Von vorn</button></footer></div>`;
   const $ = (q) => root.querySelector(q), cvF = $('.fall canvas'), cvS = $('.sheet'), over = $('.over');
@@ -69,21 +69,21 @@ P.studio = (root, song, opt = {}) => {
   /* ---------- Zeichnen ---------- */
   function draw() {
     const { c, w, h } = P.fit(cvF), g = kb.g, pb = P.clamp(h / 5.2, 44, 110), pos = drawPos; c.clearRect(0, 0, w, h);
-    for (let m = lo; m <= hi; m++) { const k = g.k[m]; if (!k.white) continue; c.fillStyle = k.i % 7 ? '#1B1B20' : '#34343B'; c.fillRect(Math.round(k.x * w), 0, 1, h); }
+    for (let m = lo; m <= hi; m++) { const k = g.k[m]; if (!k.white) continue; c.fillStyle = k.i % 7 ? '#0F2326' : '#24393C'; c.fillRect(Math.round(k.x * w), 0, 1, h); }
     const top = pos + h / pb; c.textAlign = 'center'; c.textBaseline = 'alphabetic';
-    c.strokeStyle = '#1E1E24'; c.lineWidth = 1; for (let i = 0; i <= nBars; i++) { const b = barPos(i + 1); if (b > top || b < pos - 1) continue; const y = Math.round(h - (b - pos) * pb) + .5; c.beginPath(); c.moveTo(0, y); c.lineTo(w, y); c.stroke(); }
+    c.strokeStyle = '#162C2F'; c.lineWidth = 1; for (let i = 0; i <= nBars; i++) { const b = barPos(i + 1); if (b > top || b < pos - 1) continue; const y = Math.round(h - (b - pos) * pb) + .5; c.beginPath(); c.moveTo(0, y); c.lineTo(w, y); c.stroke(); }
     if (!opt.blind) for (const n of song.notes) {
       if (n.b > top) break; if (n.b + n.d < pos || !mine(n) && !(st.run === 'flow' && P.s.other)) continue; if (st.loop && (n.b < st.from - .01 || n.b >= st.to - .01)) continue;
       const own = mine(n); if (!st.run && own && n.b < pos - .06 && groups[st.gi]) continue;
       const k = g.k[n.m]; if (!k) continue; const pad = k.white ? k.w * w * .1 : 1, x = k.x * w + pad, bw = k.w * w - 2 * pad, y1 = h - (n.b - pos) * pb, y0 = y1 - Math.max(12, n.d * pb - 5), col = P.COL[n.h];
       c.globalAlpha = !own ? .28 : n.s === 'miss' ? .3 : 1;
       if (own && (Math.abs(n.b - pos) < .06 || n.s === 'ok')) { c.shadowColor = col; c.shadowBlur = 22; }
-      c.fillStyle = k.white ? col : n.h === 'r' ? '#7E45D6' : '#D96F12'; c.beginPath(); c.roundRect(x, y0, bw, y1 - y0, Math.min(9, bw / 3)); c.fill(); c.shadowBlur = 0;
-      if (y1 - y0 > 20 && bw > 15 && own) { c.fillStyle = k.white ? '#160B02' : '#FFFFFF'; c.font = '800 ' + (bw > 30 ? 18 : 12) + 'px Figtree, sans-serif'; c.fillText(P.name(n.m, song.flat), x + bw / 2, Math.min(y1, h) - 7); }
+      c.fillStyle = k.white ? col : n.h === 'r' ? '#23777A' : '#94692A'; c.beginPath(); c.roundRect(x, y0, bw, y1 - y0, Math.min(9, bw / 3)); c.fill(); c.shadowBlur = 0;
+      if (y1 - y0 > 20 && bw > 15 && own) { c.fillStyle = k.white ? '#0A191B' : '#FFFFFF'; c.font = '800 ' + (bw > 30 ? 18 : 12) + 'px "DM Sans", sans-serif'; c.fillText(P.name(n.m, song.flat), x + bw / 2, Math.min(y1, h) - 7); }
       c.globalAlpha = 1;
     }
-    if (song.chords && song.chords.length) { c.textAlign = 'right'; song.chords.forEach((e) => { if (e.b > top || e.b < pos - .05) return; const y = Math.max(20, h - (e.b - pos) * pb - 8), t = P.chordName(e.n); c.font = '700 17px Figtree, sans-serif'; const tw = c.measureText(t).width; c.fillStyle = '#26262CE6'; c.beginPath(); c.roundRect(w - tw - 26, y - 18, tw + 18, 26, 8); c.fill(); c.fillStyle = '#F6F3EF'; c.fillText(t, w - 17, y); }); }
-    if (opt.blind && !st.done && !over.firstChild) { c.textAlign = 'center'; c.fillStyle = '#8F8B94'; c.font = '600 18px Figtree, sans-serif'; c.fillText('Lies die Noten oben', w / 2, h / 2); }
+    if (song.chords && song.chords.length) { c.textAlign = 'right'; song.chords.forEach((e) => { if (e.b > top || e.b < pos - .05) return; const y = Math.max(20, h - (e.b - pos) * pb - 8), t = P.chordName(e.n); c.font = '700 17px "DM Sans", sans-serif'; const tw = c.measureText(t).width; c.fillStyle = '#1B3034E6'; c.beginPath(); c.roundRect(w - tw - 26, y - 18, tw + 18, 26, 8); c.fill(); c.fillStyle = '#F2EEE5'; c.fillText(t, w - 17, y); }); }
+    if (opt.blind && !st.done && !over.firstChild) { c.textAlign = 'center'; c.fillStyle = '#AAB5B2'; c.font = '600 18px "DM Sans", sans-serif'; c.fillText('Lies die Noten oben', w / 2, h / 2); }
     if (st.sheet) P.sheet.draw(cvS, song, drawPos, { hand: st.hand, fingers: !opt.noNames, names: !opt.noNames });
   }
   function kick() { if (!raf && !dead) { last = performance.now(); raf = requestAnimationFrame(tick); } }
