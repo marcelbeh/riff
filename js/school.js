@@ -107,7 +107,7 @@ export function board(el, { frets: [from, to], dots = [], tap = false, strings, 
       }
     }
   }
-  svg += '<g class="fb-layer"></g><defs><marker id="arr" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#FF9A2E"/></marker></defs></svg>';
+  svg += '<g class="fb-layer"></g><defs><marker id="arr" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#E8893A"/></marker></defs></svg>';
   el.innerHTML = svg;
   const layer = el.querySelector('.fb-layer');
   const items = [];
@@ -169,7 +169,7 @@ export function confetti() {
   c.width = innerWidth * dpr; c.height = innerHeight * dpr;
   const g = c.getContext('2d');
   g.scale(dpr, dpr);
-  const cols = ['#FF9A2E', '#FFFFFF', '#FF7DA8', '#E8662B'];
+  const cols = ['#E8893A', '#F6EFE6', '#B49AE2', '#C27E55'];
   const ps = Array.from({ length: 130 }, () => ({ x: innerWidth / 2 + (Math.random() - 0.5) * 200, y: innerHeight * 0.35, vx: (Math.random() - 0.5) * 14, vy: -Math.random() * 14 - 4, r: Math.random() * 6 + 3, c: pick(cols), a: Math.random() * 6 }));
   const t0 = performance.now();
   (function f(now) {

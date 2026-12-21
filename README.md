@@ -2,7 +2,7 @@
 
 Eine App, ein Name, zwei Instrumente: persönliches Übungsstudio für Gitarre und Keyboard. Früher „Tonlauf“, „Riff“, „Continuum“ und „Pianova“.
 
-Web-App, für den Mac optimiert, auch für iPad und iPhone. Design „PLAY 01“: Navy mit Verlauf von Gelb bis Pink.
+Web-App, für den Mac optimiert, auch für iPad und iPhone. Design „PLAY 01“: Schwarz und Anthrazit mit Orange, Kupfer und Violett, Schrift warmweiß.
 
 - **Heute:** Startseite mit einem Tagesplan (10 Minuten bis 2 Stunden, mit Pausen-Timer) aus Hals-Trainer, Gitarrenschule, Song und Lick.
 - **Gitarrenschule:** der eine Lernweg, 36 Einheiten in acht Kapiteln, dazu der Hals-Trainer.
@@ -14,7 +14,7 @@ Web-App, für den Mac optimiert, auch für iPad und iPhone. Design „PLAY 01“
 - **Fortschritt:** Übungszeit aus allen Bereichen, Superkräfte, Sterne, Licks, Takte, Meilensteine und Notizen.
 - **Datensicherung:** Fortschritt als Datei sichern und auf anderen Geräten zusammenführen (Einstellungen).
 - **Pedal/Tastatur:** Leertaste oder → = Start/Stopp, ← = zurück zum Loop- bzw. Taktanfang, F = maximieren.
-- **Instrumenten-Schalter:** wechselt zum Keyboard, technisch im Ordner `pianova/` (Ordner, Speichernamen `pianova.*` und Sicherungs-Kennung `continuum` nicht umbenennen, daran hängen gespeicherte Daten). Gleicher Look in den Farben von PLAY 01 (Navy, Gelb über Orange und Rot bis Pink, Weiß), Orange = linke Hand, Pink = rechte Hand; eigene Bilder in `pianova/bilder/`. Übungszeit, Tage und Datensicherung sind gemeinsam.
+- **Instrumenten-Schalter:** wechselt zum Keyboard, technisch im Ordner `pianova/` (Ordner, Speichernamen `pianova.*` und Sicherungs-Kennung `continuum` nicht umbenennen, daran hängen gespeicherte Daten). Gleicher Look in den Farben von PLAY 01 (Schwarz, Anthrazit, Orange, Kupfer, Violett, Warmweiß), Orange = linke Hand, Violett = rechte Hand; eigene Bilder in `pianova/bilder/`. Übungszeit, Tage und Datensicherung sind gemeinsam.
 
 Alle Daten (Fortschritt, Audio) bleiben lokal auf dem Gerät (IndexedDB). Kein Konto, kein Server.
 

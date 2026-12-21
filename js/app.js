@@ -22,7 +22,7 @@ import { Guitar } from './synth.js';
 import { renderFortschritt } from './fortschritt.js';
 import { save, readBackup, restore, lastSave } from './sicherung.js';
 
-export const APP_VERSION = '77';
+export const APP_VERSION = '78';
 const app = document.getElementById('app');
 const engine = new Engine();
 let cleanup = null;
@@ -71,8 +71,8 @@ function ago(ts) {
 }
 
 const I = {
-  play: (c = '#0A0E18', s = 28) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="${c}" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg>`,
-  pause: (c = '#0A0E18', s = 28) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="${c}" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>`,
+  play: (c = '#14100D', s = 28) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="${c}" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg>`,
+  pause: (c = '#14100D', s = 28) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="${c}" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>`,
   back: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>',
   full: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg>',
   shrink: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"/></svg>',
@@ -376,7 +376,7 @@ function renderTools(main) {
     const last = bend.trace[bend.trace.length - 1];
     const ref = bend.ref ?? (last ? Math.round(last.cents / 100) * 100 : null);
     if (ref == null) {
-      g.fillStyle = '#64738F';
+      g.fillStyle = '#757077';
       g.font = '13px Archivo, sans-serif';
       g.textAlign = 'center';
       g.fillText('Hier erscheint dein Bending als Kurve', w / 2, h / 2);
@@ -386,20 +386,20 @@ function renderTools(main) {
     const hi = bend.steps * 100 + 80;
     const y = (c) => h - 10 - ((c - lo) / (hi - lo)) * (h - 20);
     const tgt = bend.steps * 100;
-    g.fillStyle = 'rgba(255, 79, 139, .28)';
+    g.fillStyle = 'rgba(155, 123, 212, .28)';
     g.fillRect(0, y(tgt + 15), w, y(tgt - 15) - y(tgt + 15));
     g.setLineDash([4, 5]);
     g.lineWidth = 1;
-    g.strokeStyle = '#64738F';
+    g.strokeStyle = '#757077';
     g.beginPath(); g.moveTo(0, y(0)); g.lineTo(w, y(0)); g.stroke();
-    g.strokeStyle = '#FF9A2E';
+    g.strokeStyle = '#E8893A';
     g.beginPath(); g.moveTo(0, y(tgt)); g.lineTo(w, y(tgt)); g.stroke();
     g.setLineDash([]);
     g.font = '600 11px Archivo, sans-serif';
     g.textAlign = 'left';
-    g.fillStyle = getComputedStyle(cv).getPropertyValue('--muted').trim() || '#4F5A55';
+    g.fillStyle = getComputedStyle(cv).getPropertyValue('--muted').trim() || '#585553';
     g.fillText(`START ${nn(ref)}`, 8, y(0) - 6);
-    g.fillStyle = '#FF9A2E';
+    g.fillStyle = '#E8893A';
     g.fillText(`ZIEL ${nn(ref + tgt)}`, 8, y(tgt) - 6);
     g.strokeStyle = getComputedStyle(cv).getPropertyValue('--ivory').trim() || '#18201D';
     g.lineWidth = 2.5;
@@ -663,7 +663,7 @@ async function showStudio(id, passageId, params = new URLSearchParams()) {
         <div class="transport">
           <button class="tbtn sq" data-act="loop" aria-pressed="false" aria-label="Loop A–B">${I.loop}A–B</button>
           <button class="tbtn" data-act="prev" aria-label="Einen Takt zurück">${I.prev}</button>
-          <button class="play" data-act="play" aria-label="Abspielen">${I.play('#0A0E18', 32)}</button>
+          <button class="play" data-act="play" aria-label="Abspielen">${I.play('#14100D', 32)}</button>
           <button class="tbtn" data-act="next" aria-label="Einen Takt vor">${I.next}</button>
           <button class="tbtn sq" data-act="countin" aria-pressed="false" aria-label="Einzähler"><b>1·4</b>Einz.</button>
         </div>
@@ -695,7 +695,7 @@ async function showStudio(id, passageId, params = new URLSearchParams()) {
       </aside>
       <div class="sheet-bg" id="sheetBg" data-act="sheet-close" hidden></div>
       <div class="mini" aria-label="Spielleiste">
-        <button class="play" data-act="play" aria-label="Abspielen">${I.play('#0A0E18', 22)}</button>
+        <button class="play" data-act="play" aria-label="Abspielen">${I.play('#14100D', 22)}</button>
         <div><div class="pos" id="miniPos">T.01</div><div class="sub" id="miniSub"></div></div>
         <span class="grow"></span>
         ${zoom('zoomLabel2')}
@@ -1064,7 +1064,7 @@ async function showStudio(id, passageId, params = new URLSearchParams()) {
       if (pb.dataset.state !== String(playing)) {
         pb.dataset.state = String(playing);
         const big = pb.closest('.mini') ? 22 : 32;
-        pb.innerHTML = playing ? I.pause('#0A0E18', big) : I.play('#0A0E18', big);
+        pb.innerHTML = playing ? I.pause('#14100D', big) : I.play('#14100D', big);
         pb.setAttribute('aria-label', playing ? 'Pause' : 'Abspielen');
       }
     });

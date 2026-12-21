@@ -11,7 +11,7 @@ P.KURSE = [
       { t: 'find', h: 'Finde drei verschiedene C', p: 'Egal in welcher Reihenfolge.', pc: 0, n: 3 },
       { t: 'info', h: 'Dein Mittelpunkt', p: 'Das C in der Mitte ist dein Startplatz. Dort sitzt gleich der Daumen deiner rechten Hand.', keys: K('r', [60, 1]) }] },
     { id: 'g2', title: 'Deine rechte Hand', sub: 'Fünf Finger, fünf Tasten', steps: [
-      { t: 'info', h: 'Jeder Finger hat eine Nummer', p: 'Daumen 1, Zeigefinger 2, Mittelfinger 3, Ringfinger 4, kleiner Finger 5. Leg die Finger locker auf die pinken Tasten, als läge ein kleiner Ball in der Hand.', keys: H5 },
+      { t: 'info', h: 'Jeder Finger hat eine Nummer', p: 'Daumen 1, Zeigefinger 2, Mittelfinger 3, Ringfinger 4, kleiner Finger 5. Leg die Finger locker auf die violetten Tasten, als läge ein kleiner Ball in der Hand.', keys: H5 },
       { t: 'play', h: 'Einmal hinauf', p: 'Die Töne fallen auf ihre Taste. PLAY 01 wartet, bis du die richtige triffst.', r: 'C4:1/1 D/2 E/3 F/4|G:4/5', bpm: 60 },
       { t: 'play', h: 'Hinauf und wieder herunter', p: 'Lass die Finger auf ihren Tasten liegen. Nur der Finger bewegt sich, nicht die Hand.', r: 'C4/1 D/2 E/3 F/4|G/5 F/4 E/3 D/2|C:4/1', bpm: 60 },
       { t: 'play', h: 'Mit kleinen Sprüngen', p: 'Jetzt überspringst du mal eine Taste. Die Zahl zeigt dir den Finger.', r: 'C4/1 E/3 D/2 F/4|E/3 G/5 F/4 D/2|C:4/1', bpm: 60 }] },

@@ -37,11 +37,11 @@ export const ohrNext = () => { const st = stars(); const i = st.findIndex((x) =>
 const STAR = (on) => `<svg class="${on ? 'on' : ''}" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.500l2.900 6.200 6.800.800-5 4.600 1.300 6.700-6-3.400-6 3.400 1.300-6.700-5-4.600 6.800-.800z"/></svg>`;
 const row = (n) => `<span class="hs-stars" role="img" aria-label="${n} von 3 Sternen">${[1, 2, 3].map((k) => STAR(n >= k)).join('')}</span>`;
 const EAR = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 14v-2a8 8 0 0116 0v2M4 14h3v6H5a1 1 0 01-1-1zM20 14h-3v6h2a1 1 0 001-1z"/></svg>';
-export function ohrLink() { const lv = stars().filter(Boolean).length; return `<a class="hs-link ohr-link" style="--c:#FFA3C7" href="#/schule/hoeren">${EAR}<span><b>Hör-Training</b><small>Geht ohne Gitarre, zwei Minuten pro Runde</small></span><i>${lv === 5 ? 'Geschafft' : `Level ${lv + 1}`}</i></a>`; }
+export function ohrLink() { const lv = stars().filter(Boolean).length; return `<a class="hs-link ohr-link" style="--c:#BBA3E6" href="#/schule/hoeren">${EAR}<span><b>Hör-Training</b><small>Geht ohne Gitarre, zwei Minuten pro Runde</small></span><i>${lv === 5 ? 'Geschafft' : `Level ${lv + 1}`}</i></a>`; }
 
 export function renderOhr(main, { getCtx, confetti }) {
   const guitar = new Guitar(getCtx);
-  const frame = (html) => { main.innerHTML = `<div class="wrap lesson hs" style="--c:#FFA3C7;--d:#B5618A"><div class="lesson-top"><a class="round" href="#/schule" aria-label="Zur Übersicht"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a><div><h1 class="lesson-title">Hör-Training</h1><div class="lesson-goal">Hören, was passiert. Ganz ohne Gitarre.</div></div></div>${html}</div>`; };
+  const frame = (html) => { main.innerHTML = `<div class="wrap lesson hs" style="--c:#BBA3E6;--d:#6F58A0"><div class="lesson-top"><a class="round" href="#/schule" aria-label="Zur Übersicht"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a><div><h1 class="lesson-title">Hör-Training</h1><div class="lesson-goal">Hören, was passiert. Ganz ohne Gitarre.</div></div></div>${html}</div>`; };
   const $ = (q) => main.querySelector(q);
 
   function menu() {
