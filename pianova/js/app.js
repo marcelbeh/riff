@@ -12,7 +12,7 @@
   const logo = (id) => `<svg class="logo" viewBox="0 5 548 84" aria-hidden="true"><defs><linearGradient id="lg-${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#BFC6C5"/></linearGradient><linearGradient id="la-${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F6DDAC"/><stop offset="1" stop-color="#E0AE57"/></linearGradient></defs><path fill="url(#lg-${id})" fill-rule="evenodd" d="${WORD}"/><path fill="url(#la-${id})" d="M474 86 507 8.5H515L548 86H539.2L511 19 482.800 86Z"/></svg>`;
   // Eigene Bilder: Datei nach pianova/bilder/ legen, hier den Namen eintragen, dazu in sw.js (SHELL).
   // Leer = gezeichneter Platzhalter. hero etwa 9:4, alle anderen 16:9.
-  const BILD = { hero: 'hero.webp', kurse: 'kurse.webp', songs: 'songs.webp', uebungen: '', pop: 'pop.webp', klassiker: 'klassiker.webp', eigene: '' };
+  const BILD = { hero: 'hero.webp', kurse: 'kurse.webp', songs: 'songs.webp', uebungen: '', pop: 'pop.webp', klassiker: 'klassiker.webp', eigene: 'eigene.webp' };
   const bild = (k, ersatz) => (BILD[k] ? `<img src="bilder/${BILD[k]}" alt="">` : ersatz);
   const NAV = [['Üben', [['start', 'Start', 'haus'], ['kurse', 'Kurse'], ['songs', 'Songs'], ['uebungen', 'Übungen']]], ['Mehr', [['fortschritt', 'Fortschritt'], ['einstellungen', 'Einstellungen']]]];
   // Instrumente im Schalter. Ein neues Instrument ist eine neue Zeile.
