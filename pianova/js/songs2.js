@@ -1,8 +1,8 @@
 // Zweite Lieferung: gemeinfreie Stücke, eigene Stücke und Begleitungen zu bekannten Akkordfolgen.
 // Bei modernen Songs steckt nur die Akkordfolge drin, das Begleitmuster ist von Tonlauf.
 (() => {
-  const CH = { C: 'C4+E4+G4*135', G: 'B3+D4+G4*125', Am: 'C4+E4+A4*125', F: 'C4+F4+A4*135', Dm: 'D4+F4+A4*135', Em: 'B3+E4+G4*135', D: 'D4+F#4+A4*135' };
-  const BS = { C: 'C3*1', G: 'G2*4', Am: 'A2*3', F: 'F2*5', Dm: 'D3*1', Em: 'E2*5', D: 'D3*1' };
+  const CH = { C: 'C4+E4+G4*135', G: 'B3+D4+G4*125', Am: 'C4+E4+A4*125', F: 'C4+F4+A4*135', Dm: 'D4+F4+A4*135', Em: 'B3+E4+G4*135', D: 'D4+F#4+A4*135', Gm: 'Bb3+D4+G4*125', Am7: 'C4+E4+G4+A4*1235', Csus2: 'C4+D4+G4*125' };
+  const BS = { C: 'C3*1', G: 'G2*4', Am: 'A2*3', F: 'F2*5', Dm: 'D3*1', Em: 'E2*5', D: 'D3*1', Gm: 'G2*4', Am7: 'A2*3', Csus2: 'C3*1' };
   const put = (s, d) => { const [n, f] = s.split('*'); return `${n}:${d}/${f}`; };
   // Muster: Zahl = klingt so lang, negative Zahl = Pause
   const pat = (src, p) => p.map((d) => (d < 0 ? `-:${-d}` : put(src, d))).join(' ');
@@ -24,6 +24,8 @@
     /* Stufe 3 */
     { id: 'moll4', title: 'Vier Akkorde in Moll', by: 'Am, F, C, G', st: 3, cat: 'm', bpm: 70, ...prog(tw(A2), [2, 2], [4], 'Am'), fit: [['Save Tonight', 'Eagle-Eye Cherry', 0], ['Despacito', 'Luis Fonsi', 2], ['Apologize', 'OneRepublic', 3], ['Zombie', 'The Cranberries', -5], ['Faded', 'Alan Walker', 6]] },
     { id: 'stand', title: 'Die Folge aus Stand by Me', by: 'C, Am, F, G', st: 3, cat: 'm', bpm: 85, ...prog(tw(A3), [1, 1, 1, 1], [2, 2], 'C'), fit: [['Stand by Me', 'Ben E. King', -3], ['Perfect (Strophe)', 'Ed Sheeran', -4]] },
+    { id: 'fixyou', title: 'Die Folge aus Fix You', by: 'C, Em, Am, G', st: 3, cat: 'm', bpm: 70, ...prog(tw(['C', 'Em', 'Am', 'G']), [2, 2], [4], 'C'), fit: [['Fix You (Strophe)', 'Coldplay', 3]] },
+    { id: 'scientist', title: 'Die Folge aus The Scientist', by: 'Am7, F, C, Csus2', st: 3, cat: 'm', bpm: 75, ...prog(tw(['Am7', 'F', 'C', 'Csus2']), [1, 1, 1, 1], [2, 2], 'C'), fit: [['The Scientist (Strophe)', 'Coldplay', 5]] },
     { id: 'wish', title: 'We Wish You a Merry Christmas', by: 'Weihnachtslied', st: 3, cat: 'k', bpm: 100, beats: 3, pick: 1, r: 'G4|C5 C:.5 D:.5 C:.5 B4:.5|A A A|D5 D:.5 E:.5 D:.5 C:.5|B4 G G|E5 E:.5 F:.5 E:.5 D:.5|C A4 G:.5 G:.5|A D5 B4|C5:2 G4|C5 C C|B4:2 B|C5 B4 A|G:2 D5|E D:.5 D:.5 C:.5 C:.5|G G4 G:.5 G:.5|A D5 B4|C5:2', l: '-:1|C3:3|F3:3|D3:3|G3:3|E3:3|F3:3|G3:3|C3:3|C3:3|G3:3|D3:3|G3:3|C3:3|C3:3|G3:3|C3:2', ch: '-:1 C:3 F:3 D:3 G:3 E:3 F:3 G:3 C:6 G:3 D:3 G:3 C:6 G:3 C:2' },
     { id: 'joy', title: 'Joy to the World', by: 'Weihnachtslied', st: 3, cat: 'k', bpm: 90, r: 'C5:2 B4:1.5 A:.5|G:3 F|E:2 D:2|C:3 G|A:3 A|B:3 B|C5:3 C|C B4 A G|G:1.5 F:.5 E C5|C B4 A G|G:1.5 F:.5 E E|E E E E:.5 F:.5|G:3 F:.5 E:.5|D D D D:.5 E:.5|F:3 E:.5 D:.5|C C5:2 A4|G:1.5 F:.5 E F|E:2 D:2|C:4', l: 'C3:4|C3:4|G3:4|C3:4|F3:4|G3:4|C3:4|C3:4|C3:4|C3:4|C3:4|C3:4|C3:4|G3:4|G3:4|C3:4|C3:4|G3:4|C3:4', ch: 'C:8 G:4 C:4 F:4 G:4 C:28 G:8 C:8 G:4 C:4' },
     { id: 'tannen', title: 'O Tannenbaum', by: 'Weihnachtslied', st: 3, cat: 'k', bpm: 80, beats: 3, pick: 1, flat: true, r: 'C4|F:.75 F:.25 F G|A:.75 A:.25 A:1.5 A:.5|G:.5 A:.5 Bb E|G F -:.5 C5:.5|C:.5 A4:.5 D5:1.5 C:.5|C:.5 Bb4:.5 Bb:1.5 Bb:.5|Bb:.5 G:.5 C5:1.5 Bb4:.5|Bb:.5 A:.5 A C|F:.75 F:.25 F G|A:.75 A:.25 A:1.5 A:.5|G:.5 A:.5 Bb E|G F', l: '-:1|F3:3|F3:3|C3:3|F3:3|F3:3|C3:3|C3:3|F3:3|F3:3|F3:3|C3:3|F3:2', ch: '-:1 F:6 C:3 F:6 C:6 F:9 C:3 F:2' },
@@ -31,6 +33,7 @@
     /* Stufe 4 */
     { id: 'shape', title: 'Die Folge aus Shape of You', by: 'Am, Dm, F, G', st: 4, cat: 'm', bpm: 90, ...prog(tw(['Am', 'Dm', 'F', 'G']), [1.5, 1.5, 1], [2, 2], 'Am'), fit: [['Shape of You', 'Ed Sheeran', 4]] },
     { id: 'viva', title: 'Die Folge aus Viva la Vida', by: 'F, G, C, Am', st: 4, cat: 'm', bpm: 100, ...prog(tw(['F', 'G', 'C', 'Am']), [1, 1, 1, 1], [1.5, .5, 1, 1], 'C'), fit: [['Viva la Vida', 'Coldplay', -4]] },
+    { id: 'clocks', title: 'Die Folge aus Clocks', by: 'C, Gm, Dm', st: 4, cat: 'm', bpm: 100, flat: true, ...prog(tw(['C', 'Gm', 'Gm', 'Dm']), [2, 1, 1], [1, 1, 1, 1], 'C'), fit: [['Clocks', 'Coldplay', 3]] },
     { id: 'ballade', title: 'Pop-Ballade mit gebrochenen Akkorden', by: 'Tonlauf', st: 4, cat: 'm', bpm: 70, ...prog(tw(A1), arp, [4], 'C'), fit: [['Let It Be', 'The Beatles', 0], ['With or Without You', 'U2', 2]] },
     { id: 'reggae', title: 'Reggae in Moll', by: 'Tonlauf', st: 4, cat: 'm', bpm: 75, ...prog(tw(['Am', 'Dm', 'Am', 'G']), [-1, 1, -1, 1], [1.5, .5, 2], 'Am') },
     { id: 'scar', title: 'Scarborough Fair', by: 'Aus England', st: 4, cat: 'k', bpm: 100, beats: 3, r: 'D4:2 D|A:2 A|E:1.5 F:.5 E|D:3|-:1 A C5|D:2 C|A4 B G|A:3|-:2 D5|D:2 D|C:2 A4|A G F|E C:2|D:2 A|G:2 F|E D C|D:3', l: 'D3:3|D3:3|C3:3|D3:3|D3:3|D3:3|G3:3|D3:3|D3:3|D3:3|C3:3|F3:3|C3:3|D3:3|C3:3|C3:3|D3:3', ch: 'Dm:6 C:3 Dm:9 G:3 Dm:9 C:3 F:3 C:3 Dm:3 C:6 Dm:3' },
