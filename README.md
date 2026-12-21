@@ -48,6 +48,7 @@ Lokal: `python3 -m http.server 8000` im Projektordner, dann `http://localhost:80
 | `js/urlaub.js`, `js/ohr.js` | Urlaubsmodus (Tagesplan ohne Gitarre) und Hör-Training |
 | `js/eigen.js` | eigenen Backing-Track oder eigene Tab als Paket auf dem Gerät einspielen |
 | `pianova/` | Keyboard-Bereich, eigenständig: Kurse, Songs, Übungen, Studio mit fallenden Tönen. Teilt nur `riff.practice` und die Sicherung mit Tonlauf |
+| `pianova/js/band.js`, `songs3.js` | Begleitband (Schlagzeug, Bass, Fläche, im Browser erzeugt) und ganze Songs mit Teilen; nur Akkorde und Ablauf, keine Melodien oder Texte |
 | `js/instrument.js` | Schalter zwischen Gitarre und Keyboard |
 | `js/db.js` | lokaler Speicher (IndexedDB) |
 | `sw.js` | Service Worker für Offline-Betrieb |

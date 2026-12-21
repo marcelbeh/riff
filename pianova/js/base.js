@@ -111,7 +111,7 @@ P.geo = (lo, hi) => {
 /* ---------- Speicher (nur auf diesem Gerät) ---------- */
 const KEY = 'pianova.v1', mem = {};
 const ls = { get(k) { try { return localStorage.getItem(k); } catch (e) { return mem[k] || null; } }, set(k, v) { mem[k] = v; try { localStorage.setItem(k, v); return true; } catch (e) { return false; } }, del(k) { delete mem[k]; try { localStorage.removeItem(k); } catch (e) { /* egal */ } } };
-const fresh = () => ({ name: 'Marcel', names: 'int', keyNames: true, metro: true, other: true, echo: false, days: {}, sec: 0, lessons: {}, songs: {}, drills: {}, fav: [], ach: {}, own: [], last: null, run10: 0 });
+const fresh = () => ({ name: 'Marcel', names: 'int', keyNames: true, metro: true, other: true, band: true, bandVol: 1, kopf: false, echo: false, days: {}, sec: 0, lessons: {}, songs: {}, drills: {}, fav: [], ach: {}, own: [], last: null, run10: 0 });
 let saved = null; try { saved = JSON.parse(ls.get(KEY) || 'null'); } catch (e) { /* neu anfangen */ }
 P.s = Object.assign(fresh(), saved || {});
 P.first = !saved;

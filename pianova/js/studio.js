@@ -1,7 +1,7 @@
 // Lektionsstudio: fallende Töne, Warten, Im Takt, Vorspielen, Hände, Schleife, Tempo, Noten
 P.studio = (root, song, opt = {}) => {
   P.build(song);
-  const lite = !!opt.lite, I = P.ic, avail = P.hands(song);
+  const lite = !!opt.lite, I = P.ic, avail = P.hands(song), mitBand = !lite && P.band.fits(song), teile = (!lite && song.parts) || [];
   const st = { hand: avail === 'b' ? opt.hand || 'b' : avail, bpm: opt.bpm || song.bpm, flow: !!opt.flow, sheet: !!opt.sheet, loop: false, la: 1, lb: 4, run: null, pos: 0, gi: 0, hit: new Set(), wrong: null, miss: 0, ok: 0, total: 0, slip: false, done: false, from: 0, to: song.end };
   const nBars = Math.max(1, Math.round((song.end - song.pick) / song.beats)), barAt = (b) => P.clamp(Math.floor((b - song.pick) / song.beats + 1e-6) + 1, 1, nBars), barPos = (n) => (n <= 1 ? 0 : song.pick + (n - 1) * song.beats);
   st.lb = Math.min(4, nBars);
@@ -10,6 +10,7 @@ P.studio = (root, song, opt = {}) => {
     <div class="tools">
       <div class="box tempo" role="group" aria-label="Tempo"><span>Tempo</span><button data-t="-5" aria-label="Langsamer">−</button><b></b><button data-t="5" aria-label="Schneller">+</button></div>
       ${lite ? '' : `<div class="box loop"><button class="lb" aria-label="Takte für die Wiederholung wählen"></button><button class="sw" role="switch" aria-label="Wiederholen"></button></div>`}
+      ${mitBand ? `<div class="box band"><button class="bb" aria-label="Band einstellen">Band</button><button class="sw" role="switch" aria-label="Band"></button></div>` : ''}
       <i class="gap"></i>
       <div class="box seg mode" role="group" aria-label="Spielweise"><button data-f="0">Warten</button><button data-f="1">Im Takt</button></div>
       ${avail === 'b' ? `<div class="box seg hand" role="group" aria-label="Welche Hand übst du?"><button data-h="l">Links</button><button data-h="r">Rechts</button><button data-h="b">Beide</button></div>` : ''}
@@ -17,7 +18,7 @@ P.studio = (root, song, opt = {}) => {
     </div>
     <canvas class="sheet" aria-label="Noten, rechte Hand petrol, linke Hand gold" role="img"></canvas>
     <div class="fall"><canvas aria-hidden="true"></canvas><div class="over"></div></div><div class="glow"></div><div class="keys"></div>
-    <footer class="sfoot"><span class="bar"></span><div class="prog"><i></i><input type="range" min="0" max="1000" value="0" aria-label="Stelle im Stück"></div><button class="rnd" data-a="back" aria-label="Zurück">${I('rueck', 28)}</button><button class="demo"></button><button class="play"></button><button class="rnd" data-a="fwd" aria-label="Weiter">${I('vor', 28)}</button><button class="box again">Von vorn</button></footer></div>`;
+    <footer class="sfoot"><span class="bar"></span><div class="prog"><i></i>${teile.slice(1).map((p) => `<u style="left:${p.b / song.end * 100}%"></u>`).join('')}<input type="range" min="0" max="1000" value="0" aria-label="Stelle im Stück"></div><button class="rnd" data-a="back" aria-label="Zurück">${I('rueck', 28)}</button><button class="demo"></button><button class="play"></button><button class="rnd" data-a="fwd" aria-label="Weiter">${I('vor', 28)}</button><button class="box again">Von vorn</button></footer></div>`;
   const $ = (q) => root.querySelector(q), cvF = $('.fall canvas'), cvS = $('.sheet'), over = $('.over');
   const wide = root.clientWidth || innerWidth, [lo, hi] = P.range(song.notes, wide < 620 ? 2 : 3), kb = P.kbd($('.keys'), lo, hi, P.s.keyNames && !opt.noNames, song.flat);
   let groups = [], act = [], raf = 0, last = 0, drawPos = 0, cd = 0, dead = false, timers = [];
@@ -32,7 +33,7 @@ P.studio = (root, song, opt = {}) => {
     groups = []; act.forEach((n) => { const g = groups[groups.length - 1]; if (g && n.b - g.b < .07) { if (!g.n.some((x) => x.m === n.m)) g.n.push(n); } else groups.push({ b: n.b, n: [n] }); });
   }
   function reset(keepPos) {
-    timers.forEach(clearTimeout); timers = []; prepare(); st.run = null; st.hit = new Set(); st.wrong = null; st.miss = st.ok = 0; st.slip = false; st.done = false; song.notes.forEach((n) => { delete n.s; });
+    P.band.stop();    timers.forEach(clearTimeout); timers = []; prepare(); st.run = null; st.hit = new Set(); st.wrong = null; st.miss = st.ok = 0; st.slip = false; st.done = false; song.notes.forEach((n) => { delete n.s; });
     st.gi = keepPos ? Math.max(0, groups.findIndex((g) => g.b >= st.pos - .01)) : 0; st.pos = groups[st.gi] ? groups[st.gi].b : st.from; if (!keepPos) drawPos = st.pos;
     over.className = 'over'; over.innerHTML = ''; ui(); kick();
   }
@@ -61,13 +62,14 @@ P.studio = (root, song, opt = {}) => {
     root.querySelectorAll('.mode button').forEach((b) => b.setAttribute('aria-pressed', (b.dataset.f === '1') === st.flow));
     root.querySelectorAll('.hand button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.h === st.hand));
     $('.nt .sw').setAttribute('aria-checked', st.sheet); $('.studio').classList.toggle('withsheet', st.sheet);
-    if (!lite) { $('.lb').textContent = st.la === st.lb ? 'Takt ' + st.la + ' wiederholen' : 'Takt ' + st.la + '–' + st.lb + ' wiederholen'; $('.loop .sw').setAttribute('aria-checked', st.loop); }
+    if (!lite) { const tl = teile.find((p) => barAt(p.b) === st.la && barAt(p.end - 1) === st.lb); $('.lb').textContent = tl ? tl.n + ' wiederholen' : st.la === st.lb ? 'Takt ' + st.la + ' wiederholen' : 'Takt ' + st.la + '–' + st.lb + ' wiederholen'; $('.loop .sw').setAttribute('aria-checked', st.loop); }
+    if (mitBand) $('.band .sw').setAttribute('aria-checked', P.s.band);
     const p = $('.play'); p.hidden = !st.flow; p.innerHTML = I(st.run === 'flow' ? 'pause' : 'start', 32); p.setAttribute('aria-label', st.run === 'flow' ? 'Anhalten' : 'Mitspielen');
     const dm = $('.demo'); dm.innerHTML = st.run === 'demo' ? I('pause', 22) + 'Stopp' : I('start', 22) + 'Vorspielen'; dm.classList.toggle('zwei', st.flow); $('.studio').classList.toggle('imtakt', st.flow);
     const i = $('.ein'); i.innerHTML = I(P.input.src === 'mic' ? 'mikro' : P.input.src === 'midi' ? 'kabel' : 'tipp', 22); i.className = 'inp ein' + (P.input.ok ? ' ok' : '');
     status(); marks(); expect(); foot();
   }
-  function foot() { const p = P.clamp(st.pos / song.end, 0, 1); $('.prog i').style.width = p * 100 + '%'; const r = $('.prog input'); if (document.activeElement !== r || st.run) r.value = p * 1000; const b = barAt(st.pos + .02); if (b !== foot.b) { foot.b = b; $('.bar').textContent = 'Takt ' + b + ' von ' + nBars; } }
+  function foot() { const p = P.clamp(st.pos / song.end, 0, 1); $('.prog i').style.width = p * 100 + '%'; const r = $('.prog input'); if (document.activeElement !== r || st.run) r.value = p * 1000; const b = barAt(st.pos + .02); if (b !== foot.b) { foot.b = b; const tl = teile.find((x) => barPos(b) >= x.b - .01 && barPos(b) < x.end - .01); $('.bar').innerHTML = (tl ? `<b>${tl.n}</b>` : '') + `<span>Takt ${b} von ${nBars}</span>`; } }
 
   /* ---------- Zeichnen ---------- */
   function draw() {
@@ -86,6 +88,7 @@ P.studio = (root, song, opt = {}) => {
       c.globalAlpha = 1;
     }
     if (song.chords && song.chords.length) { c.textAlign = 'right'; song.chords.forEach((e) => { if (e.b > top || e.b < pos - .05) return; const y = Math.max(20, h - (e.b - pos) * pb - 8), t = P.chordName(e.n); c.font = '700 17px "DM Sans", sans-serif'; const tw = c.measureText(t).width; c.fillStyle = '#1B3034E6'; c.beginPath(); c.roundRect(w - tw - 26, y - 18, tw + 18, 26, 8); c.fill(); c.fillStyle = '#F2EEE5'; c.fillText(t, w - 17, y); }); }
+    if (teile.length) { c.textAlign = 'left'; c.font = '700 15px "DM Sans", sans-serif'; teile.forEach((e) => { if (e.b > top || e.b < pos - .05) return; const y = Math.max(20, h - (e.b - pos) * pb - 8), tw = c.measureText(e.n).width; c.fillStyle = '#E7BD72'; c.beginPath(); c.roundRect(8, y - 18, tw + 18, 26, 8); c.fill(); c.fillStyle = '#14201F'; c.fillText(e.n, 17, y); }); }
     if (opt.blind && !st.done && !over.firstChild) { c.textAlign = 'center'; c.fillStyle = '#AAB5B2'; c.font = '600 18px "DM Sans", sans-serif'; c.fillText('Lies die Noten oben', w / 2, h / 2); }
     if (st.sheet) P.sheet.draw(cvS, song, drawPos, { hand: st.run === 'demo' && !lite ? 'b' : st.hand, fingers: !opt.noNames, names: !opt.noNames });
   }
@@ -99,7 +102,8 @@ P.studio = (root, song, opt = {}) => {
   }
   function advance(dt) {
     const a = st.pos, b = a + dt * st.bpm / 60; st.pos = b;
-    if (st.run === 'flow' && P.s.metro) { const k = Math.ceil(a - song.pick - 1e-9); if (k + song.pick < b && k + song.pick >= a) P.audio.click(((k % song.beats) + song.beats) % song.beats === 0); }
+    P.band.run(song, b, st.bpm, st.to, st.run === 'flow' && P.input.src === 'mic' && !P.s.kopf);
+    if (st.run === 'flow' && P.s.metro && !P.band.an) { const k = Math.ceil(a - song.pick - 1e-9); if (k + song.pick < b && k + song.pick >= a) P.audio.click(((k % song.beats) + song.beats) % song.beats === 0); }
     for (const n of song.notes) {
       if (n.b >= b) break; if (n.b < a || n.b < st.from - .01 || n.b >= st.to - .01) continue;
       if (st.run === 'demo' ? vis(n) : !mine(n) && P.s.other && P.input.src !== 'mic') P.audio.tone(n.m, n.d * 60 / st.bpm, st.run === 'demo' ? .8 : .45);
@@ -108,7 +112,7 @@ P.studio = (root, song, opt = {}) => {
     const key = (st.run === 'demo' ? song.notes.filter(vis) : act).filter((n) => b >= n.b - .02 && b < n.b + n.d - .06).map((n) => n.m + (n.s || '')).join(); if (key !== mk) { mk = key; marks(); } expect();
     if ((b >= 0 && a < 0) || Math.floor(a) !== Math.floor(b)) status();
     if (b >= st.to + (st.run === 'flow' && !st.loop ? .4 : 0)) {
-      if (st.loop) { if (st.run === 'flow') { act.forEach((n) => { delete n.s; }); st.ok = st.miss = 0; } st.pos = st.from + (b - st.to) - 1e-6; if (st.pos < st.from) st.pos = st.from; }
+      if (st.loop) { if (st.run === 'flow') { act.forEach((n) => { delete n.s; }); st.ok = st.miss = 0; } st.pos = st.from + (b - st.to) - 1e-6; if (st.pos < st.from) st.pos = st.from; if (P.band.an) P.band.at(st.from); }
       else if (st.run === 'demo') endDemo();
       else finish(st.ok / Math.max(1, act.length));
     }
@@ -141,7 +145,7 @@ P.studio = (root, song, opt = {}) => {
   }
   function remember() { P.s.last = { t: 'song', id: song.id, pct: Math.round(st.pos / song.end * 100), hand: st.hand }; }
   function finish(q) {
-    st.run = null; st.done = true; const pct = Math.round(q * 100), good = pct >= 80; P.save();
+    P.band.stop(true); st.run = null; st.done = true; const pct = Math.round(q * 100), good = pct >= 80; P.save();
     if (!lite && song.id) { remember(); P.s.last.pct = 100; const r = P.s.songs[song.id] = P.s.songs[song.id] || {}; const k = st.hand + (st.flow ? 't' : ''); r[k] = Math.max(r[k] || 0, pct); if (st.hand === avail && good) { if (!r.done) r.done = P.day(); P.award('song'); } P.save(); }
     ui(); kick();
     if (opt.onDone) { later(() => opt.onDone(pct), 500); return; }
@@ -152,7 +156,7 @@ P.studio = (root, song, opt = {}) => {
   function toggle() {
     P.audio.ctx(); if (!st.flow) { demo(); return; } if (st.run === 'demo') endDemo(); else if (st.run) { reset(); return; }
     if (st.done) reset(); song.notes.forEach((n) => { delete n.s; }); st.wrong = null; st.hit = new Set(); st.ok = st.miss = 0;
-    { const s = groups[st.gi] ? barPos(barAt(groups[st.gi].b)) : st.from; act.forEach((n) => { if (n.b < s - .01) n.s = 'ok'; }); st.ok = act.filter((n) => n.s).length; st.pos = s === 0 && song.pick ? song.pick - 2 * song.beats : s - song.beats; st.run = 'flow'; }
+    { const s = groups[st.gi] ? barPos(barAt(groups[st.gi].b)) : st.from; act.forEach((n) => { if (n.b < s - .01) n.s = 'ok'; }); st.ok = act.filter((n) => n.s).length; st.pos = s === 0 && song.pick ? song.pick - 2 * song.beats : s - song.beats; st.run = 'flow'; if (mitBand && P.s.band) P.band.at(st.pos, s, true); }
     ui(); kick();
   }
   // Vorspielen: von vorn (oder ab Schleifenanfang), danach zurück an die Stelle, an der du warst
@@ -160,13 +164,13 @@ P.studio = (root, song, opt = {}) => {
   function demo() {
     P.audio.ctx(); if (st.run === 'demo') { endDemo(); return; } if (st.run || st.done) reset();
     timers.forEach(clearTimeout); timers = []; keep = { gi: st.gi, ok: st.ok, miss: st.miss, slip: st.slip }; song.notes.forEach((n) => { delete n.s; }); st.wrong = null; st.hit = new Set();
-    st.run = 'demo'; st.pos = drawPos = st.from - 1; ui(); kick();
+    st.run = 'demo'; st.pos = drawPos = st.from - 1; if (mitBand && P.s.band) P.band.at(st.pos, st.from); ui(); kick();
   }
-  function endDemo() { st.run = null; if (keep) Object.assign(st, keep); keep = null; st.pos = groups[st.gi] ? groups[st.gi].b : st.from; ui(); kick(); }
+  function endDemo() { P.band.stop(st.pos >= st.to); st.run = null; if (keep) Object.assign(st, keep); keep = null; st.pos = groups[st.gi] ? groups[st.gi].b : st.from; ui(); kick(); }
   const cur = () => (st.run === 'demo' ? Math.max(0, groups.findIndex((g) => g.b >= st.pos - .01)) : st.gi);
-  function seek(b) { const r = st.run; st.run = null; timers.forEach(clearTimeout); st.done = false; over.className = 'over'; over.innerHTML = ''; st.hit = new Set(); st.wrong = null; let i = groups.findIndex((g) => g.b >= b - .01); if (i < 0) i = groups.length - 1; st.gi = i; st.pos = groups[i] ? groups[i].b : 0; groups.forEach((g, j) => { if (j >= i) g.n.forEach((n) => { delete n.s; }); }); if (r === 'demo') st.run = 'demo'; ui(); kick(); }
+  function seek(b) { P.band.stop(); const r = st.run; st.run = null; timers.forEach(clearTimeout); st.done = false; over.className = 'over'; over.innerHTML = ''; st.hit = new Set(); st.wrong = null; let i = groups.findIndex((g) => g.b >= b - .01); if (i < 0) i = groups.length - 1; st.gi = i; st.pos = groups[i] ? groups[i].b : 0; groups.forEach((g, j) => { if (j >= i) g.n.forEach((n) => { delete n.s; }); }); if (r === 'demo') { st.run = 'demo'; if (mitBand && P.s.band) P.band.at(st.pos); } ui(); kick(); }
   function leave() { stop(); (opt.back || (() => { location.hash = '#songs'; }))(); }
-  function stop() { if (dead) return; dead = true; cancelAnimationFrame(raf); timers.forEach(clearTimeout); ro.disconnect(); if (P.input.handler === input) { P.input.handler = null; P.input.want = []; P.input.size = 0; P.input.deaf = false; } song.notes.forEach((n) => { delete n.s; }); P.save(); }
+  function stop() { if (dead) return; dead = true; P.band.stop(); cancelAnimationFrame(raf); timers.forEach(clearTimeout); ro.disconnect(); if (P.input.handler === input) { P.input.handler = null; P.input.want = []; P.input.size = 0; P.input.deaf = false; } song.notes.forEach((n) => { delete n.s; }); P.save(); }
 
   root.onclick = (e) => {
     const b = e.target.closest('button'); if (!b || b.closest('.keys')) return;
@@ -176,6 +180,7 @@ P.studio = (root, song, opt = {}) => {
     else if (b.dataset.f) { st.flow = b.dataset.f === '1'; reset(); }
     else if (b.dataset.h) { st.hand = b.dataset.h; reset(); }
     else if (b.closest('.nt')) { st.sheet = !st.sheet; ui(); requestAnimationFrame(kick); }
+    else if (b.closest('.band')) { if (b.classList.contains('sw')) { P.s.band = !P.s.band; P.save(); if (!P.s.band) P.band.stop(); else if (st.run) P.band.at(st.pos, st.pos); else if (!st.flow) P.toast('Die Band spielt beim Vorspielen und bei „Im Takt“ mit.'); ui(); } else bandSheet(); }
     else if (b.closest('.loop')) { if (b.classList.contains('sw')) { st.loop = !st.loop; reset(); } else pickLoop(); }
     else if (b.classList.contains('demo')) demo();
     else if (b.classList.contains('play')) toggle();
@@ -188,8 +193,13 @@ P.studio = (root, song, opt = {}) => {
   $('.prog input').oninput = (e) => seek(e.target.value / 1000 * song.end);
   function pickLoop() {
     const step = (k, t) => `<div class="stp"><span>${t}</span><button data-k="${k}" data-d="-1" aria-label="${t} früher">−</button><b>${st[k]}</b><button data-k="${k}" data-d="1" aria-label="${t} später">+</button></div>`;
-    const c = P.sheetUp('Welche Takte wiederholen?', `<div class="stps">${step('la', 'Von Takt')}${step('lb', 'Bis Takt')}</div><button class="btn wide" data-ok>Wiederholen</button>`);
-    c.onclick = (e) => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.k) { const k = b.dataset.k; st[k] = P.clamp(st[k] + +b.dataset.d, 1, nBars); if (k === 'la') st.lb = Math.max(st.la, st.lb); else st.la = Math.min(st.la, st.lb); c.querySelectorAll('b').forEach((x, i) => { x.textContent = i ? st.lb : st.la; }); } if ('ok' in b.dataset) { st.loop = true; P.sheetDown(); reset(); } };
+    const c = P.sheetUp('Welche Takte wiederholen?', `${teile.length ? `<div class="chips">${teile.map((p, i) => `<button class="chip" data-p="${i}">${p.n}</button>`).join('')}</div>` : ''}<div class="stps">${step('la', 'Von Takt')}${step('lb', 'Bis Takt')}</div><button class="btn wide" data-ok>Wiederholen</button>`);
+    c.onclick = (e) => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.p) { const p = teile[+b.dataset.p]; st.la = barAt(p.b); st.lb = barAt(p.end - 1); st.loop = true; P.sheetDown(); reset(); return; } if (b.dataset.k) { const k = b.dataset.k; st[k] = P.clamp(st[k] + +b.dataset.d, 1, nBars); if (k === 'la') st.lb = Math.max(st.la, st.lb); else st.la = Math.min(st.la, st.lb); c.querySelectorAll('b').forEach((x, i) => { x.textContent = i ? st.lb : st.la; }); } if ('ok' in b.dataset) { st.loop = true; P.sheetDown(); reset(); } };
+  }
+  function bandSheet() {
+    const c = P.sheetUp('Deine Band', `<p>Schlagzeug, Bass und ein Flächenklang spielen beim Vorspielen und bei „Im Takt“ mit. Bei „Warten“ macht die Band Pause.</p><div class="opt"><b>Lautstärke</b><div class="box seg">${['Leise', 'Mittel', 'Laut'].map((t, i) => `<button data-v="${i}">${t}</button>`).join('')}</div></div><div class="opt"><div><b>Ich trage Kopfhörer</b><p>Nur wichtig mit Mikrofon: Ohne Kopfhörer hört Tonlauf die Band mit. Dann spielt nur das Schlagzeug, und zwar leise.</p></div><button class="sw" role="switch" aria-label="Ich trage Kopfhörer"></button></div>`);
+    const zeig = () => { c.querySelectorAll('[data-v]').forEach((b) => b.setAttribute('aria-pressed', +b.dataset.v === P.s.bandVol)); c.querySelector('.sw').setAttribute('aria-checked', P.s.kopf); };
+    c.onclick = (e) => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.v) P.s.bandVol = +b.dataset.v; else P.s.kopf = !P.s.kopf; P.save(); zeig(); if (P.band.an && b.dataset.v) P.band.at(st.pos, st.pos); }; zeig();
   }
   const ro = new ResizeObserver(() => { foot.b = 0; requestAnimationFrame(() => { if (!dead) { draw(); foot(); } }); }); ro.observe($('.fall'));
   P.input.handler = input; P.input.changed = () => { if (!dead) ui(); };

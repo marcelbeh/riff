@@ -5,7 +5,7 @@ P.audio = (() => {
     if (!c) {
       const C = window.AudioContext || window.webkitAudioContext; if (!C) return null;
       c = new C(); const comp = c.createDynamicsCompressor(); comp.threshold.value = -16; comp.ratio.value = 5;
-      out = c.createGain(); out.gain.value = .8; out.connect(comp); comp.connect(c.destination);
+      out = c.createGain(); out.gain.value = .66; out.connect(comp); comp.connect(c.destination);
     }
     if (c.state !== 'running') c.resume().catch(() => {});
     return c;
@@ -21,5 +21,6 @@ P.audio = (() => {
     } catch (e) { /* ohne Ton weiter */ }
   };
   const click = (strong) => { try { if (!ctx()) return; const t = c.currentTime + .002, o = c.createOscillator(), g = c.createGain(); o.frequency.value = strong ? 2900 : 2100; g.gain.setValueAtTime(.22, t); g.gain.exponentialRampToValueAtTime(.0005, t + .05); o.connect(g); g.connect(out); o.start(t); o.stop(t + .06); } catch (e) { /* egal */ } };
-  return { ctx, tone, click };
+  const raum = () => (ctx() ? { c, out } : null);
+  return { ctx, tone, click, raum };
 })();

@@ -52,6 +52,7 @@
   P.SONGS.forEach((s) => { [s.st, s.cat] = old[s.id]; });
   P.SONGS.find((s) => s.id === 'stille').by = 'Weihnachtslied, Franz Xaver Gruber'; P.SONGS.find((s) => s.id === 'morgen').by = 'Weihnachtslied'; P.SONGS.find((s) => s.id === 'jingle').by = 'Weihnachtslied, James Lord Pierpont';
   P.SONGS.find((s) => s.id === 'vier').fit = [['Let It Be', 'The Beatles', 0], ['Girls Like You', 'Maroon 5', 0], ['Forever Young', 'Alphaville', 0], ['With or Without You', 'U2', 2], ['Demons', 'Imagine Dragons', 3]];
+  P.GRIFFE = { CH, BS, pat };
   P.SONGS.push(...add); P.SONGS.sort((a, b) => a.st - b.st);
   P.STUFEN = [['Zum ersten Mal am Keyboard', 'Eine Hand, wenige Tasten'], ['Die ersten Lieder', 'Fünf Finger, dazu lange Töne oder einfache Griffe'], ['Es klingt schon nach Musik', 'Beide Hände, die Hand beginnt zu wandern'], ['Das läuft', 'Mehr Tasten, mehr Rhythmus'], ['Ich kann schon was spielen', 'Schnelle Läufe, Sprünge und echter Groove']];
   P.SONGS.forEach((s) => { s.lv = 'Stufe ' + s.st; });
