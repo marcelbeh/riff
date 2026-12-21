@@ -17,7 +17,7 @@ p,small{color:var(--dim)}h1,h2{font-family:var(--serif);font-weight:600;text-wra
 /* Rahmen: Maße wie bei der Gitarre, damit beim Wechsel nichts springt */
 .shell{display:flex;min-height:100dvh}
 aside{width:224px;flex:none;padding:28px 12px 18px;background:#040D0F;display:flex;flex-direction:column;gap:22px;position:sticky;top:0;height:100dvh;overflow-y:auto}
-.brand{padding:0 12px;display:flex;flex-direction:column;gap:8px}.brand small{font-size:12px;white-space:nowrap;line-height:1.3;color:#E6B25C}.logo{display:block;width:100%;height:auto}.brand .logo{width:132px}
+.brand{padding:0 12px;display:flex;flex-direction:column;gap:8px}.brand small{font-size:12px;white-space:nowrap;line-height:1.3;color:#E6B25C}.logo{display:block;width:100%;height:auto}.brand .logo{width:140px}
 .instr{display:flex;flex:none;gap:4px;padding:4px;background:var(--card);border:1px solid var(--hair);border-radius:14px}
 .instr>*{flex:1;min-height:44px;display:flex;align-items:center;justify-content:center;border-radius:10px;font-size:15px;font-weight:600;color:#D5DAD4}.instr [aria-current]{background:#1D2A28;color:#F3D9A4}
 nav,.grp{display:flex;flex-direction:column}nav{gap:22px}.grp{gap:2px}.grp>span{padding:0 12px 6px;font-size:13px;color:#8FA09D}
