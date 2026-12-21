@@ -118,11 +118,11 @@ const GEN = {
 export function question(skill, level) { for (let i = 0; i < 400; i++) { const q = GEN[skill](level); if (q) return q; } throw new Error(`Keine Frage: ${skill} ${level}`); }
 
 export const SKILLS = [
-  { id: 'toene', name: 'Töne', sub: 'Finde jeden Ton auf dem Hals', c: '#E79A80', d: '#A85F49', icon: '<path d="M9 18V5l10-2v12"/><circle cx="6.500" cy="18" r="2.800" fill="currentColor"/><circle cx="16.500" cy="15" r="2.800" fill="currentColor"/>', levels: ['Dicke Saiten, unten', 'Dicke Saiten, oben', 'Mittlere Saiten', 'Dünne Saiten', 'Ganzer Hals mit ♯'] },
-  { id: 'abstaende', name: 'Abstände', sub: 'Von der 1 zum richtigen Ton', c: '#A6C792', d: '#6C8C5A', icon: '<path d="M3 12h18M7 8l-4 4 4 4M17 8l4 4-4 4"/>', levels: ['5 und 8', 'Hell oder dunkel', '♭3, 3, 4 und 5', '6, ♭7 und 7', 'Alles gemischt'] },
-  { id: 'dreiklaenge', name: 'Dreiklänge', sub: 'Bau Akkorde aus drei Tönen', c: '#6FBFBB', d: '#3E8582', icon: '<path d="M12 4l9 16H3z"/>', levels: ['Dur', 'Moll', 'Dünne Saiten', 'Die 1 liegt irgendwo', 'Mit sus und vermindert'] },
-  { id: 'tonleitern', name: 'Tonleitern', sub: 'Welcher Ton fehlt im Muster?', c: '#E9BD70', d: '#A97F37', icon: '<path d="M4 20v-5M9.500 20v-9M15 20V8M20.500 20V4"/>', levels: ['Deine Lick-Box', 'Box überall', 'Ganzer Hals', 'Dur-Tonleiter', 'Zwei Töne fehlen'] },
-  { id: 'arpeggios', name: 'Arpeggios', sub: 'Akkorde Ton für Ton spielen', c: '#C6A2CC', d: '#8A6791', icon: '<circle cx="5" cy="18" r="2" fill="currentColor"/><circle cx="10" cy="13" r="2" fill="currentColor"/><circle cx="15" cy="9" r="2" fill="currentColor"/><circle cx="20" cy="5" r="2" fill="currentColor"/>', levels: ['Dur', 'Moll', 'Hell und dunkel', 'Samt-Akkorde (m7)', 'Alles gemischt'] }
+  { id: 'toene', name: 'Töne', sub: 'Finde jeden Ton auf dem Hals', c: '#FFD23F', d: '#B88A00', icon: '<path d="M9 18V5l10-2v12"/><circle cx="6.500" cy="18" r="2.800" fill="currentColor"/><circle cx="16.500" cy="15" r="2.800" fill="currentColor"/>', levels: ['Dicke Saiten, unten', 'Dicke Saiten, oben', 'Mittlere Saiten', 'Dünne Saiten', 'Ganzer Hals mit ♯'] },
+  { id: 'abstaende', name: 'Abstände', sub: 'Von der 1 zum richtigen Ton', c: '#FFA62B', d: '#B56A00', icon: '<path d="M3 12h18M7 8l-4 4 4 4M17 8l4 4-4 4"/>', levels: ['5 und 8', 'Hell oder dunkel', '♭3, 3, 4 und 5', '6, ♭7 und 7', 'Alles gemischt'] },
+  { id: 'dreiklaenge', name: 'Dreiklänge', sub: 'Bau Akkorde aus drei Tönen', c: '#FF7A3D', d: '#B5451A', icon: '<path d="M12 4l9 16H3z"/>', levels: ['Dur', 'Moll', 'Dünne Saiten', 'Die 1 liegt irgendwo', 'Mit sus und vermindert'] },
+  { id: 'tonleitern', name: 'Tonleitern', sub: 'Welcher Ton fehlt im Muster?', c: '#FF5D73', d: '#B32E45', icon: '<path d="M4 20v-5M9.500 20v-9M15 20V8M20.500 20V4"/>', levels: ['Deine Lick-Box', 'Box überall', 'Ganzer Hals', 'Dur-Tonleiter', 'Zwei Töne fehlen'] },
+  { id: 'arpeggios', name: 'Arpeggios', sub: 'Akkorde Ton für Ton spielen', c: '#F062B0', d: '#A13478', icon: '<circle cx="5" cy="18" r="2" fill="currentColor"/><circle cx="10" cy="13" r="2" fill="currentColor"/><circle cx="15" cy="9" r="2" fill="currentColor"/><circle cx="20" cy="5" r="2" fill="currentColor"/>', levels: ['Dur', 'Moll', 'Hell und dunkel', 'Samt-Akkorde (m7)', 'Alles gemischt'] }
 ];
 
 // ---------- Fortschritt: Sterne je Level ----------

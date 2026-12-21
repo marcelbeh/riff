@@ -118,7 +118,7 @@ P.first = !saved;
 P.save = () => { both.flush(); return ls.set(KEY, JSON.stringify(P.s)); };
 P.reset = () => { const own = P.s.own; P.s = Object.assign(fresh(), { own, name: P.s.name }); P.save(); };
 P.day = (d = new Date()) => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
-// Im Tonlauf-Ordner teilen sich beide Instrumente Übungszeit und Tage in Folge
+// Im PLAY-01-Ordner teilen sich beide Instrumente Übungszeit und Tage in Folge
 P.inRiff = typeof location !== 'undefined' && /\/riff\//.test(location.pathname);
 const both = { read(k) { try { return JSON.parse(ls.get(k)) || {}; } catch (e) { return {}; } }, wait: 0,
   flush() { if (!P.inRiff || both.wait < .5) return; const k = P.day(), t = both.read('riff.practice'), a = both.read('riff.practice.art'); t[k] = (t[k] || 0) + both.wait; a[k] = a[k] || {}; a[k].keyboard = Math.round((a[k].keyboard || 0) + both.wait); both.wait = 0; ls.set('riff.practice', JSON.stringify(t)); ls.set('riff.practice.art', JSON.stringify(a)); } };

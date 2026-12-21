@@ -1,6 +1,6 @@
-// Marke TONLAUF: Klangbalken und Schriftzug als Vektor. Dieselbe Zeichnung steht in pianova/js/app.js.
-export const NAME = 'Tonlauf';
-export const SLOGAN = 'Ton für Ton zum Song';
+// Marke PLAY 01: Originallogo, freigestellt aus der gelieferten Grafik. Dieselben Dateien nutzt pianova/js/app.js.
+export const NAME = 'PLAY 01';
+export const SLOGAN = 'Your Music. Your Journey.';
 export const FULL_NAME = `${NAME} – ${SLOGAN}`;
-// withSub: mit Unterzeile
-export const logo = (withSub = true) => `<svg class="logo" viewBox="${withSub ? '196 70 2044 416' : '196 70 2044 248'}" aria-hidden="true" focusable="false"><path fill="none" stroke="#E0AC58" stroke-width="16" stroke-linecap="round" d="M205 171v46M242 131v127M278 154v81M314 81v227M350 131v127M386 154v81M423 171v46"/><g fill="#F6E7CC" stroke="#F6E7CC" stroke-width="4" stroke-linejoin="round" fill-rule="evenodd" transform="matrix(1 0 -.268 1 508 82)"><path d="M0 0H196V42H124V224H72V42H0Z"/><path d="M104 0H136A104 112 0 0 1 136 224H104A104 112 0 0 1 104 0ZM108 42A56 70 0 0 0 108 182H132A56 70 0 0 0 132 42Z" transform="translate(226)"/><path d="M0 224V0H56L172 142V0H224V224H168L52 82V224Z" transform="translate(510)"/><path d="M0 0H52V182H172V224H0Z" transform="translate(780)"/><path d="M0 224L94 0H156L250 224H193L175 178H75L57 224ZM93 138H157L125 60Z" transform="translate(974)"/><path d="M0 0H52V130A60 52 0 0 0 172 130V0H224V130A112 94 0 0 1 0 130Z" transform="translate(1258)"/><path d="M0 224V0H204V42H52V96H168V137H52V224Z" transform="translate(1528)"/></g>${withSub ? `<path stroke="#E0AC58" stroke-width="6" d="M200 432H500M1936 432H2236"/><text x="560" y="462" textLength="1316" font-family="'DM Sans',sans-serif" font-size="84" font-weight="500" fill="#F6E7CC">TON FÜR TON ZUM SONG</text>` : ''}</svg>`;
+// withSub: ganzes Logo mit Unterzeile, sonst Zeichen und Schriftzug nebeneinander
+export const logo = (withSub = true) => `<img class="logo" src="./assets/images/play01-${withSub ? 'logo' : 'quer'}.webp" width="${withSub ? 944 : 1035}" height="${withSub ? 567 : 190}" alt="" decoding="async">`;

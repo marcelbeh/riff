@@ -1,20 +1,20 @@
-# TONLAUF – Ton für Ton zum Song
+# PLAY 01 – Your Music. Your Journey.
 
-Eine App, ein Name, zwei Instrumente: persönliches Übungsstudio für Gitarre und Keyboard. Früher „Riff“, „Continuum“ und „Pianova“.
+Eine App, ein Name, zwei Instrumente: persönliches Übungsstudio für Gitarre und Keyboard. Früher „Tonlauf“, „Riff“, „Continuum“ und „Pianova“.
 
 Web-App, für den Mac optimiert, auch für iPad und iPhone. Design „Petrol & Gold“ (Entwurf in Claude Design).
 
 - **Heute:** Startseite mit einem Tagesplan (10 Minuten bis 2 Stunden, mit Pausen-Timer) aus Hals-Trainer, Gitarrenschule, Song und Lick.
 - **Gitarrenschule:** der eine Lernweg, 36 Einheiten in acht Kapiteln, dazu der Hals-Trainer.
 - **Sechs Tabs:** Andy Hillier (Kurzfassung), Intro, Take 2 (Hedberg), Solo, iSlash (Rhythmusgitarre) und Zero2Hero (kompletter Song), umschaltbar im Practice Studio. Alle Tabs und Tracks liegen verschlüsselt in `content/pack/` (AES-GCM) und werden einmal pro Gerät per Freischalt-Link geöffnet (`js/pack.js`).
-- **Interaktive Tab:** Tonlauf zeichnet Bundzahlen, Rhythmus, Akkorde, Anschlag und Spieltechniken im eigenen Stil. Läuft mit dem Backing-Track mit, Note antippen = hinspringen, über Takte ziehen = Loop, Mitspiel-Gitarre per Regler.
-- **Tempo-Leiter:** fünf saubere Durchgänge in Folge, dann wechselt Tonlauf zur nächsten Tempo-Version.
+- **Interaktive Tab:** PLAY 01 zeichnet Bundzahlen, Rhythmus, Akkorde, Anschlag und Spieltechniken im eigenen Stil. Läuft mit dem Backing-Track mit, Note antippen = hinspringen, über Takte ziehen = Loop, Mitspiel-Gitarre per Regler.
+- **Tempo-Leiter:** fünf saubere Durchgänge in Folge, dann wechselt PLAY 01 zur nächsten Tempo-Version.
 - **Sound:** ToneX-Startwerte für Clean und Lead, eigene Werte werden gespeichert.
 - **Song-Studio (Üben):** mitlaufendes Tab, Loop von–bis, Passagen, Taktraster, Tempo-Versionen, Einzähler, Metronom, Taktleiste; iPhone mit Bottom Sheet; maximierbar.
 - **Fortschritt:** Übungszeit aus allen Bereichen, Superkräfte, Sterne, Licks, Takte, Meilensteine und Notizen.
 - **Datensicherung:** Fortschritt als Datei sichern und auf anderen Geräten zusammenführen (Einstellungen).
 - **Pedal/Tastatur:** Leertaste oder → = Start/Stopp, ← = zurück zum Loop- bzw. Taktanfang, F = maximieren.
-- **Instrumenten-Schalter:** wechselt zum Keyboard, technisch im Ordner `pianova/` (Ordner, Speichernamen `pianova.*` und Sicherungs-Kennung `continuum` nicht umbenennen, daran hängen gespeicherte Daten). Gleicher Look „Petrol & Gold“, Gold = linke Hand, Petrol = rechte Hand; eigene Bilder in `pianova/bilder/`. Übungszeit, Tage und Datensicherung sind gemeinsam.
+- **Instrumenten-Schalter:** wechselt zum Keyboard, technisch im Ordner `pianova/` (Ordner, Speichernamen `pianova.*` und Sicherungs-Kennung `continuum` nicht umbenennen, daran hängen gespeicherte Daten). Gleicher Look in den Farben von PLAY 01 (Navy, Gelb über Orange und Rot bis Pink, Weiß), Orange = linke Hand, Pink = rechte Hand; eigene Bilder in `pianova/bilder/`. Übungszeit, Tage und Datensicherung sind gemeinsam.
 
 Alle Daten (Fortschritt, Audio) bleiben lokal auf dem Gerät (IndexedDB). Kein Konto, kein Server.
 
@@ -47,7 +47,7 @@ Lokal: `python3 -m http.server 8000` im Projektordner, dann `http://localhost:80
 | `js/guitar.js` | Mitspiel-Gitarre |
 | `js/urlaub.js`, `js/ohr.js` | Urlaubsmodus (Tagesplan ohne Gitarre) und Hör-Training |
 | `js/eigen.js` | eigenen Backing-Track oder eigene Tab als Paket auf dem Gerät einspielen |
-| `pianova/` | Keyboard-Bereich, eigenständig: Kurse, Songs, Übungen, Studio mit fallenden Tönen. Teilt nur `riff.practice` und die Sicherung mit Tonlauf |
+| `pianova/` | Keyboard-Bereich, eigenständig: Kurse, Songs, Übungen, Studio mit fallenden Tönen. Teilt nur `riff.practice` und die Sicherung mit PLAY 01 |
 | `pianova/js/band.js`, `songs3.js` | Begleitband (Schlagzeug, Bass, Fläche, im Browser erzeugt) und ganze Songs mit Teilen; nur Akkorde und Ablauf, keine Melodien oder Texte |
 | `js/instrument.js` | Schalter zwischen Gitarre und Keyboard |
 | `js/db.js` | lokaler Speicher (IndexedDB) |

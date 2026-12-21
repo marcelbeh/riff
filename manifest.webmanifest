@@ -1,12 +1,12 @@
 {
-  "name": "Tonlauf – Ton für Ton zum Song",
-  "short_name": "Tonlauf",
+  "name": "PLAY 01 – Your Music. Your Journey.",
+  "short_name": "PLAY 01",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "any",
-  "background_color": "#061315",
-  "theme_color": "#061315",
+  "background_color": "#050A14",
+  "theme_color": "#050A14",
   "icons": [
     {
       "src": "icons/app-192.png",

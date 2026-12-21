@@ -1,4 +1,4 @@
-// Tonlauf – persönliches Gitarren-Übungsstudio · Designsprache „Midnight Studio“
+// PLAY 01 – persönliches Gitarren-Übungsstudio · Designsprache „Midnight Studio“
 import * as db from './db.js';
 import { Engine, wav } from './audio.js';
 import { totalBars, position, formatTime, barToTime } from './grid.js';
@@ -22,7 +22,7 @@ import { Guitar } from './synth.js';
 import { renderFortschritt } from './fortschritt.js';
 import { save, readBackup, restore, lastSave } from './sicherung.js';
 
-export const APP_VERSION = '75';
+export const APP_VERSION = '76';
 const app = document.getElementById('app');
 const engine = new Engine();
 let cleanup = null;
@@ -71,8 +71,8 @@ function ago(ts) {
 }
 
 const I = {
-  play: (c = '#101214', s = 28) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="${c}" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg>`,
-  pause: (c = '#101214', s = 28) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="${c}" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>`,
+  play: (c = '#0A0E18', s = 28) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="${c}" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg>`,
+  pause: (c = '#0A0E18', s = 28) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="${c}" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>`,
   back: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>',
   full: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg>',
   shrink: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"/></svg>',
@@ -241,7 +241,7 @@ function renderTools(main) {
         <canvas id="bdGraph" class="bd-graph" aria-label="Tonhöhenverlauf"></canvas>
         <div class="bd-sum" id="bdSum"></div>
         <div id="bdRes"></div>
-        <p class="muted" style="font-size:13px;line-height:1.5;margin:0">So geht’s: Den Ausgangston kurz sauber anspielen, dann ziehen und oben halten. Tonlauf erkennt den Startton selbst und misst, wie nah du am Zielton landest. Typisch bei John Mayer: Ganzton-Bending auf der B- oder G-Saite mit dem 3. Finger – 1. und 2. Finger schieben mit.</p>
+        <p class="muted" style="font-size:13px;line-height:1.5;margin:0">So geht’s: Den Ausgangston kurz sauber anspielen, dann ziehen und oben halten. PLAY 01 erkennt den Startton selbst und misst, wie nah du am Zielton landest. Typisch bei John Mayer: Ganzton-Bending auf der B- oder G-Saite mit dem 3. Finger – 1. und 2. Finger schieben mit.</p>
       </section>
     </div>
     <section class="card" style="max-width:520px">
@@ -376,7 +376,7 @@ function renderTools(main) {
     const last = bend.trace[bend.trace.length - 1];
     const ref = bend.ref ?? (last ? Math.round(last.cents / 100) * 100 : null);
     if (ref == null) {
-      g.fillStyle = '#68747B';
+      g.fillStyle = '#64738F';
       g.font = '13px Archivo, sans-serif';
       g.textAlign = 'center';
       g.fillText('Hier erscheint dein Bending als Kurve', w / 2, h / 2);
@@ -386,20 +386,20 @@ function renderTools(main) {
     const hi = bend.steps * 100 + 80;
     const y = (c) => h - 10 - ((c - lo) / (hi - lo)) * (h - 20);
     const tgt = bend.steps * 100;
-    g.fillStyle = 'rgba(101, 116, 92, .28)';
+    g.fillStyle = 'rgba(255, 79, 139, .28)';
     g.fillRect(0, y(tgt + 15), w, y(tgt - 15) - y(tgt + 15));
     g.setLineDash([4, 5]);
     g.lineWidth = 1;
-    g.strokeStyle = '#68747B';
+    g.strokeStyle = '#64738F';
     g.beginPath(); g.moveTo(0, y(0)); g.lineTo(w, y(0)); g.stroke();
-    g.strokeStyle = '#D99A45';
+    g.strokeStyle = '#FF9A2E';
     g.beginPath(); g.moveTo(0, y(tgt)); g.lineTo(w, y(tgt)); g.stroke();
     g.setLineDash([]);
     g.font = '600 11px Archivo, sans-serif';
     g.textAlign = 'left';
     g.fillStyle = getComputedStyle(cv).getPropertyValue('--muted').trim() || '#4F5A55';
     g.fillText(`START ${nn(ref)}`, 8, y(0) - 6);
-    g.fillStyle = '#D99A45';
+    g.fillStyle = '#FF9A2E';
     g.fillText(`ZIEL ${nn(ref + tgt)}`, 8, y(tgt) - 6);
     g.strokeStyle = getComputedStyle(cv).getPropertyValue('--ivory').trim() || '#18201D';
     g.lineWidth = 2.5;
@@ -524,7 +524,7 @@ async function renderSettings(main, songs) {
         <div class="set-row"><span class="nm">Belegter Speicher</span><span class="v">${usage}</span></div>
         <div class="set-row"><span class="nm">Dauerhaft gespeichert</span><span class="v ${persisted ? 'olive' : ''}">${persisted ? 'ja' : 'nein – App vom Home-Bildschirm starten'}</span></div>
       </div></div>
-    <p class="mono muted" style="font-size:14px;text-align:center">Tonlauf · Version ${APP_VERSION}</p>
+    <p class="mono muted" style="font-size:14px;text-align:center">PLAY 01 · Version ${APP_VERSION}</p>
   </div>`;
   const info = (t) => { const el = main.querySelector('#bkInfo'); if (el) el.textContent = t; };
   main.querySelector('#bkSave').onclick = async () => { stats.flush(); try { await save(); info('Gesichert. Leg die Datei an einem Ort ab, den du wiederfindest.'); } catch (e) { if (e.name !== 'AbortError') info('Das Sichern hat nicht geklappt. Versuch es noch einmal.'); } };
@@ -590,7 +590,7 @@ async function showLocked(id) {
       const got = await db.get('songs', id);
       if (got && got.tab) { if (!app.querySelector('.studio')) route(); return; }
       const st = app.querySelector('#main [role=status]');
-      if (st) st.textContent = 'Das hat nicht geklappt. Prüfe die Verbindung und lade Tonlauf neu.';
+      if (st) st.textContent = 'Das hat nicht geklappt. Prüfe die Verbindung und lade PLAY 01 neu.';
     });
     return;
   }
@@ -663,7 +663,7 @@ async function showStudio(id, passageId, params = new URLSearchParams()) {
         <div class="transport">
           <button class="tbtn sq" data-act="loop" aria-pressed="false" aria-label="Loop A–B">${I.loop}A–B</button>
           <button class="tbtn" data-act="prev" aria-label="Einen Takt zurück">${I.prev}</button>
-          <button class="play" data-act="play" aria-label="Abspielen">${I.play('#101214', 32)}</button>
+          <button class="play" data-act="play" aria-label="Abspielen">${I.play('#0A0E18', 32)}</button>
           <button class="tbtn" data-act="next" aria-label="Einen Takt vor">${I.next}</button>
           <button class="tbtn sq" data-act="countin" aria-pressed="false" aria-label="Einzähler"><b>1·4</b>Einz.</button>
         </div>
@@ -695,7 +695,7 @@ async function showStudio(id, passageId, params = new URLSearchParams()) {
       </aside>
       <div class="sheet-bg" id="sheetBg" data-act="sheet-close" hidden></div>
       <div class="mini" aria-label="Spielleiste">
-        <button class="play" data-act="play" aria-label="Abspielen">${I.play('#101214', 22)}</button>
+        <button class="play" data-act="play" aria-label="Abspielen">${I.play('#0A0E18', 22)}</button>
         <div><div class="pos" id="miniPos">T.01</div><div class="sub" id="miniSub"></div></div>
         <span class="grow"></span>
         ${zoom('zoomLabel2')}
@@ -797,7 +797,7 @@ async function showStudio(id, passageId, params = new URLSearchParams()) {
       const n = cp && engine.track && cp.streak && cp.streak.bpm === engine.track.bpm ? Math.min(CLEAN, cp.streak.n) : 0;
       $$('#dots i').forEach((d, i) => d.classList.toggle('on', i < n));
       const top = engine.track && tracks[tracks.length - 1] === engine.track;
-      $('#rateHint').textContent = !cp ? 'Wähle eine Passage, dann zählt Tonlauf deine sauberen Durchgänge.'
+      $('#rateHint').textContent = !cp ? 'Wähle eine Passage, dann zählt PLAY 01 deine sauberen Durchgänge.'
         : n >= CLEAN ? (top ? 'Das sitzt im Originaltempo. Zeit für eine Aufnahme.' : 'Dieses Tempo sitzt.')
           : n ? `Noch ${CLEAN - n} sauber, dann sitzt dieses Tempo.` : `${['', '', '', '', '', 'Fünf'][CLEAN]} saubere Durchgänge${top ? ', dann sitzt es.' : ', dann wird es schneller.'}`;
       if (engine.track) {
@@ -863,7 +863,7 @@ async function showStudio(id, passageId, params = new URLSearchParams()) {
   function rate(r) {
     const p = currentPassage();
     if (!engine.track) return;
-    if (!p) { toast('Speichere den Loop als Passage – dann merkt sich Tonlauf deine Bewertung.'); return; }
+    if (!p) { toast('Speichere den Loop als Passage – dann merkt sich PLAY 01 deine Bewertung.'); return; }
     const bpm = engine.track.bpm;
     p.ratings = (p.ratings || []).slice(-199);
     p.ratings.push({ t: Date.now(), bpm, r });
@@ -1064,7 +1064,7 @@ async function showStudio(id, passageId, params = new URLSearchParams()) {
       if (pb.dataset.state !== String(playing)) {
         pb.dataset.state = String(playing);
         const big = pb.closest('.mini') ? 22 : 32;
-        pb.innerHTML = playing ? I.pause('#101214', big) : I.play('#101214', big);
+        pb.innerHTML = playing ? I.pause('#0A0E18', big) : I.play('#0A0E18', big);
         pb.setAttribute('aria-label', playing ? 'Pause' : 'Abspielen');
       }
     });

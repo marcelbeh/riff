@@ -1,4 +1,4 @@
-// Eingebaute Stücke: gemeinfrei oder für Tonlauf geschrieben. | trennt Takte.
+// Eingebaute Stücke: gemeinfrei oder für PLAY 01 geschrieben. | trennt Takte.
 const x2 = (s) => s + ' | ' + s;
 P.SONGS = [
   { id: 'haenschen', title: 'Hänschen klein', by: 'Volkslied', lv: 'Leicht', cat: 'a', bpm: 80,
@@ -48,7 +48,7 @@ P.SONGS = [
     r: x2(['C4+E4+A4/125', 'C4+F4+A4/135', 'C4+E4+G4/135', 'B3+D4+G4/125'].map((c) => [c, c, c, c].join(' ')).join('|')) + '|C4+E4+A4:4/125',
     l: x2(['A2:.5/3', 'F2:.5/5', 'C3:.5/1', 'G2:.5/4'].map((c) => Array(8).fill(c).join(' ')).join('|')) + '|A2:4/3',
     ch: 'Am:4 F:4 C:4 G:4 Am:4 F:4 C:4 G:4 Am:4' },
-  { id: 'quinten', title: 'Rock-Riff mit Quinten', by: 'Tonlauf', lv: 'Akkorde', cat: 'p', bpm: 100,
+  { id: 'quinten', title: 'Rock-Riff mit Quinten', by: 'PLAY 01', lv: 'Akkorde', cat: 'p', bpm: 100,
     r: x2('A3+E4:1.5/15 A3+E4:.5/15 C4+G4:2/15|D4+A4:1.5/15 D4+A4:.5/15 C4+G4:2/15|A3+E4:1.5/15 A3+E4:.5/15 C4+G4:2/15|G3+D4:2/15 A3+E4:2/15'),
     l: x2('A2/3 A2/3 C3/1 C3/1|D3/1 D3/1 C3/2 C3/2|A2/3 A2/3 C3/1 C3/1|G2/4 G2/4 A2/3 A2/3'),
     ch: 'A5:2 C5:2 D5:2 C5:2 A5:2 C5:2 G5:2 A5:2 A5:2 C5:2 D5:2 C5:2 A5:2 C5:2 G5:2 A5:2' },
@@ -56,11 +56,11 @@ P.SONGS = [
     r: ['A3+C4+E4', 'C4+E4+G4', 'D4+F#4+A4', 'C4+F4+A4', 'A3+C4+E4', 'C4+E4+G4', 'B3+E4+G#4', 'B3+E4+G#4'].map((c) => c + ':1.5 ' + c + ':1.5').join('|') + '|A3:.5 C4:.5 E:.5 A:.5 E:.5 C:.5|C:.5 E:.5 G:.5 C5:.5 G4:.5 E:.5|D:.5 F#:.5 A:.5 D5:.5 A4:.5 F#:.5|C:.5 F:.5 A:.5 C5:.5 A4:.5 F:.5|A3:.5 C4:.5 E:.5 A:.5 E:.5 C:.5|B3:.5 E4:.5 G#:.5 B:.5 G#:.5 E:.5|A3+C4+E4:3',
     l: 'A2:3|C3:3|D3:3|F2:3|A2:3|C3:3|E2:3|E2:3|A2:3|C3:3|D3:3|F2:3|A2:3|E2:3|A2:3',
     ch: 'Am:3 C:3 D:3 F:3 Am:3 C:3 E:6 Am:3 C:3 D:3 F:3 Am:3 E:3 Am:3' },
-  { id: 'blues', title: 'Zwölf-Takt-Blues in C', by: 'Tonlauf', lv: 'Mittel', cat: 'p', bpm: 95, flat: true,
+  { id: 'blues', title: 'Zwölf-Takt-Blues in C', by: 'PLAY 01', lv: 'Mittel', cat: 'p', bpm: 95, flat: true,
     r: ['C', 'C', 'C', 'C', 'F', 'F', 'C', 'C', 'G', 'F', 'C'].map((c) => { const k = { C: 'E4+G4+Bb4/124', F: 'Eb4+A4+C5/135', G: 'F4+G4+B4/125' }[c]; return `- ${k} - ${k}`; }).join('|') + '|E4+G4+C5:4/135',
     l: ['C', 'C', 'C', 'C', 'F', 'F', 'C', 'C', 'G', 'F', 'C'].map((c) => ({ C: 'C3/5 E3/3 G3/2 A3/1', F: 'F2/5 A2/3 C3/2 D3/1', G: 'G2/5 B2/3 D3/2 E3/1' }[c])).join('|') + '|C3:4/5',
     ch: 'C7:16 F7:8 C7:8 G7:4 F7:4 C7:4 C:4' },
-  { id: 'abend', title: 'Abendlicht', by: 'Tonlauf', lv: 'Mittel', cat: 'bp', bpm: 75,
+  { id: 'abend', title: 'Abendlicht', by: 'PLAY 01', lv: 'Mittel', cat: 'bp', bpm: 75,
     r: 'E5:3 D|C:2 A4:2|G:3 A|B:2 D5:2|E:3 G|F:2 C:2|E:2 G4:2|D5:4|E:3 D|C:2 A4:2|G:3 A|B:2 D5:2|C:4',
     l: x2('A2 E3 A3 E3|F2 C3 F3 C3|C3 G3 E3 G3|G2 D3 G3 D3') + '|A2 E3 A3 E3|F2 C3 F3 C3|C3 G3 E3 G3|G2 D3 G3 D3|C3:4',
     ch: 'Am:4 F:4 C:4 G:4 Am:4 F:4 C:4 G:4 Am:4 F:4 C:4 G:4 C:4' }

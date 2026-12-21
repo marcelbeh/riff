@@ -16,7 +16,7 @@ P.studio = (root, song, opt = {}) => {
       ${avail === 'b' ? `<div class="box seg hand" role="group" aria-label="Welche Hand übst du?"><button data-h="l">Links</button><button data-h="r">Rechts</button><button data-h="b">Beide</button></div>` : ''}
       <div class="box nt"><span>Noten</span><button class="sw" role="switch" aria-label="Noten"></button></div>
     </div>
-    <canvas class="sheet" aria-label="Noten, rechte Hand petrol, linke Hand gold" role="img"></canvas>
+    <canvas class="sheet" aria-label="Noten, rechte Hand pink, linke Hand orange" role="img"></canvas>
     <div class="fall"><canvas aria-hidden="true"></canvas><div class="over"></div></div><div class="glow"></div><div class="keys"></div>
     <footer class="sfoot"><span class="bar"></span><div class="prog"><i></i>${teile.slice(1).map((p) => `<u style="left:${p.b / song.end * 100}%"></u>`).join('')}<input type="range" min="0" max="1000" value="0" aria-label="Stelle im Stück"></div><button class="rnd" data-a="back" aria-label="Zurück">${I('rueck', 28)}</button><button class="demo"></button><button class="play"></button><button class="rnd" data-a="fwd" aria-label="Weiter">${I('vor', 28)}</button><button class="box again">Von vorn</button></footer></div>`;
   const $ = (q) => root.querySelector(q), cvF = $('.fall canvas'), cvS = $('.sheet'), over = $('.over');
@@ -74,22 +74,22 @@ P.studio = (root, song, opt = {}) => {
   /* ---------- Zeichnen ---------- */
   function draw() {
     const { c, w, h } = P.fit(cvF), g = kb.g, pb = P.clamp(h / 5.2, 44, 110), pos = drawPos; c.clearRect(0, 0, w, h);
-    for (let m = lo; m <= hi; m++) { const k = g.k[m]; if (!k.white) continue; c.fillStyle = k.i % 7 ? '#0F2326' : '#24393C'; c.fillRect(Math.round(k.x * w), 0, 1, h); }
+    for (let m = lo; m <= hi; m++) { const k = g.k[m]; if (!k.white) continue; c.fillStyle = k.i % 7 ? '#0B1220' : '#222F49'; c.fillRect(Math.round(k.x * w), 0, 1, h); }
     const top = pos + h / pb; c.textAlign = 'center'; c.textBaseline = 'alphabetic';
-    c.strokeStyle = '#162C2F'; c.lineWidth = 1; for (let i = 0; i <= nBars; i++) { const b = barPos(i + 1); if (b > top || b < pos - 1) continue; const y = Math.round(h - (b - pos) * pb) + .5; c.beginPath(); c.moveTo(0, y); c.lineTo(w, y); c.stroke(); }
+    c.strokeStyle = '#141D30'; c.lineWidth = 1; for (let i = 0; i <= nBars; i++) { const b = barPos(i + 1); if (b > top || b < pos - 1) continue; const y = Math.round(h - (b - pos) * pb) + .5; c.beginPath(); c.moveTo(0, y); c.lineTo(w, y); c.stroke(); }
     if (!opt.blind) for (const n of song.notes) {
       if (n.b > top) break; if (n.b + n.d < pos || !vis(n) && !(st.run === 'flow' && P.s.other)) continue; if (st.loop && (n.b < st.from - .01 || n.b >= st.to - .01)) continue;
       const own = vis(n); if (!st.run && own && n.b < pos - .06 && groups[st.gi]) continue;
       const k = g.k[n.m]; if (!k) continue; const pad = k.white ? k.w * w * .1 : 1, x = k.x * w + pad, bw = k.w * w - 2 * pad, y1 = h - (n.b - pos) * pb, y0 = y1 - Math.max(12, n.d * pb - 5), col = P.COL[n.h];
       c.globalAlpha = !own ? .28 : n.s === 'miss' ? .3 : 1;
       if (own && (Math.abs(n.b - pos) < .06 || n.s === 'ok')) { c.shadowColor = col; c.shadowBlur = 22; }
-      c.fillStyle = k.white ? col : n.h === 'r' ? '#23777A' : '#94692A'; c.beginPath(); c.roundRect(x, y0, bw, y1 - y0, Math.min(9, bw / 3)); c.fill(); c.shadowBlur = 0;
-      if (y1 - y0 > 20 && bw > 15 && own) { c.fillStyle = k.white ? '#0A191B' : '#FFFFFF'; c.font = '800 ' + (bw > 30 ? 18 : 12) + 'px "DM Sans", sans-serif'; c.fillText(P.name(n.m, song.flat), x + bw / 2, Math.min(y1, h) - 7); }
+      c.fillStyle = k.white ? col : n.h === 'r' ? '#B3205A' : '#B86A00'; c.beginPath(); c.roundRect(x, y0, bw, y1 - y0, Math.min(9, bw / 3)); c.fill(); c.shadowBlur = 0;
+      if (y1 - y0 > 20 && bw > 15 && own) { c.fillStyle = k.white ? '#090F1C' : '#FFFFFF'; c.font = '800 ' + (bw > 30 ? 18 : 12) + 'px "DM Sans", sans-serif'; c.fillText(P.name(n.m, song.flat), x + bw / 2, Math.min(y1, h) - 7); }
       c.globalAlpha = 1;
     }
-    if (song.chords && song.chords.length) { c.textAlign = 'right'; song.chords.forEach((e) => { if (e.b > top || e.b < pos - .05) return; const y = Math.max(20, h - (e.b - pos) * pb - 8), t = P.chordName(e.n); c.font = '700 17px "DM Sans", sans-serif'; const tw = c.measureText(t).width; c.fillStyle = '#1B3034E6'; c.beginPath(); c.roundRect(w - tw - 26, y - 18, tw + 18, 26, 8); c.fill(); c.fillStyle = '#F2EEE5'; c.fillText(t, w - 17, y); }); }
-    if (teile.length) { c.textAlign = 'left'; c.font = '700 15px "DM Sans", sans-serif'; teile.forEach((e) => { if (e.b > top || e.b < pos - .05) return; const y = Math.max(20, h - (e.b - pos) * pb - 8), tw = c.measureText(e.n).width; c.fillStyle = '#E7BD72'; c.beginPath(); c.roundRect(8, y - 18, tw + 18, 26, 8); c.fill(); c.fillStyle = '#14201F'; c.fillText(e.n, 17, y); }); }
-    if (opt.blind && !st.done && !over.firstChild) { c.textAlign = 'center'; c.fillStyle = '#AAB5B2'; c.font = '600 18px "DM Sans", sans-serif'; c.fillText('Lies die Noten oben', w / 2, h / 2); }
+    if (song.chords && song.chords.length) { c.textAlign = 'right'; song.chords.forEach((e) => { if (e.b > top || e.b < pos - .05) return; const y = Math.max(20, h - (e.b - pos) * pb - 8), t = P.chordName(e.n); c.font = '700 17px "DM Sans", sans-serif'; const tw = c.measureText(t).width; c.fillStyle = '#18233AE6'; c.beginPath(); c.roundRect(w - tw - 26, y - 18, tw + 18, 26, 8); c.fill(); c.fillStyle = '#FFFFFF'; c.fillText(t, w - 17, y); }); }
+    if (teile.length) { c.textAlign = 'left'; c.font = '700 15px "DM Sans", sans-serif'; teile.forEach((e) => { if (e.b > top || e.b < pos - .05) return; const y = Math.max(20, h - (e.b - pos) * pb - 8), tw = c.measureText(e.n).width; c.fillStyle = '#FF9A2E'; c.beginPath(); c.roundRect(8, y - 18, tw + 18, 26, 8); c.fill(); c.fillStyle = '#0A0E18'; c.fillText(e.n, 17, y); }); }
+    if (opt.blind && !st.done && !over.firstChild) { c.textAlign = 'center'; c.fillStyle = '#A7B3C7'; c.font = '600 18px "DM Sans", sans-serif'; c.fillText('Lies die Noten oben', w / 2, h / 2); }
     if (st.sheet) P.sheet.draw(cvS, song, drawPos, { hand: st.run === 'demo' && !lite ? 'b' : st.hand, fingers: !opt.noNames, names: !opt.noNames });
   }
   function kick() { if (!raf && !dead) { last = performance.now(); raf = requestAnimationFrame(tick); } }
@@ -197,7 +197,7 @@ P.studio = (root, song, opt = {}) => {
     c.onclick = (e) => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.p) { const p = teile[+b.dataset.p]; st.la = barAt(p.b); st.lb = barAt(p.end - 1); st.loop = true; P.sheetDown(); reset(); return; } if (b.dataset.k) { const k = b.dataset.k; st[k] = P.clamp(st[k] + +b.dataset.d, 1, nBars); if (k === 'la') st.lb = Math.max(st.la, st.lb); else st.la = Math.min(st.la, st.lb); c.querySelectorAll('b').forEach((x, i) => { x.textContent = i ? st.lb : st.la; }); } if ('ok' in b.dataset) { st.loop = true; P.sheetDown(); reset(); } };
   }
   function bandSheet() {
-    const c = P.sheetUp('Deine Band', `<p>Schlagzeug, Bass und ein Flächenklang spielen beim Vorspielen und bei „Im Takt“ mit. Bei „Warten“ macht die Band Pause.</p><div class="opt"><b>Lautstärke</b><div class="box seg">${['Leise', 'Mittel', 'Laut'].map((t, i) => `<button data-v="${i}">${t}</button>`).join('')}</div></div><div class="opt"><div><b>Ich trage Kopfhörer</b><p>Nur wichtig mit Mikrofon: Ohne Kopfhörer hört Tonlauf die Band mit. Dann spielt nur das Schlagzeug, und zwar leise.</p></div><button class="sw" role="switch" aria-label="Ich trage Kopfhörer"></button></div>`);
+    const c = P.sheetUp('Deine Band', `<p>Schlagzeug, Bass und ein Flächenklang spielen beim Vorspielen und bei „Im Takt“ mit. Bei „Warten“ macht die Band Pause.</p><div class="opt"><b>Lautstärke</b><div class="box seg">${['Leise', 'Mittel', 'Laut'].map((t, i) => `<button data-v="${i}">${t}</button>`).join('')}</div></div><div class="opt"><div><b>Ich trage Kopfhörer</b><p>Nur wichtig mit Mikrofon: Ohne Kopfhörer hört PLAY 01 die Band mit. Dann spielt nur das Schlagzeug, und zwar leise.</p></div><button class="sw" role="switch" aria-label="Ich trage Kopfhörer"></button></div>`);
     const zeig = () => { c.querySelectorAll('[data-v]').forEach((b) => b.setAttribute('aria-pressed', +b.dataset.v === P.s.bandVol)); c.querySelector('.sw').setAttribute('aria-checked', P.s.kopf); };
     c.onclick = (e) => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.v) P.s.bandVol = +b.dataset.v; else P.s.kopf = !P.s.kopf; P.save(); zeig(); if (P.band.an && b.dataset.v) P.band.at(st.pos, st.pos); }; zeig();
   }

@@ -1,4 +1,4 @@
-// Ganze Songs zum Begleiten, mit Band. Nur Akkordfolge und Ablauf, das Begleitmuster ist von Tonlauf; keine Melodien, keine Texte.
+// Ganze Songs zum Begleiten, mit Band. Nur Akkordfolge und Ablauf, das Begleitmuster ist von PLAY 01; keine Melodien, keine Texte.
 (() => {
   const { CH, BS, pat } = P.GRIFFE;
   // Muster je Akkordlänge in Schlägen
