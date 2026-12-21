@@ -1,6 +1,6 @@
 {
-  "name": "Riff – The Music Learning Experience",
-  "short_name": "Riff",
+  "name": "Tonlauf – Ton für Ton zum Song",
+  "short_name": "Tonlauf",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

@@ -73,7 +73,7 @@ export async function collect() {
 
 export async function save() {
   const d = new Date(); const day = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-  const file = new File([JSON.stringify(await collect())], `Riff-Sicherung-${day}.json`, { type: 'application/json' });
+  const file = new File([JSON.stringify(await collect())], `Tonlauf-Sicherung-${day}.json`, { type: 'application/json' });
   const touch = navigator.maxTouchPoints > 1;
   if (touch && navigator.canShare && navigator.canShare({ files: [file] })) await navigator.share({ files: [file] }); // iPhone, iPad: „In Dateien sichern“ oder AirDrop
   else {
@@ -86,9 +86,9 @@ export const lastSave = () => { try { return Number(localStorage.getItem('riff.s
 
 // Prüfen, bevor etwas geändert wird
 export async function readBackup(file) {
-  if (!file || file.size > 5e6) throw new Error('Diese Datei ist keine Riff-Sicherung.');
-  let d; try { d = JSON.parse(await file.text()); } catch (e) { throw new Error('Diese Datei ist keine Riff-Sicherung.'); }
-  if (!d || d.app !== 'continuum' || d.format !== 1 || typeof d.ls !== 'object') throw new Error('Diese Datei ist keine Riff-Sicherung.');
+  if (!file || file.size > 5e6) throw new Error('Diese Datei ist keine Tonlauf-Sicherung.');
+  let d; try { d = JSON.parse(await file.text()); } catch (e) { throw new Error('Diese Datei ist keine Tonlauf-Sicherung.'); }
+  if (!d || d.app !== 'continuum' || d.format !== 1 || typeof d.ls !== 'object') throw new Error('Diese Datei ist keine Tonlauf-Sicherung.');
   return d;
 }
 export async function restore(d) {

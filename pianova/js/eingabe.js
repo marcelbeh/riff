@@ -13,7 +13,7 @@ P.input = (() => {
   };
   I.midi = async () => {
     if (!navigator.requestMIDIAccess) return { ok: false, msg: 'Dieser Browser kann kein MIDI. Auf dem MacBook geht es in Chrome, am iPad nimmst du das Mikrofon.' };
-    try { midi = await navigator.requestMIDIAccess(); } catch (e) { return { ok: false, msg: framed ? 'In dieser Vorschau ist MIDI gesperrt. Sobald Riff unter deiner eigenen Adresse liegt, geht es in Chrome.' : 'MIDI wurde nicht erlaubt. Du kannst es in den Website-Einstellungen von Chrome freigeben.' }; }
+    try { midi = await navigator.requestMIDIAccess(); } catch (e) { return { ok: false, msg: framed ? 'In dieser Vorschau ist MIDI gesperrt. Sobald Tonlauf unter deiner eigenen Adresse liegt, geht es in Chrome.' : 'MIDI wurde nicht erlaubt. Du kannst es in den Website-Einstellungen von Chrome freigeben.' }; }
     I.stopMic(); I.src = 'midi'; midi.onstatechange = bind; const n = bind();
     return n.length ? { ok: true, msg: 'Verbunden: ' + n.join(', ') } : { ok: true, msg: 'MIDI ist bereit. Steck das Keyboard per USB an und schalte es ein.' };
   };
@@ -22,7 +22,7 @@ P.input = (() => {
   I.stopMic = () => { clearInterval(timer); if (stream) stream.getTracks().forEach((t) => t.stop()); stream = null; };
   I.mic = async () => {
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return { ok: false, msg: 'Das Mikrofon ist hier nicht verfügbar.' };
-    let st; try { st = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } }); } catch (e) { return { ok: false, msg: framed ? 'In dieser Vorschau ist das Mikrofon gesperrt. Sobald Riff unter deiner eigenen Adresse liegt, geht es am iPad.' : 'Das Mikrofon wurde nicht erlaubt. Du kannst es in den Einstellungen von Safari freigeben.' }; }
+    let st; try { st = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } }); } catch (e) { return { ok: false, msg: framed ? 'In dieser Vorschau ist das Mikrofon gesperrt. Sobald Tonlauf unter deiner eigenen Adresse liegt, geht es am iPad.' : 'Das Mikrofon wurde nicht erlaubt. Du kannst es in den Einstellungen von Safari freigeben.' }; }
     I.stopMic(); stream = st; const c = P.audio.ctx(), an = c.createAnalyser(); an.fftSize = P.hear.N; an.smoothingTimeConstant = 0; c.createMediaStreamSource(st).connect(an);
     const buf = new Float32Array(P.hear.N), L = I.listener = new P.hear.Listener();
     timer = setInterval(() => {
