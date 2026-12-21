@@ -1,4 +1,4 @@
-// Continuum – persönliches Gitarren-Übungsstudio · Designsprache „Midnight Studio“
+// Riff – persönliches Gitarren-Übungsstudio · Designsprache „Midnight Studio“
 import * as db from './db.js';
 import { Engine, wav } from './audio.js';
 import { totalBars, position, formatTime, barToTime } from './grid.js';
@@ -13,7 +13,7 @@ import { renderOhr } from './ohr.js';
 import { importTrack, restoreTab, linkBand, fitBuffer, OWN_SONGS, OWN_TABS, bandId } from './eigen.js';
 import { renderHeute, renderAbschnitte, markPause, upNext, SDIABR } from './bootcamp.js';
 import { mountTimer, resting } from './timer.js';
-import { logo, FULL_NAME } from './logo.js';
+import { logo, FULL_NAME, SLOGAN } from './logo.js';
 import { loadSong } from './phrase.js';
 import { VERSIONS, packKey, extraKey, seedExtra, unlockLink, unlock, seedPack } from './pack.js';
 import { renderPenta } from './penta.js';
@@ -22,7 +22,7 @@ import { Guitar } from './synth.js';
 import { renderFortschritt } from './fortschritt.js';
 import { save, readBackup, restore, lastSave } from './sicherung.js';
 
-export const APP_VERSION = '69';
+export const APP_VERSION = '70';
 const app = document.getElementById('app');
 const engine = new Engine();
 let cleanup = null;
@@ -181,7 +181,7 @@ async function showShell(page, render) {
   app.innerHTML = `
     <div class="shell">
       <nav class="sidebar" aria-label="Hauptnavigation">
-        <a class="brand" href="#/home" aria-label="${FULL_NAME}">${logo('side', false)}<small>The John Mayer Project</small></a>
+        <a class="brand" href="#/home" aria-label="${FULL_NAME}">${logo(false)}<small>${SLOGAN}</small></a>
         ${INSTR}
         ${groups.map(([g, items]) => `<div class="nav-group"><span>${g}</span>${items.map(([k, n, ic]) => `<a class="nav" href="#/${k}" ${cur(k)}>${ic}${n}</a>`).join('')}</div>`).join('')}
         <div class="version">Version ${APP_VERSION}</div>
@@ -241,7 +241,7 @@ function renderTools(main) {
         <canvas id="bdGraph" class="bd-graph" aria-label="Tonhöhenverlauf"></canvas>
         <div class="bd-sum" id="bdSum"></div>
         <div id="bdRes"></div>
-        <p class="muted" style="font-size:13px;line-height:1.5;margin:0">So geht’s: Den Ausgangston kurz sauber anspielen, dann ziehen und oben halten. Continuum erkennt den Startton selbst und misst, wie nah du am Zielton landest. Typisch bei John Mayer: Ganzton-Bending auf der B- oder G-Saite mit dem 3. Finger – 1. und 2. Finger schieben mit.</p>
+        <p class="muted" style="font-size:13px;line-height:1.5;margin:0">So geht’s: Den Ausgangston kurz sauber anspielen, dann ziehen und oben halten. Riff erkennt den Startton selbst und misst, wie nah du am Zielton landest. Typisch bei John Mayer: Ganzton-Bending auf der B- oder G-Saite mit dem 3. Finger – 1. und 2. Finger schieben mit.</p>
       </section>
     </div>
     <section class="card" style="max-width:520px">
@@ -524,7 +524,7 @@ async function renderSettings(main, songs) {
         <div class="set-row"><span class="nm">Belegter Speicher</span><span class="v">${usage}</span></div>
         <div class="set-row"><span class="nm">Dauerhaft gespeichert</span><span class="v ${persisted ? 'olive' : ''}">${persisted ? 'ja' : 'nein – App vom Home-Bildschirm starten'}</span></div>
       </div></div>
-    <p class="mono muted" style="font-size:14px;text-align:center">Continuum · Version ${APP_VERSION}</p>
+    <p class="mono muted" style="font-size:14px;text-align:center">Riff · Version ${APP_VERSION}</p>
   </div>`;
   const info = (t) => { const el = main.querySelector('#bkInfo'); if (el) el.textContent = t; };
   main.querySelector('#bkSave').onclick = async () => { stats.flush(); try { await save(); info('Gesichert. Leg die Datei an einem Ort ab, den du wiederfindest.'); } catch (e) { if (e.name !== 'AbortError') info('Das Sichern hat nicht geklappt. Versuch es noch einmal.'); } };
@@ -590,7 +590,7 @@ async function showLocked(id) {
       const got = await db.get('songs', id);
       if (got && got.tab) { if (!app.querySelector('.studio')) route(); return; }
       const st = app.querySelector('#main [role=status]');
-      if (st) st.textContent = 'Das hat nicht geklappt. Prüfe die Verbindung und lade Continuum neu.';
+      if (st) st.textContent = 'Das hat nicht geklappt. Prüfe die Verbindung und lade Riff neu.';
     });
     return;
   }
@@ -797,7 +797,7 @@ async function showStudio(id, passageId, params = new URLSearchParams()) {
       const n = cp && engine.track && cp.streak && cp.streak.bpm === engine.track.bpm ? Math.min(CLEAN, cp.streak.n) : 0;
       $$('#dots i').forEach((d, i) => d.classList.toggle('on', i < n));
       const top = engine.track && tracks[tracks.length - 1] === engine.track;
-      $('#rateHint').textContent = !cp ? 'Wähle eine Passage, dann zählt Continuum deine sauberen Durchgänge.'
+      $('#rateHint').textContent = !cp ? 'Wähle eine Passage, dann zählt Riff deine sauberen Durchgänge.'
         : n >= CLEAN ? (top ? 'Das sitzt im Originaltempo. Zeit für eine Aufnahme.' : 'Dieses Tempo sitzt.')
           : n ? `Noch ${CLEAN - n} sauber, dann sitzt dieses Tempo.` : `${['', '', '', '', '', 'Fünf'][CLEAN]} saubere Durchgänge${top ? ', dann sitzt es.' : ', dann wird es schneller.'}`;
       if (engine.track) {
@@ -863,7 +863,7 @@ async function showStudio(id, passageId, params = new URLSearchParams()) {
   function rate(r) {
     const p = currentPassage();
     if (!engine.track) return;
-    if (!p) { toast('Speichere den Loop als Passage – dann merkt sich Continuum deine Bewertung.'); return; }
+    if (!p) { toast('Speichere den Loop als Passage – dann merkt sich Riff deine Bewertung.'); return; }
     const bpm = engine.track.bpm;
     p.ratings = (p.ratings || []).slice(-199);
     p.ratings.push({ t: Date.now(), bpm, r });

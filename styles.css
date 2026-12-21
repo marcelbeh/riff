@@ -842,7 +842,7 @@ input[type=range] { accent-color: var(--amber) !important; }
 .bc-focus { margin: 0; font-size: 18px; line-height: 1.5; color: var(--ivory-2); max-width: 400px; }
 .bc-actions { display: flex; flex-wrap: wrap; gap: 12px; }
 .bc-actions .btn { font-size: 16px; }
-.bc-pic { height: clamp(420px, 30vw, 600px); background: linear-gradient(90deg, #061315 0%, rgba(6, 19, 21, 0) 24%), linear-gradient(0deg, #061315 0%, rgba(6, 19, 21, 0) 18%), url("assets/images/hero-silver-sky.webp") 100% 45% / cover; }
+.bc-pic { height: clamp(420px, 30vw, 600px); background: linear-gradient(90deg, #061315 0%, rgba(6, 19, 21, 0) 24%), linear-gradient(0deg, #061315 0%, rgba(6, 19, 21, 0) 18%), url("assets/images/hero-riff.webp") 100% 45% / cover; }
 .bc-gear { display: none; }
 .bc-body { padding: 8px 44px calc(56px + var(--sb)); display: flex; flex-direction: column; gap: 52px; max-width: 1500px; }
 .bc-h { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 12px; margin-bottom: 18px; }
@@ -959,7 +959,7 @@ input[type=range] { accent-color: var(--amber) !important; }
   .bc-phases { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .bc-hero { display: flex; flex-direction: column-reverse; }
   .bc-hero-in { padding: 8px 32px 40px; }
-  .bc-hero .bc-pic { height: 380px; background: linear-gradient(0deg, #061315 0%, rgba(6, 19, 21, 0) 24%), url("assets/images/hero-silver-sky.webp") 100% 45% / cover; }
+  .bc-hero .bc-pic { height: 380px; background: linear-gradient(0deg, #061315 0%, rgba(6, 19, 21, 0) 24%), url("assets/images/hero-riff.webp") 100% 45% / cover; }
   .bc-body { padding-left: 32px; padding-right: 32px; }
   .sd-img { max-height: 260px; }
 }
@@ -973,7 +973,7 @@ input[type=range] { accent-color: var(--amber) !important; }
   .tabbar a span { height: 32px; display: grid; place-items: center; }
   .tabbar a.studio-link span { width: 44px; height: 32px; margin: 0; border-radius: 16px; display: grid; box-shadow: none; color: var(--on-accent); }
   .bc-hero { display: flex; flex-direction: column-reverse; }
-  .bc-hero .bc-pic { height: 260px; background: linear-gradient(0deg, #061315 0%, rgba(6, 19, 21, 0) 26%), url("assets/images/hero-silver-sky.webp") 100% 45% / cover; }
+  .bc-hero .bc-pic { height: 260px; background: linear-gradient(0deg, #061315 0%, rgba(6, 19, 21, 0) 26%), url("assets/images/hero-riff.webp") 100% 45% / cover; }
   .bc-gear { display: inline-flex; position: absolute; top: calc(12px + var(--st)); left: 16px; background: rgba(4, 13, 15, .8); }
   .bc-hero-in { padding: 4px 20px 32px; gap: 14px; }
   .bc h1 { font-size: 38px; }
@@ -1141,11 +1141,12 @@ input[type=range] { accent-color: var(--amber) !important; }
 }
 @media (max-height: 500px) { .s-title { display: none; } }
 
-/* Version 42: Schriftzug CONTINUUM */
+/* Marke RIFF */
 .logo { display: block; width: 100%; height: auto; overflow: visible; }
 .vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .sidebar .brand { width: 100%; gap: 8px; }
-.sidebar .brand small { color: #E6B25C; font-size: 13px; }
+.sidebar .brand small { color: #E6B25C; font-size: 12px; white-space: nowrap; }
+.sidebar .brand .logo { width: 132px; }
 .bc h1.bc-logo { max-width: 560px; margin-bottom: 4px; }
 @media (max-width: 1000px) { .bc h1.bc-logo { max-width: 520px; } }
 @media (max-width: 760px) { .bc h1.bc-logo { max-width: none; margin: 2px 4px 4px; } }
@@ -1394,7 +1395,7 @@ input[type=range] { accent-color: var(--amber) !important; }
 .ur-foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 18px; } button.bc-tune { border: 0; background: none; cursor: pointer; }
 .ohr-link { margin: 14px 0 0; } .ohr-say { min-height: 0; }
 
-/* Instrumenten-Schalter: Gitarre (Continuum) und Keyboard (Pianova) */
+/* Instrumenten-Schalter: Gitarre und Keyboard */
 .instr { display: flex; gap: 4px; padding: 4px; border-radius: 14px; background: #0E2023; border: 1px solid var(--line); flex: none; }
 .instr > * { flex: 1; min-height: 44px; display: flex; align-items: center; justify-content: center; border-radius: 10px; font-size: 15px; font-weight: 600; color: var(--ivory-2); }
 .instr [aria-current] { background: #1D2A28; color: #F3D9A4; }
@@ -1403,3 +1404,12 @@ input[type=range] { accent-color: var(--amber) !important; }
   .instr-top { display: block; position: absolute; top: calc(12px + var(--st)); right: 16px; width: 212px; }
   .instr-top .instr { background: rgba(4, 13, 15, .86); }
 }
+
+/* Kopfbild Riff: reicht unter die Textspalte und läuft weich aus */
+@media (min-width: 1001px) {
+  .bc-hero { min-height: clamp(420px, 30vw, 600px); }
+  .bc-hero-in { position: relative; z-index: 1; }
+  .bc-hero h1.bc-logo { max-width: min(480px, 100%); }
+  .bc-hero .bc-pic { position: absolute; top: 0; right: 0; height: 100%; aspect-ratio: 1312 / 724; background: url("assets/images/hero-riff.webp") 100% 50% / cover; -webkit-mask: linear-gradient(90deg, transparent, #000 26%), linear-gradient(0deg, transparent, #000 18%); -webkit-mask-composite: source-in; mask: linear-gradient(90deg, transparent, #000 26%), linear-gradient(0deg, transparent, #000 18%); mask-composite: intersect; }
+}
+@media (min-width: 1001px) and (max-width: 1300px) { .bc-hero-in { padding-right: 0; } .bc-hero h1.bc-logo { max-width: 316px; } .bc-focus { max-width: 320px; } }

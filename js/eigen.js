@@ -12,7 +12,7 @@ export async function importTrack(file, want) {
   const buf = await file.arrayBuffer();
   const bad = (t) => Object.assign(new Error(t), { plain: true });
   const n = MAGIC.length;
-  if (buf.byteLength < n + 4 || new TextDecoder().decode(buf.slice(0, n)) !== MAGIC) throw bad('Das ist kein Continuum-Trackpaket. Wähle die Datei mit der Endung „.continuum“.');
+  if (buf.byteLength < n + 4 || new TextDecoder().decode(buf.slice(0, n)) !== MAGIC) throw bad('Das ist kein Riff-Trackpaket. Wähle die Datei mit der Endung „.continuum“.');
   const len = new DataView(buf).getUint32(n, true);
   let head; try { head = JSON.parse(new TextDecoder().decode(buf.slice(n + 4, n + 4 + len))); } catch (e) { throw bad('Die Datei ist beschädigt. Lade sie bitte noch einmal.'); }
   const list = Array.isArray(head.tracks) ? head.tracks : [];

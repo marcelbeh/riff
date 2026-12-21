@@ -12,7 +12,7 @@ P.KURSE = [
       { t: 'info', h: 'Dein Mittelpunkt', p: 'Das C in der Mitte ist dein Startplatz. Dort sitzt gleich der Daumen deiner rechten Hand.', keys: K('r', [60, 1]) }] },
     { id: 'g2', title: 'Deine rechte Hand', sub: 'Fünf Finger, fünf Tasten', steps: [
       { t: 'info', h: 'Jeder Finger hat eine Nummer', p: 'Daumen 1, Zeigefinger 2, Mittelfinger 3, Ringfinger 4, kleiner Finger 5. Leg die Finger locker auf die petrolfarbenen Tasten, als läge ein kleiner Ball in der Hand.', keys: H5 },
-      { t: 'play', h: 'Einmal hinauf', p: 'Die Töne fallen auf ihre Taste. Pianova wartet, bis du die richtige triffst.', r: 'C4:1/1 D/2 E/3 F/4|G:4/5', bpm: 60 },
+      { t: 'play', h: 'Einmal hinauf', p: 'Die Töne fallen auf ihre Taste. Riff wartet, bis du die richtige triffst.', r: 'C4:1/1 D/2 E/3 F/4|G:4/5', bpm: 60 },
       { t: 'play', h: 'Hinauf und wieder herunter', p: 'Lass die Finger auf ihren Tasten liegen. Nur der Finger bewegt sich, nicht die Hand.', r: 'C4/1 D/2 E/3 F/4|G/5 F/4 E/3 D/2|C:4/1', bpm: 60 },
       { t: 'play', h: 'Mit kleinen Sprüngen', p: 'Jetzt überspringst du mal eine Taste. Die Zahl zeigt dir den Finger.', r: 'C4/1 E/3 D/2 F/4|E/3 G/5 F/4 D/2|C:4/1', bpm: 60 }] },
     { id: 'g3', title: 'Deine erste Melodie', sub: 'Hänschen klein', steps: [
@@ -22,10 +22,10 @@ P.KURSE = [
       { t: 'play', h: 'Am Stück', p: 'Acht Takte ohne Pause. Lass dir Zeit.', r: 'G4/5 E/3 E:2/3|F/4 D/2 D:2/2|C/1 D/2 E/3 F/4|G/5 G/5 G:2/5|G/5 E/3 E:2/3|F/4 D/2 D:2/2|C/1 E/3 G/5 G/5|C:4/1', bpm: 70 }] },
     { id: 'g4', title: 'Lang und kurz', sub: 'Im Takt spielen', steps: [
       { t: 'info', h: 'Zähl bis vier', p: 'Klopf mit dem Fuß: eins, zwei, drei, vier. Vier Schläge sind ein Takt. Ein kurzer Balken dauert einen Schlag, ein langer zwei oder vier.', keys: K('r', [60, 1]) },
-      { t: 'play', h: 'Erst ohne Eile', p: 'Hier wartet Pianova noch auf dich.', r: 'C4/1 C/1 C:2/1|E/3 E/3 E:2/3|G/5 E/3 C/1 E/3|C:4/1', bpm: 60 },
+      { t: 'play', h: 'Erst ohne Eile', p: 'Hier wartet Riff noch auf dich.', r: 'C4/1 C/1 C:2/1|E/3 E/3 E:2/3|G/5 E/3 C/1 E/3|C:4/1', bpm: 60 },
       { t: 'play', h: 'Jetzt mit Klick', p: 'Diesmal läuft es weiter. Vier Klicks zählen vor, dann geht es los. Danebengreifen macht nichts, spiel einfach weiter.', flow: true, r: 'C4/1 C/1 C:2/1|E/3 E/3 E:2/3|G/5 E/3 C/1 E/3|C:4/1', bpm: 60 }] },
     { id: 'g5', title: 'Deine linke Hand', sub: 'Alles gespiegelt', steps: [
-      { t: 'info', h: 'Hier beginnt der kleine Finger', p: 'Links ist der Daumen auch die 1, liegt aber rechts. Der kleine Finger sitzt auf dem tieferen C. Links ist in Pianova immer gold.', keys: L5 },
+      { t: 'info', h: 'Hier beginnt der kleine Finger', p: 'Links ist der Daumen auch die 1, liegt aber rechts. Der kleine Finger sitzt auf dem tieferen C. Links ist in Riff immer gold.', keys: L5 },
       { t: 'play', h: 'Hinauf und herunter', p: 'Die linke Hand ist am Anfang träger. Das geht allen so.', l: 'C3/5 D/4 E/3 F/2|G/1 F/2 E/3 D/4|C:4/5', bpm: 55 },
       { t: 'play', h: 'Zwei wichtige Töne', p: 'C und G. Damit begleitest du gleich dein erstes Lied.', l: 'C3:2/5 G:2/1|C:2/5 G:2/1|C/5 G/1 C/5 G/1|C:4/5', bpm: 60 }] },
     { id: 'g6', title: 'Beide Hände', sub: 'Zusammen, ganz langsam', steps: [

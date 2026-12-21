@@ -153,7 +153,7 @@ export function renderHeute(main) {
   main.innerHTML = `<div class="bc">
   <section class="bc-hero">
     <div class="bc-hero-in">
-      <h1 class="bc-logo"><span class="vh">${FULL_NAME}</span>${logo('hero')}</h1>
+      <h1 class="bc-logo"><span class="vh">${FULL_NAME}</span>${logo()}</h1>
       <p class="bc-focus">${next ? `${rows.every((x) => !x.done) ? 'Los geht’s mit' : 'Weiter mit'}: <b>${esc(next.t)}</b>` : 'Für heute ist alles geschafft. Stark.'}</p>
       <div class="bc-actions">${next ? `<a class="btn amber" id="goOn" href="${next.href}">${play}${rows.some((x) => x.done) ? 'Weiter üben' : away ? 'Loslegen' : 'Üben starten'}</a>` : '<a class="btn" href="#/schule">Noch mehr üben</a>'}</div>
     </div>

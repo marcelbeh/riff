@@ -8,8 +8,8 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Continuum">
-<title>Continuum – The John Mayer Project</title>
+<meta name="apple-mobile-web-app-title" content="Riff">
+<title>Riff – The Music Learning Experience</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/app-180.png">
 <link rel="icon" href="icons/favicon.png" type="image/png" sizes="64x64">
@@ -29,7 +29,7 @@ setTimeout(function again() {
   var n = 9;
   try { n = Number(sessionStorage.getItem('start')) || 0; sessionStorage.setItem('start', n + 1); } catch (e) {}
   if (n < 5) { location.reload(); return; }
-  box.innerHTML = '<div style="padding:30vh 24px 0;text-align:center;color:#EEF0EA;font:18px/1.5 sans-serif">Continuum konnte nicht starten.<br><button onclick="sessionStorage.removeItem(\'start\');location.reload()" style="margin-top:20px;min-height:48px;padding:0 24px;border:0;border-radius:12px;background:#E6BD6A;color:#101214;font:600 16px sans-serif">Neu laden</button></div>';
+  box.innerHTML = '<div style="padding:30vh 24px 0;text-align:center;color:#EEF0EA;font:18px/1.5 sans-serif">Riff konnte nicht starten.<br><button onclick="sessionStorage.removeItem(\'start\');location.reload()" style="margin-top:20px;min-height:48px;padding:0 24px;border:0;border-radius:12px;background:#E6BD6A;color:#101214;font:600 16px sans-serif">Neu laden</button></div>';
 }, 6000);
 </script>
 <script type="module" src="js/app.js"></script>
