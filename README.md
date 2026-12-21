@@ -2,7 +2,7 @@
 
 Eine App, ein Name, zwei Instrumente: persönliches Übungsstudio für Gitarre und Keyboard. Früher „Tonlauf“, „Riff“, „Continuum“ und „Pianova“.
 
-Web-App, für den Mac optimiert, auch für iPad und iPhone. Design „Petrol & Gold“ (Entwurf in Claude Design).
+Web-App, für den Mac optimiert, auch für iPad und iPhone. Design „PLAY 01“: Navy mit Verlauf von Gelb bis Pink.
 
 - **Heute:** Startseite mit einem Tagesplan (10 Minuten bis 2 Stunden, mit Pausen-Timer) aus Hals-Trainer, Gitarrenschule, Song und Lick.
 - **Gitarrenschule:** der eine Lernweg, 36 Einheiten in acht Kapiteln, dazu der Hals-Trainer.
