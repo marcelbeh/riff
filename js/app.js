@@ -22,7 +22,7 @@ import { Guitar } from './synth.js';
 import { renderFortschritt } from './fortschritt.js';
 import { save, readBackup, restore, lastSave } from './sicherung.js';
 
-export const APP_VERSION = '67';
+export const APP_VERSION = '68';
 const app = document.getElementById('app');
 const engine = new Engine();
 let cleanup = null;

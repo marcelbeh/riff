@@ -6,7 +6,7 @@ P.studio = (root, song, opt = {}) => {
   const nBars = Math.max(1, Math.round((song.end - song.pick) / song.beats)), barAt = (b) => P.clamp(Math.floor((b - song.pick) / song.beats + 1e-6) + 1, 1, nBars), barPos = (n) => (n <= 1 ? 0 : song.pick + (n - 1) * song.beats);
   st.lb = Math.min(4, nBars);
   root.innerHTML = `<div class="studio${lite ? ' lite' : ''}">
-    <header class="shead"><button class="back" aria-label="Zurück">${I('zurueck', 22)}</button><div class="ttl"><h1>${P.esc(opt.title || song.title)}</h1><p>${P.esc(opt.sub || [song.by, song.lv].filter(Boolean).join(', '))}</p></div><div class="stat" role="status"></div><button class="inp" aria-label="Eingabe wählen"></button></header>
+    <header class="shead"><button class="back" aria-label="Zurück">${I('zurueck', 22)}</button><div class="ttl"><h1>${P.esc(opt.title || song.title)}</h1><p>${P.esc(opt.sub || [song.by, song.lv].filter(Boolean).join(', '))}</p></div><div class="stat" role="status"></div>${song.fit && !lite ? `<button class="inp fitb" aria-label="Passt zu diesen Songs">${I('songs', 22)}</button>` : ''}<button class="inp ein" aria-label="Eingabe wählen"></button></header>
     <div class="tools">
       <div class="box tempo" role="group" aria-label="Tempo"><span>Tempo</span><button data-t="-5" aria-label="Langsamer">−</button><b></b><button data-t="5" aria-label="Schneller">+</button></div>
       ${lite ? '' : `<div class="box loop"><button class="lb" aria-label="Takte für die Wiederholung wählen"></button><button class="sw" role="switch" aria-label="Wiederholen"></button></div>`}
@@ -61,7 +61,7 @@ P.studio = (root, song, opt = {}) => {
     $('.nt .sw').setAttribute('aria-checked', st.sheet); $('.studio').classList.toggle('withsheet', st.sheet);
     if (!lite) { $('.lb').textContent = st.la === st.lb ? 'Takt ' + st.la + ' wiederholen' : 'Takt ' + st.la + '–' + st.lb + ' wiederholen'; $('.loop .sw').setAttribute('aria-checked', st.loop); }
     const p = $('.play'); p.innerHTML = I(st.run ? 'pause' : 'start', 32); p.setAttribute('aria-label', st.run ? 'Anhalten' : st.flow ? 'Start' : 'Vorspielen');
-    const i = $('.inp'); i.innerHTML = I(P.input.src === 'mic' ? 'mikro' : P.input.src === 'midi' ? 'kabel' : 'tipp', 22); i.className = 'inp' + (P.input.ok ? ' ok' : '');
+    const i = $('.ein'); i.innerHTML = I(P.input.src === 'mic' ? 'mikro' : P.input.src === 'midi' ? 'kabel' : 'tipp', 22); i.className = 'inp ein' + (P.input.ok ? ' ok' : '');
     status(); marks(); expect(); foot();
   }
   function foot() { const p = P.clamp(st.pos / song.end, 0, 1); $('.prog i').style.width = p * 100 + '%'; const r = $('.prog input'); if (document.activeElement !== r || st.run) r.value = p * 1000; const b = barAt(st.pos + .02); if (b !== foot.b) { foot.b = b; $('.bar').textContent = 'Takt ' + b + ' von ' + nBars; } }
@@ -169,6 +169,7 @@ P.studio = (root, song, opt = {}) => {
     else if (b.classList.contains('again')) reset();
     else if (b.dataset.a === 'back') seek(groups[Math.max(0, st.gi - 1)] ? groups[Math.max(0, st.gi - 1)].b : 0);
     else if (b.dataset.a === 'fwd') seek(groups[Math.min(groups.length - 1, st.gi + 1)].b);
+    else if (b.classList.contains('fitb')) P.fitSheet(song);
     else if (b.classList.contains('inp')) P.inputSheet(ui);
   };
   $('.prog input').oninput = (e) => seek(e.target.value / 1000 * song.end);

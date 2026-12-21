@@ -112,3 +112,10 @@ h1{font-size:30px}.hi{min-height:112px}.hi h1{font-size:31px}.brand span{display
 .shell{padding-left:var(--sl);padding-right:var(--sr)}.studio{padding:var(--st) var(--sr) var(--sb) var(--sl)}#toast{margin-top:var(--st)}
 @media(min-width:901px){aside{padding-top:calc(30px + var(--st));padding-bottom:calc(24px + var(--sb))}main{padding-top:calc(38px + var(--st))}}
 @media(max-width:900px){aside{padding-top:calc(12px + var(--st))}.shell{padding-bottom:calc(78px + var(--sb))}nav{padding-bottom:calc(10px + var(--sb))}}
+
+/* Songs nach Stufen */
+.stufe summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:14px;min-height:68px;padding:8px 14px;border-radius:14px}.stufe summary::-webkit-details-marker{display:none}.stufe summary:hover{background:#17171B}
+.stufe summary .t{flex:1}.stufe summary b{font-size:20px;line-height:1.2}.stufe small{display:block;font-size:15px}.stufe .cnt{color:var(--dim);white-space:nowrap}.stufe summary>svg{transition:transform .15s}.stufe[open] summary>svg{transform:rotate(90deg)}.stufe .no.me{box-shadow:inset 0 0 0 2px var(--or);color:#fff}
+.stufe>.list{padding:6px 0 16px}.song .fit{color:#C9A6FF}
+.fits{margin-bottom:14px}.fits li{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid #26262C}.fits span{flex:1}.fits small{display:block}.fits em{font-style:normal;font-weight:600;color:#FFB469;white-space:nowrap}.fits+p{margin-bottom:8px;color:var(--ink)}
+@media(max-width:620px){.stufe summary{padding:8px 4px}.stufe summary b{font-size:18px}}
