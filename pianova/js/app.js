@@ -11,8 +11,8 @@
   const WORD = 'M0 86V8.5H29A22.5 22.5 0 0129 53.5H8.300V86ZM8.300 46H28.500A15 15 0 0028.500 16H8.300ZM80 8.500H88.300V86H80ZM110 86 143 8.500H151L184 86H175.200L166.500 65H127.500L118.800 86ZM130.600 57.500H163.400L147 18ZM214 86V8.500H219.900L267.600 73.500V8.500H275.900V86H270L222.300 21V86ZM298 47.200A39 39.800 0 01376 47.200 39 39.800 0 01298 47.200ZM306.500 47.200A30.500 32 0 00367.500 47.200 30.500 32 0 00306.500 47.200ZM392 8.500H400.800L429 76 457.200 8.500H466L433 86H425Z';
   const logo = (id) => `<svg class="logo" viewBox="0 5 548 84" aria-hidden="true"><defs><linearGradient id="lg-${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#BFC6C5"/></linearGradient><linearGradient id="la-${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F6DDAC"/><stop offset="1" stop-color="#E0AE57"/></linearGradient></defs><path fill="url(#lg-${id})" fill-rule="evenodd" d="${WORD}"/><path fill="url(#la-${id})" d="M474 86 507 8.5H515L548 86H539.2L511 19 482.800 86Z"/></svg>`;
   // Eigene Bilder: Datei nach pianova/bilder/ legen, hier den Namen eintragen, dazu in sw.js (SHELL).
-  // Leer = gezeichneter Platzhalter. hero etwa 9:4, alle anderen 4:3.
-  const BILD = { hero: 'hero.webp', kurse: '', songs: '', uebungen: '', pop: '', klassiker: '', eigene: '' };
+  // Leer = gezeichneter Platzhalter. hero etwa 9:4, alle anderen 16:9.
+  const BILD = { hero: 'hero.webp', kurse: 'kurse.webp', songs: '', uebungen: '', pop: '', klassiker: '', eigene: '' };
   const bild = (k, ersatz) => (BILD[k] ? `<img src="bilder/${BILD[k]}" alt="">` : ersatz);
   const NAV = [['Üben', [['start', 'Start', 'haus'], ['kurse', 'Kurse'], ['songs', 'Songs'], ['uebungen', 'Übungen']]], ['Mehr', [['fortschritt', 'Fortschritt'], ['einstellungen', 'Einstellungen']]]];
   // Instrumente im Schalter. Ein neues Instrument ist eine neue Zeile.
