@@ -1,0 +1,155 @@
+// Grundlagen: Tonnamen, Mini-Notenschrift für Songs, Fingersatz, Speicher
+const P = window.P = {};
+P.esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+P.el = (html) => { const t = document.createElement('template'); t.innerHTML = html.trim(); return t.content.firstElementChild; };
+P.clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+
+/* ---------- Töne ---------- */
+const SEMI = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
+const SHARP = ['C', 'C♯', 'D', 'D♯', 'E', 'F', 'F♯', 'G', 'G♯', 'A', 'A♯', 'B'];
+const FLAT = ['C', 'D♭', 'D', 'E♭', 'E', 'F', 'G♭', 'G', 'A♭', 'A', 'B♭', 'B'];
+P.isWhite = (m) => [0, 2, 4, 5, 7, 9, 11].includes(((m % 12) + 12) % 12);
+// Deutsche Schreibweise: B heißt H, B♭ heißt B
+P.name = (m, flat) => {
+  const n = (flat ? FLAT : SHARP)[((m % 12) + 12) % 12];
+  if (P.s && P.s.names === 'de') return n === 'B' ? 'H' : n === 'B♭' ? 'B' : n;
+  return n;
+};
+P.chordName = (c) => { if (!(P.s && P.s.names === 'de')) return c.replace('b', '♭').replace('#', '♯'); return c.replace(/^B(?!b)/, 'H').replace(/^Bb/, 'B').replace('#', '♯').replace('b', '♭'); };
+// Stufe auf der Notenleiter (C4 = 28), Vorzeichen
+P.staff = (m, flat) => { const n = (flat ? FLAT : SHARP)[m % 12]; return { st: (Math.floor(m / 12) - 1) * 7 + 'CDEFGAB'.indexOf(n[0]), acc: n[1] || '' }; };
+
+/* ---------- Mini-Notenschrift: "E4 F G:2/5 C4+E4+G4:4/135 -:1 |" ---------- */
+P.line = (txt, h) => {
+  let b = 0, o = 4; const out = [];
+  txt.split(/[\s|]+/).filter(Boolean).forEach((tok) => {
+    const x = tok.match(/^([^:/]+)(?::([\d.]+))?(?:\/(\d+))?$/);
+    if (!x) throw new Error('Notenschrift: ' + tok);
+    const d = x[2] ? +x[2] : 1;
+    if (x[1] !== '-') x[1].split('+').forEach((n, i) => {
+      const q = n.match(/^([A-G])([#b]?)(\d?)$/);
+      if (!q) throw new Error('Ton: ' + n);
+      if (q[3]) o = +q[3];
+      out.push({ h, m: 12 * (o + 1) + SEMI[q[1]] + (q[2] === '#' ? 1 : q[2] === 'b' ? -1 : 0), b, d, f: x[3] ? +(x[3][i] || 0) : 0 });
+    });
+    b += d;
+  });
+  return { notes: out, len: b };
+};
+P.build = (s) => {
+  if (s.notes) return s;
+  const r = P.line(s.r || '', 'r'), l = P.line(s.l || '', 'l');
+  P.fingers(r.notes, 'r'); P.fingers(l.notes, 'l');
+  let b = 0;
+  const ch = (s.ch || '').split(/\s+/).filter(Boolean).map((t) => { const [n, d] = t.split(':'), e = { n, b }; b += +(d || 1); return e; }).filter((e) => e.n !== '-');
+  s.notes = [...r.notes, ...l.notes].sort((a, c) => a.b - c.b || a.m - c.m);
+  s.end = Math.max(r.len, l.len); s.chords = ch; s.beats = s.beats || 4; s.pick = s.pick || 0;
+  return s;
+};
+P.hands = (s) => { P.build(s); const r = s.notes.some((n) => n.h === 'r'), l = s.notes.some((n) => n.h === 'l'); return r && l ? 'b' : l ? 'l' : 'r'; };
+
+/* ---------- Fingersatz-Vorschlag (kürzester Weg über fünf Finger) ---------- */
+P.fingers = (notes, h) => {
+  const g = []; notes.forEach((n) => { const p = g[g.length - 1]; if (p && Math.abs(p[0].b - n.b) < .02) p.push(n); else g.push([n]); });
+  const s = h === 'r' ? 1 : -1;
+  let run = [];
+  const flush = () => {
+    if (!run.length) return;
+    const lo = Math.min(...run.map((n) => n.m)), hi = Math.max(...run.map((n) => n.m));
+    let cost = [0, 1, 2, 3, 4, 5].map((f) => f === 0 ? 1e9 : run[0].f && run[0].f !== f ? 1e9 : (hi - lo <= 9 ? Math.abs((s > 0 ? run[0].m - lo : hi - run[0].m) / 1.8 - (f - 1)) : 0) + (f === 1 && !P.isWhite(run[0].m) ? 1 : 0));
+    const back = [];
+    for (let i = 1; i < run.length; i++) {
+      const d = (run[i].m - run[i - 1].m) * s, nx = [1e9], bk = [0];
+      for (let f = 1; f <= 5; f++) {
+        let best = 1e9, from = 1;
+        for (let p = 1; p <= 5; p++) {
+          let c, df = f - p;
+          if (!d) c = df ? 3 : 0;
+          else if (!df) c = 5 + Math.abs(d) * .4;
+          else if (Math.sign(df) === Math.sign(d)) c = Math.max(0, Math.abs(Math.abs(d) - Math.abs(df) * 1.75) - .8) * 1.2;
+          else if (d > 0 && f === 1 && p < 5 && d < 4) c = 2.6;
+          else if (d < 0 && p === 1 && f < 5 && d > -4) c = 2.6;
+          else c = 14;
+          if (f === 1 && !P.isWhite(run[i].m)) c += 1.2;
+          c += f === 4 ? .1 : f === 5 ? .12 : 0;
+          if (cost[p] + c < best) { best = cost[p] + c; from = p; }
+        }
+        if (run[i].f && run[i].f !== f) best = 1e9;
+        nx.push(best); bk.push(from);
+      }
+      cost = nx; back.push(bk);
+    }
+    let f = 1; for (let k = 2; k <= 5; k++) if (cost[k] < cost[f]) f = k;
+    for (let i = run.length - 1; i >= 0; i--) { run[i].f = f; if (i) f = back[i - 1][f]; }
+    run = [];
+  };
+  g.forEach((c) => {
+    if (c.length === 1) { run.push(c[0]); return; }
+    flush(); if (c.every((n) => n.f)) return;
+    const a = [...c].sort((x, y) => (x.m - y.m) * s), sp = Math.abs(a[a.length - 1].m - a[0].m);
+    const set = a.length === 2 ? (sp <= 4 ? [1, 3] : [1, 5]) : a.length === 3 ? (Math.abs(a[1].m - a[0].m) <= 3 && sp >= 8 ? [1, 2, 5] : [1, 3, 5]) : a.length === 4 ? [1, 2, 3, 5] : [1, 2, 3, 4, 5];
+    a.forEach((n, i) => { n.f = set[i] || 0; });
+  });
+  flush();
+};
+
+/* ---------- Tastatur-Ausschnitt ---------- */
+P.range = (notes, oct) => {
+  let lo = 60, hi = 71;
+  if (notes.length) { lo = Math.min(...notes.map((n) => n.m)); hi = Math.max(...notes.map((n) => n.m)); }
+  lo = Math.max(36, Math.floor(lo / 12) * 12); hi = Math.min(96, Math.floor(hi / 12) * 12 + 11); if (hi === 96) hi = 96;
+  while ((hi - lo + 1) / 12 < oct) { if (lo > 48 || hi >= 95) lo -= 12; else hi += 12; }
+  return [Math.max(36, lo), Math.min(96, hi)];
+};
+P.geo = (lo, hi) => {
+  const k = {}; let w = 0, n = 0; for (let m = lo; m <= hi; m++) if (P.isWhite(m)) n++;
+  const u = 1 / n;
+  for (let m = lo; m <= hi; m++) { if (P.isWhite(m)) { k[m] = { x: w * u, w: u, white: true, i: w }; w++; } else k[m] = { x: w * u - u * .31, w: u * .62, white: false }; }
+  return { k, n };
+};
+
+/* ---------- Speicher (nur auf diesem Gerät) ---------- */
+const KEY = 'pianova.v1', mem = {};
+const ls = { get(k) { try { return localStorage.getItem(k); } catch (e) { return mem[k] || null; } }, set(k, v) { mem[k] = v; try { localStorage.setItem(k, v); return true; } catch (e) { return false; } }, del(k) { delete mem[k]; try { localStorage.removeItem(k); } catch (e) { /* egal */ } } };
+const fresh = () => ({ name: 'Marcel', names: 'int', keyNames: true, metro: true, other: true, echo: false, days: {}, sec: 0, lessons: {}, songs: {}, drills: {}, fav: [], ach: {}, own: [], last: null, run10: 0 });
+let saved = null; try { saved = JSON.parse(ls.get(KEY) || 'null'); } catch (e) { /* neu anfangen */ }
+P.s = Object.assign(fresh(), saved || {});
+P.first = !saved;
+P.save = () => { both.flush(); return ls.set(KEY, JSON.stringify(P.s)); };
+P.reset = () => { const own = P.s.own; P.s = Object.assign(fresh(), { own, name: P.s.name }); P.save(); };
+P.day = (d = new Date()) => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+// Im Continuum-Ordner teilen sich beide Instrumente Übungszeit und Tage in Folge
+P.inRiff = typeof location !== 'undefined' && /\/riff\//.test(location.pathname);
+const both = { read(k) { try { return JSON.parse(ls.get(k)) || {}; } catch (e) { return {}; } }, wait: 0,
+  flush() { if (!P.inRiff || both.wait < .5) return; const k = P.day(), t = both.read('riff.practice'), a = both.read('riff.practice.art'); t[k] = (t[k] || 0) + both.wait; a[k] = a[k] || {}; a[k].keyboard = Math.round((a[k].keyboard || 0) + both.wait); both.wait = 0; ls.set('riff.practice', JSON.stringify(t)); ls.set('riff.practice.art', JSON.stringify(a)); } };
+P.didDay = (k) => !!P.s.days[k] || (P.inRiff && both.read('riff.practice')[k] >= 60);
+P.streak = () => { const d = new Date(); let n = 0; if (!P.didDay(P.day(d))) d.setDate(d.getDate() - 1); while (P.didDay(P.day(d))) { n++; d.setDate(d.getDate() - 1); } return n; };
+let lastHit = 0, dirtySec = 0;
+// Übungszeit: Pausen über 20 Sekunden zählen nicht mit
+P.practised = () => {
+  const t = Date.now(), g = (t - lastHit) / 1000; lastHit = t;
+  const k = P.day(), add = g < 20 ? g : 1;
+  P.s.sec += add; P.s.days[k] = Math.round(((P.s.days[k] || 0) + add) * 10) / 10; dirtySec += add; both.wait += add;
+  if (dirtySec > 5 || g > 20) { dirtySec = 0; P.save(); }
+  if (P.streak() >= 7) P.award('woche');
+};
+P.right = (ok) => { P.s.run10 = ok ? P.s.run10 + 1 : 0; if (P.s.run10 >= 10) P.award('zehn'); };
+P.ACH = [['lektion', 'Erste Lektion', 'geschafft', 'kurse'], ['song', 'Erster Song', 'gelernt', 'songs'], ['zehn', 'Zehn Töne', 'ohne Fehler', 'stern'], ['woche', '7 Tage', 'in Folge', 'feuer'], ['kurs', 'Kurs', 'geschafft', 'schloss']];
+P.award = (id) => { if (P.s.ach[id]) return; P.s.ach[id] = P.day(); P.save(); const a = P.ACH.find((x) => x[0] === id); P.toast('Erfolg: ' + a[1] + ' ' + a[2]); };
+P.toast = (t) => { const e = document.getElementById('toast'); e.textContent = t; e.className = 'on'; clearTimeout(P.tt); P.tt = setTimeout(() => { e.className = ''; }, 3800); };
+
+/* ---------- Eigene Songs ---------- */
+P.own = {
+  add(song) {
+    const id = 'eigen-' + Date.now().toString(36);
+    const d = { title: song.title, by: song.by, bpm: song.bpm, beats: song.beats, pick: song.pick, flat: song.flat, end: song.end, n: song.notes.map((n) => [n.h === 'r' ? 1 : 0, n.m, +n.b.toFixed(3), +n.d.toFixed(3), n.f || 0]) };
+    const ok = ls.set('pianova.song.' + id, JSON.stringify(d)); P.s.own.push({ id, title: d.title, by: d.by }); P.save();
+    return { id, ok };
+  },
+  get(id) {
+    const meta = P.s.own.find((o) => o.id === id); if (!meta) return null;
+    try { const d = JSON.parse(ls.get('pianova.song.' + id)); return { ...d, id, own: true, lv: 'Eigener Song', chords: [], notes: d.n.map(([h, m, b, dd, f]) => ({ h: h ? 'r' : 'l', m, b, d: dd, f })) }; } catch (e) { return null; }
+  },
+  del(id) { ls.del('pianova.song.' + id); P.s.own = P.s.own.filter((o) => o.id !== id); delete P.s.songs[id]; P.s.fav = P.s.fav.filter((x) => x !== id); if (P.s.last && P.s.last.id === id) P.s.last = null; P.save(); }
+};
+P.song = (id) => { const s = P.SONGS.find((x) => x.id === id); return s ? P.build(s) : P.own.get(id); };

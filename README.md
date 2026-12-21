@@ -14,6 +14,7 @@ Web-App, für den Mac optimiert, auch für iPad und iPhone. Design „Petrol & G
 - **Fortschritt:** Übungszeit aus allen Bereichen, Superkräfte, Sterne, Licks, Takte, Meilensteine und Notizen.
 - **Datensicherung:** Fortschritt als Datei sichern und auf anderen Geräten zusammenführen (Einstellungen).
 - **Pedal/Tastatur:** Leertaste oder → = Start/Stopp, ← = zurück zum Loop- bzw. Taktanfang, F = maximieren.
+- **Instrumenten-Schalter:** wechselt zu Pianova, der Keyboard-App im Ordner `pianova/`. Übungszeit, Tage und Datensicherung sind gemeinsam.
 
 Alle Daten (Fortschritt, Audio) bleiben lokal auf dem Gerät (IndexedDB). Kein Konto, kein Server.
 
@@ -46,6 +47,8 @@ Lokal: `python3 -m http.server 8000` im Projektordner, dann `http://localhost:80
 | `js/guitar.js` | Mitspiel-Gitarre |
 | `js/urlaub.js`, `js/ohr.js` | Urlaubsmodus (Tagesplan ohne Gitarre) und Hör-Training |
 | `js/eigen.js` | eigenen Backing-Track oder eigene Tab als Paket auf dem Gerät einspielen |
+| `pianova/` | Keyboard-App Pianova, eigenständig: Kurse, Songs, Übungen, Studio mit fallenden Tönen. Teilt nur `riff.practice` und die Sicherung mit Continuum |
+| `js/instrument.js` | Schalter zwischen Gitarre und Keyboard |
 | `js/db.js` | lokaler Speicher (IndexedDB) |
 | `sw.js` | Service Worker für Offline-Betrieb |
 

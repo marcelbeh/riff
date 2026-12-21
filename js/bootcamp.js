@@ -8,6 +8,7 @@ import { LICKS } from './licks.js';
 import { rows as planRows, dayMin, setDay, daySeg, pauseMin } from './plan.js';
 import * as timer from './timer.js';
 import * as stats from './stats.js';
+import { INSTR } from './instrument.js';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const KEY = 'riff.bootcamp';
@@ -158,6 +159,7 @@ export function renderHeute(main) {
     </div>
     <div class="bc-pic" aria-hidden="true"></div>
     <a class="round bc-gear" href="#/einstellungen" aria-label="Einstellungen">${gear}</a>
+    <div class="instr-top">${INSTR}</div>
   </section>
   <div class="bc-body">
   <div class="bc-grid">

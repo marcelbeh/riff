@@ -1,9 +1,10 @@
 // Offline-Fähigkeit: App-Dateien werden zwischengespeichert.
-const CACHE = 'riff-v66';
+const CACHE = 'riff-v67';
 const SHELL = [
   './', './index.html', './styles.css', './manifest.webmanifest',
-  './js/app.js', './js/db.js', './js/audio.js', './js/grid.js', './js/stats.js', './js/pitch.js', './js/tabplay.js', './js/guitar.js', './js/school.js', './js/lessons.js', './js/theorie.js', './js/hals.js', './js/eigen.js', './js/ohr.js', './js/urlaub.js', './js/plan.js', './js/timer.js', './js/fortschritt.js', './js/sicherung.js', './js/bootcamp.js', './js/penta.js', './js/synth.js', './js/phrase.js', './js/licks.js', './js/exam.js', './js/pack.js', './js/logo.js', './js/sound.js', './assets/images/hero-silver-sky.webp', './assets/images/sound-amp.webp', './assets/images/technik-metronom.webp', './assets/images/riff-notizbuch.webp', './assets/images/songcover.webp', 
+  './js/app.js', './js/db.js', './js/audio.js', './js/grid.js', './js/stats.js', './js/instrument.js', './js/pitch.js', './js/tabplay.js', './js/guitar.js', './js/school.js', './js/lessons.js', './js/theorie.js', './js/hals.js', './js/eigen.js', './js/ohr.js', './js/urlaub.js', './js/plan.js', './js/timer.js', './js/fortschritt.js', './js/sicherung.js', './js/bootcamp.js', './js/penta.js', './js/synth.js', './js/phrase.js', './js/licks.js', './js/exam.js', './js/pack.js', './js/logo.js', './js/sound.js', './assets/images/hero-silver-sky.webp', './assets/images/sound-amp.webp', './assets/images/technik-metronom.webp', './assets/images/riff-notizbuch.webp', './assets/images/songcover.webp', 
   './vendor/fonts/dm-sans-latin-wght-normal.woff2', './vendor/fonts/dm-sans-latin-ext-wght-normal.woff2', './vendor/fonts/playfair-display-latin-wght-normal.woff2', './vendor/fonts/playfair-display-latin-ext-wght-normal.woff2',
+  './pianova/', './pianova/index.html', './pianova/css/app.css', './pianova/js/base.js', './pianova/js/songs.js', './pianova/js/kurse.js', './pianova/js/klang.js', './pianova/js/hoeren.js', './pianova/js/eingabe.js', './pianova/js/import.js', './pianova/js/noten.js', './pianova/js/studio.js', './pianova/js/app.js', './pianova/fonts/figtree-latin-wght-normal.woff2', './pianova/fonts/figtree-latin-ext-wght-normal.woff2', './pianova/fonts/jost-latin-500-normal.woff2',
   './icons/app-180.png', './icons/app-192.png', './icons/app-512.png', './icons/favicon.png'
 ];
 
@@ -37,7 +38,7 @@ self.addEventListener('fetch', (event) => {
           caches.open(CACHE).then((c) => c.put(req, copy));
           return res;
         })
-        .catch(() => caches.match(req).then((r) => r || caches.match('./index.html')))
+        .catch(() => caches.match(req).then((r) => r || caches.match(url.pathname.includes('/pianova/') ? './pianova/index.html' : './index.html')))
     );
   }
 });

@@ -3,6 +3,7 @@ import * as db from './db.js';
 import { Engine, wav } from './audio.js';
 import { totalBars, position, formatTime, barToTime } from './grid.js';
 import * as stats from './stats.js';
+import { INSTR } from './instrument.js';
 import { MicPitch, BendTracker, freqToMidi, noteName } from './pitch.js';
 import { createTabPlayer } from './tabplay.js';
 import { Guide } from './guitar.js';
@@ -21,7 +22,7 @@ import { Guitar } from './synth.js';
 import { renderFortschritt } from './fortschritt.js';
 import { save, readBackup, restore, lastSave } from './sicherung.js';
 
-export const APP_VERSION = '66';
+export const APP_VERSION = '67';
 const app = document.getElementById('app');
 const engine = new Engine();
 let cleanup = null;
@@ -181,6 +182,7 @@ async function showShell(page, render) {
     <div class="shell">
       <nav class="sidebar" aria-label="Hauptnavigation">
         <a class="brand" href="#/home" aria-label="${FULL_NAME}">${logo('side', false)}<small>The John Mayer Project</small></a>
+        ${INSTR}
         ${groups.map(([g, items]) => `<div class="nav-group"><span>${g}</span>${items.map(([k, n, ic]) => `<a class="nav" href="#/${k}" ${cur(k)}>${ic}${n}</a>`).join('')}</div>`).join('')}
         <div class="version">Version ${APP_VERSION}</div>
       </nav>

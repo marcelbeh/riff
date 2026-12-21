@@ -11,7 +11,19 @@ const mapKeys = (a, b, fn) => Object.fromEntries(keys(a, b).map((k) => [k, fn(ob
 const maxNum = (a, b) => Math.max(num(a), num(b));
 
 // Je Bereich: wie zwei Stände zusammenkommen (a = hier, b = Datei). Alles wird dabei auf erlaubte Werte geprüft
+const EIGEN = /^eigen-[a-z0-9]{1,24}$/; // selbst geladene Keyboard-Songs
 const MERGE = {
+  // Pianova (Keyboard): Lektionen, Bestwerte und Erfolge zusammenführen, Einstellungen vom eigenen Gerät behalten
+  'pianova.v1': (a, b) => {
+    const p = obj(a), q = obj(b); const date = (x, y) => [x, y].filter((d) => /^\d{4}-\d\d-\d\d$/.test(d)).sort()[0]; const list = (x) => (Array.isArray(x) ? x : []);
+    const days = mapKeys(p.days, q.days, (x, y) => Math.max(num(x, 0, 86400), num(y, 0, 86400)));
+    const own = new Map(); [...list(p.own), ...list(q.own)].forEach((o) => { const id = String(obj(o).id); if (EIGEN.test(id) && !own.has(id)) own.set(id, { id, title: String(o.title || 'Eigener Song').slice(0, 120), by: String(o.by || '').slice(0, 120) }); });
+    return { ...p, days, sec: Object.values(days).reduce((n, x) => n + x, 0), own: [...own.values()],
+      lessons: mapKeys(p.lessons, q.lessons, date), ach: mapKeys(p.ach, q.ach, date),
+      drills: mapKeys(p.drills, q.drills, (x, y) => Math.max(num(x, 0, 100), num(y, 0, 100))),
+      songs: mapKeys(p.songs, q.songs, (x, y) => mapKeys(x, y, (m, n) => (typeof (m ?? n) === 'string' ? date(m, n) : Math.max(num(m, 0, 100), num(n, 0, 100))))),
+      fav: [...new Set([...list(p.fav), ...list(q.fav)].map(String))].filter(okKey) };
+  },
   'riff.school': (a, b) => mapKeys(a, b, (x, y) => { const p = obj(x), q = obj(y); const r = { step: Math.max(num(p.step, 0, 3), num(q.step, 0, 3)) }; ['learn', 'drill', 'quiz', 'exam'].forEach((f) => { if (p[f] || q[f]) r[f] = true; }); const at = maxNum(p.at, q.at); if (at) r.at = at; return r; }),
   'riff.hals': (a, b) => mapKeys(a, b, (x, y) => [0, 1, 2, 3, 4].map((i) => Math.max(num((x || [])[i], 0, 3), num((y || [])[i], 0, 3)))),
   'riff.ohr': (a, b) => ({ level: [0, 1, 2, 3, 4].map((i) => Math.max(num((obj(a).level || [])[i], 0, 3), num((obj(b).level || [])[i], 0, 3))) }),
@@ -40,12 +52,22 @@ const cleanPassage = (p) => {
   return out;
 };
 
+// Töne: [rechte Hand 0/1, Tonhöhe, Beginn, Dauer, Finger]
+const cleanSong = (v) => {
+  const s = obj(v); if (!Array.isArray(s.n) || !s.n.length) return null;
+  const n = s.n.filter(Array.isArray).slice(0, 50000).map((x) => [num(x[0], 0, 1), Math.round(num(x[1], 36, 96)), num(x[2], 0, 1e5), num(x[3], .05, 1e4), Math.round(num(x[4], 0, 5))]);
+  return { title: String(s.title || 'Eigener Song').slice(0, 120), by: String(s.by || '').slice(0, 120), bpm: num(s.bpm, 20, 300), beats: num(s.beats, 1, 16), pick: num(s.pick, 0, 16), flat: !!s.flat, end: num(s.end, 1, 1e5), n };
+};
+
 export async function collect() {
   const ls = {};
   [...Object.keys(MERGE), ...PLAIN].forEach((k) => { const v = read(k); if (v != null) ls[k] = v; });
+  const pianova = {}; // Töne der selbst geladenen Keyboard-Songs
+  const own = obj(ls['pianova.v1']).own;
+  (Array.isArray(own) ? own : []).forEach((o) => { const v = read('pianova.song.' + o.id); if (v) pianova[o.id] = v; });
   const passages = {};
   for (const s of await db.getAll('songs')) if ((s.passages || []).length) passages[s.id] = s.passages;
-  return { app: 'continuum', format: 1, at: Date.now(), ls, passages };
+  return { app: 'continuum', format: 1, at: Date.now(), ls, passages, pianova };
 }
 
 export async function save() {
@@ -71,6 +93,7 @@ export async function readBackup(file) {
 export async function restore(d) {
   Object.entries(MERGE).forEach(([k, fn]) => { if (d.ls[k] != null) localStorage.setItem(k, JSON.stringify(fn(read(k), d.ls[k]))); });
   PLAIN.forEach((k) => { if (read(k) == null && Number.isFinite(Number(d.ls[k])) && d.ls[k] != null) localStorage.setItem(k, String(Number(d.ls[k]))); });
+  Object.entries(obj(d.pianova)).forEach(([id, v]) => { const c = EIGEN.test(id) && read('pianova.song.' + id) == null && cleanSong(v); if (c) localStorage.setItem('pianova.song.' + id, JSON.stringify(c)); });
   let skipped = 0;
   for (const [id, list] of Object.entries(obj(d.passages))) {
     if (!Array.isArray(list)) continue;
