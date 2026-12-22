@@ -48,20 +48,24 @@
     { id: 'echo', t: 'Papagei-Echo', s: 'Hör zu und spiel es nach', st: '🦜' }
   ];
 
-  // Fips, der kleine Kupferfuchs mit Kopfhörern: Maskottchen der Kids-Startseite (eigene Figur)
-  const FIPS = `<svg viewBox="0 0 200 200" aria-hidden="true">
-    <path d="M140 170c30-4 52-26 46-54-3-14-16-20-24-12 10 4 12 18 2 28-8 9-22 12-30 14z" fill="#C8743F"/><path d="M182 104c-4-6-12-6-16-2 8 3 10 12 6 20 8-2 13-10 10-18z" fill="#F5F2ED"/>
-    <ellipse cx="100" cy="152" rx="46" ry="38" fill="#C8743F"/><ellipse cx="100" cy="160" rx="25" ry="27" fill="#F5F2ED"/>
-    <ellipse cx="78" cy="186" rx="15" ry="9" fill="#A85C30"/><ellipse cx="122" cy="186" rx="15" ry="9" fill="#A85C30"/>
-    <path d="M54 66 66 18 96 56z" fill="#D8895A"/><path d="M146 66 134 18 104 56z" fill="#D8895A"/><path d="M62 58 68 32 84 54z" fill="#6B3A22"/><path d="M138 58 132 32 116 54z" fill="#6B3A22"/>
-    <ellipse cx="100" cy="92" rx="54" ry="44" fill="#D8895A"/>
-    <path d="M52 100c10 22 30 34 48 34s38-12 48-34c-12 8-30 10-48 10s-36-2-48-10z" fill="#F5F2ED"/>
-    <path d="M46 78a54 54 0 0 1 108 0" fill="none" stroke="#8B5CF6" stroke-width="7" stroke-linecap="round"/><rect x="36" y="74" width="18" height="30" rx="8" fill="#6D45D6"/><rect x="146" y="74" width="18" height="30" rx="8" fill="#6D45D6"/>
-    <g class="aug"><ellipse cx="80" cy="90" rx="7" ry="9" fill="#1A1418"/><ellipse cx="120" cy="90" rx="7" ry="9" fill="#1A1418"/><circle cx="82.5" cy="86.5" r="2.6" fill="#fff"/><circle cx="122.5" cy="86.5" r="2.6" fill="#fff"/></g>
-    <circle cx="66" cy="106" r="7" fill="#E8925A" opacity=".55"/><circle cx="134" cy="106" r="7" fill="#E8925A" opacity=".55"/>
-    <ellipse cx="100" cy="110" rx="8" ry="5.5" fill="#1A1418"/><path d="M92 120q8 7 16 0" fill="none" stroke="#1A1418" stroke-width="3" stroke-linecap="round"/>
-  </svg>`;
-  const TIPPS = ['Halte deine Hand schön rund, als ob ein kleiner Ball darunter liegt.', 'Dein Daumen ist Finger 1. Er wohnt auf dem C.', 'Ein neues Lied? Hör es dir erst mit „Vorspielen“ an.', 'Langsam spielen ist super. Schnell wird es von ganz allein.', 'Ein falscher Ton? Kein Problem. Such einfach den richtigen.', 'Weißt du noch? E wie Elefant, G wie Giraffe.', 'Sing beim Spielen leise mit. Dann merkst du dir das Lied besser.', 'Mach mal eine Pause und schüttel deine Hände aus.', 'Spiel ein Lied, das du schon kannst, für Mama oder Papa.', 'Beim Papagei-Echo trainierst du deine Ohren.'];
+  // Pico, der kleine Klavier-Coach: lustig, motivierend, geduldig und ein bisschen frech
+  const PICO = '<img src="bilder/pico.webp" alt="" width="600" height="624" decoding="async">', PICOK = '<img src="bilder/pico-kopf.webp" alt="" width="320" height="320" decoding="async">';
+  const TIPPS = [
+    'Spiel erst langsam. Schnell wird es von ganz allein.',
+    'Das C findest du immer links neben den zwei schwarzen Tasten.',
+    'Halte die Hand rund, als würdest du ein Ei halten. Aber nicht zerquetschen!',
+    'Falscher Ton? Passiert mir dauernd! Such einfach den richtigen.',
+    'Dein Daumen ist Finger 1, der kleine Finger ist Finger 5.',
+    'Die schwarzen Tasten wohnen in Zweier- und Dreiergruppen. Wie kleine Inseln!',
+    'Ein neues Lied? Hör es dir erst mit „Vorspielen“ an.',
+    'Ich hab Kopfhörer auf, aber ich höre trotzdem alles!',
+    'Von C nach oben geht es so: C, D, E, F, G, A, H. Und dann wieder C.',
+    'Eine Stelle ist schwer? Spiel sie dreimal ganz langsam. Dann klappt das.',
+    'E wie Elefant, G wie Giraffe. Und welches Tier wohnt auf dem A?',
+    'Mach mal Pause und schüttel die Hände aus. Wackel, wackel!',
+    'Wetten, du schaffst heute einen Stern mehr als gestern?',
+    'Sing beim Spielen leise mit. Dann merkst du dir das Lied viel besser.'
+  ];
   let tippNr = 0;
 
   P.kidsInit = (ctx) => {
@@ -89,9 +93,9 @@
       const karte = WEG.map((x) => punkt(x, nx)).join(''), insel = ST.filter((x) => x.insel).map((x) => punkt(x)).join('');
       const h = new Date().getHours(), gruss = (h < 11 ? 'Guten Morgen' : h >= 18 ? 'Guten Abend' : 'Hallo') + (name ? ' ' + P.esc(name) : '') + '!';
       // Der erste Tipp passt zur Lage, danach kommen allgemeine Tipps der Reihe nach
-      const lage = n === 0 ? 'Ich bin Fips! Fang mit „Daumen sagt Hallo“ an. Drück einfach auf den großen Knopf.' : P.input.src === 'touch' ? 'Verbinde dein Keyboard, dann sammelst du echte Sterne.' : new Date().getMonth() === 11 && ST.filter((x) => x.insel).every((x) => !stars(x.id)) ? 'Bald ist Weihnachten! Probier ein Lied von der Weihnachts-Insel.' : n === WEG.length ? 'Du hast den Schatz gefunden! Jetzt kannst du alle Sterne sammeln.' : 'Schön, dass du wieder da bist! Heute ist „' + nx.t + '“ dran.';
+      const lage = n === 0 ? 'Hi, ich bin Pico, dein Klavier-Coach! Wir starten mit „Daumen sagt Hallo“. Drück auf den großen Knopf!' : P.input.src === 'touch' ? 'Psst! Steck dein Keyboard an, sonst kann ich deine Sterne nicht zählen.' : new Date().getMonth() === 11 && ST.filter((x) => x.insel).every((x) => !stars(x.id)) ? 'Bald ist Weihnachten! Wollen wir auf der Weihnachts-Insel üben?' : n === WEG.length ? 'Wow, du hast den Schatz gefunden! Jetzt jagen wir alle Sterne.' : 'Schon ' + n + (n === 1 ? ' Station' : ' Stationen') + ' geschafft. Ich bin stolz auf dich! Heute dran: „' + nx.t + '“.';
       const tipps = [lage, ...TIPPS];
-      const m = ctx.shell('start', `<div class="kfips"><button class="kfuchs" aria-label="Fips, noch ein Tipp">${FIPS}</button><div class="kblase" role="status"><b>${gruss}</b><p class="ktipp">${tipps[tippNr % tipps.length]}</p><div class="krow"><button class="kb" data-tipp>Noch ein Tipp</button><button class="kb" data-vor>${I('ton', 18)}<span>Vorlesen</span></button></div></div></div>
+      const m = ctx.shell('start', `<div class="kfips"><button class="kfuchs" aria-label="Pico, noch ein Tipp">${PICO}</button><div class="kblase" role="status"><b>${gruss}</b><p class="ktipp">${tipps[tippNr % tipps.length]}</p><div class="krow"><button class="kb" data-tipp>Noch ein Tipp</button><button class="kb" data-vor>${I('ton', 18)}<span>Vorlesen</span></button></div></div></div>
         <a class="card kgo" href="#k-lied-${nx.id}"><span class="kst">${nx.st}</span><span class="kt"><small>${n === WEG.length ? 'Hol dir alle Sterne' : 'Dein nächstes Lied'}</small><b>${nx.t}</b><p>${nx.s}</p></span><span class="kplay" aria-hidden="true">${I('start', 30)}</span></a>
         <div class="ksec"><h2>Deine Schatzkarte</h2><p>${n} von ${WEG.length} Stationen geschafft</p></div>
         <ol class="karte">${karte}<li class="kschatz${n === WEG.length ? ' auf' : ''}"><span><span class="kpunkt">💎</span><span class="kname"><b>Der Schatz</b><small>${n === WEG.length ? 'Gefunden!' : 'Am Ende der Karte'}</small></span></span></li></ol>
@@ -126,10 +130,11 @@
       const sticker = alt === 0 && best > 0;
       const h = !echt ? 'Toll probiert!' : neu === 3 ? 'Wow, im Takt!' : neu === 2 ? 'Super gespielt!' : neu === 1 ? 'Geschafft!' : 'Fast! Noch mal?';
       const p = !echt ? 'Sterne gibt es, wenn du auf deinem Keyboard spielst.' : pct >= 100 ? 'Alles richtig gespielt.' : `${Math.round(pct / 10)} von 10 Punkten.`;
-      const tipp = best >= 3 ? 'Alle drei Sterne. Du bist ein Profi!' : best === 2 ? 'Den dritten Stern gibt es, wenn du im Takt spielst.' : best === 1 ? 'Den zweiten Stern gibt es fast ohne Fehler.' : 'Hör es dir mit „Vorspielen“ an und probier es noch mal.';
+      const spruch = !echt ? 'Toll! Jetzt noch am echten Keyboard, dann gibt es Sterne.' : neu === 3 ? 'Im Takt! Gib mir fünf!' : neu === 0 ? 'Fast! Die schwierige Stelle spielen wir noch mal ganz langsam. Ich warte auf dich.' : '';
+      const tipp = best >= 3 ? 'Alle drei Sterne. Du bist ein echter Profi!' : best === 2 ? 'Für den dritten Stern spielst du im Takt. Traust du dich?' : best === 1 ? 'Den zweiten Stern gibt es, wenn fast alles klappt.' : 'Hör es dir mit „Vorspielen“ an und probier es noch mal.';
       S.over.className = 'over on';
-      S.over.innerHTML = `<div class="card res kres">${sterne(echt ? Math.max(neu, 0) : 0, 40)}<h2>${h}</h2><p>${p}</p>${sticker ? `<div class="kneu"><span>${x.st}</span><b>Neuer Sticker!</b></div>` : ''}<p class="hint">${tipp}</p><div class="row"><button class="btn2" data-x="karte">Zur Karte</button>${best >= 2 && !flow ? '<button class="btn2" data-x="takt">Im Takt spielen</button>' : ''}<button class="btn" data-x="nochmal">Noch mal</button></div>${!echt ? '<button class="lnk" data-x="ein">Keyboard verbinden</button>' : ''}</div>`;
-      P.sag(h + (sticker ? ' Du hast einen neuen Sticker.' : '') + (!echt ? ' Sterne gibt es, wenn du auf deinem Keyboard spielst.' : ''));
+      S.over.innerHTML = `<div class="card res kres">${sterne(echt ? Math.max(neu, 0) : 0, 40)}<h2>${h}</h2><p>${p}</p>${sticker ? `<div class="kneu"><span>${x.st}</span><b>Neuer Sticker!</b></div>` : ''}<div class="kpico">${PICOK}<p>${spruch ? spruch + ' ' : ''}${tipp}</p></div><div class="row"><button class="btn2" data-x="karte">Zur Karte</button>${best >= 2 && !flow ? '<button class="btn2" data-x="takt">Im Takt spielen</button>' : ''}<button class="btn" data-x="nochmal">Noch mal</button></div>${!echt ? '<button class="lnk" data-x="ein">Keyboard verbinden</button>' : ''}</div>`;
+      P.sag(h + (sticker ? ' Du hast einen neuen Sticker.' : '') + ' ' + (spruch || tipp));
       S.over.onclick = (e) => { const b = e.target.closest('[data-x]'); if (!b) return; const a = b.dataset.x; if (a === 'ein') { P.inputSheet(); return; } S.stop(); if (a === 'karte') location.hash = '#start'; else lied(x.id, { flow: a === 'takt' || (a === 'nochmal' && flow) }); };
     }
 
@@ -176,7 +181,7 @@
         const echt = P.input.src !== 'touch', neu = !echt ? 0 : echo ? (ok >= 8 ? 3 : ok >= 6 ? 2 : ok >= 4 ? 1 : 0) : (ok >= 10 ? 3 : ok >= 8 ? 2 : ok >= 6 ? 1 : 0), alt = gstars(id);
         K().games[id] = Math.max(alt, neu); P.save(); const sticker = !alt && neu;
         const t = !echt ? 'Toll gespielt!' : neu === 3 ? 'Perfekt!' : neu ? 'Gut gemacht!' : 'Fast! Noch mal?';
-        ask.innerHTML = `${sterne(neu, 40)}<h2>${t}</h2><p>${ok} von ${N} gleich richtig.${!echt ? ' Sterne gibt es, wenn du auf deinem Keyboard spielst.' : ''}</p>${sticker ? `<div class="kneu"><span>${G.st}</span><b>Neuer Sticker!</b></div>` : ''}<div class="row"><button class="btn2" data-b>Fertig</button><button class="btn" data-a>Noch mal</button></div>`;
+        ask.innerHTML = `${sterne(neu, 40)}<h2>${t}</h2><p>${ok} von ${N} gleich richtig.${!echt ? ' Sterne gibt es, wenn du auf deinem Keyboard spielst.' : ''}</p>${sticker ? `<div class="kneu"><span>${G.st}</span><b>Neuer Sticker!</b></div>` : ''}<div class="kpico">${PICOK}<p>${neu === 3 ? 'Wow, alles gleich richtig! Ich bin beeindruckt.' : neu ? 'Super! Noch eine Runde, und du knackst den nächsten Stern.' : echt ? 'Kein Problem. Übung macht den Meister, und ich übe mit dir.' : 'Am echten Keyboard gibt es Sterne. Probier es mal!'}</p></div><div class="row"><button class="btn2" data-b>Fertig</button><button class="btn" data-a>Noch mal</button></div>`;
         P.sag(t + (sticker ? ' Du hast einen neuen Sticker.' : ''));
         ask.querySelector('[data-b]').onclick = back; ask.querySelector('[data-a]').onclick = () => { n = ok = 0; q = null; runde(); };
       };
