@@ -164,3 +164,7 @@ nav [aria-current=page]{color:#F5F2ED;background:linear-gradient(100deg,#9A4722,
 @media(max-width:760px){aside{background:none;box-shadow:none}.brand{align-items:flex-start;padding:0}.brand .logo{width:min(140px,100%)}h1{font-size:32px}.hero h1{font-size:36px}.go{width:100%}nav{background:linear-gradient(100deg,#100B10,#150D1A)}nav a svg{color:inherit}nav [aria-current=page]{background:none;box-shadow:none;color:#EDB48F}}
 .filt{margin:0}.filt[hidden]{display:none}
 .wk .today i{background:linear-gradient(0deg,#8B5CF6,#C44BB0 50%,#D8895A)}
+/* Studio in der Leiste wie bei der Gitarre: Knopf mit Play-Zeichen */
+nav .pill{display:contents}
+@media(max-width:760px){nav a.n-songs .pill{display:grid;place-items:center;width:64px;height:44px;margin-top:-6px;border-radius:22px;background:var(--brand);color:#F5F2ED;box-shadow:var(--glow)}nav a.n-songs .pill svg{color:#F5F2ED;fill:#F5F2ED;stroke:none}nav a.n-songs[aria-current=page]{color:#EDB48F}}
+@media(hover:none){nav a:hover{background:none}}

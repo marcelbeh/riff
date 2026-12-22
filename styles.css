@@ -1447,3 +1447,12 @@ body::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-even
 .hs-tile { color: #F5F2ED; background: #1E1722; background: linear-gradient(115deg, color-mix(in srgb, var(--c) 42%, #17131B), color-mix(in srgb, var(--c) 12%, #17131B) 70%); box-shadow: 0 0 0 1px color-mix(in srgb, var(--c) 45%, transparent) inset, 0 4px 0 color-mix(in srgb, var(--d) 60%, #0B0B0F); }
 .hs-tile i { background: rgba(11, 11, 15, .45); color: #F5F2ED; }
 .week .b.is-today { background: linear-gradient(0deg, #8B5CF6, #C44BB0 50%, #D8895A); }
+@media (hover: none) { .tabbar a:hover, .sidebar a.nav:hover:not([aria-current]) { background: none; } }
+/* Fortschritt wie im Keyboard-Teil */
+.fo-hd h1 { font-size: 44px; } .fo-hd p { margin-top: 2px; color: var(--ivory-2); font-size: 18px; }
+.fo-g2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; } .fo-g3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.fo-big { padding: 22px; display: flex; align-items: center; gap: 22px; color: var(--ivory); border-radius: 18px; } .fo-big > span { flex: 1; min-width: 0; } .fo-big b { display: block; font-size: 21px; } .fo-big p { margin-top: 4px; color: var(--ivory-2); font-size: 16px; } .fo-big > svg:last-child { flex: none; opacity: .8; }
+.fo-st .card { padding: 20px 22px; display: flex; gap: 16px; border-radius: 18px; } .fo-st .or { color: #D8895A; flex: none; } .fo-st b { display: block; font-size: 32px; line-height: 1; font-weight: 700; } .fo-st p { margin-top: 6px; font-size: 17px; color: var(--ivory-2); }
+@media (max-width: 760px) { .fo-hd h1 { font-size: 34px; } .fo-g2 { grid-template-columns: 1fr; } .fo-g3 { gap: 10px; } .fo-st .card { flex-direction: column; gap: 10px; padding: 16px; } .fo-st b { font-size: 26px; } .fo-st p { font-size: 15px; } .fo-big { padding: 18px; gap: 18px; } }
+.fo .fo-big { display: flex; flex-direction: row; align-items: center; } .fo .fo-big .ring { width: 112px; height: 112px; flex: none; } .fo .fo-st .card { flex-direction: row; } .fo-hd { margin-bottom: 4px; }
+@media (max-width: 760px) { .fo .fo-big .ring { width: 92px; height: 92px; } .fo .fo-st .card { flex-direction: column; } }

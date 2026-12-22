@@ -22,7 +22,7 @@ import { Guitar } from './synth.js';
 import { renderFortschritt } from './fortschritt.js';
 import { save, readBackup, restore, lastSave } from './sicherung.js';
 
-export const APP_VERSION = '80';
+export const APP_VERSION = '81';
 const app = document.getElementById('app');
 const engine = new Engine();
 let cleanup = null;
@@ -83,7 +83,7 @@ const I = {
   studio: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>',
   sound: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 4v16M12 4v16M19 4v16" opacity=".45"/><circle cx="5" cy="15" r="2.4" fill="currentColor"/><circle cx="12" cy="8" r="2.4" fill="currentColor"/><circle cx="19" cy="13" r="2.4" fill="currentColor"/></svg>',
   home: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg>',
-  progress: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 20h18M6 16l4-5 4 3 5-7"/></svg>',
+  progress: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 20v-7M10 20V9M15 20V4M20 20v-9" stroke-linecap="round"/></svg>',
   tools: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
   gear: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg>',
   penta: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 5h18M3 9.5h18M3 14h18M3 18.5h18" opacity=".45"/><circle cx="7" cy="9.5" r="2" fill="currentColor"/><circle cx="13" cy="14" r="2" fill="currentColor"/><circle cx="17" cy="5" r="2" fill="currentColor"/></svg>',
@@ -171,11 +171,11 @@ window.addEventListener('hashchange', route);
 async function showShell(page, render) {
   const songs = await allSongs();
   const groups = [
-    ['Üben', [['home', 'Heute', I.home], ['schule', 'Gitarrenschule', I.school], ['studio', 'Practice Studio', I.studio], ['pentatonik', 'Riffs &amp; Licks', I.penta]]],
+    ['Üben', [['home', 'Start', I.home], ['schule', 'Kurse', I.school], ['studio', 'Studio', I.studio], ['pentatonik', 'Riffs &amp; Licks', I.penta]]],
     
     ['Mehr', [['fortschritt', 'Fortschritt', I.progress], ['tools', 'Werkzeuge', I.tools], ['einstellungen', 'Einstellungen', I.gear]]]
   ];
-  const tabs = [['home', 'Heute', I.home], ['schule', 'Schule', I.school], ['studio', 'Studio', I.play('currentColor', 20)], ['pentatonik', 'Licks', I.penta], ['fortschritt', 'Fortschritt', I.progress]];
+  const tabs = [['home', 'Start', I.home], ['schule', 'Kurse', I.school], ['studio', 'Studio', I.play('currentColor', 20)], ['pentatonik', 'Licks', I.penta], ['fortschritt', 'Fortschritt', I.progress]];
   const at = { abschnitte: 'home', sound: 'tools' }[page] || page; // Unterseiten gehören zu diesem Menüpunkt
   const cur = (k) => (k === at ? 'aria-current="page"' : '');
   app.innerHTML = `
