@@ -1463,3 +1463,16 @@ body::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-even
 .fo .erf .erf-n { margin-top: 18px; font-size: 14px; color: #9095A1; }
 @media (max-width: 760px) { .fo .erf li { flex: 0 0 30%; } .fo .erf ul { justify-content: space-around; } .fo .erf li svg { width: 76px; height: 83px; } }
 @media (max-width: 760px) { .fo .erf ul { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px 6px; } .fo .erf li { font-size: 14px; } }
+
+/* v96 Schlicht: ein Akzent in Kupfer, keine Verläufe, neutraler Hintergrund. */
+:root{--brand:#C4834F;--brand-bar:#C4834F;--aktiv:#2B2A30;--glow:0 0 0 1px rgba(245,242,237,.10) inset;--kante:0 0 0 1px rgba(245,242,237,.06) inset;--flaeche:#151519}
+body::before{background:var(--bg)}
+.hero h1 b,.bc-hallo b{background:none;-webkit-text-fill-color:currentColor;color:inherit}
+.go{background:#1B1A1F;box-shadow:0 0 0 1px rgba(245,242,237,.10) inset}
+.go small{color:#A3A7B2}
+.go i,.go .pl{background:#C4834F}
+.week .b:not(.zero):not(.is-today),.wk .on:not(.today) i{background:rgba(245,242,237,.28)}
+.week .b.is-today,.wk .today i{background:#C4834F}
+.inp.ok{border-color:#C4834F;color:#E1B48F}
+.wk-fs i::after{background:#C4834F}
+.hero img,.bc-hero img,.ph-hero img{filter:saturate(.55)}

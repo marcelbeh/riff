@@ -322,3 +322,16 @@ span.wk-icon{background:linear-gradient(150deg,rgba(139,92,246,.35),rgba(216,137
 .wk-leiste .zu .wk-icon-insel img,.wk-mini.zu .wk-icon-insel img{filter:saturate(.35) brightness(.7)}
 img.wk-icon{border-radius:0;object-fit:contain;filter:drop-shadow(0 4px 10px rgba(0,0,0,.4))}.wk-leiste img.wk-icon,.wk-mini img.wk-icon{width:64px;height:64px}.wk-icon.gross{width:104px;height:104px}
 .wk-leiste .zu img.wk-icon,.wk-mini.zu img.wk-icon{filter:saturate(.35) brightness(.7)}
+
+/* v96 Schlicht: ein Akzent in Kupfer, keine Verläufe, neutraler Hintergrund. */
+html:not(.kids){--brand:#C4834F;--brand-bar:#C4834F;--aktiv:#2B2A30;--glow:0 0 0 1px rgba(245,242,237,.10) inset;--kante:0 0 0 1px rgba(245,242,237,.06) inset;--flaeche:#151519}
+html:not(.kids) body::before{background:var(--bg)}
+html:not(.kids) .hero h1 b,html:not(.kids) .bc-hallo b{background:none;-webkit-text-fill-color:currentColor;color:inherit}
+html:not(.kids) .go{background:#1B1A1F;box-shadow:0 0 0 1px rgba(245,242,237,.10) inset}
+html:not(.kids) .go small{color:#A3A7B2}
+html:not(.kids) .go i,html:not(.kids) .go .pl{background:#C4834F}
+html:not(.kids) .week .b:not(.zero):not(.is-today),html:not(.kids) .wk .on:not(.today) i{background:rgba(245,242,237,.28)}
+html:not(.kids) .week .b.is-today,html:not(.kids) .wk .today i{background:#C4834F}
+html:not(.kids) .inp.ok{border-color:#C4834F;color:#E1B48F}
+html:not(.kids) .wk-fs i::after{background:#C4834F}
+html:not(.kids) .hero img,html:not(.kids) .bc-hero img,html:not(.kids) .ph-hero img{filter:saturate(.55)}

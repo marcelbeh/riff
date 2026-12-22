@@ -112,7 +112,7 @@ P.geo = (lo, hi) => {
 const mem = {};
 const ls = { get(k) { try { return localStorage.getItem(k); } catch (e) { return mem[k] || null; } }, set(k, v) { mem[k] = v; try { localStorage.setItem(k, v); return true; } catch (e) { return false; } }, del(k) { delete mem[k]; try { localStorage.removeItem(k); } catch (e) { /* egal */ } } };
 // Kids-Modus: eigenes Profil mit eigenem Fortschritt, umschalten lädt die Seite neu
-P.kids = ls.get('pianova.modus') === 'kids';
+P.kids = ls.get('pianova.modus') === 'kids'; document.documentElement.classList.toggle('kids', P.kids);
 if (P.kids && typeof document !== 'undefined') document.documentElement.classList.add('kidsmode');
 const KEY = P.kids ? 'pianova.kids' : 'pianova.v1';
 P.setKids = (on) => { P.save(); ls.set('pianova.modus', on ? 'kids' : 'normal'); location.hash = '#start'; location.reload(); };
