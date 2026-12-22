@@ -346,3 +346,19 @@ html:not(.kids) .hero img,html:not(.kids) .bc-hero img,html:not(.kids) .ph-hero 
 .kkann{margin:0 0 18px}.kkann h2{margin:0 0 10px}.kkann ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}.kkann li{display:flex;align-items:center;gap:10px;font-size:17px}.kkann li i,.kkann li svg{color:#E3BE5C;flex:none}
 .kfreiton{display:flex;flex-direction:column;align-items:center;margin-top:14px}.kfreiton em{font-size:46px;font-style:normal}.kfreiton b{font-size:44px;color:var(--kc)}.kfreiton small{font-size:17px;color:#A3A7B2}.kfreiton.hops{animation:hops .45s ease-out}
 @media (prefers-reduced-motion:reduce){.kres .ksterne i.on,.kneu,.kfreiton.hops{animation:none}}
+/* v99 Kids UI/UX: ruhigere Lernansicht, größere Ziele, weiche Übergänge, Erfolgsmomente */
+.studio.kids .tempo,.studio.kids .rnd,.studio.kids .prog{display:none}
+html.kids aside nav a{min-height:50px;font-size:18px;gap:12px}html.kids aside nav a svg{width:24px;height:24px}html.kids aside nav .grp>span{font-size:13px}
+html.kids .klist .kli b,html.kids .klist b{font-size:19px}html.kids .klist p{font-size:16px;line-height:1.35}html.kids .kalbum small{font-size:14px;line-height:1.25}
+html.kids main{animation:kein .28s ease-out}html.kids .full>.studio{animation:kein .25s ease-out}
+@keyframes kein{0%{opacity:0;transform:translateY(8px)}100%{opacity:1;transform:none}}
+html.kids .card,html.kids .btn,html.kids .btn2,html.kids .kb,html.kids .wk-minis a{transition:transform .12s ease,filter .12s ease}
+html.kids a.card:active,html.kids .btn:active,html.kids .btn2:active,html.kids .kb:active,html.kids .wk-minis a:active{transform:scale(.97);filter:brightness(1.1)}
+html.kids .kfuchs img{animation:kbob 4.5s ease-in-out infinite;transform-origin:50% 90%}
+@keyframes kbob{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-4px) rotate(-1.5deg)}}
+.kres.k3,.ask.k3{position:relative;overflow:visible}
+.kres.k3::before,.ask.k3::before{content:"";position:absolute;left:50%;top:44px;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;pointer-events:none;box-shadow:0 -70px 0 #E3BE5C,50px -50px 0 #E8925A,70px 0 0 #79B562,50px 50px 0 #4FB0BC,0 70px 0 #8B74E8,-50px 50px 0 #D46BB0,-70px 0 0 #E0574F,-50px -50px 0 #E3BE5C;animation:kfunk 1s .55s ease-out both}
+@keyframes kfunk{0%{transform:scale(.2);opacity:0}30%{opacity:1}100%{transform:scale(1.5);opacity:0}}
+.kfort{height:10px;border-radius:6px;background:rgba(245,242,237,.08);margin:0 0 18px;overflow:hidden}.kfort i{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,#E3BE5C,#E8925A)}
+.kkann{padding:18px 20px}
+@media (prefers-reduced-motion:reduce){html.kids main,html.kids .full>.studio,html.kids .kfuchs img,.kres.k3::before,.ask.k3::before{animation:none}html.kids a.card:active,html.kids .btn:active{transform:none}}

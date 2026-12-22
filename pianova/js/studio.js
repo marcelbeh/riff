@@ -59,7 +59,7 @@ P.studio = (root, song, opt = {}) => {
   function status() {
     const e = $('.stat'), L = need(), nm = opt.noNames ? (L.length > 1 ? 'die Noten' : 'die Note') : L.map((n) => P.name(n.m, song.flat) + (opt.kids ? ' ' + P.TIER(n.m)[1] : '')).join(' und ');
     e.classList.toggle('warn', st.wrong != null && !st.run);
-    e.textContent = st.done ? 'Geschafft!' : st.run === 'demo' ? 'Hör zu und schau auf die Tasten' : st.run === 'flow' ? (st.pos < st.from ? 'Gleich geht’s los' : 'Spiel mit') : st.flow ? 'Bereit? Drück auf Start' : st.wrong != null ? 'Das war ' + P.name(st.wrong, song.flat) + '. Spiel ' + nm + '.' : L.length ? 'Ich warte auf ' + nm : '';
+    e.textContent = st.done ? 'Geschafft!' : st.run === 'demo' ? 'Hör zu und schau auf die Tasten' : st.run === 'flow' ? (st.pos < st.from ? 'Gleich geht’s los' : 'Spiel mit') : st.flow ? 'Bereit? Drück auf Start' : st.wrong != null ? 'Das war ' + (opt.kids && !P.isWhite(st.wrong) ? 'eine schwarze Taste' : P.name(st.wrong, song.flat)) + '. Spiel ' + nm + '.' : L.length ? 'Ich warte auf ' + nm : '';
   }
   function ui() {
     $('.tempo b').textContent = st.bpm;
