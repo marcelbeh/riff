@@ -1,0 +1,64 @@
+// Pico: zentrale Zustands- und Ereignislogik. Ein Ereignis kommt rein, Pose und Text gehen raus.
+// Die Texte stehen in pico-texte.js, die Darstellung im Kids-Bereich und im kleinen Coach unten.
+(() => {
+  const POSE = { hallo: 'pico-hallo.webp', lob: 'pico-lob.webp', begeistert: 'pico-begeistert.webp', denk: 'pico-denk.webp', jubel: 'pico-jubel.webp' };
+  const bild = (p) => `<img src="bilder/${POSE[p] || POSE.hallo}" alt="" decoding="async">`;
+  const T = () => P.PICO_TEXTE;
+  // Abwechslung: nie zweimal hintereinander derselbe Satz
+  const zuletzt = {};
+  const wahl = (key) => { const l = T()[key] || ['']; if (l.length < 2) return l[0]; let i; do { i = Math.floor(Math.random() * l.length); } while (i === zuletzt[key]); zuletzt[key] = i; return l[i]; };
+  const fuell = (t, c) => t.replace(/\{(\w+)\}/g, (_, k) => (k === 'name' ? (c.name ? ' ' + c.name : '') : c[k] != null ? c[k] : ''));
+  const ton = (m) => ({ ton: P.name(m), tier: (P.TIER(m) || [''])[0] || P.name(m), wo: T().lage[((m % 12) + 12) % 12] });
+
+  // Ereignis → [Textgruppe, Pose]
+  const EV = {
+    greeting: (c) => (c.ohneKeyboard ? ['ohne_keyboard', 'denk'] : c.art === 'neu' ? ['begruessung_neu', 'hallo'] : c.art === 'pause' ? ['begruessung_pause', 'hallo'] : c.art === 'schatz' ? ['begruessung_schatz', 'jubel'] : c.art === 'weihnachten' ? ['begruessung_weihnachten', 'begeistert'] : c.art === 'viel' ? ['begruessung_viel', 'begeistert'] : ['begruessung_zurueck', 'hallo']),
+    lesson_started: (c) => [c.flow ? 'lektion_takt' : c.neu ? 'lektion_neu' : 'lektion_start', 'hallo'],
+    correct_note: () => ['richtig_erster', 'lob'],
+    success_streak: () => ['serie', 'begeistert'],
+    incorrect_note: () => ['falsch', 'denk'],
+    repeated_trouble: () => ['schwierig', 'denk'],
+    help_requested: (c) => [c.spiel === 'echo' ? 'hilfe_echo' : c.m != null ? 'hilfe_ton' : c.flow ? 'hilfe_takt' : 'hilfe_warten', 'denk'],
+    lesson_completed: (c) => (!c.echt ? ['ende_tippen', 'hallo'] : c.sterne === 3 ? ['ende_3', 'jubel'] : c.station ? ['station_geschafft', 'jubel'] : c.sterne === 2 ? ['ende_2', 'begeistert'] : c.sterne === 1 ? ['ende_1', 'lob'] : ['ende_0', 'denk']),
+    reward_unlocked: () => ['station_geschafft', 'begeistert'],
+    game_completed: (c) => (!c.echt ? ['spiel_tippen', 'hallo'] : c.sterne === 3 ? ['spiel_3', 'jubel'] : c.sterne ? ['spiel_gut', 'lob'] : ['spiel_0', 'denk']),
+    tip: () => ['tipps', 'hallo']
+  };
+  const TIPP_POSE = ['hallo', 'hallo', 'begeistert', 'denk', 'hallo', 'begeistert', 'hallo', 'hallo', 'denk', 'denk', 'jubel', 'lob'];
+
+  P.pico = {
+    POSE, bild,
+    // Pose und Text zu einem Ereignis, mit Kontext (Name, Lied, Ton, Sterne …)
+    sag(ev, c = {}) { const [key, pose] = (EV[ev] || EV.tip)(c); const ctx = Object.assign({}, c, c.m != null ? ton(c.m) : {}); return { ev, pose, text: fuell(wahl(key), ctx) }; },
+    tipp(i) { const l = T().tipps, k = ((i % l.length) + l.length) % l.length; return { pose: TIPP_POSE[k] || 'hallo', text: l[k] }; },
+
+    // Kleiner Coach im Lernbildschirm. Sitzt im Kopf neben der Statuszeile, die Sprechblase erscheint kurz
+    // über der Werkzeugleiste und verdeckt nie die Tasten oder die fallenden Töne.
+    coach(kopf) {
+      const el = document.createElement('div'); el.className = 'pw';
+      el.innerHTML = `<button class="pw-pico" type="button" aria-label="Pico um Hilfe fragen" aria-expanded="false">${bild('hallo')}</button><div class="pw-blase" role="status" aria-live="polite"><p></p><button class="pw-zu" type="button" aria-label="Schließen">×</button></div>`;
+      const stat = kopf.querySelector('.stat'); kopf.insertBefore(el, stat ? stat.nextSibling : null); kopf.classList.add('mitpico');
+      const btn = el.querySelector('.pw-pico'), blase = el.querySelector('.pw-blase'), txt = blase.querySelector('p');
+      let zuletztZeit = 0, timer = 0, pose = 'hallo', hilfe = false, tot = false;
+      const setze = (p) => { if (p === pose) return; pose = p; btn.innerHTML = bild(p); btn.classList.remove('neu'); void btn.offsetWidth; btn.classList.add('neu'); };
+      const zu = () => { clearTimeout(timer); blase.classList.remove('an'); hilfe = false; btn.setAttribute('aria-expanded', 'false'); timer = setTimeout(() => setze('hallo'), 400); };
+      const zeig = (r, ms) => { if (tot) return; clearTimeout(timer); setze(r.pose); txt.textContent = r.text; blase.classList.add('an'); if (ms) timer = setTimeout(zu, ms); };
+      blase.querySelector('.pw-zu').onclick = zu;
+      return {
+        el, btn,
+        // Ruhig bleiben: höchstens alle 4 Sekunden eine Reaktion, außer bei force; offene Hilfe nicht überschreiben
+        react(ev, c = {}, o = {}) {
+          const t = Date.now(); if (tot) return;
+          if (hilfe) { if (ev === 'correct_note' || ev === 'success_streak') zu(); return; }
+          if (!o.force && t - zuletztZeit < 4000) return; zuletztZeit = t;
+          const r = P.pico.sag(ev, c); zeig(r, o.ms || (ev === 'lesson_started' ? 4200 : 2800));
+          if (ev === 'success_streak' || ev === 'correct_note') { btn.classList.remove('hops'); void btn.offsetWidth; btn.classList.add('hops'); }
+        },
+        show(r, ms) { zuletztZeit = Date.now(); zeig(r, ms); },
+        help(c = {}) { if (hilfe) { zu(); return; } hilfe = true; btn.setAttribute('aria-expanded', 'true'); zeig(P.pico.sag('help_requested', c), 0); },
+        ruhe() { zu(); zuletztZeit = Date.now() + 1e9; },
+        stop() { tot = true; clearTimeout(timer); }
+      };
+    }
+  };
+})();

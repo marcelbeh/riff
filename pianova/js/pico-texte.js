@@ -1,0 +1,54 @@
+// Picos Texte, getrennt von der Logik. Je Ereignis mehrere Varianten, damit sich nichts ständig wiederholt.
+// Platzhalter (der Name steht schon in der Überschrift): {name} Name des Kindes, {lied} aktuelles Lied, {n} Zahl, {ton} Tonname, {tier} Tier zum Ton, {wo} Lage der Taste
+P.PICO_TEXTE = {
+  begruessung_neu: ['Ich bin Pico, dein Klavier-Coach. Schön, dass du da bist! Drück auf den großen Knopf.', 'Ich bin Pico. Lass uns zusammen Klavier spielen! Wir starten mit „{lied}“.'],
+  begruessung_zurueck: ['Schön, dass du wieder da bist! Heute wartet „{lied}“ auf dich.', 'Da bist du ja! Bereit für eine kleine Runde Musik?', 'Heute wartet eine neue Klaviermission auf dich: „{lied}“.'],
+  begruessung_pause: ['Schön, dich zu sehen! Wollen wir mit etwas Leichtem anfangen?', 'Ich hab dich vermisst! Spielen wir zusammen ein Lied, das du schon kannst?'],
+  begruessung_viel: ['Schon {n} Stationen geschafft! Heute wartet „{lied}“ auf dich.', 'Du wirst immer besser. Weiter geht es mit „{lied}“.'],
+  begruessung_schatz: ['Du hast den Schatz gefunden! Jetzt sammeln wir noch alle Sterne.'],
+  begruessung_weihnachten: ['Bald ist Weihnachten! Wollen wir auf der Weihnachts-Insel üben?'],
+  ohne_keyboard: ['Psst{name}! Steck dein Keyboard an, sonst kann ich deine Sterne nicht zählen.'],
+
+  lektion_start: ['Los geht’s! Spiel ganz in Ruhe. Jeder Ton zählt.', 'Du schaffst das! Ich warte, bis du die leuchtende Taste drückst.', 'Auf geht’s! Wenn du magst, hör es dir erst mit „Vorspielen“ an.'],
+  lektion_neu: ['Ein neues Lied! Hör es dir zuerst mit „Vorspielen“ an.', 'Heute lernen wir etwas Neues. Ganz langsam, Ton für Ton.'],
+  lektion_takt: ['Jetzt im Takt! Drück auf Start und spiel mit, wenn die Töne unten ankommen.', 'Im Takt spielen ist wie tanzen. Drück auf Start!'],
+
+  richtig_erster: ['Genau richtig!', 'Super, das war der richtige Ton!', 'Ja, genau so!'],
+  serie: ['Du hast den Dreh raus!', 'Wow, {n} Töne am Stück richtig!', 'Du wirst immer besser!', 'Läuft bei dir!'],
+  falsch: ['Fast! Probier es noch einmal.', 'Kein Problem, such den richtigen Ton.', 'Hoppla! Noch mal, ganz in Ruhe.'],
+  schwierig: ['Schau mal: Das {ton} liegt {wo}.', 'Kleiner Tipp: {ton} wie {tier}. Es liegt {wo}.', 'Ich helfe dir: Das {ton} findest du {wo}.'],
+
+  hilfe_warten: ['Ich warte, bis du die leuchtende Taste drückst. Du hast alle Zeit der Welt.'],
+  hilfe_takt: ['Spiel den Ton, wenn er unten an der Taste ankommt. Zu schwer? Dann nimm „Warten“.'],
+  hilfe_echo: ['Hör genau hin. Mit „Noch mal hören“ spielt dir der Papagei die Töne noch einmal vor.'],
+  hilfe_ton: ['Gesucht ist das {ton}, {ton} wie {tier}. Es liegt {wo}.'],
+
+  ende_3: ['Wahnsinn! Das war perfekt!', 'Jaaaa! Drei Sterne! Gib mir fünf!'],
+  ende_2: ['Richtig stark! Du bist auf einem super Weg!', 'Wow! Das klingt schon richtig gut!'],
+  ende_1: ['Gut gemacht! Beim nächsten Mal klappt noch mehr.', 'Super gemacht! Der erste Stern ist deiner.'],
+  ende_0: ['Hey, du hast geübt! Das ist das Wichtigste. Wir versuchen es noch mal.', 'Das war mutig! Spiel die schwierige Stelle noch mal ganz langsam.'],
+  ende_tippen: ['Toll probiert! Am echten Keyboard gibt es Sterne.'],
+  station_geschafft: ['Geschafft! Die nächste Station ist offen!', 'Jaaaa! Das hast du geschafft!'],
+
+  spiel_3: ['Wow, alles gleich richtig! Ich bin beeindruckt.'],
+  spiel_gut: ['Super! Noch eine Runde, und du knackst den nächsten Stern.', 'Richtig gut gemacht!'],
+  spiel_0: ['Kein Problem. Übung macht den Meister, und ich übe mit dir.'],
+  spiel_tippen: ['Am echten Keyboard gibt es Sterne. Probier es mal!'],
+
+  tipps: [
+    'Spiel erst langsam. Schnell wird es von ganz allein.',
+    'Das C findest du immer links neben den zwei schwarzen Tasten.',
+    'Halte die Hand rund, als würdest du ein Ei halten. Aber nicht zerquetschen!',
+    'Falscher Ton? Passiert mir dauernd! Such einfach den richtigen.',
+    'Dein Daumen ist Finger 1, der kleine Finger ist Finger 5.',
+    'Die schwarzen Tasten wohnen in Zweier- und Dreiergruppen. Wie kleine Inseln!',
+    'Ein neues Lied? Hör es dir erst mit „Vorspielen“ an.',
+    'Von C nach oben geht es so: C, D, E, F, G, A, H. Und dann wieder C.',
+    'Eine Stelle ist schwer? Spiel sie dreimal ganz langsam. Dann klappt das.',
+    'E wie Elefant, G wie Giraffe. Und welches Tier wohnt auf dem A?',
+    'Mach mal Pause und schüttel die Hände aus. Wackel, wackel!',
+    'Sing beim Spielen leise mit. Dann merkst du dir das Lied viel besser.'
+  ],
+  // Wo liegt welche Taste? Für konkrete Hilfe statt allgemeiner Sprüche
+  lage: { 0: 'direkt links neben den zwei schwarzen Tasten', 2: 'zwischen den zwei schwarzen Tasten', 4: 'direkt rechts neben den zwei schwarzen Tasten', 5: 'direkt links neben den drei schwarzen Tasten', 7: 'zwischen der ersten und zweiten der drei schwarzen Tasten', 9: 'zwischen der zweiten und dritten der drei schwarzen Tasten', 11: 'direkt rechts neben den drei schwarzen Tasten', 6: 'auf der schwarzen Taste rechts neben dem F', 1: 'auf der schwarzen Taste rechts neben dem C', 3: 'auf der schwarzen Taste rechts neben dem D', 8: 'auf der schwarzen Taste rechts neben dem G', 10: 'auf der schwarzen Taste rechts neben dem A' }
+};

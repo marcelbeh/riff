@@ -26,6 +26,8 @@ P.studio = (root, song, opt = {}) => {
   let groups = [], act = [], raf = 0, last = 0, drawPos = 0, cd = 0, dead = false, timers = [];
   const later = (f, ms) => { const t = setTimeout(() => { if (!dead) f(); }, ms); timers.push(t); return t; };
   const mine = (n) => st.hand === 'b' || n.h === st.hand;
+  // Lernereignisse nach außen melden (z. B. für Pico). Ändert nichts am Ablauf.
+  const ev = (t, d) => { if (opt.onEvent) try { opt.onEvent(t, d || {}); } catch (e) { /* egal */ } };
   // Beim Vorspielen eines Songs sind immer beide Hände zu sehen und zu hören
   const vis = (n) => (st.run === 'demo' && !lite) || mine(n);
 
@@ -110,7 +112,7 @@ P.studio = (root, song, opt = {}) => {
       if (n.b >= b) break; if (n.b < a || n.b < st.from - .01 || n.b >= st.to - .01) continue;
       if (st.run === 'demo' ? vis(n) : !mine(n) && P.s.other && P.input.src !== 'mic') P.audio.tone(n.m, n.d * 60 / st.bpm, st.run === 'demo' ? .8 : .45);
     }
-    if (st.run === 'flow') { const e = evalPos(P.input.src), w = win(); act.forEach((n) => { if (!n.s && n.b < e - w) { n.s = 'miss'; st.miss++; P.right(false); } }); }
+    if (st.run === 'flow') { const e = evalPos(P.input.src), w = win(); act.forEach((n) => { if (!n.s && n.b < e - w) { n.s = 'miss'; st.miss++; P.right(false); ev('missed_note', { m: n.m }); } }); }
     const key = (st.run === 'demo' ? song.notes.filter(vis) : act).filter((n) => b >= n.b - .02 && b < n.b + n.d - .06).map((n) => n.m + (n.s || '')).join(); if (key !== mk) { mk = key; marks(); } expect();
     if ((b >= 0 && a < 0) || Math.floor(a) !== Math.floor(b)) status();
     if (b >= st.to + (st.run === 'flow' && !st.loop ? .4 : 0)) {
@@ -129,15 +131,15 @@ P.studio = (root, song, opt = {}) => {
     P.practised();
     if (st.run === 'flow') {
       const e = evalPos(src), w = win(); let best = null; act.forEach((n) => { if (n.m === m && !n.s && Math.abs(n.b - e) <= w && (!best || Math.abs(n.b - e) < Math.abs(best.b - e))) best = n; });
-      if (best) { best.s = 'ok'; st.ok++; P.right(true); } kb.press(m, true, !best); marks(); return;
+      if (best) { best.s = 'ok'; st.ok++; P.right(true); ev('correct_note', { clean: true, flow: true }); } else ev('incorrect_note', { flow: true, m, want: P.input.want.slice() }); kb.press(m, true, !best); marks(); return;
     }
     if (st.flow || st.done) { kb.press(m, true); return; }
     const g = groups[st.gi]; if (!g) return;
     const n = g.n.find((x) => x.m === m);
-    if (!n) { if (st.hit.has(m)) return; kb.press(m, true, true); st.wrong = m; st.slips = (st.slips || 0) + 1; if (!st.slip) { st.slip = true; st.miss++; P.right(false); } status(); marks(); return; }
+    if (!n) { if (st.hit.has(m)) return; kb.press(m, true, true); st.wrong = m; st.slips = (st.slips || 0) + 1; if (!st.slip) { st.slip = true; st.miss++; P.right(false); } ev('incorrect_note', { m, slips: st.slips, want: g.n.filter((x) => !st.hit.has(x.m)).map((x) => x.m) }); status(); marks(); return; }
     kb.press(m, true); st.hit.add(m); st.wrong = null;
     if (g.n.every((x) => st.hit.has(x.m))) {
-      g.n.forEach((x) => { x.s = 'ok'; }); if (!st.slip) { st.ok++; P.right(true); }
+      g.n.forEach((x) => { x.s = 'ok'; }); if (!st.slip) { st.ok++; P.right(true); } ev('correct_note', { clean: !st.slip });
       if (P.s.other && st.hand !== 'b' && src !== 'mic' && P.input.src !== 'mic') { const nx = groups[st.gi + 1], e = nx ? nx.b : st.to; song.notes.forEach((x) => { if (!mine(x) && x.b >= g.b - .06 && x.b < e - .06) later(() => P.audio.tone(x.m, x.d * 60 / st.bpm, .45), Math.max(0, (x.b - g.b) * 60000 / st.bpm)); }); }
       st.hit = new Set(); st.slip = false; st.slips = 0; st.gi++;
       if (st.gi >= groups.length) { if (st.loop) { groups.forEach((q) => q.n.forEach((x) => { delete x.s; })); st.gi = 0; st.pos = groups[0].b; drawPos = st.pos - .4; } else { st.pos = st.to; finish(st.ok / Math.max(1, groups.length)); return; } } else st.pos = groups[st.gi].b;
