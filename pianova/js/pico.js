@@ -22,6 +22,8 @@
     lesson_completed: (c) => (!c.echt ? ['ende_tippen', 'hallo'] : c.sterne === 3 ? ['ende_3', 'jubel'] : c.station ? ['station_geschafft', 'jubel'] : c.sterne === 2 ? ['ende_2', 'begeistert'] : c.sterne === 1 ? ['ende_1', 'lob'] : ['ende_0', 'denk']),
     reward_unlocked: () => ['station_geschafft', 'begeistert'],
     game_completed: (c) => (!c.echt ? ['spiel_tippen', 'hallo'] : c.sterne === 3 ? ['spiel_3', 'jubel'] : c.sterne ? ['spiel_gut', 'lob'] : ['spiel_0', 'denk']),
+    world_selected: (c) => (c.geschafft ? ['welt_geschafft', 'begeistert'] : c.aktiv ? ['welt_aktiv', 'hallo'] : c.offen ? ['welt_offen', 'lob'] : ['welt_zu', 'denk']),
+    world_unlocked: () => ['welt_neu', 'jubel'],
     tip: () => ['tipps', 'hallo']
   };
   const TIPP_POSE = ['hallo', 'hallo', 'begeistert', 'denk', 'hallo', 'begeistert', 'hallo', 'hallo', 'denk', 'denk', 'jubel', 'lob'];

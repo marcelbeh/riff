@@ -6,7 +6,7 @@ P.PICO_TEXTE = {
   begruessung_pause: ['Schön, dich zu sehen! Wollen wir mit etwas Leichtem anfangen?', 'Ich hab dich vermisst! Spielen wir zusammen ein Lied, das du schon kannst?'],
   begruessung_viel: ['Schon {n} Stationen geschafft! Heute wartet „{lied}“ auf dich.', 'Du wirst immer besser. Weiter geht es mit „{lied}“.'],
   begruessung_schatz: ['Du hast den Schatz gefunden! Jetzt sammeln wir noch alle Sterne.'],
-  begruessung_weihnachten: ['Bald ist Weihnachten! Wollen wir auf der Weihnachts-Insel üben?'],
+  begruessung_weihnachten: ['Bald ist Weihnachten! Die Weihnachtslieder sind schon offen. Wollen wir eins üben?'],
   ohne_keyboard: ['Psst{name}! Steck dein Keyboard an, sonst kann ich deine Sterne nicht zählen.'],
 
   lektion_start: ['Los geht’s! Spiel ganz in Ruhe. Jeder Ton zählt.', 'Du schaffst das! Ich warte, bis du die leuchtende Taste drückst.', 'Auf geht’s! Wenn du magst, hör es dir erst mit „Vorspielen“ an.'],
@@ -34,6 +34,12 @@ P.PICO_TEXTE = {
   spiel_gut: ['Super! Noch eine Runde, und du knackst den nächsten Stern.', 'Richtig gut gemacht!'],
   spiel_0: ['Kein Problem. Übung macht den Meister, und ich übe mit dir.'],
   spiel_tippen: ['Am echten Keyboard gibt es Sterne. Probier es mal!'],
+
+  welt_aktiv: ['Weiter geht’s! {In} wartet deine nächste Mission.', 'Hier geht deine Reise weiter. {In} warten neue Lieder auf dich.'],
+  welt_offen: ['{In} kannst du jederzeit üben.', 'Schön hier, oder? {In} kannst du alles noch mal spielen.'],
+  welt_geschafft: ['{Akk} hast du geschafft! Holst du dir noch alle Sterne?'],
+  welt_zu: ['Hier ist noch zu. Schaff zuerst {vorAkk}, dann öffnet sich der Weg!'],
+  welt_neu: ['Juhu, ein neuer Weg ist frei! {In} warten neue Missionen.'],
 
   tipps: [
     'Spiel erst langsam. Schnell wird es von ganz allein.',
