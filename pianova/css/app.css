@@ -259,7 +259,9 @@ aside .modus{margin-top:-8px}
 .wk-ges{flex:none;display:inline-flex;align-items:center;gap:8px;padding:8px 16px;border-radius:999px;background:#1B1520;border:1px solid rgba(216,137,90,.45);color:#E3BE5C}.wk-ges b{color:var(--ink);font-size:20px}
 .wk-karte{position:relative;aspect-ratio:16/9;border-radius:24px;overflow:hidden;background:radial-gradient(ellipse at 50% 115%,rgba(216,137,90,.22),transparent 55%),radial-gradient(ellipse at 20% 10%,rgba(139,92,246,.28),transparent 50%),radial-gradient(ellipse at 85% 30%,rgba(217,70,239,.12),transparent 45%),linear-gradient(180deg,#1E1430,#120E1A 70%,#0D0B12);box-shadow:var(--kante)}
 .wk-karte.hoch{aspect-ratio:3/4}
-.wk-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.wk-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 60%}
+.wk-karte:has(img.wk-bg)::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(11,11,15,.15),rgba(11,11,15,0) 30%,rgba(11,11,15,.1) 70%,rgba(11,11,15,.45)),radial-gradient(ellipse at 50% 50%,transparent 55%,rgba(11,11,15,.35))}
+.wk-wege,.wk-insel,.wk-pico{z-index:1}
 span.wk-bg{display:none}
 .wk-wege{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .wk-wege path{fill:none;stroke-width:4;stroke-linecap:round}
