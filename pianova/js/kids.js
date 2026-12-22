@@ -50,7 +50,7 @@
 
   // Pico, der kleine Klavier-Coach: lustig, motivierend, geduldig und ein bisschen frech
   // Je nach Lage eine andere Pose: hallo, lob, begeistert, denk (nachdenklich), jubel, tipp (Daumen hoch)
-  const POSE = { tipp: 'pico.webp', hallo: 'pico-hallo.webp', lob: 'pico-lob.webp', begeistert: 'pico-begeistert.webp', denk: 'pico-denk.webp', jubel: 'pico-jubel.webp' };
+  const POSE = { tipp: 'pico-hallo.webp', hallo: 'pico-hallo.webp', lob: 'pico-lob.webp', begeistert: 'pico-begeistert.webp', denk: 'pico-denk.webp', jubel: 'pico-jubel.webp' };
   const pico = (p) => `<img src="bilder/${POSE[p] || POSE.tipp}" alt="" decoding="async">`;
   const TIPPS = [
     ['Spiel erst langsam. Schnell wird es von ganz allein.', 'tipp'],

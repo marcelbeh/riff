@@ -219,7 +219,7 @@ aside .modus{margin-top:-8px}
 
 /* Pico, der Klavier-Coach */
 .kfips{display:flex;align-items:center;gap:8px}
-.kfuchs{flex:none;width:230px;height:220px;transform-origin:50% 90%;margin:-10px -6px -10px -16px}
+.kfuchs{flex:none;width:230px;height:220px;transform-origin:50% 90%;margin:-10px -6px -10px -16px;background:radial-gradient(closest-side,rgba(139,92,246,.28),rgba(139,92,246,0))}
 .kfuchs img{display:block;width:100%;height:100%;object-fit:contain;object-position:50% 100%}
 .kfuchs.hops{animation:hops .45s ease-out}
 @keyframes hops{0%{transform:translateY(0) rotate(0)}35%{transform:translateY(-12px) rotate(-3deg)}70%{transform:translateY(0) rotate(2deg)}100%{transform:none}}
