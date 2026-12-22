@@ -57,7 +57,7 @@ P.kbd = (host, lo, hi, names, flat) => {
   return {
     g, keys, host,
     // marks: {m: {h, f, done}}
-    mark(marks) { for (const m in keys) { const b = keys[m], x = marks[m]; b.classList.toggle('r', !!x && x.h === 'r'); b.classList.toggle('l', !!x && x.h === 'l'); b.classList.toggle('done', !!x && !!x.done); b.firstChild.textContent = x && x.f ? x.f : ''; } },
+    mark(marks) { for (const m in keys) { const b = keys[m], x = marks[m]; b.classList.toggle('r', !!x && x.h === 'r'); b.classList.toggle('l', !!x && x.h === 'l'); b.classList.toggle('done', !!x && !!x.done); b.firstChild.textContent = x && x.f ? x.f : ''; if (x && x.c) { b.style.setProperty('--c', x.c); b.style.setProperty('--d', x.c); } else { b.style.removeProperty('--c'); b.style.removeProperty('--d'); } } },
     press(m, on, bad) { const b = keys[m]; if (!b) return; b.classList.toggle('dn', on); b.classList.toggle('bad', on && !!bad); }
   };
 };

@@ -13,14 +13,16 @@
   // Leer = gezeichneter Platzhalter. hero etwa 9:4, alle anderen 16:9.
   const BILD = { hero: 'hero.webp', kurse: 'kurse.webp', songs: 'songs.webp', uebungen: 'uebungen.webp', pop: 'pop.webp', klassiker: 'klassiker.webp', eigene: 'eigene.webp' };
   const bild = (k, ersatz) => (BILD[k] ? `<img src="bilder/${BILD[k]}" alt="">` : ersatz);
-  const NAV = [['Üben', [['start', 'Start', 'haus'], ['kurse', 'Kurse'], ['songs', 'Studio', 'play'], ['uebungen', 'Übungen']]], ['Mehr', [['fortschritt', 'Fortschritt'], ['einstellungen', 'Einstellungen']]]];
+  const KNAV = [['Spielen', [['start', 'Start', 'haus'], ['lieder', 'Lieder', 'songs'], ['spiele', 'Spiele', 'uebungen'], ['sticker', 'Sticker', 'stern']]], ['Mehr', [['eltern', 'Für Eltern', 'einstellungen']]]];
+  const NAV = P.kids ? KNAV : [['Üben', [['start', 'Start', 'haus'], ['kurse', 'Kurse'], ['songs', 'Studio', 'play'], ['uebungen', 'Übungen']]], ['Mehr', [['fortschritt', 'Fortschritt'], ['einstellungen', 'Einstellungen']]]];
   // Instrumente im Schalter. Ein neues Instrument ist eine neue Zeile.
   const inRiff = P.inRiff;
   const INSTR = [{ id: 'gitarre', name: 'Gitarre', href: inRiff ? '../' : 'https://marcelbeh.github.io/riff/', out: !inRiff }, { id: 'keyboard', name: 'Keyboard' }];
-  const swt = () => `<div class="instr" role="group" aria-label="Instrument">${INSTR.map((x) => (x.href ? `<a href="${x.href}"${x.out ? ' target="_blank" rel="noopener"' : ''}>${x.name}</a>` : `<span aria-current="true">${x.name}</span>`)).join('')}</div>`;
+  const swt = () => (P.kids ? '' : `<div class="instr" role="group" aria-label="Instrument">${INSTR.map((x) => (x.href ? `<a href="${x.href}"${x.out ? ' target="_blank" rel="noopener"' : ''}>${x.name}</a>` : `<span aria-current="true">${x.name}</span>`)).join('')}</div>`) + `<div class="instr modus" role="group" aria-label="Modus"><button type="button" data-kids="0" aria-pressed="${!P.kids}">Normal</button><button type="button" data-kids="1" aria-pressed="${P.kids}">Kids</button></div>`;
+  document.addEventListener('click', (e) => { const b = e.target.closest('[data-kids]'); if (b && (b.dataset.kids === '1') !== P.kids) P.setKids(b.dataset.kids === '1'); });
   let live = null;
   const shell = (cur, html) => {
-    app.innerHTML = `<div class="shell"><aside><a class="brand" href="#start" aria-label="PLAY 01, Keyboard">${logo()}</a>${swt()}<nav aria-label="Hauptmenü">${NAV.map(([g, l]) => `<div class="grp"><span>${g}</span>${l.map(([k, t, i]) => `<a href="#${k}" class="n-${k}"${k === cur ? ' aria-current="page"' : ''}>${k === 'songs' ? `<i class="pill">${I(i || k, 20)}</i>` : I(i || k, 20)}<span>${t}</span></a>`).join('')}</div>`).join('')}</nav><a class="gear" href="#einstellungen" aria-label="Einstellungen">${I('einstellungen', 22)}</a></aside><main class="m-${cur}">${html}</main></div>`;
+    app.innerHTML = `<div class="shell"><aside><a class="brand" href="#start" aria-label="PLAY 01, Keyboard">${logo()}</a>${swt()}<nav aria-label="Hauptmenü">${NAV.map(([g, l]) => `<div class="grp"><span>${g}</span>${l.map(([k, t, i]) => `<a href="#${k}" class="n-${k}"${k === cur ? ' aria-current="page"' : ''}>${k === 'songs' && !P.kids ? `<i class="pill">${I(i || k, 20)}</i>` : I(i || k, 20)}<span>${t}</span></a>`).join('')}</div>`).join('')}</nav><a class="gear" href="#${P.kids ? 'eltern' : 'einstellungen'}" aria-label="${P.kids ? 'Für Eltern' : 'Einstellungen'}">${I('einstellungen', 22)}</a></aside><main class="m-${cur}">${html}</main></div>`;
     return app.querySelector('main');
   };
   const cover = (s) => {
@@ -222,9 +224,10 @@
     c.onclick = async (e) => { const b = e.target.closest('[data-k]'); if (!b) return; const msg = c.querySelector('.msg'); msg.textContent = 'Moment …'; const r = await P.input[b.dataset.k](); msg.textContent = r.msg; c.querySelectorAll('[data-k]').forEach((x) => x.setAttribute('aria-pressed', P.input.src === x.dataset.k)); if (cb) cb(); };
   };
 
+  const KR = P.kids && P.kidsInit({ shell, app, setLive: (x) => { live = x; } });
   const V = { start, kurse, songs, uebungen, fortschritt, einstellungen };
   function route() {
-    if (live) live.stop(); live = null; if (dlg.open) dlg.close(); const h = location.hash.slice(1) || 'start', x = h.match(/^(song|lektion|uebung)-(.+)$/);
+    if (live) live.stop(); live = null; if (dlg.open) dlg.close(); if (KR) { KR(location.hash.slice(1) || 'start'); scrollTo(0, 0); return; } const h = location.hash.slice(1) || 'start', x = h.match(/^(song|lektion|uebung)-(.+)$/);
     if (x) ({ song, lektion, uebung })[x[1]](x[2]); else (V[h] || start)(); scrollTo(0, 0);
   }
   addEventListener('hashchange', route); addEventListener('pagehide', P.save); document.addEventListener('visibilitychange', () => { if (document.hidden) P.save(); });

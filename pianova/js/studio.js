@@ -5,7 +5,7 @@ P.studio = (root, song, opt = {}) => {
   const st = { hand: avail === 'b' ? opt.hand || 'b' : avail, bpm: opt.bpm || song.bpm, flow: !!opt.flow, sheet: !!opt.sheet, loop: false, la: 1, lb: 4, run: null, pos: 0, gi: 0, hit: new Set(), wrong: null, miss: 0, ok: 0, total: 0, slip: false, done: false, from: 0, to: song.end };
   const nBars = Math.max(1, Math.round((song.end - song.pick) / song.beats)), barAt = (b) => P.clamp(Math.floor((b - song.pick) / song.beats + 1e-6) + 1, 1, nBars), barPos = (n) => (n <= 1 ? 0 : song.pick + (n - 1) * song.beats);
   st.lb = Math.min(4, nBars);
-  root.innerHTML = `<div class="studio${lite ? ' lite' : ''}">
+  root.innerHTML = `<div class="studio${lite ? ' lite' : ''}${opt.kids ? ' kids' : ''}">
     <header class="shead"><button class="back" aria-label="Zurück">${I('zurueck', 22)}</button><div class="ttl"><h1>${P.esc(opt.title || song.title)}</h1><p>${P.esc(opt.sub || [song.by, song.lv].filter(Boolean).join(', '))}</p></div><div class="stat" role="status"></div>${song.fit && !lite ? `<button class="inp fitb" aria-label="Passt zu diesen Songs">${I('songs', 22)}</button>` : ''}<button class="inp ein" aria-label="Eingabe wählen"></button></header>
     <div class="tools">
       <div class="box tempo" role="group" aria-label="Tempo"><span>Tempo</span><button data-t="-5" aria-label="Langsamer">−</button><b></b><button data-t="5" aria-label="Schneller">+</button></div>
@@ -20,7 +20,9 @@ P.studio = (root, song, opt = {}) => {
     <div class="fall"><canvas aria-hidden="true"></canvas><div class="over"></div></div><div class="glow"></div><div class="keys"></div>
     <footer class="sfoot"><span class="bar"></span><div class="prog"><i></i>${teile.slice(1).map((p) => `<u style="left:${p.b / song.end * 100}%"></u>`).join('')}<input type="range" min="0" max="1000" value="0" aria-label="Stelle im Stück"></div><button class="rnd" data-a="back" aria-label="Zurück">${I('rueck', 28)}</button><button class="demo"></button><button class="play"></button><button class="rnd" data-a="fwd" aria-label="Weiter">${I('vor', 28)}</button><button class="box again">Von vorn</button></footer></div>`;
   const $ = (q) => root.querySelector(q), cvF = $('.fall canvas'), cvS = $('.sheet'), over = $('.over');
-  const wide = root.clientWidth || innerWidth, [lo, hi] = P.range(song.notes, wide < 620 ? 2 : 3), kb = P.kbd($('.keys'), lo, hi, P.s.keyNames && !opt.noNames, song.flat);
+  const wide = root.clientWidth || innerWidth, [lo, hi] = P.range(song.notes, opt.oct || (wide < 620 ? 2 : 3)), kb = P.kbd($('.keys'), lo, hi, P.s.keyNames && !opt.noNames, song.flat);
+  if (opt.kids) P.kidKeys(kb);
+  const kc = (n) => (opt.kids ? P.KC(n.m) : 0);
   let groups = [], act = [], raf = 0, last = 0, drawPos = 0, cd = 0, dead = false, timers = [];
   const later = (f, ms) => { const t = setTimeout(() => { if (!dead) f(); }, ms); timers.push(t); return t; };
   const mine = (n) => st.hand === 'b' || n.h === st.hand;
@@ -46,14 +48,14 @@ P.studio = (root, song, opt = {}) => {
 
   function marks() {
     const m = {}; if (st.done) { kb.mark(m); return; }
-    if (st.run) song.notes.forEach((n) => { if (vis(n) && n.b >= st.from - .01 && st.pos >= n.b - .02 && st.pos < n.b + n.d - .06) m[n.m] = { h: n.h, f: opt.noNames ? 0 : n.f, done: n.s === 'ok' }; });
-    else if (groups[st.gi] && !opt.blind) groups[st.gi].n.forEach((n) => { m[n.m] = { h: n.h, f: n.f, done: st.hit.has(n.m) }; });
+    if (st.run) song.notes.forEach((n) => { if (vis(n) && n.b >= st.from - .01 && st.pos >= n.b - .02 && st.pos < n.b + n.d - .06) m[n.m] = { h: n.h, f: opt.noNames ? 0 : n.f, done: n.s === 'ok', c: kc(n) }; });
+    else if (groups[st.gi] && !opt.blind) groups[st.gi].n.forEach((n) => { m[n.m] = { h: n.h, f: n.f, done: st.hit.has(n.m), c: kc(n) }; });
     else if (groups[st.gi] && st.slips >= 2) groups[st.gi].n.forEach((n) => { m[n.m] = { h: n.h, f: n.f, done: st.hit.has(n.m) }; });
     kb.mark(m);
   }
   let mk = '';
   function status() {
-    const e = $('.stat'), L = need(), nm = opt.noNames ? (L.length > 1 ? 'die Noten' : 'die Note') : L.map((n) => P.name(n.m, song.flat)).join(' und ');
+    const e = $('.stat'), L = need(), nm = opt.noNames ? (L.length > 1 ? 'die Noten' : 'die Note') : L.map((n) => P.name(n.m, song.flat) + (opt.kids ? ' ' + P.TIER(n.m)[1] : '')).join(' und ');
     e.classList.toggle('warn', st.wrong != null && !st.run);
     e.textContent = st.done ? 'Geschafft!' : st.run === 'demo' ? 'Hör zu und schau auf die Tasten' : st.run === 'flow' ? (st.pos < st.from ? 'Gleich geht’s los' : 'Spiel mit') : st.flow ? 'Bereit? Drück auf Start' : st.wrong != null ? 'Das war ' + P.name(st.wrong, song.flat) + '. Spiel ' + nm + '.' : L.length ? 'Ich warte auf ' + nm : '';
   }
@@ -80,10 +82,10 @@ P.studio = (root, song, opt = {}) => {
     if (!opt.blind) for (const n of song.notes) {
       if (n.b > top) break; if (n.b + n.d < pos || !vis(n) && !(st.run === 'flow' && P.s.other)) continue; if (st.loop && (n.b < st.from - .01 || n.b >= st.to - .01)) continue;
       const own = vis(n); if (!st.run && own && n.b < pos - .06 && groups[st.gi]) continue;
-      const k = g.k[n.m]; if (!k) continue; const pad = k.white ? k.w * w * .1 : 1, x = k.x * w + pad, bw = k.w * w - 2 * pad, y1 = h - (n.b - pos) * pb, y0 = y1 - Math.max(12, n.d * pb - 5), col = P.COL[n.h];
+      const k = g.k[n.m]; if (!k) continue; const pad = k.white ? k.w * w * .1 : 1, x = k.x * w + pad, bw = k.w * w - 2 * pad, y1 = h - (n.b - pos) * pb, y0 = y1 - Math.max(12, n.d * pb - 5), col = kc(n) || P.COL[n.h];
       c.globalAlpha = !own ? .28 : n.s === 'miss' ? .3 : 1;
       if (own && (Math.abs(n.b - pos) < .06 || n.s === 'ok')) { c.shadowColor = col; c.shadowBlur = 22; }
-      c.fillStyle = k.white ? col : n.h === 'r' ? '#5530AE' : '#8A5228'; c.beginPath(); c.roundRect(x, y0, bw, y1 - y0, Math.min(9, bw / 3)); c.fill(); c.shadowBlur = 0;
+      c.fillStyle = k.white || opt.kids ? col : n.h === 'r' ? '#5530AE' : '#8A5228'; c.beginPath(); c.roundRect(x, y0, bw, y1 - y0, Math.min(9, bw / 3)); c.fill(); c.shadowBlur = 0;
       if (y1 - y0 > 20 && bw > 15 && own) { c.fillStyle = k.white ? '#0F0E14' : '#F5F2ED'; c.font = '800 ' + (bw > 30 ? 18 : 12) + 'px "DM Sans", sans-serif'; c.fillText(P.name(n.m, song.flat), x + bw / 2, Math.min(y1, h) - 7); }
       c.globalAlpha = 1;
     }

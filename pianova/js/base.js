@@ -109,9 +109,14 @@ P.geo = (lo, hi) => {
 };
 
 /* ---------- Speicher (nur auf diesem Gerät) ---------- */
-const KEY = 'pianova.v1', mem = {};
+const mem = {};
 const ls = { get(k) { try { return localStorage.getItem(k); } catch (e) { return mem[k] || null; } }, set(k, v) { mem[k] = v; try { localStorage.setItem(k, v); return true; } catch (e) { return false; } }, del(k) { delete mem[k]; try { localStorage.removeItem(k); } catch (e) { /* egal */ } } };
-const fresh = () => ({ name: 'Marcel', names: 'int', keyNames: true, metro: true, other: true, band: true, bandVol: 1, kopf: false, echo: false, days: {}, sec: 0, lessons: {}, songs: {}, drills: {}, fav: [], ach: {}, own: [], last: null, run10: 0 });
+// Kids-Modus: eigenes Profil mit eigenem Fortschritt, umschalten lädt die Seite neu
+P.kids = ls.get('pianova.modus') === 'kids';
+if (P.kids && typeof document !== 'undefined') document.documentElement.classList.add('kidsmode');
+const KEY = P.kids ? 'pianova.kids' : 'pianova.v1';
+P.setKids = (on) => { P.save(); ls.set('pianova.modus', on ? 'kids' : 'normal'); location.hash = '#start'; location.reload(); };
+const fresh = () => ({ name: P.kids ? '' : 'Marcel', names: P.kids ? 'de' : 'int', vorlesen: true, kid: { stars: {}, games: {}, neu: {} }, keyNames: true, metro: true, other: true, band: true, bandVol: 1, kopf: false, echo: false, days: {}, sec: 0, lessons: {}, songs: {}, drills: {}, fav: [], ach: {}, own: [], last: null, run10: 0 });
 let saved = null; try { saved = JSON.parse(ls.get(KEY) || 'null'); } catch (e) { /* neu anfangen */ }
 P.s = Object.assign(fresh(), saved || {});
 P.first = !saved;
@@ -121,8 +126,8 @@ P.day = (d = new Date()) => d.getFullYear() + '-' + String(d.getMonth() + 1).pad
 // Im PLAY-01-Ordner teilen sich beide Instrumente Übungszeit und Tage in Folge
 P.inRiff = typeof location !== 'undefined' && /\/riff\//.test(location.pathname);
 const both = { read(k) { try { return JSON.parse(ls.get(k)) || {}; } catch (e) { return {}; } }, wait: 0,
-  flush() { if (!P.inRiff || both.wait < .5) return; const k = P.day(), t = both.read('riff.practice'), a = both.read('riff.practice.art'); t[k] = (t[k] || 0) + both.wait; a[k] = a[k] || {}; a[k].keyboard = Math.round((a[k].keyboard || 0) + both.wait); both.wait = 0; ls.set('riff.practice', JSON.stringify(t)); ls.set('riff.practice.art', JSON.stringify(a)); } };
-P.didDay = (k) => !!P.s.days[k] || (P.inRiff && both.read('riff.practice')[k] >= 60);
+  flush() { if (P.kids) { both.wait = 0; return; } if (!P.inRiff || both.wait < .5) return; const k = P.day(), t = both.read('riff.practice'), a = both.read('riff.practice.art'); t[k] = (t[k] || 0) + both.wait; a[k] = a[k] || {}; a[k].keyboard = Math.round((a[k].keyboard || 0) + both.wait); both.wait = 0; ls.set('riff.practice', JSON.stringify(t)); ls.set('riff.practice.art', JSON.stringify(a)); } };
+P.didDay = (k) => !!P.s.days[k] || (!P.kids && P.inRiff && both.read('riff.practice')[k] >= 60);
 P.streak = () => { const d = new Date(); let n = 0; if (!P.didDay(P.day(d))) d.setDate(d.getDate() - 1); while (P.didDay(P.day(d))) { n++; d.setDate(d.getDate() - 1); } return n; };
 let lastHit = 0, dirtySec = 0;
 // Übungszeit: Pausen über 20 Sekunden zählen nicht mit
@@ -135,7 +140,7 @@ P.practised = () => {
 };
 P.right = (ok) => { P.s.run10 = ok ? P.s.run10 + 1 : 0; if (P.s.run10 >= 10) P.award('zehn'); };
 P.ACH = [['lektion', 'Erste Lektion', 'geschafft', 'kurse'], ['song', 'Erster Song', 'gelernt', 'songs'], ['zehn', 'Zehn Töne', 'ohne Fehler', 'stern'], ['woche', '7 Tage', 'in Folge', 'feuer'], ['kurs', 'Kurs', 'geschafft', 'schloss']];
-P.award = (id) => { if (P.s.ach[id]) return; P.s.ach[id] = P.day(); P.save(); const a = P.ACH.find((x) => x[0] === id); P.toast('Erfolg: ' + a[1] + ' ' + a[2]); };
+P.award = (id) => { if (P.kids || P.s.ach[id]) return; P.s.ach[id] = P.day(); P.save(); const a = P.ACH.find((x) => x[0] === id); P.toast('Erfolg: ' + a[1] + ' ' + a[2]); };
 P.toast = (t) => { const e = document.getElementById('toast'); e.textContent = t; e.className = 'on'; clearTimeout(P.tt); P.tt = setTimeout(() => { e.className = ''; }, 3800); };
 
 /* ---------- Eigene Songs ---------- */
