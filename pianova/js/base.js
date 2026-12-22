@@ -116,7 +116,7 @@ P.kids = ls.get('pianova.modus') === 'kids';
 if (P.kids && typeof document !== 'undefined') document.documentElement.classList.add('kidsmode');
 const KEY = P.kids ? 'pianova.kids' : 'pianova.v1';
 P.setKids = (on) => { P.save(); ls.set('pianova.modus', on ? 'kids' : 'normal'); location.hash = '#start'; location.reload(); };
-const fresh = () => ({ name: P.kids ? '' : 'Marcel', names: P.kids ? 'de' : 'int', vorlesen: true, kid: { stars: {}, games: {}, neu: {} }, keyNames: true, metro: true, other: true, band: true, bandVol: 1, kopf: false, echo: false, days: {}, sec: 0, lessons: {}, songs: {}, drills: {}, fav: [], ach: {}, own: [], last: null, run10: 0 });
+const fresh = () => ({ name: P.kids ? '' : 'Marcel', names: P.kids ? 'de' : 'int', vorlesen: true, licht: true, kid: { stars: {}, games: {}, neu: {} }, keyNames: true, metro: true, other: true, band: true, bandVol: 1, kopf: false, echo: false, days: {}, sec: 0, lessons: {}, songs: {}, drills: {}, fav: [], ach: {}, own: [], last: null, run10: 0 });
 let saved = null; try { saved = JSON.parse(ls.get(KEY) || 'null'); } catch (e) { /* neu anfangen */ }
 P.s = Object.assign(fresh(), saved || {});
 P.first = !saved;

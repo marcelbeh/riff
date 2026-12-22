@@ -12,18 +12,30 @@ P.input = (() => {
     return names;
   };
   I.midi = async () => {
-    if (!navigator.requestMIDIAccess) return { ok: false, msg: 'Dieser Browser kann kein MIDI. Auf dem MacBook geht es in Chrome, am iPad nimmst du das Mikrofon.' };
+    if (!navigator.requestMIDIAccess) return { ok: false, msg: 'Dieser Browser kann kein MIDI. Auf dem MacBook geht es in Chrome. Am iPad geht USB nur in der App „Web MIDI Browser“, sonst nimm das Mikrofon.' };
     try { midi = await navigator.requestMIDIAccess(); } catch (e) { return { ok: false, msg: framed ? 'In dieser Vorschau ist MIDI gesperrt. Sobald PLAY 01 unter deiner eigenen Adresse liegt, geht es in Chrome.' : 'MIDI wurde nicht erlaubt. Du kannst es in den Website-Einstellungen von Chrome freigeben.' }; }
     I.stopMic(); I.src = 'midi'; midi.onstatechange = bind; const n = bind();
     return n.length ? { ok: true, msg: 'Verbunden: ' + n.join(', ') } : { ok: true, msg: 'MIDI ist bereit. Steck das Keyboard per USB an und schalte es ein.' };
   };
+  // Leuchttasten: Das EZ-310 lässt Tasten leuchten, die per USB auf Kanal 1 (rechts) und 2 (links) ankommen.
+  // Sehr leise Anschläge (Stärke 1), damit es kaum klingt. Nur bei MIDI und wenn eingeschaltet.
+  let lit = new Map();
+  const send = (d) => { if (midi) midi.outputs.forEach((o) => { try { o.send(d); } catch (e) { /* Gerät weg */ } }); };
+  I.light = (marks) => {
+    const on = I.src === 'midi' && midi && P.s.licht !== false, next = new Map();
+    if (on) for (const k in marks) { const x = marks[k]; if (x && !x.done) next.set(+k, x.h === 'l' ? 1 : 0); }
+    lit.forEach((ch, m) => { if (next.get(m) !== ch) send([0x80 | ch, m, 0]); });
+    next.forEach((ch, m) => { if (lit.get(m) !== ch) send([0x90 | ch, m, 1]); });
+    lit = next;
+  };
+  I.dark = () => I.light({});
   /* Mikrofon */
   let stream = null, timer = 0;
   I.stopMic = () => { clearInterval(timer); if (stream) stream.getTracks().forEach((t) => t.stop()); stream = null; };
   I.mic = async () => {
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return { ok: false, msg: 'Das Mikrofon ist hier nicht verfügbar.' };
     let st; try { st = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } }); } catch (e) { return { ok: false, msg: framed ? 'In dieser Vorschau ist das Mikrofon gesperrt. Sobald PLAY 01 unter deiner eigenen Adresse liegt, geht es am iPad.' : 'Das Mikrofon wurde nicht erlaubt. Du kannst es in den Einstellungen von Safari freigeben.' }; }
-    I.stopMic(); stream = st; const c = P.audio.ctx(), an = c.createAnalyser(); an.fftSize = P.hear.N; an.smoothingTimeConstant = 0; c.createMediaStreamSource(st).connect(an);
+    I.dark(); I.stopMic(); stream = st; const c = P.audio.ctx(), an = c.createAnalyser(); an.fftSize = P.hear.N; an.smoothingTimeConstant = 0; c.createMediaStreamSource(st).connect(an);
     const buf = new Float32Array(P.hear.N), L = I.listener = new P.hear.Listener();
     timer = setInterval(() => {
       an.getFloatTimeDomainData(buf); let p = 0; for (let i = buf.length - 1500; i < buf.length; i++) p = Math.max(p, Math.abs(buf[i])); I.level = p;
@@ -32,7 +44,7 @@ P.input = (() => {
     }, 45);
     I.src = 'mic'; I.state = 'Mikrofon hört zu'; I.ok = true; return { ok: true, msg: 'Das Mikrofon hört zu. Stell das Gerät nah ans Keyboard.' };
   };
-  I.touch = async () => { I.stopMic(); I.src = 'touch'; I.state = 'Bildschirmtasten'; I.ok = false; return { ok: true, msg: 'Du spielst auf den Bildschirmtasten.' }; };
+  I.touch = async () => { I.dark(); I.stopMic(); I.src = 'touch'; I.state = 'Bildschirmtasten'; I.ok = false; return { ok: true, msg: 'Du spielst auf den Bildschirmtasten.' }; };
   /* Computertastatur: A bis K = C4 bis C5 */
   const KM = { a: 60, w: 61, s: 62, e: 63, d: 64, f: 65, t: 66, g: 67, z: 68, y: 68, h: 69, u: 70, j: 71, k: 72 };
   const typing = (e) => /INPUT|SELECT|TEXTAREA/.test(e.target.tagName) || e.metaKey || e.ctrlKey || e.altKey;
@@ -57,7 +69,7 @@ P.kbd = (host, lo, hi, names, flat) => {
   return {
     g, keys, host,
     // marks: {m: {h, f, done}}
-    mark(marks) { for (const m in keys) { const b = keys[m], x = marks[m]; b.classList.toggle('r', !!x && x.h === 'r'); b.classList.toggle('l', !!x && x.h === 'l'); b.classList.toggle('done', !!x && !!x.done); b.firstChild.textContent = x && x.f ? x.f : ''; if (x && x.c) { b.style.setProperty('--c', x.c); b.style.setProperty('--d', x.c); } else { b.style.removeProperty('--c'); b.style.removeProperty('--d'); } } },
+    mark(marks) { P.input.light(marks); for (const m in keys) { const b = keys[m], x = marks[m]; b.classList.toggle('r', !!x && x.h === 'r'); b.classList.toggle('l', !!x && x.h === 'l'); b.classList.toggle('done', !!x && !!x.done); b.firstChild.textContent = x && x.f ? x.f : ''; if (x && x.c) { b.style.setProperty('--c', x.c); b.style.setProperty('--d', x.c); } else { b.style.removeProperty('--c'); b.style.removeProperty('--d'); } } },
     press(m, on, bad) { const b = keys[m]; if (!b) return; b.classList.toggle('dn', on); b.classList.toggle('bad', on && !!bad); }
   };
 };
