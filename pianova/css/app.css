@@ -219,16 +219,16 @@ aside .modus{margin-top:-8px}
 
 /* Pico, der Klavier-Coach */
 .kfips{display:flex;align-items:center;gap:8px}
-.kfuchs{flex:none;width:230px;transform-origin:50% 90%;margin:-10px -6px -10px -16px}
-.kfuchs img{display:block;width:100%;height:auto}
+.kfuchs{flex:none;width:230px;height:220px;transform-origin:50% 90%;margin:-10px -6px -10px -16px}
+.kfuchs img{display:block;width:100%;height:100%;object-fit:contain;object-position:50% 100%}
 .kfuchs.hops{animation:hops .45s ease-out}
 @keyframes hops{0%{transform:translateY(0) rotate(0)}35%{transform:translateY(-12px) rotate(-3deg)}70%{transform:translateY(0) rotate(2deg)}100%{transform:none}}
 .kblase{position:relative;flex:1;min-width:0;padding:18px 22px;border-radius:22px;background:var(--flaeche);border:1px solid rgba(139,92,246,.35)}
 .kblase::before{content:"";position:absolute;left:-11px;top:50%;width:20px;height:20px;background:#22192B;border-left:1px solid rgba(139,92,246,.35);border-bottom:1px solid rgba(139,92,246,.35);transform:translateY(-50%) rotate(45deg)}
 .kblase b{display:block;font-size:30px;line-height:1.1}.ktipp{margin-top:8px;font-size:19px;line-height:1.4;color:#EDE7E1;min-height:2.8em}
 .krow{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}.kb{min-height:44px;padding:0 16px;border-radius:999px;border:1px solid rgba(245,242,237,.3);font-weight:600;display:inline-flex;align-items:center;gap:8px}
-.kpico{display:flex;align-items:center;gap:12px;margin:14px auto 4px;max-width:440px;text-align:left}.kpico img{flex:none;width:64px;height:64px;border-radius:50%;box-shadow:0 0 0 2px rgba(139,92,246,.5)}.kpico p{margin:0;padding:10px 14px;border-radius:16px;background:#1F1826;color:#EDE7E1;font-size:16px;line-height:1.4}
+.kpico{display:flex;align-items:center;gap:12px;margin:14px auto 4px;max-width:440px;text-align:left}.kpico img{flex:none;width:128px;height:92px;object-fit:contain;object-position:50% 100%}.kpico p{margin:0;padding:10px 14px;border-radius:16px;background:#1F1826;color:#EDE7E1;font-size:16px;line-height:1.4}
 @media(prefers-reduced-motion:reduce){.kfuchs.hops{animation:none}}
-@media(max-width:620px){.kfips{gap:4px;align-items:flex-start}.kfuchs{width:120px;margin:0 -4px 0 -12px}.kblase{padding:14px 16px}.kblase::before{top:56px}.kblase b{font-size:23px}.ktipp{font-size:17px}.kb{padding:0 12px;font-size:14px}.krow{flex-wrap:nowrap}.krow [data-vor] span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}.krow [data-vor]{width:44px;padding:0;justify-content:center}.kpico img{width:52px;height:52px}.kpico p{font-size:15px}}
+@media(max-width:620px){.kfips{gap:4px;align-items:flex-start}.kfuchs{width:124px;height:118px;margin:0 -4px 0 -12px}.kblase{padding:14px 16px}.kblase::before{top:56px}.kblase b{font-size:23px}.ktipp{font-size:17px}.kb{padding:0 12px;font-size:14px}.krow{flex-wrap:nowrap}.krow [data-vor] span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}.krow [data-vor]{width:44px;padding:0;justify-content:center}.kpico img{width:100px;height:72px}.kpico p{font-size:15px}}
 @media(max-width:620px){.kres .ksterne svg{width:30px;height:30px}.kres h2{font-size:22px}.kneu{margin:8px auto 0;padding:6px 14px}.kneu span{font-size:24px}.kneu b{font-size:16px}.kpico{margin-top:10px}}
 @media(max-width:620px){.kres .row{flex-wrap:nowrap;gap:8px;justify-content:center}.kres .row button{padding:0 12px;font-size:15px;min-height:46px}.kres>p{font-size:15px}}
