@@ -231,3 +231,4 @@ aside .modus{margin-top:-8px}
 @media(prefers-reduced-motion:reduce){.kfuchs.hops{animation:none}}
 @media(max-width:620px){.kfips{gap:4px;align-items:flex-start}.kfuchs{width:120px;margin:0 -4px 0 -12px}.kblase{padding:14px 16px}.kblase::before{top:56px}.kblase b{font-size:23px}.ktipp{font-size:17px}.kb{padding:0 12px;font-size:14px}.krow{flex-wrap:nowrap}.krow [data-vor] span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}.krow [data-vor]{width:44px;padding:0;justify-content:center}.kpico img{width:52px;height:52px}.kpico p{font-size:15px}}
 @media(max-width:620px){.kres .ksterne svg{width:30px;height:30px}.kres h2{font-size:22px}.kneu{margin:8px auto 0;padding:6px 14px}.kneu span{font-size:24px}.kneu b{font-size:16px}.kpico{margin-top:10px}}
+@media(max-width:620px){.kres .row{flex-wrap:nowrap;gap:8px;justify-content:center}.kres .row button{padding:0 12px;font-size:15px;min-height:46px}.kres>p{font-size:15px}}
