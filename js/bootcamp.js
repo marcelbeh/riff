@@ -216,9 +216,14 @@ export function renderAbschnitte(main) {
 }
 
 // ---------- Meilensteine (auf der Seite Fortschritt) ----------
+// Kurznamen und Zeichen für die Darstellung als Abzeichen
+const KURZ = [['Box 1 auswendig', 'Full-Bend auf G♯', 'Stimmen und Pegel'], ['Strophe bei 60 BPM', 'Chuck auf 2 und 4', 'Wechsel ohne Lücke'], ['Bend mit Vibrato', 'Fall-Bend 14. Bund', 'Box 1 und 2 verbinden'], ['Durchlauf in 67 BPM', 'Leise und laut', 'Aufnahme mit Feedback'], ['Take 2 sauber', 'Solo-Bendings', 'Am Stück zur Band']];
+const ZEICHEN = ['<circle cx="6" cy="8" r="2"/><circle cx="12" cy="14" r="2"/><circle cx="18" cy="8" r="2"/><path d="M3 4h18M3 20h18"/>', '<path d="M8 21h8l-2-17h-4z"/><path d="M12 15l5-8"/>', '<path d="M5 19c4 0 6-4 7-9l1-5"/><path d="M10 7l3-3 3 3"/>', '<path d="M9 18V6l11-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/>', '<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 01-10 0z"/><path d="M7 6H4a3 3 0 003 4M17 6h3a3 3 0 01-3 4"/>'];
+const hex = (on, d) => `<svg width="64" height="70" viewBox="0 0 92 100" aria-hidden="true"><path d="M46 4l38 22v48L46 96 8 74V26z" fill="${on ? '#2A1A20' : '#0F0E14'}" stroke="${on ? '#D8895A' : '#473D53'}" stroke-width="3.500" stroke-linejoin="round"/><g transform="translate(26 30) scale(1.67)" fill="none" stroke="${on ? '#E8A077' : '#9095A1'}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${d}</g></svg>`;
 export function milestones(root) {
   const s = load();
   const all = PHASES.flatMap((p, i) => p.goals.map((x, j) => ({ x, i, j, on: (s.goals[`p${i}`] || []).includes(j) })));
-  root.innerHTML = `<div class="label">Meilensteine <b>${all.filter((g) => g.on).length} von ${all.length}</b></div><div class="ms">${all.map((g) => `<button data-bcg="${g.i}:${g.j}" aria-pressed="${g.on}"><span>${g.on ? check : ''}</span>${esc(g.x)}</button>`).join('')}</div>`;
+  root.innerHTML = `<div class="erf-h"><h2>Erfolge</h2><span>${all.filter((g) => g.on).length} von ${all.length}</span></div><p class="erf-s">Deine Meilensteine an der Gitarre. Tipp einen an, wenn du ihn geschafft hast.</p>
+    <div class="erf-g">${PHASES.map((p, i) => `<div><b>${p.nr} ${esc(p.title)}</b><ul>${p.goals.map((x, j) => { const on = (s.goals[`p${i}`] || []).includes(j); return `<li><button data-bcg="${i}:${j}" aria-pressed="${on}" aria-label="${esc(x)}" title="${esc(x)}">${hex(on, ZEICHEN[i])}<span>${esc(KURZ[i][j])}</span></button></li>`; }).join('')}</ul></div>`).join('')}</div>`;
   wire(root, () => milestones(root), 'bcg', (x, v) => { const [p, j] = v.split(':').map(Number); x.goals[`p${p}`] = flip(x.goals[`p${p}`] || [], j); });
 }
