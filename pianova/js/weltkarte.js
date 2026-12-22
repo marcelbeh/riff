@@ -10,8 +10,10 @@
     icon: { toninsel: A + 'icons/toninsel.webp', rhythmuswald: A + 'icons/rhythmuswald.webp', melodieberge: A + 'icons/melodieberge.webp', akkordstadt: A + 'icons/akkordstadt.webp', songuniversum: A + 'icons/songuniversum.webp' },
     pico: A + 'pico/pico-weltkarte.webp'
   };
-  const DA = new Set([A + 'worldmap-background.webp', A + 'toninsel.webp', A + 'rhythmuswald.webp', A + 'melodieberge.webp', A + 'akkordstadt.webp']);
+  const DA = new Set([A + 'worldmap-background.webp', A + 'toninsel.webp', A + 'rhythmuswald.webp', A + 'melodieberge.webp', A + 'akkordstadt.webp', A + 'songuniversum.webp']);
   const bild = (pfad, cls, alt = '') => (DA.has(pfad) ? `<img class="${cls}" src="${pfad}" alt="${alt}" decoding="async" draggable="false">` : `<span class="${cls} wk-ph" aria-hidden="true"></span>`);
+
+  const icon = (id, cls) => (DA.has(ASSETS.icon[id]) ? bild(ASSETS.icon[id], cls) : DA.has(ASSETS.insel[id]) ? `<span class="${cls} wk-icon-insel" aria-hidden="true"><img src="${ASSETS.insel[id]}" alt="" decoding="async" draggable="false"></span>` : bild(ASSETS.icon[id], cls));
 
   // Die fünf Welten. Lage auf der Karte in Prozent (x, y Mitte, w Breite), quer und hochkant getrennt
   P.WELTEN = [
@@ -46,7 +48,7 @@
         <div class="wk-pico">${DA.has(ASSETS.pico) ? bild(ASSETS.pico, 'wk-pbild') : P.pico.bild(h.pose || 'hallo')}<p class="wk-sag" role="status"></p></div>
       </div>
       <div class="card wk-info" aria-live="polite"></div>
-      <div class="wk-leiste" role="group" aria-label="Welten">${stand.map((st) => `<button data-w="${st.i}" class="${st.offen ? '' : 'zu'}${st.geschafft ? ' ok' : ''}" aria-pressed="${st.i === wahl}">${bild(ASSETS.icon[st.w.id], 'wk-icon')}${badge(st)}<b>${st.w.name}</b><small>${st.w.kurz}</small></button>`).join('')}</div>
+      <div class="wk-leiste" role="group" aria-label="Welten">${stand.map((st) => `<button data-w="${st.i}" class="${st.offen ? '' : 'zu'}${st.geschafft ? ' ok' : ''}" aria-pressed="${st.i === wahl}">${icon(st.w.id, 'wk-icon')}${badge(st)}<b>${st.w.name}</b><small>${st.w.kurz}</small></button>`).join('')}</div>
     </div>`;
     const karte = host.querySelector('.wk-karte'), svg = host.querySelector('.wk-wege'), info = host.querySelector('.wk-info'), sag = host.querySelector('.wk-sag');
     const lage = () => { const q = !hoch(); karte.classList.toggle('hoch', !q); host.querySelectorAll('.wk-insel').forEach((b) => { const [x, y, w] = P.WELTEN[+b.dataset.w][q ? 'quer' : 'hoch']; b.style.left = x + '%'; b.style.top = y + '%'; b.style.width = w + '%'; }); wege(q); };
@@ -55,7 +57,7 @@
     const zeig = (i, mitPico) => {
       wahl = i; const st = stand[i], vor = stand[i - 1];
       host.querySelectorAll('[data-w]').forEach((b) => b.setAttribute('aria-pressed', +b.dataset.w === i));
-      info.innerHTML = `${bild(ASSETS.icon[st.w.id], 'wk-icon gross')}<div class="wk-it"><h2>${st.w.name}</h2><p>${st.w.text}</p><div class="wk-fs"><span>Fortschritt</span><i style="--p:${st.n ? st.done / st.n * 100 : 0}%"></i><small>${st.done} / ${st.n} Missionen</small></div></div>${st.offen ? `<a class="btn wk-los" href="#k-welt-${st.w.id}">${P.ic('start', 22)}Welt betreten</a>` : `<span class="wk-zu">${P.ic('schloss', 18)}Erst ${vor ? vor.w.name : ''} schaffen${st.frei ? `<small>${st.frei} Lieder sind schon offen</small>` : ''}</span>`}${!st.offen && st.frei ? `<a class="btn2 wk-los2" href="#k-welt-${st.w.id}">Offene Lieder</a>` : ''}`;
+      info.innerHTML = `${icon(st.w.id, 'wk-icon gross')}<div class="wk-it"><h2>${st.w.name}</h2><p>${st.w.text}</p><div class="wk-fs"><span>Fortschritt</span><i style="--p:${st.n ? st.done / st.n * 100 : 0}%"></i><small>${st.done} / ${st.n} Missionen</small></div></div>${st.offen ? `<a class="btn wk-los" href="#k-welt-${st.w.id}">${P.ic('start', 22)}Welt betreten</a>` : `<span class="wk-zu">${P.ic('schloss', 18)}Erst ${vor ? vor.w.name : ''} schaffen${st.frei ? `<small>${st.frei} Lieder sind schon offen</small>` : ''}</span>`}${!st.offen && st.frei ? `<a class="btn2 wk-los2" href="#k-welt-${st.w.id}">Offene Lieder</a>` : ''}`;
       if (mitPico !== false) { const r = P.pico.sag('world_selected', { In: st.w.In, Akk: st.w.Akk, vorAkk: vor ? vor.w.akk : '', offen: st.offen, geschafft: st.geschafft, aktiv: i === h.aktiv }); sag.textContent = r.text; if (!DA.has(ASSETS.pico)) host.querySelector('.wk-pico img').src = 'bilder/' + P.pico.POSE[r.pose]; }
       if (h.onWahl) h.onWahl(i);
     };
@@ -70,6 +72,6 @@
   };
 
   // Kleine Weltenleiste, z. B. für die Startseite
-  P.weltleiste = (h) => P.weltStand(h).map((st) => `<a href="#weltkarte" data-wahl="${st.i}" class="wk-mini${st.offen ? '' : ' zu'}${st.geschafft ? ' ok' : ''}${st.i === h.aktiv ? ' aktiv' : ''}">${bild(ASSETS.icon[st.w.id], 'wk-icon')}${badge(st)}<b>${st.w.name}</b><small>${st.done} / ${st.n}</small></a>`).join('');
+  P.weltleiste = (h) => P.weltStand(h).map((st) => `<a href="#weltkarte" data-wahl="${st.i}" class="wk-mini${st.offen ? '' : ' zu'}${st.geschafft ? ' ok' : ''}${st.i === h.aktiv ? ' aktiv' : ''}">${icon(st.w.id, 'wk-icon')}${badge(st)}<b>${st.w.name}</b><small>${st.done} / ${st.n}</small></a>`).join('');
   P.weltBild = (id, cls) => bild(ASSETS.insel[id], cls);
 })();
