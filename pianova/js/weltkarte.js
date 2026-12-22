@@ -10,16 +10,16 @@
     icon: { toninsel: A + 'icons/toninsel.webp', rhythmuswald: A + 'icons/rhythmuswald.webp', melodieberge: A + 'icons/melodieberge.webp', akkordstadt: A + 'icons/akkordstadt.webp', songuniversum: A + 'icons/songuniversum.webp' },
     pico: A + 'pico/pico-weltkarte.webp'
   };
-  const DA = new Set([A + 'worldmap-background.webp']);
+  const DA = new Set([A + 'worldmap-background.webp', A + 'toninsel.webp', A + 'rhythmuswald.webp', A + 'melodieberge.webp', A + 'akkordstadt.webp']);
   const bild = (pfad, cls, alt = '') => (DA.has(pfad) ? `<img class="${cls}" src="${pfad}" alt="${alt}" decoding="async" draggable="false">` : `<span class="${cls} wk-ph" aria-hidden="true"></span>`);
 
   // Die fünf Welten. Lage auf der Karte in Prozent (x, y Mitte, w Breite), quer und hochkant getrennt
   P.WELTEN = [
-    { id: 'toninsel', In: 'Auf der Toninsel', Akk: 'Die Toninsel', akk: 'die Toninsel', name: 'Toninsel', kurz: 'Töne & Tasten', text: 'Hier lernst du die Tasten kennen: wo das C wohnt und wie die Töne heißen.', quer: [20, 40, 21], hoch: [68, 85, 44] },
-    { id: 'rhythmuswald', In: 'Im Rhythmuswald', Akk: 'Den Rhythmuswald', akk: 'den Rhythmuswald', name: 'Rhythmuswald', kurz: 'Takt & Rhythmus', text: 'Hier spielst du im Takt: gleichmäßige Schritte, lange und kurze Töne.', quer: [38, 21, 20], hoch: [30, 74, 44] },
-    { id: 'melodieberge', In: 'In den Melodiebergen', Akk: 'Die Melodieberge', akk: 'die Melodieberge', name: 'Melodieberge', kurz: 'Melodien spielen', text: 'Hier lernst du, erste Melodien zu spielen, Töne zu verbinden und kleine Lieder zu meistern.', quer: [55, 54, 24], hoch: [68, 59, 46] },
-    { id: 'akkordstadt', In: 'In der Akkordstadt', Akk: 'Die Akkordstadt', akk: 'die Akkordstadt', name: 'Akkordstadt', kurz: 'Erste Akkorde', text: 'Hier spielst du drei Tasten auf einmal und mit beiden Händen.', quer: [72, 21, 20], hoch: [30, 44, 44] },
-    { id: 'songuniversum', In: 'Im Songuniversum', Akk: 'Das Songuniversum', akk: 'das Songuniversum', name: 'Songuniversum', kurz: 'Ganze Songs', text: 'Hier spielst du ganze Songs, vom Geburtstagslied bis zu den Weihnachtsliedern.', quer: [87, 50, 20], hoch: [68, 29, 44] }
+    { id: 'toninsel', In: 'Auf der Toninsel', Akk: 'Die Toninsel', akk: 'die Toninsel', name: 'Toninsel', kurz: 'Töne & Tasten', text: 'Hier lernst du die Tasten kennen: wo das C wohnt und wie die Töne heißen.', quer: [20, 44, 21], hoch: [66, 83, 38] },
+    { id: 'rhythmuswald', In: 'Im Rhythmuswald', Akk: 'Den Rhythmuswald', akk: 'den Rhythmuswald', name: 'Rhythmuswald', kurz: 'Takt & Rhythmus', text: 'Hier spielst du im Takt: gleichmäßige Schritte, lange und kurze Töne.', quer: [36, 25, 20], hoch: [32, 68, 38] },
+    { id: 'melodieberge', In: 'In den Melodiebergen', Akk: 'Die Melodieberge', akk: 'die Melodieberge', name: 'Melodieberge', kurz: 'Melodien spielen', text: 'Hier lernst du, erste Melodien zu spielen, Töne zu verbinden und kleine Lieder zu meistern.', quer: [54, 52, 24], hoch: [66, 53, 40] },
+    { id: 'akkordstadt', In: 'In der Akkordstadt', Akk: 'Die Akkordstadt', akk: 'die Akkordstadt', name: 'Akkordstadt', kurz: 'Erste Akkorde', text: 'Hier spielst du drei Tasten auf einmal und mit beiden Händen.', quer: [71, 25, 21], hoch: [32, 38, 38] },
+    { id: 'songuniversum', In: 'Im Songuniversum', Akk: 'Das Songuniversum', akk: 'das Songuniversum', name: 'Songuniversum', kurz: 'Ganze Songs', text: 'Hier spielst du ganze Songs, vom Geburtstagslied bis zu den Weihnachtsliedern.', quer: [87, 52, 20], hoch: [66, 25, 38] }
   ];
 
   // Zustand einer Welt aus den Stationen: offen, geschafft, aktiv, Fortschritt und Sterne
