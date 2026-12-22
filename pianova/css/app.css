@@ -335,3 +335,5 @@ html:not(.kids) .week .b.is-today,html:not(.kids) .wk .today i{background:#C4834
 html:not(.kids) .inp.ok{border-color:#C4834F;color:#E1B48F}
 html:not(.kids) .wk-fs i::after{background:#C4834F}
 html:not(.kids) .hero img,html:not(.kids) .bc-hero img,html:not(.kids) .ph-hero img{filter:saturate(.55)}
+/* v97 Noten-Detektiv */
+.kspiel .kbrd{width:min(520px,100%);height:min(190px,26vh)}.knote{margin:8px 0 0;font-size:20px;line-height:1.35}.knote b{font-size:24px}

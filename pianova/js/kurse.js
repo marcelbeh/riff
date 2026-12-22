@@ -63,7 +63,7 @@ P.KURSE = [
       { t: 'info', h: 'Zwei Töne reichen', p: 'Daumen und kleiner Finger, der Rest bleibt frei. Das ist der Powerchord, den du von der Gitarre kennst.', keys: K('r', [57, 1], [64, 5]) },
       { t: 'play', h: 'Das Riff', p: 'Die Hand behält ihre Form und wandert als Ganzes.', song: 'quinten', hand: 'r' },
       { t: 'play', h: 'Achtel im Bass', p: 'Links läuft der Motor, rechts kommen die Akkorde.', song: 'rock', hand: 'b' }] }] },
-  { id: 'n', title: 'Noten nebenbei', sub: 'Lesen lernen in kleinen Schritten', lessons: [
+  { id: 'n', title: 'Noten lesen', sub: 'Vom ersten Notenbild bis zum Stück mit beiden Händen', lessons: [
     { id: 'n1', title: 'Höher heißt höher', sub: 'Noten sind eine Treppe', steps: [
       { t: 'info', h: 'Du kennst das schon', p: 'Steht eine Note weiter oben, liegt die Taste weiter rechts. Eine Stufe auf der Treppe ist eine weiße Taste. Mehr steckt erst mal nicht dahinter.', keys: H5, sheet: [60, 62, 64, 65, 67] },
       { t: 'play', h: 'Schau mal nach oben', p: 'Die Töne fallen wie immer. Oben siehst du dieselben Töne als Noten.', sheet: true, r: 'C4/1 D/2 E/3 F/4|G/5 F/4 E/3 D/2|C:4/1', bpm: 55 }] },
@@ -80,7 +80,27 @@ P.KURSE = [
       { t: 'info', h: 'Eine zweite Treppe', p: 'Unten stehen die Töne der linken Hand. C sitzt im zweiten Zwischenraum, G im vierten.', keys: K('l', [48, 5], [55, 1]), sheet: [48, 55] },
       { t: 'play', h: 'Links lesen', p: 'Nur Noten, nur linke Hand.', sheet: true, blind: true, l: 'C3:2/5 G3:2/1|C3/5 D/4 E/3 F/2|G/1 F/2 E/3 D/4|C:4/5', bpm: 55 }] },
     { id: 'n6', title: 'Ein Lied vom Blatt', sub: 'Hänschen klein in Noten', steps: [
-      { t: 'play', h: 'Du liest Noten', p: 'Keine fallenden Töne, keine Namen. Du kennst das Lied, das hilft.', sheet: true, blind: true, noNames: true, r: 'G4/5 E/3 E:2/3|F/4 D/2 D:2/2|C/1 D/2 E/3 F/4|G/5 G/5 G:2/5|G/5 E/3 E:2/3|F/4 D/2 D:2/2|C/1 E/3 G/5 G/5|C:4/1', bpm: 60 }] }] }
+      { t: 'play', h: 'Du liest Noten', p: 'Keine fallenden Töne, keine Namen. Du kennst das Lied, das hilft.', sheet: true, blind: true, noNames: true, r: 'G4/5 E/3 E:2/3|F/4 D/2 D:2/2|C/1 D/2 E/3 F/4|G/5 G/5 G:2/5|G/5 E/3 E:2/3|F/4 D/2 D:2/2|C/1 E/3 G/5 G/5|C:4/1', bpm: 60 }] },
+    { id: 'n7', title: 'Über das G hinaus', sub: 'A, H und das obere C', steps: [
+      { t: 'info', h: 'Die Treppe geht weiter', p: 'Über dem G kommen A im zweiten Zwischenraum, H (international B) auf der mittleren Linie und das obere C im dritten Zwischenraum. Deine Hand rutscht dafür nach rechts: Der Daumen sitzt jetzt auf dem G.', keys: K('r', [67, 1], [69, 2], [71, 3], [72, 4], [74, 5]), sheet: [67, 69, 71, 72] },
+      { t: 'play', h: 'Mit Namen', p: 'Die Töne fallen nicht mehr. Unter den Noten stehen noch die Namen.', sheet: true, blind: true, r: 'G4/1 A/2 B/3 C5/4|D5:2/5 C5:2/4|B4/3 A/2 B/3 G/1|A/2 B/3 C5:2/4|B4/3 A/2 G:2/1', bpm: 55 },
+      { t: 'play', h: 'Ohne Namen', p: 'Orientier dich an der Note auf der mittleren Linie, dem H.', sheet: true, blind: true, noNames: true, r: 'G4/1 B/3 A/2 C5/4|B4/3 D5/5 C5:2/4|A4/2 C5/4 B4/3 A/2|G:4/1', bpm: 55 }] },
+    { id: 'n8', title: 'Unter dem C', sub: 'Hilfslinien nach unten', steps: [
+      { t: 'info', h: 'Unter dem mittleren C', p: 'Das H (international B) hängt direkt unter dem C-Strich, A sitzt auf einer zweiten kleinen Linie, G darunter. Diese kurzen Striche heißen Hilfslinien. Hier sitzt der Daumen auf dem tiefen G.', keys: K('r', [55, 1], [57, 2], [59, 3], [60, 4], [62, 5]), sheet: [59, 57, 55], clef: 'r' },
+      { t: 'play', h: 'Hinunter und zurück', p: 'Zähl die kleinen Striche: einer ist C, dann kommen H, A und G.', sheet: true, blind: true, r: 'C4/4 B3/3 A3/2 G3/1|A3/2 B3/3 C4:2/4|D4/5 C4/4 B3/3 A3/2|G3:4/1', bpm: 55 }] },
+    { id: 'n9', title: 'Kreuz und b', sub: 'Die schwarzen Tasten lesen', steps: [
+      { t: 'info', h: 'Ein Zeichen vor der Note', p: 'Ein Kreuz (♯) heißt: die schwarze Taste rechts daneben. Aus F wird Fis. Ein b (♭) heißt: die schwarze Taste links daneben. Aus E wird Es (E♭).', keys: K('r', [65], [66]), sheet: [65, 66] },
+      { t: 'play', h: 'Eine Melodie mit Fis', p: 'Das Kreuz steht nur vor dem Fis. Alles andere bleibt weiß.', sheet: true, blind: true, r: 'D4/1 E/2 F#/3 G/4|A:2/5 G:2/4|F#/3 E/2 F#/3 D/1|E/2 F#/3 G:2/4|A/5 F#/3 D:2/1', bpm: 55 }] },
+    { id: 'n10', title: 'Der Dreiertakt', sub: 'Walzer lesen', steps: [
+      { t: 'info', h: 'Die Zahlen am Anfang', p: 'Steht oben eine 3, hat jeder Takt drei Schläge, wie bei einem Walzer. Die halbe Note mit Punkt dauert genau drei Schläge.', keys: K('r', [67, 5]), sheet: [[67, 1], [67, 2], [67, 3]] },
+      { t: 'play', h: 'Eins, zwei, drei', p: 'Mit Klick. Betone innerlich die Eins.', sheet: true, flow: true, beats: 3, r: 'C4/1 E/3 G/5|G:3/5|E/3 G/5 E/3|C:3/1|D/2 F/4 D/2|E:2/3 C/1|D/2 E/3 D/2|C:3/1', bpm: 75 }] },
+    { id: 'n11', title: 'Beide Zeilen zugleich', sub: 'Oben rechts, unten links', steps: [
+      { t: 'info', h: 'Zwei Zeilen, eine Klammer', p: 'Oben liest du die rechte Hand, unten die linke. Was genau übereinander steht, spielst du zusammen.', keys: [...L5.filter((k) => k.m === 48 || k.m === 55), ...H5] },
+      { t: 'play', h: 'Erst mit Namen', p: 'Links bleibt lange liegen, rechts läuft.', sheet: true, blind: true, r: 'C4/1 D/2 E/3 F/4|G:4/5|G/5 F/4 E/3 D/2|C:4/1', l: 'C3:4/5|G3:4/1|G3:4/1|C3:4/5', bpm: 50 },
+      { t: 'play', h: 'Dann ohne', p: 'Lies zuerst die untere Note, dann die obere.', sheet: true, blind: true, noNames: true, r: 'E4/3 E/3 F/4 G/5|G/5 F/4 E/3 D/2|C/1 C/1 D/2 E/3|E:1.5/3 D:.5/2 D:2/2', l: 'C3:4/5|G3:4/1|C3:4/5|G3:4/1', bpm: 50 }] },
+    { id: 'n12', title: 'Ein Stück vom Blatt', sub: 'Ode an die Freude mit beiden Händen', steps: [
+      { t: 'play', h: 'Rechts vom Blatt', p: 'Die ganze Melodie, nur Noten.', song: 'ode', hand: 'r', sheet: true, blind: true, noNames: true },
+      { t: 'play', h: 'Beide Hände vom Blatt', p: 'Das ist dein Abschluss im Notenkurs. Nimm dir Zeit, PLAY 01 wartet auf dich.', song: 'ode', hand: 'b', sheet: true, blind: true, noNames: true }] }] }
 ];
 P.lesson = (id) => { for (const k of P.KURSE) { const i = k.lessons.findIndex((l) => l.id === id); if (i >= 0) return { k, i, l: k.lessons[i], next: k.lessons[i + 1] || null }; } return null; };
 P.kursPct = (k) => Math.round(k.lessons.filter((l) => P.s.lessons[l.id]).length / k.lessons.length * 100);

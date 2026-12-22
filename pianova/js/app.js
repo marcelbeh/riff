@@ -86,7 +86,7 @@
       const kb = P.kbd(root.querySelector('.keys'), lo, hi, P.s.keyNames); const m = {}; keys.forEach((k) => { m[k.m] = k; }); kb.mark(m);
       const h = (e) => { if (e.src !== 'mic' && e.on && (e.src !== 'midi' || P.s.echo)) P.audio.tone(e.m, 1.2); if (e.on) P.practised(); kb.press(e.m, e.on, handler && e.on ? handler(e.m, kb) === false : false); };
       P.input.handler = h; P.input.want = []; P.input.size = 1; cur = { stop() { if (P.input.handler === h) P.input.handler = null; } };
-      root.querySelector('.back').onclick = back; const cv = root.querySelector('.say canvas'); if (cv) { const dr = () => P.sheet.board(cv, s.sheet, true); requestAnimationFrame(dr); if (document.fonts) document.fonts.ready.then(dr); } return kb;
+      root.querySelector('.back').onclick = back; const cv = root.querySelector('.say canvas'); if (cv) { const dr = () => P.sheet.board(cv, s.sheet, true, s.clef); requestAnimationFrame(dr); if (document.fonts) document.fonts.ready.then(dr); } return kb;
     };
     function step() {
       const s = L.l.steps[i];
@@ -95,7 +95,7 @@
         const got = new Set(); const kb = panel(s, `<div class="found">${Array(s.n).fill('<i></i>').join('')}</div>`, [{ m: 48 }, { m: 72 }], (m) => { if (m % 12 !== s.pc) { root.querySelector('.say p').textContent = 'Das war ' + P.name(m) + '. Such die zwei schwarzen Tasten, dann eins links davor.'; P.right(false); return false; } if (!got.has(m)) { got.add(m); P.right(true); const mk = {}; got.forEach((x) => { mk[x] = { h: 'r' }; }); kb.mark(mk); root.querySelectorAll('.found i')[got.size - 1].className = 'on'; root.querySelector('.say p').textContent = got.size < s.n ? 'Genau. Noch ' + (s.n - got.size) + '.' : 'Alle gefunden!'; if (got.size === s.n) { const b = root.querySelector('[data-next]'); b.hidden = false; } } return true; }, '<button class="btn" data-next hidden>Weiter</button>');
         kb.mark({}); if (!P.s.keyNames) { /* ohne Namen */ } root.querySelectorAll('.keys span').forEach((x) => { x.textContent = ''; }); root.querySelector('[data-next]').onclick = nextStep; return;
       }
-      stopCur(); const base = s.song ? P.song(s.song) : P.build(Object.assign({}, { title: s.h, r: s.r, l: s.l, ch: s.ch, bpm: s.bpm }));
+      stopCur(); const base = s.song ? P.song(s.song) : P.build(Object.assign({}, { title: s.h, r: s.r, l: s.l, ch: s.ch, bpm: s.bpm, beats: s.beats }));
       const S = cur = P.studio(root, base, { lite: true, title: L.l.title, sub: s.h, hand: s.hand, bpm: s.bpm, flow: s.flow, sheet: s.sheet, blind: s.blind, noNames: s.noNames, back, onDone(pct) {
         const good = pct >= (s.flow ? 50 : 60), lastOne = i === L.l.steps.length - 1;
         S.over.className = 'over on'; S.over.innerHTML = `<div class="card say"><h2>${pct >= 95 ? 'Perfekt!' : good ? 'Gut gemacht!' : 'Geschafft!'}</h2><p>${pct} % ${s.flow ? 'im Takt getroffen' : 'auf Anhieb richtig'}. ${good ? '' : 'Noch eine Runde macht es sicherer. '}</p><div class="row"><button class="${good ? 'btn2' : 'btn'}" data-x="a">Noch mal</button><button class="${good ? 'btn' : 'btn2'}" data-x="n">${lastOne ? 'Lektion abschließen' : 'Weiter'}</button></div></div>`;
@@ -157,6 +157,8 @@
     { id: 'tasten', icon: 'keyboard', title: 'Tastenfinder', sub: 'Name lesen, Taste drücken', ask: 'Wo ist das?', next: () => { const m = rnd([60, 62, 64, 65, 67, 69, 71]); return { key: m, big: P.name(m), want: [m], any: true }; } },
     { id: 'blitz', icon: 'songs', title: 'Notenblitz', sub: 'Note sehen, Taste drücken', ask: 'Welche Taste ist das?', next: () => { const m = rnd([60, 62, 64, 65, 67, 69, 71, 72]); return { key: m, sheet: [m], want: [m] }; } },
     { id: 'bass', icon: 'songs', title: 'Notenblitz links', sub: 'Dasselbe im Bassschlüssel', ask: 'Welche Taste ist das?', lo: 48, next: () => { const m = rnd([48, 50, 52, 53, 55]); return { key: m, sheet: [m], want: [m] }; } },
+    { id: 'blitz2', icon: 'songs', title: 'Notenblitz weit', sub: 'Von G unten bis C oben, mit Hilfslinien', ask: 'Welche Taste ist das?', lo: 55, hi: 72, next: () => { const m = rnd([55, 57, 59, 60, 62, 64, 65, 67, 69, 71, 72]); return { key: m, sheet: [m], clef: 'r', want: [m] }; } },
+    { id: 'gemischt', icon: 'songs', title: 'Notenblitz beide Zeilen', sub: 'Mal Violin-, mal Bassschlüssel', ask: 'Welche Taste ist das?', lo: 48, hi: 72, next: () => { const m = rnd([48, 50, 52, 53, 55, 57, 60, 62, 64, 65, 67, 69, 71]); return { key: m, sheet: [m], clef: m < 58 ? 'l' : 'r', want: [m] }; } },
     { id: 'griffe', icon: 'uebungen', title: 'Akkord-Griffe', sub: 'C, G, Am, F und zwei mehr', ask: 'Greif diesen Akkord', next: () => { const n = rnd(Object.keys(CH)); return { key: n, big: P.chordName(n), want: CH[n] }; } },
     { id: 'ohr', icon: 'ton', title: 'Hör-Echo', sub: 'Drei Töne hören und nachspielen', ask: 'Spiel nach, was du hörst. Es beginnt immer mit C.', next: () => { const a = [60, rnd([62, 64, 65, 67]), rnd([60, 62, 64, 65, 67])]; return { key: a.join(), hear: a, want: a, seq: true }; } }
   ];
@@ -176,13 +178,13 @@
     if (!d) { back(); return; }
     let n = 0, ok = 0, q, hit = [], slips = 0, lock = false; const timers = [];
     root.innerHTML = `<div class="studio lite info"><header class="shead"><button class="back" aria-label="Zurück zu den Übungen">${I('zurueck', 22)}</button><div class="ttl"><h1>${d.title}</h1><p class="cnt"></p></div><div class="stat" role="status"></div><button class="inp" aria-label="Eingabe wählen">${I('tipp', 22)}</button></header><div class="stage"><div class="card say ask"></div></div><div class="glow"></div><div class="keys"></div></div>`;
-    const small = (root.clientWidth || innerWidth) < 620, [lo, hi] = P.range([{ m: d.lo || 59 }, { m: d.lo ? 60 : 72 }], small ? 2 : 3), kb = P.kbd(root.querySelector('.keys'), lo, small && !d.lo && d.id !== 'griffe' && d.id !== 'blitz' ? hi : hi, false), ask = root.querySelector('.ask'), stat = root.querySelector('.stat');
+    const small = (root.clientWidth || innerWidth) < 620, [lo, hi] = P.range([{ m: d.lo || 59 }, { m: d.hi || (d.lo ? 60 : 72) }], small ? 2 : 3), kb = P.kbd(root.querySelector('.keys'), lo, small && !d.lo && d.id !== 'griffe' && d.id !== 'blitz' ? hi : hi, false), ask = root.querySelector('.ask'), stat = root.querySelector('.stat');
     const play = () => { P.input.deaf = true; q.hear.forEach((m, i) => timers.push(setTimeout(() => P.audio.tone(m, .6), 150 + i * 520))); timers.push(setTimeout(() => { P.input.deaf = false; }, 150 + q.hear.length * 520 + 300)); };
     const want = () => { P.input.want = q.seq ? [q.want[hit.length]] : q.any ? [q.want[0] - 12, q.want[0], q.want[0] + 12] : q.want.filter((m) => !hit.includes(m)); P.input.size = q.seq || q.any ? 1 : q.want.length; };
     const next = () => {
       if (n === 10) { end(); return; } n++; let p = q; do { q = d.next(); } while (p && p.key === q.key); hit = []; slips = 0; lock = false; kb.mark({}); stat.textContent = ''; root.querySelector('.cnt').textContent = 'Aufgabe ' + n + ' von 10';
       ask.innerHTML = `<p>${d.ask}</p>${q.big ? `<strong>${q.big}</strong>` : ''}${q.sheet ? '<canvas class="brd" role="img" aria-label="Eine Note"></canvas>' : ''}${q.hear ? `<div class="found">${q.hear.map(() => '<i></i>').join('')}</div><div class="row"><button class="btn2" data-hear>${I('ton', 22)}Noch mal hören</button></div>` : ''}`;
-      if (q.sheet) requestAnimationFrame(() => P.sheet.board(ask.querySelector('canvas'), q.sheet, false)); if (q.hear) { ask.querySelector('[data-hear]').onclick = play; play(); } want();
+      if (q.sheet) requestAnimationFrame(() => P.sheet.board(ask.querySelector('canvas'), q.sheet, false, q.clef)); if (q.hear) { ask.querySelector('[data-hear]').onclick = play; play(); } want();
     };
     const hint = () => { const m = {}; (q.seq ? [q.want[hit.length]] : q.want).forEach((x) => { m[x] = { h: x < 57 ? 'l' : 'r', done: !q.seq && hit.includes(x) }; }); kb.mark(m); };
     const h = ({ m, on, src }) => {
@@ -190,7 +192,7 @@
       const good = q.seq ? m === q.want[hit.length] : q.any ? m % 12 === q.want[0] % 12 : q.want.includes(m); kb.press(m, true, !good);
       if (!good) { slips++; if (slips === 1) P.right(false); stat.textContent = d.id === 'tasten' || d.id === 'griffe' ? 'Das war ' + P.name(m) : 'Noch nicht'; if (slips >= 2) hint(); return; }
       if (q.seq || !hit.includes(m)) hit.push(m); if (q.hear) ask.querySelectorAll('.found i')[hit.length - 1].className = 'on'; if (slips >= 2) hint();
-      if (q.seq || !q.any ? hit.length >= q.want.length : true) { lock = true; if (!slips) { ok++; P.right(true); } stat.textContent = d.id === 'blitz' || d.id === 'bass' ? 'Richtig, ' + P.name(m) : 'Richtig!'; const mk = {}; (q.any ? [m] : q.want).forEach((x) => { mk[x] = { h: x < 57 ? 'l' : 'r' }; }); kb.mark(mk); timers.push(setTimeout(next, 750)); } else want();
+      if (q.seq || !q.any ? hit.length >= q.want.length : true) { lock = true; if (!slips) { ok++; P.right(true); } stat.textContent = q.sheet ? 'Richtig, ' + P.name(m) : 'Richtig!'; const mk = {}; (q.any ? [m] : q.want).forEach((x) => { mk[x] = { h: x < 57 ? 'l' : 'r' }; }); kb.mark(mk); timers.push(setTimeout(next, 750)); } else want();
     };
     const stop = () => { timers.forEach(clearTimeout); P.input.deaf = false; if (P.input.handler === h) { P.input.handler = null; P.input.want = []; P.input.size = 0; } P.save(); };
     const end = () => { P.s.drills[id] = Math.max(P.s.drills[id] || 0, ok); P.save(); kb.mark({}); lock = true; P.input.want = []; stat.textContent = ''; ask.innerHTML = `<h2>${ok >= 9 ? 'Stark!' : ok >= 6 ? 'Gut gemacht!' : 'Geschafft!'}</h2><p>${ok} von 10 auf Anhieb richtig. Dein Bestwert: ${P.s.drills[id]}.</p><div class="row"><button class="btn2" data-b>Fertig</button><button class="btn" data-a>Noch mal</button></div>`; ask.querySelector('[data-b]').onclick = back; ask.querySelector('[data-a]').onclick = () => { n = ok = 0; next(); }; };

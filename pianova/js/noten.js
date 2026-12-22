@@ -34,8 +34,8 @@ P.sheet = (() => {
     c.fillStyle = '#F5F2ED'; c.font = '800 32px "DM Sans", sans-serif'; c.textAlign = 'center'; const [t, u] = Number.isInteger(song.beats) ? [song.beats, 4] : [song.beats * 2, 8]; [106, 280].forEach((y) => { c.fillText(t, 80, y); c.fillText(u, 80, y + 28); });
   };
   // Kleine Tafel mit einzelnen Noten für Erklärungen und Notenblitz
-  const board = (cv, ms, names) => {
-    const { c, w, h } = P.fit(cv), H = ms.length && (ms[0][0] || ms[0]) < 57 ? 'l' : 'r', off = H === 'r' ? 38 : 212, k = h / 150, W = w / k; c.clearRect(0, 0, w, h); c.scale(k, k); c.translate(0, -off); lines(c, W, H); clefs(c, H);
+  const board = (cv, ms, names, clef) => {
+    const { c, w, h } = P.fit(cv), H = clef || (ms.length && (ms[0][0] || ms[0]) < 57 ? 'l' : 'r'), off = H === 'r' ? 38 : 212, k = h / 150, W = w / k; c.clearRect(0, 0, w, h); c.scale(k, k); c.translate(0, -off); lines(c, W, H); clefs(c, H);
     ms.forEach((q, i) => { const [m, d] = Array.isArray(q) ? q : [q, 1], x = 100 + (W - 120) * (i + .5) / ms.length; note(c, { m, h: H, d }, x, false); if (names) { c.fillStyle = '#F5F2ED'; c.font = '700 17px "DM Sans", sans-serif'; c.textAlign = 'center'; c.fillText(P.name(m), x, off + 145); } });
   };
   return { draw, board };
