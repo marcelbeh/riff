@@ -1458,8 +1458,8 @@ body::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-even
 @media (max-width: 760px) { .fo .fo-big .ring { width: 92px; height: 92px; } .fo .fo-st .card { flex-direction: column; } }
 /* Erfolge der Gitarre als Abzeichen, wie im Keyboard-Teil */
 .fo .erf { padding: 22px 24px; } .erf-h { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; } .erf-h h2 { font-size: 24px; } .erf-h span { color: var(--ivory-2); font-size: 15px; } .fo .erf .erf-s { margin: 4px 0 0; color: var(--ivory-2); }
-.erf-g { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 18px 22px; margin-top: 20px; } .erf-g b { display: block; font-size: 14px; font-weight: 600; color: #EDB48F; margin-bottom: 8px; }
-.erf-g ul { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; list-style: none; margin: 0; padding: 0; }
-.erf-g button { width: 100%; padding: 4px 0; border: 0; background: none; display: flex; flex-direction: column; align-items: center; gap: 6px; color: #9095A1; font: inherit; font-size: 13px; line-height: 1.3; text-align: center; cursor: pointer; }
-.erf-g button[aria-pressed=true] { color: var(--ivory); } .erf-g button:focus-visible { outline: 2px solid #D8895A; outline-offset: 2px; border-radius: 10px; }
-@media (max-width: 760px) { .erf-g { grid-template-columns: 1fr; gap: 14px; } .erf-g svg { width: 58px; height: 64px; } }
+.fo .erf ul { display: flex; gap: 12px; margin: 24px 0 0; padding: 0; list-style: none; flex-wrap: wrap; justify-content: space-between; }
+.fo .erf li { flex: 1 0 100px; display: flex; flex-direction: column; align-items: center; gap: 12px; text-align: center; color: #9095A1; font-size: 15px; line-height: 1.35; } .fo .erf li.on { color: var(--ivory); }
+.fo .erf .erf-n { margin-top: 18px; font-size: 14px; color: #9095A1; }
+@media (max-width: 760px) { .fo .erf li { flex: 0 0 30%; } .fo .erf ul { justify-content: space-around; } .fo .erf li svg { width: 76px; height: 83px; } }
+@media (max-width: 760px) { .fo .erf ul { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px 6px; } .fo .erf li { font-size: 14px; } }

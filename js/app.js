@@ -22,7 +22,7 @@ import { Guitar } from './synth.js';
 import { renderFortschritt } from './fortschritt.js';
 import { save, readBackup, restore, lastSave } from './sicherung.js';
 
-export const APP_VERSION = '82';
+export const APP_VERSION = '83';
 const app = document.getElementById('app');
 const engine = new Engine();
 let cleanup = null;
@@ -199,7 +199,24 @@ function renderProgress(main, songs) {
   const rows = songs.flatMap((s) => (s.passages || []).map((q) => ({ s, q }))).sort((a, b) => (b.q.lastAt || 0) - (a.q.lastAt || 0)).map(({ s, q }) => ({
     href: `#/song/${encodeURIComponent(s.id)}/ueben?p=${encodeURIComponent(q.id)}`, name: q.name, sub: `${versionOf(s.id)} · ${span(q)} · ${ago(q.lastAt)}`, safe: q.safe, target: targetOf(s), pct: passagePct(s, q)
   }));
-  renderFortschritt(main, rows, lastSave());
+  renderFortschritt(main, rows, lastSave(), erfolge(songs));
+}
+// Erfolge aus der Kurzfassung (Andy Hillier) und dem Solo: ein Abschnitt zählt, wenn Passagen mit sicherem Tempo ihn ganz abdecken
+function erfolge(songs) {
+  const kurz = songs.find((s) => s.id === 'sdiabr'), solo = songs.find((s) => s.id === 'sdiabr-solo');
+  const sitzt = (s, a, b, bpm = 1) => { if (!s) return false; const ok = new Set(); for (const p of s.passages || []) if ((p.safe || 0) >= bpm) for (let i = p.from; i <= p.to; i++) ok.add(i); for (let i = a; i <= b; i++) if (!ok.has(i)) return false; return true; };
+  const sec = (n, a, b) => { const x = ((kurz && kurz.sections) || []).find((s) => s.name === n); return x ? [x.from, x.to] : [a, b]; };
+  const nb = (s, d) => (s && s.tab && s.tab.bars ? s.tab.bars.length : d);
+  const [i1, i2] = sec('Intro', 1, 13), [r1, r2] = sec('Badd11-Rhythmus', 14, 19), [l1, l2] = sec('Lead', 20, 23), [e1, e2] = sec('Rest des Songs', 24, 35);
+  const K = nb(kurz, 35), S = nb(solo, 9), orig = (s) => (s && s.orig) || 67;
+  return [
+    ['Intro', 'sitzt', 'play', sitzt(kurz, i1, i2), `Kurzfassung, Takte ${i1}–${i2}`],
+    ['Badd11-Rhythmus', 'sitzt', 'welle', sitzt(kurz, r1, r2), `Kurzfassung, Takte ${r1}–${r2}`],
+    ['Lead-Teil', 'sitzt', 'bend', sitzt(kurz, l1, l2), `Kurzfassung, Takte ${l1}–${l2}`],
+    ['Rest des Songs', 'sitzt', 'note', sitzt(kurz, e1, e2), `Kurzfassung, Takte ${e1}–${e2}`],
+    ['Solo', 'sitzt', 'blitz', sitzt(solo, 1, S), `Solo, alle ${S} Takte`],
+    ['Alles in', 'Originaltempo', 'stern', sitzt(kurz, 1, K, orig(kurz)) && sitzt(solo, 1, S, orig(solo)), 'Kurzfassung und Solo im Originaltempo']
+  ];
 }
 
 // ---------- Tools: Metronom ----------
