@@ -41,7 +41,7 @@ export function renderSound(main) {
           <p>${p.use}</p>
           ${AMP.map((n, i) => `<div class="sd-row"><label for="sd${i}">${n}</label><input id="sd${i}" type="range" min="0" max="10" step="0.5" value="${vals[i]}" data-i="${i}"><output for="sd${i}">${fmt(vals[i])}</output></div>`).join('')}
         </section>
-        <img class="sd-img" src="./assets/images/sound-amp.webp" alt="">
+        <img class="sd-img" src="./assets/images/sound-amp.webp" srcset="./assets/images/sound-amp-720.webp 720w, ./assets/images/sound-amp.webp 1448w" sizes="(max-width:760px) 90vw, 360px" alt="" width="1448" height="1086" decoding="async">
       </div>
       <div class="sd-top">
         <section class="sd-fx"><h2>Effekte</h2><dl>${p.fx.map(([n, t]) => `<div><dt>${n}</dt><dd>${t}</dd></div>`).join('')}</dl></section>

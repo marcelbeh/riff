@@ -183,7 +183,7 @@ export function renderHeute(main) {
     </div>
   </div>
   <section aria-labelledby="bc-mod"><h2 id="bc-mod">Schnell hin</h2>
-    <div class="bc-mods">${MODULES.map((m) => `<a href="${m.href}"><img src="./assets/images/${m.img}.webp" alt="" width="1448" height="1086" loading="lazy"><span><b>${esc(m.t)}</b><small>${esc(m.s)}</small></span></a>`).join('')}</div>
+    <div class="bc-mods">${MODULES.map((m) => `<a href="${m.href}"><img src="./assets/images/${m.img}-720.webp" srcset="./assets/images/${m.img}-720.webp 720w, ./assets/images/${m.img}.webp 1448w" sizes="(max-width:760px) 45vw, 210px" alt="" width="1448" height="1086" loading="lazy" decoding="async"><span><b>${esc(m.t)}</b><small>${esc(m.s)}</small></span></a>`).join('')}</div>
   </section>
   </div></div>`;
   const redraw = () => renderHeute(main);

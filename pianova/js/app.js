@@ -12,7 +12,8 @@
   // Eigene Bilder: Datei nach pianova/bilder/ legen, hier den Namen eintragen, dazu in sw.js (SHELL).
   // Leer = gezeichneter Platzhalter. hero etwa 9:4, alle anderen 16:9.
   const BILD = { hero: 'hero.webp', kurse: 'kurse.webp', songs: 'songs.webp', uebungen: 'uebungen.webp', pop: 'pop.webp', klassiker: 'klassiker.webp', eigene: 'eigene.webp' };
-  const bild = (k, ersatz) => (BILD[k] ? `<img src="bilder/${BILD[k]}" alt="">` : ersatz);
+  const KLEIN = { kurse: 1, songs: 1, uebungen: 1, pop: 1, klassiker: 1, eigene: 1 };
+  const bild = (k, ersatz) => { if (!BILD[k]) return ersatz; if (!KLEIN[k]) return `<img src="bilder/${BILD[k]}" alt="" width="1400" height="612" decoding="async">`; const n = BILD[k].replace('.webp', ''); return `<img src="bilder/${n}-640.webp" srcset="bilder/${n}-640.webp 640w, bilder/${BILD[k]} 1200w" sizes="(max-width:760px) 45vw, 290px" alt="" width="1200" height="675" loading="lazy" decoding="async">`; };
   const KNAV = [['Spielen', [['start', 'Start', 'haus'], ['weltkarte', 'Weltkarte', 'karte'], ['lieder', 'Lieder', 'songs'], ['spiele', 'Spiele', 'uebungen'], ['sticker', 'Sticker', 'stern']]], ['Mehr', [['eltern', 'Für Eltern', 'einstellungen']]]];
   const NAV = P.kids ? KNAV : [['Üben', [['start', 'Start', 'haus'], ['kurse', 'Kurse'], ['songs', 'Studio', 'play'], ['uebungen', 'Übungen']]], ['Mehr', [['fortschritt', 'Fortschritt'], ['einstellungen', 'Einstellungen']]]];
   // Instrumente im Schalter. Ein neues Instrument ist eine neue Zeile.

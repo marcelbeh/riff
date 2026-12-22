@@ -1,0 +1,29 @@
+# Prüft jede Änderung: Version, Offline-Liste und ein Smoke-Test über Gitarre, Keyboard und Kids-Modus.
+# Schlägt etwas fehl, meldet GitHub das per Mail. Die Seite selbst veröffentlicht GitHub Pages wie bisher.
+name: Prüfung
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+jobs:
+  pruefung:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Version und Offline-Liste
+        run: python3 tools/release.py check --ci
+      - name: Playwright installieren
+        run: |
+          pip install playwright==1.49.1
+          python -m playwright install --with-deps chromium
+      - name: Smoke-Test
+        run: |
+          mkdir -p /tmp/site && ln -s "$GITHUB_WORKSPACE" /tmp/site/riff
+          (cd /tmp/site && python3 -m http.server 8123 >/dev/null 2>&1 &)
+          sleep 2
+          python3 tools/smoke.py http://localhost:8123/riff/

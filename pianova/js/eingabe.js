@@ -1,6 +1,13 @@
 // Eingabe: Bildschirmtasten, USB-MIDI, Mikrofon, Computertastatur. Alles landet bei P.input.handler({m, on, src})
 P.input = (() => {
-  const I = { src: 'touch', handler: null, want: [], state: 'Bildschirmtasten', level: 0 };
+  const I = { src: 'touch', want: [], state: 'Bildschirmtasten', level: 0 };
+  /* Mikrofon schläft, wenn nichts zuhört: 20 s nach dem Verlassen einer Übung oder sofort im Hintergrund. Kommt eine Übung, wacht es wieder auf. */
+  let handler = null, nap = 0, paused = false;
+  const sleep = () => { if (I.src !== 'mic' || paused || handler) return; I.stopMic(); paused = true; I.level = 0; I.state = 'Mikrofon pausiert'; };
+  const wake = async () => { if (!paused) return; paused = false; const r = await I.mic(); if (!r.ok) await I.touch(); if (I.changed) I.changed(); };
+  Object.defineProperty(I, 'handler', { get: () => handler, set: (h) => { handler = h; clearTimeout(nap); if (h) wake(); else nap = setTimeout(sleep, 20000); } });
+  I.paused = () => paused;
+  document.addEventListener('visibilitychange', () => { if (document.hidden) { clearTimeout(nap); if (I.src === 'mic' && !paused) { const h = handler; handler = null; sleep(); handler = h; } } else if (handler) wake(); });
   const framed = (() => { try { return window.top !== window.self; } catch (e) { return true; } })();
   I.emit = (m, on, src) => { if (on) P.audio.ctx(); if (I.handler) I.handler({ m, on, src }); };
   /* MIDI */
@@ -31,7 +38,7 @@ P.input = (() => {
   I.dark = () => I.light({});
   /* Mikrofon */
   let stream = null, timer = 0;
-  I.stopMic = () => { clearInterval(timer); if (stream) stream.getTracks().forEach((t) => t.stop()); stream = null; };
+  I.stopMic = () => { paused = false; clearInterval(timer); if (stream) stream.getTracks().forEach((t) => t.stop()); stream = null; };
   I.mic = async () => {
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return { ok: false, msg: 'Das Mikrofon ist hier nicht verfügbar.' };
     let st; try { st = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } }); } catch (e) { return { ok: false, msg: framed ? 'In dieser Vorschau ist das Mikrofon gesperrt. Sobald PLAY 01 unter deiner eigenen Adresse liegt, geht es am iPad.' : 'Das Mikrofon wurde nicht erlaubt. Du kannst es in den Einstellungen von Safari freigeben.' }; }
