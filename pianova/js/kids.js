@@ -146,7 +146,7 @@
       const bpm = Math.max(50, Math.round(song.bpm * .8 / 5) * 5);
       ctx.app.innerHTML = '<div class="full"></div>';
       const opt = {};
-      const flow = o.flow != null ? o.flow : !!x.takt, zurueck = '#k-welt-' + P.WELTEN[x.welt].id;
+      const flow = o.flow != null ? o.flow : !!x.takt, zurueck = x.frei ? '#lieder' : '#k-welt-' + P.WELTEN[x.welt].id;
       const S = P.studio(ctx.app.firstElementChild, song, { onEvent: (t, d) => opt.onEvent && opt.onEvent(t, d), kids: true, oct: 2, hand: x.hand || 'r', bpm, flow, title: x.st + ' ' + x.t, sub: flow ? 'Im Takt: spiel mit, wenn die Töne unten ankommen' : 'Drück die leuchtende Taste', back: () => { location.hash = zurueck; }, onDone: (pct) => ergebnis(S, x, pct) });
       ctx.setLive(S);
       // Pico im Kopf der Lektion: kurze Motivation zum Start, dann leise im Hintergrund
@@ -170,9 +170,9 @@
       const pc = P.pico.sag('lesson_completed', { echt, sterne: neu, station: sticker }); if (S.coach) S.coach.ruhe();
       const tipp = x.takt && best < 3 ? (flow ? 'Für mehr Sterne: noch genauer im Takt.' : 'Mehr Sterne gibt es, wenn du im Takt spielst.') : best >= 3 ? 'Alle drei Sterne. Du bist ein echter Profi!' : best === 2 ? 'Für den dritten Stern spielst du im Takt. Traust du dich?' : best === 1 ? 'Den zweiten Stern gibt es, wenn fast alles klappt.' : 'Hör es dir mit „Vorspielen“ an und probier es noch mal.';
       S.over.className = 'over on';
-      S.over.innerHTML = `<div class="card res kres">${sterne(echt ? Math.max(neu, 0) : 0, 40)}<h2>${h}</h2><p>${p}</p>${sticker ? `<div class="kneu"><span>${x.st}</span><b>Neuer Sticker!</b></div>` : ''}<div class="kpico">${pico(pc.pose)}<p>${pc.text}${echt && best < 3 ? ` <span class="kweiter">${tipp}</span>` : ''}</p></div><div class="row"><button class="btn2" data-x="karte">Zur Welt</button>${(best >= 2 || x.takt) && !flow ? '<button class="btn2" data-x="takt">Im Takt</button>' : ''}<button class="btn" data-x="nochmal">Noch mal</button></div>${!echt ? '<button class="lnk" data-x="ein">Keyboard verbinden</button>' : ''}</div>`;
+      S.over.innerHTML = `<div class="card res kres">${sterne(echt ? Math.max(neu, 0) : 0, 40)}<h2>${h}</h2><p>${p}</p>${sticker ? `<div class="kneu"><span>${x.st}</span><b>Neuer Sticker!</b></div>` : ''}<div class="kpico">${pico(pc.pose)}<p>${pc.text}${echt && best < 3 ? ` <span class="kweiter">${tipp}</span>` : ''}</p></div><div class="row"><button class="btn2" data-x="karte">${x.frei ? 'Zu den Liedern' : 'Zur Welt'}</button>${(best >= 2 || x.takt) && !flow ? '<button class="btn2" data-x="takt">Im Takt</button>' : ''}<button class="btn" data-x="nochmal">Noch mal</button></div>${!echt ? '<button class="lnk" data-x="ein">Keyboard verbinden</button>' : ''}</div>`;
       P.sag(pc.text + (sticker ? ' Du hast einen neuen Sticker.' : ''));
-      S.over.onclick = (e) => { const b = e.target.closest('[data-x]'); if (!b) return; const a = b.dataset.x; if (a === 'ein') { P.inputSheet(); return; } S.stop(); if (a === 'karte') location.hash = '#k-welt-' + P.WELTEN[x.welt].id; else lied(x.id, { nochmal: true, flow: a === 'takt' || (a === 'nochmal' && flow) }); };
+      S.over.onclick = (e) => { const b = e.target.closest('[data-x]'); if (!b) return; const a = b.dataset.x; if (a === 'ein') { P.inputSheet(); return; } S.stop(); if (a === 'karte') location.hash = x.frei ? '#lieder' : '#k-welt-' + P.WELTEN[x.welt].id; else lied(x.id, { nochmal: true, flow: a === 'takt' || (a === 'nochmal' && flow) }); };
     }
 
     /* ---------- Spiele ---------- */
