@@ -320,3 +320,5 @@ span.wk-icon{background:linear-gradient(150deg,rgba(139,92,246,.35),rgba(216,137
 
 .wk-icon-insel{display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 60%,rgba(139,92,246,.35),#1A1420 70%);border:1px solid rgba(245,242,237,.12);overflow:hidden}.wk-icon-insel img{width:112%;height:112%;object-fit:contain}
 .wk-leiste .zu .wk-icon-insel img,.wk-mini.zu .wk-icon-insel img{filter:saturate(.35) brightness(.7)}
+img.wk-icon{border-radius:0;object-fit:contain;filter:drop-shadow(0 4px 10px rgba(0,0,0,.4))}.wk-leiste img.wk-icon,.wk-mini img.wk-icon{width:64px;height:64px}.wk-icon.gross{width:104px;height:104px}
+.wk-leiste .zu img.wk-icon,.wk-mini.zu img.wk-icon{filter:saturate(.35) brightness(.7)}
