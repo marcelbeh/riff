@@ -42,6 +42,7 @@
     { id: 'akkord2', welt: 3, art: 'aufgabe', t: 'C und G', s: 'Zwei Akkorde im Wechsel', st: '🎡', song: { r: 'C4+E4+G4:4/135|B3+D4+G4:4/125|C4+E4+G4:4/135|B3+D4+G4:2/125 C4+E4+G4:2/135', bpm: 65 } },
     { id: 'links', t: 'Die linke Hand', s: 'C und G als Bass, wie unter den Akkorden', st: '🫲', welt: 3, art: 'aufgabe', hand: 'l', song: { l: 'C3:2 G3:2|C3:2 G3:2|C3 C3 G3 G3|C3:4', bpm: 70 } },
     { id: 'haenschen2', welt: 3, art: 'lied', t: 'Hänschen klein mit zwei Händen', s: 'Rechts die Melodie, links C und G', st: '🧸', hand: 'b', song: von('haenschen') },
+    { id: 'hohe-toene', t: 'Die hohen Töne', s: 'Finde G, A, H und das hohe C', st: '🏔️', welt: 4, art: 'aufgabe', typ: 'finden', pool: [67, 69, 71, 72], N: 8 },
     { id: 'hb1', t: 'Happy Birthday, Teil 1', s: 'Der Auftakt im Dreiertakt', st: '🎈', welt: 4, art: 'aufgabe', song: { r: 'G4:.75 G4:.25|A4 G4 C5|B4:2 G4:.75 G4:.25|A4 G4 D5|C5:2', bpm: 90, beats: 3, pick: 1 } },
     { id: 'hb2', t: 'Happy Birthday, Teil 2', s: 'Der große Sprung nach oben', st: '🎁', welt: 4, art: 'aufgabe', song: { r: 'G4:.75 G4:.25|G5 E5 C5|B4 A4 F5:.75 F5:.25|E5 C5 D5|C5:2', bpm: 90, beats: 3, pick: 1 } },
     { id: 'noten-detektiv', t: 'Noten-Detektiv', s: 'Lies die Note und finde ihre Taste', st: '🕵️', welt: 4, art: 'aufgabe', typ: 'noten', pool: [60, 62, 64, 65, 67, 69, 71, 72], N: 8 },
@@ -59,6 +60,32 @@
     { id: 'schnee', frei: true, immer: true, t: 'Leise rieselt der Schnee', s: 'Etwas höher, die Hand wandert mit', st: '❄️', song: { r: 'E5:2 E5 D5 E5 D5|C5:6|C5:2 A4 C5 B4 A4|G4:6|D5 C5 D5 F5 E5 D5|C5:6|D5:1.5 A4:.5 A4 B4 A4 B4|C5:6', bpm: 150, beats: 6 } }
   ];
   const WEG = ST.filter((x) => !x.frei);
+  // Entdecken und Erfolg: je Station die eine neue Sache (neu) und was das Kind danach kann (kann)
+  const NEU = {
+    'finde-cde': ['Heute lernst du drei Töne: C, D und E. Das C wohnt direkt links neben den zwei schwarzen Tasten.', 'C, D und E finden'],
+    'finde-fuenf': ['Zu C, D und E kommen F und G dazu. Zusammen sind das die fünf Freunde unter deiner Hand.', 'alle fünf Töne von C bis G finden'],
+    treppe: ['Jetzt spielst du die fünf Töne nacheinander, wie eine Treppe: rauf und wieder runter.', 'fünf Töne nacheinander spielen'],
+    haenschen1: ['Dein erstes ganzes Lied! Es braucht nur die fünf Töne, die du schon kennst.', '„Hänschen klein“ spielen'],
+    takt1: ['Neu ist der Takt: Die Töne kommen von allein. Du spielst, wenn sie unten ankommen, wie Schritte beim Marschieren.', 'gleichmäßig im Takt spielen'],
+    takt2: ['Manche Töne sind lang, manche kurz. Die langen hältst du einfach etwas länger fest.', 'lange und kurze Töne spielen'],
+    takt3: ['Hüpf-Achtel: zwei schnelle Töne auf einen Schritt. Wie ein Känguru!', 'schnelle Achtel spielen'],
+    jakob: ['Ein ganzes Lied im Takt. Lang, kurz und schnell, das kennst du alles schon.', '„Bruder Jakob“ im Takt spielen'],
+    'melodie-echo': ['Heute spielst du nach Gehör: Hör gut zu und spiel nach, was der Papagei spielt.', 'kleine Melodien nach Gehör spielen'],
+    frosch: ['Neu sind Sprünge: Du überspringst eine Taste, wie ein Frosch.', 'Melodien mit Sprüngen spielen'],
+    'neues-a': ['Ein neuer Ton: das A. Es wohnt direkt rechts neben dem G.', 'das A spielen'],
+    entchen: ['Ein Lied mit allen Tönen von C bis A. Das A kennst du jetzt!', '„Alle meine Entchen“ spielen'],
+    akkord1: ['Neu ist ein Akkord: drei Tasten auf einmal. C, E und G, mit Finger 1, 3 und 5.', 'den C-Akkord greifen'],
+    akkord2: ['Ein zweiter Akkord: G. Dafür rutschen zwei Finger ein Stück nach links, einer sogar links vom C.', 'zwischen zwei Akkorden wechseln'],
+    links: ['Jetzt darf die linke Hand spielen. Sie spielt tiefe Töne: C und G.', 'mit der linken Hand spielen'],
+    haenschen2: ['Beide Hände zusammen: rechts die Melodie, links C und G. Ganz langsam, Ton für Ton.', 'mit zwei Händen spielen'],
+    'hohe-toene': ['Über dem G wohnen noch mehr Töne: A, H und das hohe C. Die brauchst du gleich für „Happy Birthday“.', 'die hohen Töne bis C finden'],
+    hb1: ['Der Anfang von „Happy Birthday“. Er beginnt mit zwei kleinen Tönen vor dem ersten Takt.', 'den Anfang von „Happy Birthday“ spielen'],
+    hb2: ['Der zweite Teil hat einen großen Sprung nach oben. Lass die Hand einfach mitwandern.', 'einen großen Sprung spielen'],
+    'noten-detektiv': ['Jetzt liest du Noten: Ich zeige dir eine Note, du findest ihre Taste.', 'Noten lesen und ihre Taste finden'],
+    geburtstag: ['Das ganze Lied zum Vorspielen. Alles darin hast du schon geübt!', '„Happy Birthday“ vorspielen'],
+    finden: [null, 'Töne auf dem Keyboard finden'], echo: [null, 'nach Gehör spielen'], noten: [null, 'Noten lesen']
+  };
+  const lern = (x) => { const a = NEU[x.id]; return { neu: a ? a[0] : null, kann: a ? a[1] : x.frei ? '„' + x.t + '“ spielen' : null }; };
   const GAMES = [
     { id: 'finden', t: 'Finde die Taste', s: 'Ich sage einen Ton, du findest ihn', st: '🎯' },
     { id: 'echo', t: 'Papagei-Echo', s: 'Hör zu und spiel es nach', st: '🦜' },
@@ -71,6 +98,8 @@
   P.kidsInit = (ctx) => {
     const I = P.ic, K = () => P.s.kid || (P.s.kid = { stars: {}, games: {} });
     const stars = (id) => K().stars[id] || 0, gstars = (id) => K().games[id] || 0;
+    // Lernprotokoll: Versuche, sichere Durchgänge (gut: Warten, gutT: im Takt) und letztes Ergebnis. Sterne gehen nie verloren.
+    const LOG = (id) => { const l = K().log || (K().log = {}); return l[id] || (l[id] = { n: 0, gut: 0, gutT: 0, last: null }); };
     const offen = (x) => { if (x.frei) return !!x.immer || !!K().offen || offen(WEG.find((y) => y.welt === x.ab)); const i = WEG.indexOf(x); return i <= 0 || !!K().offen || stars(WEG[i - 1].id) >= 1; };
     const fertig = () => WEG.filter((x) => stars(x.id) >= 1).length;
     const tage = () => Object.values(P.s.days).filter((s) => s >= 60).length;
@@ -81,10 +110,16 @@
       { st: '⭐', t: '10 Sterne', ok: () => alle() >= 10 },
       { st: '🌈', t: 'An 5 Tagen gespielt', ok: () => tage() >= 5 },
       { st: '🚀', t: '30 Minuten gespielt', ok: () => P.s.sec >= 1800 },
-      { st: '💎', t: 'Der Schatz: alle Lieder', ok: () => fertig() === WEG.length }
+      { st: '💎', t: 'Der Schatz: alle Lieder', ok: () => fertig() === WEG.length },
+      { st: '💪', t: 'Nicht aufgegeben', ok: () => !!K().zaeh },
+      { st: '📈', t: 'Besser geworden', ok: () => !!K().besser },
+      { st: '🎹', t: 'Frei gespielt', ok: () => !!K().entdeckt }
     ];
     const album = () => [...ST.map((x) => ({ st: x.st, t: x.t, ok: stars(x.id) >= 1 })), ...GAMES.map((x) => ({ st: x.st, t: x.t, ok: gstars(x.id) >= 1 })), ...EXTRA.map((x) => ({ st: x.st, t: x.t, ok: x.ok() }))];
     const hilfe = () => ({ ST, sterne: stars, offen, aktiv: naechste().welt, gesamt: alle(), gesehen: K().welten || {}, merke: (id) => { (K().welten = K().welten || {})[id] = 1; P.save(); } });
+    // Ein Lied, das schon klappt, zum Wiederholen. Wechselt jeden Tag.
+    const lieblings = () => { const l = ST.filter((x) => !x.typ && offen(x) && stars(x.id) >= 1); return l.length ? l[(new Date().getDate()) % l.length] : null; };
+    const bekannt = () => [60, 62, 64, ...(stars('finde-fuenf') ? [65, 67] : []), ...(stars('neues-a') ? [69] : []), ...(stars('hohe-toene') ? [71, 72] : [])];
     const naechste = () => WEG.find((x) => offen(x) && stars(x.id) < 1) || WEG.find((x) => stars(x.id) < 3) || WEG[WEG.length - 1];
 
     /* ---------- Start mit Schatzkarte ---------- */
@@ -109,7 +144,8 @@
         <div class="wk-minis">${P.weltleiste(hilfe())}</div>
         <div class="ksec"><h2>Weihnachtslieder</h2><p>Aus dem Songuniversum, immer offen zum Vorspielen am Fest</p></div>
         <ol class="karte kinsel">${insel}</ol>
-        <div class="g2 kmini"><a class="card" href="#spiele"><span class="kst">🎯</span><span><b>Spiele</b><p>Tasten finden und Echo</p></span></a><a class="card" href="#sticker"><span class="kst">🦆</span><span><b>Sticker</b><p>${album().filter((x) => x.ok).length} von ${album().length} gesammelt</p></span></a></div>`);
+        <div class="ksec"><h2>Oder heute lieber …</h2></div>
+        <div class="g2 kmini kwahl"><a class="card" href="#k-frei"><span class="kst">🎹</span><span><b>Frei spielen</b><p>Ohne Aufgabe, einfach ausprobieren</p></span></a><a class="card" href="#k-spiel-mini"><span class="kst">⚡</span><span><b>Mini-Challenge</b><p>Fünf schnelle Runden mit Tönen, die du kennst</p></span></a>${lieblings() ? `<a class="card" href="#k-lied-${lieblings().id}"><span class="kst">${lieblings().st}</span><span><b>Nochmal spielen</b><p>${lieblings().t}, das kannst du schon</p></span></a>` : ''}<a class="card" href="#spiele"><span class="kst">🎯</span><span><b>Spiele</b><p>Tasten finden, Echo, Noten</p></span></a><a class="card" href="#sticker"><span class="kst">🦆</span><span><b>Sticker</b><p>${album().filter((x) => x.ok).length} von ${album().length} gesammelt</p></span></a></div>`);
       m.className = 'm-kids'; m.querySelectorAll('[data-wahl]').forEach((a) => { a.onclick = () => { wahlWelt = +a.dataset.wahl; }; }); m.querySelector('.kgo').addEventListener('click', () => P.audio.ctx());
       const tp = m.querySelector('.ktipp'), fuchs = m.querySelector('.kfuchs');
       let nr = 0; const weiter = () => { nr = nr + 1 >= tipps.length + P.PICO_TEXTE.tipps.length ? 0 : nr + 1; const r = zeige(nr); tp.classList.remove('ein'); void tp.offsetWidth; tp.classList.add('ein'); tp.textContent = r.text; fuchs.innerHTML = pico(r.pose); fuchs.classList.remove('hops'); void fuchs.offsetWidth; fuchs.classList.add('hops'); P.sag(tp.textContent); };
@@ -145,7 +181,7 @@
     function lied(id, o = {}) {
       const x = ST.find((y) => y.id === id); if (!x || !offen(x)) { location.hash = '#start'; return; } if (x.typ) { spiel(x.id, x); return; }
       const song = P.build({ id: 'kid-' + x.id, title: x.t, by: '', lv: '', ch: '', ...x.song, notes: undefined }); if (x.tr) song.notes.forEach((n) => { n.m += x.tr; });
-      const bpm = Math.max(50, Math.round(song.bpm * .8 / 5) * 5);
+      const bpm = o.bpm || Math.max(50, Math.round(song.bpm * .8 / 5) * 5);
       ctx.app.innerHTML = '<div class="full"></div>';
       const opt = {};
       const flow = o.flow != null ? o.flow : !!x.takt, zurueck = x.frei ? '#lieder' : '#k-welt-' + P.WELTEN[x.welt].id;
@@ -153,28 +189,47 @@
       ctx.setLive(S);
       // Pico im Kopf der Lektion: kurze Motivation zum Start, dann leise im Hintergrund
       const coach = S.coach = P.pico.coach(ctx.app.querySelector('.shead')), stopS = S.stop; S.stop = () => { coach.stop(); stopS(); };
-      const start = P.pico.sag('lesson_started', { flow, neu: !stars(x.id) && !o.nochmal }); coach.show(start, 4200); P.sag(start.text);
+      // Entdecken: Bei einer neuen Station erklärt Pico zuerst die eine neue Sache, mit Anhören oder direkt los
+      const ln = lern(x), ks = S.kid = { hilfen: 0, fehler: 0 }, hoer = () => { const d = ctx.app.querySelector('.demo'); if (d) d.click(); };
+      if (ln.neu && !stars(x.id) && !o.nochmal) {
+        S.over.className = 'over on';
+        S.over.innerHTML = `<div class="card res kres kintro"><div class="kpico">${pico('hallo')}<p><b>Neu:</b> ${ln.neu}</p></div><div class="row"><button class="btn2" data-i="hoer">${I('ton', 22)}Erst anhören</button><button class="btn" data-i="los">Los geht’s</button></div></div>`;
+        P.sag(ln.neu);
+        S.over.onclick = (e) => { const b = e.target.closest('[data-i]'); if (!b) return; S.over.className = 'over'; S.over.innerHTML = ''; S.over.onclick = null; if (typeof speechSynthesis !== 'undefined') speechSynthesis.cancel(); if (b.dataset.i === 'hoer') hoer(); else { const r = P.pico.sag('lesson_started', { flow }); coach.show(r, 3200); } };
+      } else { const start = P.pico.sag('lesson_started', { flow, neu: !stars(x.id) && !o.nochmal }); coach.show(start, 4200); P.sag(start.text); if (o.hoer) setTimeout(hoer, 600); }
       let serie = 0, erster = true;
-      coach.btn.onclick = () => coach.help({ m: P.input.want.length ? P.input.want[0] : undefined, flow: S.st.flow });
+      coach.btn.onclick = () => { ks.hilfen++; coach.help({ m: P.input.want.length ? P.input.want[0] : undefined, flow: S.st.flow }); };
       opt.onEvent = (t, d) => {
         if (t === 'correct_note') { serie = d.clean ? serie + 1 : 0; if (erster && d.clean) { erster = false; coach.react('correct_note'); } else if (serie && serie % 8 === 0) coach.react('success_streak', { n: serie }, { force: true }); }
-        else if (t === 'incorrect_note') { serie = 0; if (d.slips >= 3 && d.slips % 3 === 0 && d.want && d.want.length) coach.react('repeated_trouble', { m: d.want[0] }, { force: true, ms: 5200 }); else if (d.slips === 1 || d.flow) coach.react('incorrect_note'); }
+        else if (t === 'incorrect_note') { serie = 0; ks.fehler++; if (d.slips >= 3 && d.slips % 3 === 0 && d.want && d.want.length) { ks.hilfen++; coach.react('repeated_trouble', { m: d.want[0] }, { force: true, ms: 5200 }); } else if (d.slips === 1 || d.flow) coach.react('incorrect_note'); }
         else if (t === 'missed_note') serie = 0;
       };
     }
+    // Lernerfolg bewerten. 1 Stern: geschafft, auch mit Hilfe. 2: weitgehend allein. 3: sehr sicher oder sicher wiederholt.
+    // Takt-Stationen geben im Warte-Modus nur den ersten Stern, ihre Fähigkeit ist ja der Takt.
+    const bewerte = (L, o) => {
+      const { pct, flow, hilfen, takt } = o;
+      if (flow) return pct >= 85 || (pct >= 75 && L.gutT >= 1) ? 3 : pct >= 65 ? 2 : pct >= 40 ? 1 : 0;
+      let n = 1; if (pct >= 75 && hilfen <= 1) n = 2; if ((pct >= 90 && !hilfen) || (pct >= 80 && L.gut >= 1)) n = 3; return takt ? 1 : n;
+    };
+    // Was Pico am Ende sagt, hängt vom echten Verhalten ab: besser als zuletzt, ganz allein, nicht aufgegeben
+    const verhalten = (o) => (o.vorher != null && o.pct >= o.vorher + 15 && o.vorher < 90 ? 'besser' : o.fehler >= 6 && o.neu ? 'dran' : !o.hilfen && o.pct >= 90 ? 'allein' : null);
+    const merkLog = (L, o) => { L.n++; if (o.pct >= 75) { if (o.flow) L.gutT++; else L.gut++; } if (o.fehler >= 6 && o.neu) K().zaeh = 1; if (o.vorher != null && o.pct >= o.vorher + 15 && o.vorher < 90) K().besser = 1; L.last = o.pct; };
     function ergebnis(S, x, pct) {
-      const echt = P.input.src !== 'touch', flow = S.st.flow, alt = stars(x.id);
-      const neu = !echt ? 0 : x.takt ? (flow ? (pct >= 95 ? 3 : pct >= 80 ? 2 : pct >= 60 ? 1 : 0) : pct >= 80 ? 1 : 0) : flow ? (pct >= 80 ? 3 : pct >= 60 ? 1 : 0) : pct >= 95 ? 2 : pct >= 80 ? 1 : 0;
+      const echt = P.input.src !== 'touch', flow = S.st.flow, alt = stars(x.id), L = LOG(x.id + (flow ? '@t' : '')), ks = S.kid || { hilfen: 0, fehler: 0 }, vorher = L.last, ln = lern(x);
+      const neu = echt ? bewerte(L, { pct, flow, hilfen: ks.hilfen, takt: x.takt }) : 0;
+      const art = echt ? verhalten({ pct, vorher, fehler: ks.fehler, hilfen: ks.hilfen, neu }) : null;
+      if (echt) merkLog(L, { pct, flow, fehler: ks.fehler, vorher, neu });
       const best = Math.max(alt, neu); K().stars[x.id] = best; P.save();
-      const sticker = alt === 0 && best > 0;
-      const h = !echt ? 'Toll probiert!' : neu === 3 ? 'Wow, im Takt!' : neu === 2 ? 'Super gespielt!' : neu === 1 ? 'Geschafft!' : 'Fast! Noch mal?';
-      const p = !echt ? 'Sterne gibt es, wenn du auf deinem Keyboard spielst.' : pct >= 100 ? 'Alles richtig gespielt.' : `${Math.floor(pct / 10)} von 10 Punkten.`;
-      const pc = P.pico.sag('lesson_completed', { echt, sterne: neu, station: sticker }); if (S.coach) S.coach.ruhe();
-      const tipp = x.takt && best < 3 ? (flow ? 'Für mehr Sterne: noch genauer im Takt.' : 'Mehr Sterne gibt es, wenn du im Takt spielst.') : best >= 3 ? 'Alle drei Sterne. Du bist ein echter Profi!' : best === 2 ? 'Für den dritten Stern spielst du im Takt. Traust du dich?' : best === 1 ? 'Den zweiten Stern gibt es, wenn fast alles klappt.' : 'Hör es dir mit „Vorspielen“ an und probier es noch mal.';
+      const sticker = alt === 0 && best > 0, leicht = echt && ((!flow && pct < 50) || (flow && pct < 65 && L.n >= 2));
+      const h = !echt ? 'Toll probiert!' : neu === 3 ? 'Wow, ganz sicher!' : neu === 2 ? 'Super gespielt!' : neu === 1 ? 'Geschafft!' : 'Gut mitgespielt!';
+      const p = !echt ? 'Sterne gibt es, wenn du auf deinem Keyboard spielst.' : vorher != null && pct >= vorher && pct > 0 ? `Letztes Mal ${Math.floor(vorher / 10)}, heute ${Math.floor(pct / 10)} von 10 Punkten.` : pct < 50 ? (flow ? 'Du hast bis zum Ende mitgespielt.' : 'Du hast das Lied bis zum Ende gespielt.') : `${Math.floor(pct / 10)} von 10 Punkten.`;
+      const pc = P.pico.sag('lesson_completed', { echt, sterne: neu, station: sticker, art: leicht && !neu ? 'leichter' : art, alt: vorher == null ? '' : Math.floor(vorher / 10), jetzt: Math.floor(pct / 10) }); if (S.coach) S.coach.ruhe();
+      const tipp = best >= 3 ? 'Alle drei Sterne. Du bist ein echter Profi!' : x.takt && !flow ? 'Im Takt gibt es mehr Sterne.' : flow ? 'Spiel es noch mal im Takt, du wirst jedes Mal sicherer.' : best === 1 ? 'Den zweiten Stern gibt es, wenn du es fast allein schaffst.' : 'Den dritten Stern gibt es, wenn es noch einmal so sicher klappt.';
       S.over.className = 'over on';
-      S.over.innerHTML = `<div class="card res kres">${sterne(echt ? Math.max(neu, 0) : 0, 40)}<h2>${h}</h2><p>${p}</p>${sticker ? `<div class="kneu"><span>${x.st}</span><b>Neuer Sticker!</b></div>` : ''}<div class="kpico">${pico(pc.pose)}<p>${pc.text}${echt && best < 3 ? ` <span class="kweiter">${tipp}</span>` : ''}</p></div><div class="row"><button class="btn2" data-x="karte">${x.frei ? 'Zu den Liedern' : 'Zur Welt'}</button>${(best >= 2 || x.takt) && !flow ? '<button class="btn2" data-x="takt">Im Takt</button>' : ''}<button class="btn" data-x="nochmal">Noch mal</button></div>${!echt ? '<button class="lnk" data-x="ein">Keyboard verbinden</button>' : ''}</div>`;
+      S.over.innerHTML = `<div class="card res kres">${sterne(echt ? neu : 0, 40)}<h2>${h}</h2><p>${p}</p>${echt && neu && ln.kann ? `<p class="kkannjetzt">Das kannst du jetzt: <b>${ln.kann}</b></p>` : ''}${sticker ? `<div class="kneu"><span>${x.st}</span><b>Neuer Sticker!</b></div>` : ''}<div class="kpico">${pico(pc.pose)}<p>${pc.text}${echt && best < 3 ? ` <span class="kweiter">${tipp}</span>` : ''}</p></div><div class="row"><button class="btn2" data-x="karte">${x.frei ? 'Zu den Liedern' : 'Zur Welt'}</button>${leicht ? `<button class="btn2" data-x="leicht">${flow ? 'Langsamer im Takt' : 'Erst anhören, dann spielen'}</button>` : ''}${(best >= 2 || x.takt) && !flow ? '<button class="btn2" data-x="takt">Im Takt</button>' : ''}<button class="btn" data-x="nochmal">Noch mal</button></div>${!echt ? '<button class="lnk" data-x="ein">Keyboard verbinden</button>' : ''}</div>`;
       P.sag(pc.text + (sticker ? ' Du hast einen neuen Sticker.' : ''));
-      S.over.onclick = (e) => { const b = e.target.closest('[data-x]'); if (!b) return; const a = b.dataset.x; if (a === 'ein') { P.inputSheet(); return; } S.stop(); if (a === 'karte') location.hash = x.frei ? '#lieder' : '#k-welt-' + P.WELTEN[x.welt].id; else lied(x.id, { nochmal: true, flow: a === 'takt' || (a === 'nochmal' && flow) }); };
+      S.over.onclick = (e) => { const b = e.target.closest('[data-x]'); if (!b) return; const a = b.dataset.x; if (a === 'ein') { P.inputSheet(); return; } S.stop(); if (a === 'karte') location.hash = x.frei ? '#lieder' : '#k-welt-' + P.WELTEN[x.welt].id; else if (a === 'leicht') lied(x.id, flow ? { nochmal: true, flow: true, bpm: Math.max(40, S.st.bpm - 10) } : { nochmal: true, hoer: true }); else lied(x.id, { nochmal: true, flow: a === 'takt' || (a === 'nochmal' && flow) }); };
     }
 
     /* ---------- Spiele ---------- */
@@ -182,15 +237,20 @@
       ctx.shell('spiele', `<div class="hd"><h1>Spiele</h1><p>Kurze Spiele für Ohren und Finger. Jedes hat zehn oder acht Runden.</p></div><div class="g2e klist">${GAMES.map((g) => `<a class="card kli" href="#k-spiel-${g.id}"><span class="kst">${g.st}</span><span><b>${g.t}</b><p>${g.s}</p></span>${sterne(gstars(g.id))}</a>`).join('')}</div>`);
     }
     // Spiele und Spiel-Aufgaben der Weltkarte (typ finden oder echo, eigener Tonvorrat und Rundenzahl)
-    function spiel(id, auf) {
-      const G = auf || GAMES.find((g) => g.id === id); if (!G) { location.hash = '#spiele'; return; }
-      const echo = auf ? G.typ === 'echo' : id === 'echo', noten = auf ? G.typ === 'noten' : id === 'noten', N = G.N || (echo ? 8 : 10), back = () => { location.hash = auf ? '#k-welt-' + P.WELTEN[G.welt].id : '#spiele'; };
-      const merk = auf ? { get: () => stars(G.id), set: (v) => { K().stars[G.id] = v; } } : { get: () => gstars(id), set: (v) => { K().games[id] = v; } };
+    function spiel(id, auf, o = {}) {
+      // Mini-Challenge: fünf Runden mit Tönen, die das Kind schon kennt, ohne Sterne und ohne Druck
+      const MINI = { id: 'mini', t: 'Mini-Challenge', s: 'Fünf schnelle Runden mit Tönen, die du schon kennst', st: '⚡', N: 5, pool: bekannt() };
+      const G0 = auf || (id === 'mini' ? MINI : GAMES.find((g) => g.id === id)); if (!G0) { location.hash = '#spiele'; return; }
+      // Leichtere Runde nach einem schweren Durchgang: weniger Töne, weniger Runden
+      const G = o.leicht ? Object.assign({}, G0, { pool: (G0.pool || [60, 62, 64, 65, 67]).slice(0, 3), N: 6 }) : G0, mini = G.id === 'mini';
+      const echo = auf ? G.typ === 'echo' : id === 'echo', noten = auf ? G.typ === 'noten' : id === 'noten', N = G.N || (echo ? 8 : 10), back = () => { location.hash = auf ? '#k-welt-' + P.WELTEN[G.welt].id : id === 'mini' ? '#start' : '#spiele'; };
+      const merk = mini ? { get: () => 0, set: () => {} } : auf ? { get: () => stars(G.id), set: (v) => { K().stars[G.id] = v; } } : { get: () => gstars(id), set: (v) => { K().games[id] = v; } };
+      let hilfen = 0, fehler = 0, gezeigt = false;
       ctx.app.innerHTML = '<div class="full"></div>'; const root = ctx.app.firstElementChild;
       root.innerHTML = `<div class="studio lite info kids kspiel"><header class="shead"><button class="back" aria-label="Zurück zu den Spielen">${I('zurueck', 22)}</button><div class="ttl"><h1>${G.st} ${G.t}</h1><p class="cnt"></p></div><div class="stat" role="status"></div><button class="inp" aria-label="Eingabe wählen"></button></header><div class="stage"><div class="card say ask"></div></div><div class="glow"></div><div class="keys"></div></div>`;
       const kb = P.kbd(root.querySelector('.keys'), 60, 72, true); P.kidKeys(kb, echo);
       const coach = P.pico.coach(root.querySelector('.shead')); let serie = 0, erster = true;
-      coach.btn.onclick = () => { if (noten && q != null) { zeigName(); return; } coach.help(echo ? { spiel: 'echo' } : { m: q == null ? undefined : q }); };
+      coach.btn.onclick = () => { hilfen++; if (noten && q != null) { zeigName(); return; } coach.help(echo ? { spiel: 'echo' } : { m: q == null ? undefined : q }); };
       const ask = root.querySelector('.ask'), stat = root.querySelector('.stat'), timers = [], later = (f, ms) => timers.push(setTimeout(f, ms));
       const pool = G.pool || (!echo && fertig() >= 5 ? [60, 62, 64, 65, 67, 69, 71] : [60, 62, 64, 65, 67]);
       let n = 0, ok = 0, q = null, hit = 0, slips = 0, lock = true;
@@ -200,7 +260,7 @@
       const zeig = (list) => { const mk = {}; list.forEach((m) => { mk[m] = { h: 'r', c: P.KC(m) }; }); kb.mark(mk); };
       const vorspielen = () => { lock = true; P.input.deaf = true; kb.mark({}); stat.textContent = 'Hör gut zu'; q.forEach((m, i) => { later(() => { P.audio.tone(m, .55); zeig([m]); }, 300 + i * 650); later(() => kb.mark({}), 300 + i * 650 + 450); }); later(() => { P.input.deaf = false; lock = false; hit = 0; stat.textContent = 'Jetzt du!'; want(); }, 300 + q.length * 650 + 200); };
       const runde = () => {
-        if (n === N) { ende(); return; } n++; slips = 0; hit = 0; kb.mark({}); root.querySelector('.cnt').textContent = 'Runde ' + n + ' von ' + N;
+        if (n === N) { ende(); return; } n++; slips = 0; hit = 0; gezeigt = false; kb.mark({}); root.querySelector('.cnt').textContent = 'Runde ' + n + ' von ' + N;
         if (echo) {
           const len = n <= Math.ceil(N * .35) ? 2 : n <= Math.ceil(N * .75) ? 3 : 4; q = []; for (let i = 0; i < len; i++) q.push(rnd(pool, q[i - 1]));
           ask.innerHTML = `<p>Der Papagei spielt ${len} Töne. Spiel sie nach.</p><div class="found">${q.map(() => '<i></i>').join('')}</div><div class="row"><button class="btn2" data-hear>${I('ton', 22)}Noch mal hören</button></div>`;
@@ -221,31 +281,59 @@
         if (on && (src === 'touch' || (src === 'midi' && P.s.echo))) P.audio.tone(m, 1);
         if (!on) { kb.press(m, false); return; } P.practised(); if (lock) { kb.press(m, true); return; }
         const soll = echo ? q[hit] : q, gut = pc(m) === pc(soll) && (!noten || pc(soll) !== 0 || (soll === 72 ? m >= 66 : m < 66)); kb.press(m, true, !gut);
-        if (!gut) { slips++; serie = 0; if (!echo && slips === 2) coach.react('repeated_trouble', { m: q }, { force: true, ms: 5200 }); else if (slips === 1) coach.react('incorrect_note'); if (echo) { stat.textContent = 'Fast! Hör noch mal.'; ask.querySelectorAll('.found i').forEach((e) => { e.className = ''; }); later(vorspielen, 700); lock = true; } else { stat.textContent = 'Das war ' + P.name(m) + '. Such weiter.'; if (slips >= 2) { zeig([q]); if (noten) zeigName(); } } return; }
+        if (!gut) { slips++; serie = 0; fehler++; if (slips === 2 && !echo && !gezeigt) { gezeigt = true; hilfen++; } if (!echo && slips === 2) coach.react('repeated_trouble', { m: q }, { force: true, ms: 5200 }); else if (slips === 1) coach.react('incorrect_note'); if (echo) { stat.textContent = 'Fast! Hör noch mal.'; ask.querySelectorAll('.found i').forEach((e) => { e.className = ''; }); later(vorspielen, 700); lock = true; } else { stat.textContent = 'Das war ' + P.name(m) + '. Such weiter.'; if (slips >= 2) { zeig([q]); if (noten) zeigName(); } } return; }
         if (echo) { ask.querySelectorAll('.found i')[hit].className = 'on'; hit++; if (hit < q.length) { want(); return; } }
         lock = true; if (!slips) { ok++; serie++; if (erster) { erster = false; coach.react('correct_note'); } else if (serie === 4 || serie === 7) coach.react('success_streak', { n: serie }, { force: true }); } stat.textContent = slips ? 'Richtig!' : 'Super, gleich gefunden!'; zeig(echo ? [m] : [q]); later(runde, 1000);
       };
       const ende = () => {
         lock = true; P.input.want = []; kb.mark({}); stat.textContent = '';
-        const echt = P.input.src !== 'touch', r = ok / N, neu = !echt ? 0 : r >= 1 ? 3 : r >= .8 ? 2 : r >= (echo ? .5 : .6) ? 1 : 0, alt = merk.get();
-        merk.set(Math.max(alt, neu)); P.save(); const sticker = !alt && neu;
-        const t = !echt ? 'Toll gespielt!' : neu === 3 ? 'Perfekt!' : neu ? 'Gut gemacht!' : 'Fast! Noch mal?', pc = P.pico.sag('game_completed', { echt, sterne: neu });
-        ask.innerHTML = `${sterne(neu, 40)}<h2>${t}</h2><p>${ok} von ${N} gleich richtig.${!echt ? ' Sterne gibt es, wenn du auf deinem Keyboard spielst.' : ''}</p>${sticker ? `<div class="kneu"><span>${G.st}</span><b>Neuer Sticker!</b></div>` : ''}<div class="kpico">${pico(pc.pose)}<p>${pc.text}</p></div><div class="row"><button class="btn2" data-b>Fertig</button><button class="btn" data-a>Noch mal</button></div>`;
+        const echt = P.input.src !== 'touch', r = ok / N, L = mini ? { n: 0, gut: 0, last: null } : LOG(G.id + (o.leicht ? '@l' : '')), vorher = L.last, pct = Math.round(r * 100);
+        // 1 Stern: Spiel geschafft. 2: weitgehend allein. 3: sehr sicher oder sicher wiederholt. Leichte Runde: der erste Stern.
+        let neu = !echt ? 0 : r >= .9 && hilfen <= 1 || (r >= .8 && L.gut >= 1) ? 3 : r >= .7 && hilfen <= 1 ? 2 : 1; if (o.leicht) neu = Math.min(neu, 1);
+        const art = echt ? verhalten({ pct, vorher, fehler, hilfen, neu }) : null;
+        if (echt && !mini) merkLog(L, { pct, flow: false, fehler, vorher, neu });
+        const alt = merk.get(); merk.set(Math.max(alt, neu)); P.save(); const sticker = !mini && !alt && neu;
+        const schwer = echt && r < .6 && !o.leicht && !mini;
+        const t = !echt ? 'Toll gespielt!' : mini ? (r >= .8 ? 'Challenge geschafft!' : 'Gut gespielt!') : neu === 3 ? 'Wow, ganz sicher!' : neu === 2 ? 'Super gemacht!' : 'Geschafft!';
+        const pc = P.pico.sag('game_completed', { echt, sterne: neu, art: schwer ? 'leichter' : art, alt: vorher == null ? '' : Math.round(vorher / 10), jetzt: ok }), ln = lern(G0);
+        ask.innerHTML = `${mini ? '' : sterne(neu, 40)}<h2>${t}</h2><p>Alle ${N} Runden geschafft${ok ? `, ${ok} davon gleich beim ersten Mal` : ''}.${!echt ? ' Sterne gibt es, wenn du auf deinem Keyboard spielst.' : vorher != null && !mini && pct >= vorher && pct > vorher ? ` Letztes Mal waren es ${Math.round(vorher * N / 100)}.` : ''}</p>${echt && neu && ln.kann && !mini ? `<p class="kkannjetzt">Das kannst du jetzt: <b>${ln.kann}</b></p>` : ''}${sticker ? `<div class="kneu"><span>${G.st}</span><b>Neuer Sticker!</b></div>` : ''}<div class="kpico">${pico(pc.pose)}<p>${pc.text}</p></div><div class="row"><button class="btn2" data-b>Fertig</button>${schwer ? '<button class="btn2" data-l>Leichtere Runde</button>' : ''}<button class="btn" data-a>Noch mal</button></div>`;
         P.sag(t + ' ' + pc.text + (sticker ? ' Du hast einen neuen Sticker.' : ''));
-        ask.querySelector('[data-b]').onclick = back; ask.querySelector('[data-a]').onclick = () => { n = ok = serie = 0; erster = true; q = null; runde(); };
+        ask.querySelector('[data-b]').onclick = back; ask.querySelector('[data-a]').onclick = () => { n = ok = serie = hilfen = fehler = 0; erster = true; q = null; runde(); };
+        const l = ask.querySelector('[data-l]'); if (l) l.onclick = () => { stop(); spiel(id, auf, { leicht: true }); };
       };
       const stop = () => { coach.stop(); timers.forEach(clearTimeout); P.input.deaf = false; if (typeof speechSynthesis !== 'undefined') speechSynthesis.cancel(); if (P.input.handler === h) { P.input.handler = null; P.input.want = []; P.input.size = 0; } P.save(); };
       root.querySelector('.back').onclick = back;
       const inp = root.querySelector('.inp'), ui = () => { inp.innerHTML = I(P.input.src === 'mic' ? 'mikro' : P.input.src === 'midi' ? 'kabel' : 'tipp', 22); inp.className = 'inp' + (P.input.ok ? ' ok' : ''); }; inp.onclick = () => P.inputSheet(ui); ui();
       P.input.handler = h; P.input.changed = ui; ctx.setLive({ stop }); P.audio.ctx();
-      ask.innerHTML = `<div class="kn" style="--kc:#8B74E8"><em>${G.st}</em></div><p>${G.s}.</p><div class="row"><button class="btn" data-go>Los geht’s</button></div>`;
+      const ein = lern(G0).neu && !merk.get() && !o.leicht ? lern(G0).neu : null;
+      ask.innerHTML = `<div class="kn" style="--kc:#8B74E8"><em>${G.st}</em></div><p>${G.s}.</p>${ein ? `<div class="kpico">${pico('hallo')}<p><b>Neu:</b> ${ein}</p></div>` : o.leicht ? `<div class="kpico">${pico('lob')}<p>Wir machen es leichter: nur drei Töne und sechs Runden.</p></div>` : ''}<div class="row"><button class="btn" data-go>Los geht’s</button></div>`;
+      if (ein) P.sag(ein);
       ask.querySelector('[data-go]').onclick = () => { P.audio.ctx(); runde(); };
+    }
+
+    /* ---------- Frei spielen: keine Aufgabe, keine Sterne, nur ausprobieren ---------- */
+    function frei() {
+      ctx.app.innerHTML = '<div class="full"></div>'; const root = ctx.app.firstElementChild;
+      root.innerHTML = `<div class="studio lite info kids kspiel kfrei"><header class="shead"><button class="back" aria-label="Zurück zum Start">${I('zurueck', 22)}</button><div class="ttl"><h1>🎹 Frei spielen</h1><p class="cnt">Keine Aufgabe, keine Sterne</p></div><div class="stat" role="status"></div><button class="inp" aria-label="Eingabe wählen"></button></header><div class="stage"><div class="card say ask"><div class="kpico">${pico('hallo')}<p>Hier darfst du einfach ausprobieren. Spiel, was dir einfällt! Ich sage dir, welcher Ton das war.</p></div><div class="kfreiton" hidden></div></div></div><div class="glow"></div><div class="keys"></div></div>`;
+      const kb = P.kbd(root.querySelector('.keys'), 60, 72, true); P.kidKeys(kb, true);
+      const ton = root.querySelector('.kfreiton'); let n = 0;
+      if (!K().entdeckt) { K().entdeckt = 1; P.save(); }
+      const h = ({ m, on, src }) => {
+        if (on && (src === 'touch' || (src === 'midi' && P.s.echo))) P.audio.tone(m, 1); kb.press(m, on); if (!on) return; P.practised(); n++;
+        const [tier, emo] = P.TIER(m); ton.hidden = false; ton.style.setProperty('--kc', P.KC(m)); ton.innerHTML = `<em>${emo || '🎵'}</em><b>${P.name(m)}</b>${tier ? `<small>${tier}</small>` : ''}`; ton.classList.remove('hops'); void ton.offsetWidth; ton.classList.add('hops');
+      };
+      const stop = () => { if (P.input.handler === h) { P.input.handler = null; P.input.want = []; P.input.size = 0; } P.save(); };
+      root.querySelector('.back').onclick = () => { location.hash = '#start'; };
+      const inp = root.querySelector('.inp'), ui = () => { inp.innerHTML = I(P.input.src === 'mic' ? 'mikro' : P.input.src === 'midi' ? 'kabel' : 'tipp', 22); inp.className = 'inp' + (P.input.ok ? ' ok' : ''); }; inp.onclick = () => P.inputSheet(ui); ui();
+      P.input.want = []; P.input.size = 1; P.input.handler = h; P.input.changed = ui; ctx.setLive({ stop }); P.audio.ctx();
     }
 
     /* ---------- Sticker-Album ---------- */
     function sticker() {
       const a = album();
-      ctx.shell('sticker', `<div class="hd"><h1>Deine Sticker</h1><p>${a.filter((x) => x.ok).length} von ${a.length} gesammelt. Jedes Lied und jedes Spiel bringt einen.</p></div><ul class="kalbum">${a.map((x) => `<li class="${x.ok ? 'ok' : ''}"><span>${x.ok ? x.st : '?'}</span><small>${x.t}</small></li>`).join('')}</ul>`);
+      // Das kann ich schon: was das Kind gelernt hat, in seinen Worten, in der Reihenfolge der Welten
+      const kann = [...ST.filter((x) => stars(x.id) >= 1 && !x.frei), ...GAMES.filter((g) => gstars(g.id) >= 1)].map((x) => lern(x).kann).filter((t, i, l) => t && l.indexOf(t) === i);
+      ctx.shell('sticker', `<div class="hd"><h1>Deine Sticker</h1><p>${a.filter((x) => x.ok).length} von ${a.length} gesammelt. Jedes Lied und jedes Spiel bringt einen.</p></div>${kann.length ? `<section class="card kkann"><h2>Das kann ich schon</h2><ul>${kann.map((t) => `<li>${I('stern', 18, true)}<span>Ich kann ${t}.</span></li>`).join('')}</ul></section>` : ''}<ul class="kalbum">${a.map((x) => `<li class="${x.ok ? 'ok' : ''}"><span>${x.ok ? x.st : '?'}</span><small>${x.t}</small></li>`).join('')}</ul>`);
     }
 
     /* ---------- Für Eltern ---------- */
@@ -262,7 +350,7 @@
         <div class="opt"><div><b>Zurück zum normalen Modus</b><p>Der Kids-Fortschritt bleibt getrennt gespeichert.</p></div><button class="btn2" data-kids="0">Wechseln</button></div></section>
         <section class="card ktips"><h2>Tipps fürs Üben</h2>
         <h3>Das EZ-310 verbinden</h3><ul><li><b>Mit USB-Kabel:</b> Kabel in die Buchse „USB TO HOST“ hinten am EZ-310, dann bei „Womit spielst du?“ USB-MIDI wählen. So erkennt die App jeden Ton genau, und am EZ-310 leuchtet die nächste Taste auf. Am MacBook geht das in Chrome. Am iPad können Safari und Chrome kein MIDI, dort öffnet ihr PLAY 01 in der kostenlosen App „Web MIDI Browser“.</li><li><b>iPad ohne Kabel:</b> PLAY 01 hört übers Mikrofon zu. Das iPad nah ans Keyboard stellen, die Lautstärke am EZ-310 auf mittel, keine Begleitung und keinen Rhythmus laufen lassen.</li><li><b>Kopfhörer:</b> Steckt ein Kopfhörer im EZ-310, hört das iPad nichts mehr. Mit Kopfhörern also nur per USB spielen.</li><li><b>Klang:</b> Vorher die PIANO-Taste drücken und Transpose auf 0 lassen, sonst passen die Töne nicht zur App.</li></ul>
-        <h3>So funktionieren die Sterne</h3><ul><li><b>1 Stern:</b> Das Lied im Warte-Modus mit mindestens 80 von 100 richtigen Tönen. Damit geht die nächste Station auf.</li><li><b>2 Sterne:</b> Fast ohne Fehler, ab 95 von 100.</li><li><b>3 Sterne:</b> „Im Takt“ mit mindestens 80 von 100. Das Tempo ist dafür langsamer als im normalen Modus.</li><li><b>Aufbau der Welten:</b> Jede Welt hat 2–3 Aufgaben und ein Abschlusslied, das genau das Gelernte anwendet. Die übrigen Lieder stehen unter „Lieder“ zum freien Spielen.</li><li><b>Spiel-Aufgaben:</b> Bei „Taste finden“ und „Nachspielen“ gibt es 1 Stern ab 60 von 100 gleich richtigen Antworten (beim Nachspielen ab 50), 2 ab 80, 3 bei allen.</li><li><b>Rhythmuswald:</b> Hier zählt der Takt. Die Missionen starten im Modus „Im Takt“: 1 Stern ab 60, 2 ab 80, 3 ab 95 von 100.</li><li><b>Nur echt gespielt:</b> Tippen auf dem Bildschirm ist zum Ausprobieren da und bringt keine Sterne. So zählt nur, was sie am Keyboard wirklich kann.</li></ul>
+        <h3>So funktionieren die Sterne</h3><ul><li><b>1 Stern:</b> Lied oder Spiel geschafft, auch mit Hilfe und mehreren Versuchen. Damit geht die nächste Station auf.</li><li><b>2 Sterne:</b> Weitgehend allein, ab 75 von 100 Tönen auf Anhieb und höchstens einmal Hilfe von Pico.</li><li><b>3 Sterne:</b> Sehr sicher, ab 90 von 100 ohne Hilfe, oder ein zweites Mal sicher geschafft. Bei Takt-Liedern zählt das Spielen im Takt.</li><li><b>Nichts geht verloren:</b> Es zählt immer das beste Ergebnis. Keine Strafen, keine Serien, keine verlorenen Sterne nach Pausen.</li><li><b>Wenn es hakt:</b> Pico bietet eine leichtere Variante an: erst anhören, langsamer im Takt oder eine kleinere Runde.</li><li><b>Aufbau der Welten:</b> Jede Welt hat 2–3 Aufgaben und ein Abschlusslied, das genau das Gelernte anwendet. Die übrigen Lieder stehen unter „Lieder“ zum freien Spielen.</li><li><b>Spiel-Aufgaben:</b> Bei „Taste finden“ und „Nachspielen“ gibt es 1 Stern ab 60 von 100 gleich richtigen Antworten (beim Nachspielen ab 50), 2 ab 80, 3 bei allen.</li><li><b>Rhythmuswald:</b> Hier zählt der Takt. Die Missionen starten im Modus „Im Takt“: 1 Stern ab 60, 2 ab 80, 3 ab 95 von 100.</li><li><b>Nur echt gespielt:</b> Tippen auf dem Bildschirm ist zum Ausprobieren da und bringt keine Sterne. So zählt nur, was sie am Keyboard wirklich kann.</li></ul>
         <h3>Gut üben mit sieben</h3><ul><li><b>Kurz und oft:</b> Fünf bis zehn Minuten reichen. Hört auf, solange es noch Spaß macht, am besten mit einem Lied, das sie schon kann.</li><li><b>Keine Serien:</b> Es gibt bewusst keine Tage in Folge, die reißen können. Der Regenbogen-Sticker zählt einfach Tage, an denen sie gespielt hat.</li><li><b>Haltung:</b> Sitzhöhe so, dass die Unterarme etwa waagrecht liegen. Die Hand rund halten, als läge ein kleiner Ball darunter. Der Daumen ist Finger 1 und liegt auf dem C.</li><li><b>Wenn es hakt:</b> Erst „Vorspielen“ anhören, dann im Warte-Modus Ton für Ton. Die App wartet, bis die richtige Taste kommt.</li><li><b>Loben:</b> Lobt das Dranbleiben, nicht nur die Sterne. Ein „Noch mal?“ nach einem Fehler ist ein Erfolg.</li></ul>
         <h3>Farben und Tiere</h3><p>Jeder Ton hat eine Farbe und ein Tier: ${[60, 62, 64, 65, 67, 69, 71].map((x) => `<span class="ktier" style="--kc:${P.KC(x)}">${P.name(x)} ${P.TIER(x)[1]} ${P.TIER(x)[0]}</span>`).join(' ')}. Die Tiere helfen beim Merken. Wer mag, klebt kleine, ablösbare Farbpunkte vorn an die weißen Tasten von C bis H.</p>
         <h3>Was das EZ-310 selbst kann</h3><ul><li><b>Leuchttasten:</b> Mit USB-Kabel steuert PLAY 01 sie selbst. Für die eingebauten Lieder und „Keys to Success“ zeigt das EZ-310 die Tasten auch ohne App an. Gut als Abwechslung.</li><li><b>Duo-Modus:</b> Teilt die Tastatur in zwei Hälften. So könnt ihr nebeneinander spielen, jeder in seiner Hälfte.</li></ul></section>`);
@@ -270,7 +358,7 @@
       m.onclick = (e) => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.k === 'licht') { P.s.licht = P.s.licht === false; b.setAttribute('aria-checked', P.s.licht); P.save(); } else if (b.dataset.k === 'vorlesen') { P.s.vorlesen = !P.s.vorlesen; b.setAttribute('aria-checked', P.s.vorlesen); P.save(); if (P.s.vorlesen) P.sag('Ich lese vor.'); } else if (b.dataset.k === 'offen') { K().offen = !K().offen; b.setAttribute('aria-checked', K().offen); P.save(); } else if ('in' in b.dataset) P.inputSheet(eltern); };
     }
 
-    const V = { start, weltkarte, lieder, spiele, sticker, eltern };
+    const V = { start, weltkarte, lieder, spiele, sticker, eltern, 'k-frei': frei };
     return (h) => { const x = h.match(/^k-(lied|spiel|welt)-(.+)$/); if (x) ({ lied, spiel, welt })[x[1]](x[2]); else (V[h] || start)(); };
   };
 })();

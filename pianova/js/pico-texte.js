@@ -13,7 +13,7 @@ P.PICO_TEXTE = {
   lektion_neu: ['Ein neues Lied! Hör es dir zuerst mit „Vorspielen“ an.', 'Heute lernen wir etwas Neues. Ganz langsam, Ton für Ton.'],
   lektion_takt: ['Jetzt im Takt! Drück auf Start und spiel mit, wenn die Töne unten ankommen.', 'Im Takt spielen ist wie tanzen. Drück auf Start!'],
 
-  richtig_erster: ['Genau richtig!', 'Super, das war der richtige Ton!', 'Ja, genau so!'],
+  richtig_erster: ['Genau richtig!', 'Den Ton hast du ganz alleine gefunden!', 'Ja, genau so!'],
   serie: ['Du hast den Dreh raus!', 'Wow, {n} Töne am Stück richtig!', 'Du wirst immer besser!', 'Läuft bei dir!'],
   falsch: ['Fast! Probier es noch einmal.', 'Kein Problem, such den richtigen Ton.', 'Hoppla! Noch mal, ganz in Ruhe.'],
   schwierig: ['Schau mal: Das {ton} liegt {wo}.', 'Kleiner Tipp: {ton} wie {tier}. Es liegt {wo}.', 'Ich helfe dir: Das {ton} findest du {wo}.'],
@@ -26,7 +26,12 @@ P.PICO_TEXTE = {
   ende_3: ['Wahnsinn! Das war perfekt!', 'Jaaaa! Drei Sterne! Gib mir fünf!'],
   ende_2: ['Richtig stark! Du bist auf einem super Weg!', 'Wow! Das klingt schon richtig gut!'],
   ende_1: ['Gut gemacht! Beim nächsten Mal klappt noch mehr.', 'Super gemacht! Der erste Stern ist deiner.'],
-  ende_0: ['Hey, du hast geübt! Das ist das Wichtigste. Wir versuchen es noch mal.', 'Das war mutig! Spiel die schwierige Stelle noch mal ganz langsam.'],
+  ende_0: ['Gut mitgespielt! Im Takt ist das knifflig. Es wird jedes Mal leichter.', 'Das war mutig! Wenn du magst, probier es erst im Warte-Modus.'],
+  // Verhalten statt Dauerlob: besser als zuletzt, ganz allein, drangeblieben, oder lieber leichter
+  besser: ['Wow, das ging heute schon viel leichter! Letztes Mal {alt}, jetzt {jetzt}.', 'Hast du das gemerkt? Du bist besser als beim letzten Mal!'],
+  allein: ['Das hast du ganz alleine geschafft! Ich musste gar nicht helfen.', 'Ganz allein und fast ohne Fehler. Richtig stark!'],
+  dran: ['Du hast nicht aufgegeben. Das ist richtig stark!', 'Das war knifflig, und du bist drangeblieben. Super!'],
+  leichter: ['Das war knifflig. Wollen wir es zusammen etwas leichter probieren?', 'Schwierige Stellen sind ganz normal. Probieren wir es leichter?'],
   ende_tippen: ['Toll probiert! Am echten Keyboard gibt es Sterne.'],
   station_geschafft: ['Geschafft! Die nächste Station ist offen!', 'Jaaaa! Das hast du geschafft!'],
 

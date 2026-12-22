@@ -1,5 +1,5 @@
 // Offline-Fähigkeit: App-Dateien werden zwischengespeichert.
-const CACHE = 'riff-v97';
+const CACHE = 'riff-v98';
 const SHELL = [
   './', './index.html', './styles.css', './manifest.webmanifest',
   './js/app.js', './js/db.js', './js/audio.js', './js/grid.js', './js/stats.js', './js/instrument.js', './js/pitch.js', './js/tabplay.js', './js/guitar.js', './js/school.js', './js/lessons.js', './js/theorie.js', './js/hals.js', './js/eigen.js', './js/ohr.js', './js/urlaub.js', './js/plan.js', './js/timer.js', './js/fortschritt.js', './js/sicherung.js', './js/bootcamp.js', './js/penta.js', './js/synth.js', './js/phrase.js', './js/licks.js', './js/exam.js', './js/pack.js', './js/logo.js', './js/sound.js', './assets/images/play01-logo.webp', './assets/images/play01-quer.webp', './assets/images/hero-riff.webp', './assets/images/sound-amp.webp', './assets/images/sound-amp-720.webp', './assets/images/technik-metronom-720.webp', './assets/images/riff-notizbuch-720.webp', './assets/images/songcover-720.webp', 

@@ -337,3 +337,12 @@ html:not(.kids) .wk-fs i::after{background:#C4834F}
 html:not(.kids) .hero img,html:not(.kids) .bc-hero img,html:not(.kids) .ph-hero img{filter:saturate(.55)}
 /* v97 Noten-Detektiv */
 .kspiel .kbrd{width:min(520px,100%);height:min(190px,26vh)}.knote{margin:8px 0 0;font-size:20px;line-height:1.35}.knote b{font-size:24px}
+/* v98 Kids: Entdecken, Erfolg, Wahl, Könnerbuch */
+.kintro .kpico{margin-top:0}.kintro .kpico p{font-size:19px;line-height:1.45}
+.kkannjetzt{margin:6px 0 0;padding:10px 14px;border-radius:14px;background:rgba(121,181,98,.14);color:#CFE9C2;font-size:17px}.kkannjetzt b{color:#F5F2ED}
+.kres .ksterne i.on{animation:kpop .5s cubic-bezier(.3,1.6,.5,1) backwards}.kres .ksterne i.on:nth-child(2){animation-delay:.18s}.kres .ksterne i.on:nth-child(3){animation-delay:.36s}
+@keyframes kpop{0%{transform:scale(0) rotate(-30deg);opacity:0}100%{transform:none;opacity:1}}
+.kneu{animation:kpop .6s .5s cubic-bezier(.3,1.6,.5,1) backwards}
+.kkann{margin:0 0 18px}.kkann h2{margin:0 0 10px}.kkann ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}.kkann li{display:flex;align-items:center;gap:10px;font-size:17px}.kkann li i,.kkann li svg{color:#E3BE5C;flex:none}
+.kfreiton{display:flex;flex-direction:column;align-items:center;margin-top:14px}.kfreiton em{font-size:46px;font-style:normal}.kfreiton b{font-size:44px;color:var(--kc)}.kfreiton small{font-size:17px;color:#A3A7B2}.kfreiton.hops{animation:hops .45s ease-out}
+@media (prefers-reduced-motion:reduce){.kres .ksterne i.on,.kneu,.kfreiton.hops{animation:none}}
