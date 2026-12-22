@@ -22,7 +22,7 @@ import { Guitar } from './synth.js';
 import { renderFortschritt } from './fortschritt.js';
 import { save, readBackup, restore, lastSave } from './sicherung.js';
 
-export const APP_VERSION = '79';
+export const APP_VERSION = '80';
 const app = document.getElementById('app');
 const engine = new Engine();
 let cleanup = null;
@@ -137,7 +137,7 @@ async function go() {
   if (page === 'frei' && parts[1]) {
     const res = await unlock(parts[1]);
     history.replaceState(null, '', '#/studio');
-    if (res === 'ok' && extraKey() && packKey()) { toast('Freigeschaltet. Solo und Hillier-Track werden geladen …'); seedPack().then((c) => { if (c && !engine.playing && location.hash.startsWith('#/song/')) { toast('Solo und Hillier-Track sind eingestellt.'); route(); } }); location.replace('#/song/sdiabr-solo/ueben'); return; }
+    if (res === 'ok' && extraKey() && packKey()) { toast('Freigeschaltet. Solo und PLAY-01-Band werden geladen …'); seedPack().then((c) => { if (c && !engine.playing && location.hash.startsWith('#/song/')) { toast('Solo und Hillier-Track sind eingestellt.'); route(); } }); location.replace('#/song/sdiabr-solo/ueben'); return; }
     if (res === 'ok') { toast('Freigeschaltet. Tabs und Tracks werden geladen …'); location.replace('#/song/sdiabr/ueben'); return; }
     toast(res === 'netz' ? 'Keine Verbindung. Öffne den Link gleich noch einmal.' : 'Der Freischalt-Link ist unvollständig.');
     page = 'studio';
@@ -667,7 +667,7 @@ async function showStudio(id, passageId, params = new URLSearchParams()) {
           <button class="tbtn" data-act="next" aria-label="Einen Takt vor">${I.next}</button>
           <button class="tbtn sq" data-act="countin" aria-pressed="false" aria-label="Einzähler"><b>1·4</b>Einz.</button>
         </div>
-        ${ownReady || canOwn ? `<div class="band" role="group" aria-label="Backing-Track wählen"><span>Backing-Track</span><button data-act="band" data-b="riff">Studio-Band</button><button data-act="band" data-b="own">${ownReady ? 'Mein Track' : 'Eigener Track …'}</button>${canOwn ? '<input type="file" id="ownFile" hidden>' : ''}</div>` : ''}
+        ${ownReady || canOwn ? `<div class="band" role="group" aria-label="Backing-Track wählen"><span>Backing-Track</span><button data-act="band" data-b="riff">Studio-Band</button><button data-act="band" data-b="own">${ownReady ? (own.title === 'PLAY 01 Band' ? 'PLAY-01-Band' : 'Mein Track') : 'Eigener Track …'}</button>${canOwn ? '<input type="file" id="ownFile" hidden>' : ''}</div>` : ''}
         ${ownTab && !song.before ? '<div class="band one"><button data-act="extra">Solo in Fragmenten einstellen</button></div>' : ''}${ownTab ? '<input type="file" id="ownFile" hidden>' : ''}
         <div class="tempo-row"><div class="tempo" role="group" aria-label="Tempo-Leiter">${tempoBtns() || '<span class="loading" style="padding:14px">Keine Tracks</span>'}</div><button class="sq-btn" data-act="sheet" aria-label="Loop, Passagen und Taktraster">${I.bars}</button></div>
         <div class="loop-info" id="loopInfo"><button data-act="sheet"><b>A</b><span id="liA">T.01</span></button><button data-act="sheet"><b>B</b><span id="liB">T.04</span></button></div>

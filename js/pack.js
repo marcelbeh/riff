@@ -3,11 +3,10 @@
 import * as db from './db.js';
 import { importTrack, OWN_TABS, bandId } from './eigen.js';
 const KEY = 'riff.key';
-const KEY2 = 'riff.key2'; // zweiter Code: eigene Pakete (Solo-Fragmente, Hillier-Track) in content/extra
+const KEY2 = 'riff.key2'; // zweiter Code: eigene Pakete (Solo-Fragmente, PLAY-01-Band der Kurzfassung) in content/extra
 // name: eindeutige Bezeichnung, sub: Inhalt bzw. Herkunft der Tab
 export const VERSIONS = [
   { id: 'sdiabr', name: 'Andy Hillier', sub: 'Kurzfassung' },
-  { id: 'sdiabr-intro', name: 'Intro', sub: 'Andy Hillier, T. 1–13' },
   { id: 'sdiabr-take2', name: 'Take 2', sub: 'Emanuel Hedberg' },
   { id: 'sdiabr-solo', name: 'Solo', sub: 'Mitte des Songs' },
   { id: 'sdiabr-rhythmus', name: 'iSlash', sub: 'Rhythmusgitarre' },
@@ -56,8 +55,10 @@ export async function seedExtra(only) {
     const base = await db.get('songs', x.song);
     if (!base || !base.tab) continue; // erst die Grundfassung
     const band = OWN_TABS.includes(x.song) ? null : await db.get('songs', bandId(x.song));
+    // ersetzt: ein früher mitgelieferter Track mit diesem Namen wird ausgetauscht, selbst geladene Tracks bleiben
+    const alt = band && band.tracks.length && x.ersetzt && band.tracks.every((t) => [].concat(x.ersetzt).some((n) => String(t.name).startsWith(n)));
     try {
-      if (!(base.before && OWN_TABS.includes(x.song)) && !(band && band.tracks.length)) {
+      if (!(base.before && OWN_TABS.includes(x.song)) && (!(band && band.tracks.length) || alt)) {
         await importTrack(new Blob([await open(code, `content/extra/${x.src}`)]), x.song);
         if (!OWN_TABS.includes(x.song)) { const s = await db.get('songs', x.song); await db.put('songs', { ...s, view: { ...(s.view || {}), band: 'own' } }); }
         changed = true;
@@ -101,6 +102,9 @@ async function load() {
   }
   // Bis Version 47 lagen diese Tracks offen im Repo: alte Kopien auf dem Gerät aufräumen
   if (changed) for (const b of [50, 55, 60, 64, 67]) await db.del('files', `seed:content/tracks/SDIABR_Backing_${b}bpm.mp3`);
+  // Die Intro-Version gibt es nicht mehr (Version 80): Tab und Tracks vom Gerät entfernen
+  const intro = await db.get('songs', 'sdiabr-intro');
+  if (intro) { for (const t of intro.tracks || []) await db.del('files', t.fileId); await db.del('songs', intro.id); changed = true; }
   // Vorgänger von Zero2Hero (nur Outro) aufräumen
   const gone = await db.get('songs', 'sdiabr-outro');
   if (gone && (await db.get('songs', 'sdiabr-zero'))) {

@@ -6,7 +6,7 @@ Web-App, für den Mac optimiert, auch für iPad und iPhone. Design „PLAY 01“
 
 - **Heute:** Startseite mit einem Tagesplan (10 Minuten bis 2 Stunden, mit Pausen-Timer) aus Hals-Trainer, Gitarrenschule, Song und Lick.
 - **Gitarrenschule:** der eine Lernweg, 36 Einheiten in acht Kapiteln, dazu der Hals-Trainer.
-- **Sechs Tabs:** Andy Hillier (Kurzfassung), Intro, Take 2 (Hedberg), Solo, iSlash (Rhythmusgitarre) und Zero2Hero (kompletter Song), umschaltbar im Practice Studio. Alle Tabs und Tracks liegen verschlüsselt in `content/pack/` (AES-GCM) und werden einmal pro Gerät per Freischalt-Link geöffnet (`js/pack.js`).
+- **Fünf Tabs:** Andy Hillier (Kurzfassung, mit eigener PLAY-01-Band als Backing-Track), Take 2 (Hedberg), Solo, iSlash (Rhythmusgitarre) und Zero2Hero (kompletter Song), umschaltbar im Practice Studio. Alle Tabs und Tracks liegen verschlüsselt in `content/pack/` (AES-GCM) und werden einmal pro Gerät per Freischalt-Link geöffnet (`js/pack.js`).
 - **Interaktive Tab:** PLAY 01 zeichnet Bundzahlen, Rhythmus, Akkorde, Anschlag und Spieltechniken im eigenen Stil. Läuft mit dem Backing-Track mit, Note antippen = hinspringen, über Takte ziehen = Loop, Mitspiel-Gitarre per Regler.
 - **Tempo-Leiter:** fünf saubere Durchgänge in Folge, dann wechselt PLAY 01 zur nächsten Tempo-Version.
 - **Sound:** ToneX-Startwerte für Clean und Lead, eigene Werte werden gespeichert.
