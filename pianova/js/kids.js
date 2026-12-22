@@ -29,13 +29,20 @@
     { id: 'haenschen1', t: 'Hänschen klein', s: 'Mit der rechten Hand', st: '🎒', stufe: 1, song: von('haenschen', { l: '' }) },
     { id: 'lamm', t: 'Mary hat ein kleines Lamm', s: 'Drei Tasten reichen fast', st: '🐑', stufe: 1, song: von('lamm') },
     { id: 'jakob', t: 'Bruder Jakob', s: 'Ein Lied zum Kanon-Singen', st: '🔔', stufe: 1, song: von('jakob', { l: '' }) },
+    { id: 'mauer', t: 'Auf der Mauer, auf der Lauer', s: 'Von C bis A, mit flinken Achteln', st: '🐞', stufe: 1, song: { r: 'C4:.5 C4:.5 C4:.5 D4:.5|E4:.5 E4:.5 E4:.5 E4:.5|D4:.5 C4:.5 D4:.5 E4:.5|C4 C4|E4:.5 E4:.5 E4:.5 F4:.5|G4:.5 G4:.5 G4:.5 G4:.5|F4:.5 E4:.5 F4:.5 G4:.5|E4 E4|G4:.5 G4:.5 G4:.5 G4:.5|A4:.5 A4:.5 A4|F4:.5 F4:.5 F4:.5 A4:.5|G4:.5 G4:.5 G4|C4:.5 C4:.5 C4:.5 D4:.5|E4:.5 E4:.5 E4:.5 E4:.5|D4:.5 C4:.5 D4:.5 E4:.5|C4 C4', bpm: 90, beats: 2 } },
+    { id: 'sternlein', t: 'Weißt du, wie viel Sternlein stehen', s: 'Ein Lied für den Abend', st: '🌟', stufe: 1, song: { r: 'C4:.5 D4:.5|E4 E4 F4:.5 D4:.5|A4:.5 G4:.5 G4 E4:.5 G4:.5|G4:.5 F4:.5 F4 G4:.5 F4:.5|E4:2 C4:.5 D4:.5|E4 E4 F4:.5 D4:.5|A4:.5 G4:.5 G4 E4:.5 G4:.5|G4:.5 F4:.5 F4 G4:.5 F4:.5|E4:2 G4:.5 E4:.5|E4:.5 D4:.5 D4 A4:.5 F4:.5|F4:.5 E4:.5 E4 G4:.5 E4:.5|E4:.5 D4:.5 D4 A4:.5 F4:.5|F4:.5 E4:.5 E4 C4:.5 D4:.5|E4 E4 F4:.5 D4:.5|A4 G4 E4:.5 G4:.5|G4:.5 F4:.5 F4 G4:.5 F4:.5|E4:2', bpm: 90, beats: 3, pick: 1 } },
     { id: 'morgen', t: 'Morgen kommt der Weihnachtsmann', s: 'Mit dem A ganz oben', st: '🎅', stufe: 1, song: von('morgen', { l: '' }) },
     { id: 'ode1', t: 'Ode an die Freude', s: 'Ein Lied von Beethoven', st: '🎻', stufe: 1, song: von('ode1') },
     { id: 'haenschen2', t: 'Hänschen klein mit zwei Händen', s: 'Links spielt dazu', st: '🧸', stufe: 2, hand: 'b', song: von('haenschen') },
     { id: 'geburtstag', t: 'Happy Birthday', s: 'Zum Vorspielen beim Geburtstag', st: '🎂', stufe: 2, song: { r: 'G4:.75 G4:.25|A4 G4 C5|B4:2 G4:.75 G4:.25|A4 G4 D5|C5:2 G4:.75 G4:.25|G5 E5 C5|B4 A4 F5:.75 F5:.25|E5 C5 D5|C5:3', bpm: 90, beats: 3, pick: 1 } },
+    // Weihnachts-Insel: immer offen, damit sie zum Fest etwas vorspielen kann
+    { id: 'gloeckchen', t: 'Kling, Glöckchen, klingelingeling', s: 'Mit einer schwarzen Taste, dem Fis', st: '🛎️', stufe: 3, insel: true, song: { r: 'G4 E4:.5 C4:.5|G4:.25 A4:.25 G4:.25 A4:.25 G4:.5 -:.5|F4 D4:.5 G4:.5|E4 -:1|D4:.5 D4:.5 E4:.5 C4:.5|E4 D4:.5 -:.5|F4:.5 F4:.5 G4:.5 D4:.5|F4 E4:.5 -:.5|D4:.5 D4:.5 E4:.5 F#4:.5|G4 D4|E4:.5 A4:.5 G4:.5 F#4:.5|A4 G4:.5 -:.5|G4 E4:.5 F4:.5|G4:.25 A4:.25 G4:.25 A4:.25 G4:.5 -:.5|F4 D4:.5 D4:.5|C4 -:1', bpm: 80, beats: 2 } },
+    { id: 'tannenbaum', t: 'O Tannenbaum', s: 'Ein Weihnachtslied im Dreiertakt', st: '🎄', stufe: 3, insel: true, tr: -5, song: von('tannen', { l: '', flat: false }) },
+    { id: 'schnee', t: 'Leise rieselt der Schnee', s: 'Etwas höher, die Hand wandert mit', st: '❄️', stufe: 3, insel: true, song: { r: 'E5:2 E5 D5 E5 D5|C5:6|C5:2 A4 C5 B4 A4|G4:6|D5 C5 D5 F5 E5 D5|C5:6|D5:1.5 A4:.5 A4 B4 A4 B4|C5:6', bpm: 150, beats: 6 } },
     { id: 'ode2', t: 'Ode an die Freude mit zwei Händen', s: 'Die große Prüfung', st: '🏆', stufe: 2, hand: 'b', song: von('ode') }
   ];
-  const STUFEN = ['Erste Tasten', 'Erste Lieder', 'Zwei Hände'];
+  const STUFEN = ['Erste Tasten', 'Erste Lieder', 'Zwei Hände', 'Zu Weihnachten'];
+  const WEG = ST.filter((x) => !x.insel);
   const GAMES = [
     { id: 'finden', t: 'Finde die Taste', s: 'Ich sage einen Ton, du findest ihn', st: '🎯' },
     { id: 'echo', t: 'Papagei-Echo', s: 'Hör zu und spiel es nach', st: '🦜' }
@@ -44,8 +51,8 @@
   P.kidsInit = (ctx) => {
     const I = P.ic, K = () => P.s.kid || (P.s.kid = { stars: {}, games: {} });
     const stars = (id) => K().stars[id] || 0, gstars = (id) => K().games[id] || 0;
-    const offen = (i) => i === 0 || !!K().offen || stars(ST[i - 1].id) >= 1;
-    const fertig = () => ST.filter((x) => stars(x.id) >= 1).length;
+    const offen = (x) => { const i = WEG.indexOf(x); return !!x.insel || i <= 0 || !!K().offen || stars(WEG[i - 1].id) >= 1; };
+    const fertig = () => WEG.filter((x) => stars(x.id) >= 1).length;
     const tage = () => Object.values(P.s.days).filter((s) => s >= 60).length;
     const alle = () => ST.reduce((n, x) => n + stars(x.id), 0) + GAMES.reduce((n, x) => n + gstars(x.id), 0);
     const sterne = (n, size = 20) => `<span class="ksterne" role="img" aria-label="${n} von 3 Sternen">${[1, 2, 3].map((i) => `<i class="${i <= n ? 'on' : ''}">${I('stern', size, true)}</i>`).join('')}</span>`;
@@ -54,32 +61,35 @@
       { st: '⭐', t: '10 Sterne', ok: () => alle() >= 10 },
       { st: '🌈', t: 'An 5 Tagen gespielt', ok: () => tage() >= 5 },
       { st: '🚀', t: '30 Minuten gespielt', ok: () => P.s.sec >= 1800 },
-      { st: '💎', t: 'Der Schatz: alle Lieder', ok: () => fertig() === ST.length }
+      { st: '💎', t: 'Der Schatz: alle Lieder', ok: () => fertig() === WEG.length }
     ];
     const album = () => [...ST.map((x) => ({ st: x.st, t: x.t, ok: stars(x.id) >= 1 })), ...GAMES.map((x) => ({ st: x.st, t: x.t, ok: gstars(x.id) >= 1 })), ...EXTRA.map((x) => ({ st: x.st, t: x.t, ok: x.ok() }))];
-    const naechste = () => ST.find((x, i) => offen(i) && stars(x.id) < 1) || ST.find((x) => stars(x.id) < 3) || ST[ST.length - 1];
+    const naechste = () => WEG.find((x) => offen(x) && stars(x.id) < 1) || WEG.find((x) => stars(x.id) < 3) || WEG[WEG.length - 1];
 
     /* ---------- Start mit Schatzkarte ---------- */
     function start() {
       const nx = naechste(), n = fertig(), name = (P.s.name || '').trim();
-      const karte = ST.map((x, i) => { const o = offen(i), z = stars(x.id); return `<li class="${o ? '' : 'zu'}${x === nx ? ' jetzt' : ''}">${o ? `<a href="#k-lied-${x.id}">` : '<span>'}<span class="kpunkt">${o ? x.st : I('schloss', 26)}</span><span class="kname"><b>${x.t}</b>${o ? sterne(z, 16) : '<small>Noch zu</small>'}</span>${o ? '</a>' : '</span>'}</li>`; }).join('');
+      const punkt = (x, nx) => { const o = offen(x), z = stars(x.id); return `<li class="${o ? '' : 'zu'}${x === nx ? ' jetzt' : ''}">${o ? `<a href="#k-lied-${x.id}">` : '<span>'}<span class="kpunkt">${o ? x.st : I('schloss', 26)}</span><span class="kname"><b>${x.t}</b>${o ? sterne(z, 16) : '<small>Noch zu</small>'}</span>${o ? '</a>' : '</span>'}</li>`; };
+      const karte = WEG.map((x) => punkt(x, nx)).join(''), insel = ST.filter((x) => x.insel).map((x) => punkt(x)).join('');
       const m = ctx.shell('start', `<div class="khi"><h1>Hallo${name ? ' ' + P.esc(name) : ''}!</h1><p>${n ? 'Schön, dass du wieder spielst.' : 'Lass uns Keyboard spielen.'}</p></div>
-        <a class="card kgo" href="#k-lied-${nx.id}"><span class="kst">${nx.st}</span><span class="kt"><small>${n === ST.length ? 'Hol dir alle Sterne' : 'Dein nächstes Lied'}</small><b>${nx.t}</b><p>${nx.s}</p></span><span class="kplay" aria-hidden="true">${I('start', 30)}</span></a>
-        <div class="ksec"><h2>Deine Schatzkarte</h2><p>${n} von ${ST.length} Stationen geschafft</p></div>
-        <ol class="karte">${karte}<li class="kschatz${n === ST.length ? ' auf' : ''}"><span><span class="kpunkt">💎</span><span class="kname"><b>Der Schatz</b><small>${n === ST.length ? 'Gefunden!' : 'Am Ende der Karte'}</small></span></span></li></ol>
+        <a class="card kgo" href="#k-lied-${nx.id}"><span class="kst">${nx.st}</span><span class="kt"><small>${n === WEG.length ? 'Hol dir alle Sterne' : 'Dein nächstes Lied'}</small><b>${nx.t}</b><p>${nx.s}</p></span><span class="kplay" aria-hidden="true">${I('start', 30)}</span></a>
+        <div class="ksec"><h2>Deine Schatzkarte</h2><p>${n} von ${WEG.length} Stationen geschafft</p></div>
+        <ol class="karte">${karte}<li class="kschatz${n === WEG.length ? ' auf' : ''}"><span><span class="kpunkt">💎</span><span class="kname"><b>Der Schatz</b><small>${n === WEG.length ? 'Gefunden!' : 'Am Ende der Karte'}</small></span></span></li></ol>
+        <div class="ksec"><h2>Weihnachts-Insel</h2><p>Immer offen, zum Vorspielen am Fest</p></div>
+        <ol class="karte kinsel">${insel}</ol>
         <div class="g2 kmini"><a class="card" href="#spiele"><span class="kst">🎯</span><span><b>Spiele</b><p>Tasten finden und Echo</p></span></a><a class="card" href="#sticker"><span class="kst">🦆</span><span><b>Sticker</b><p>${album().filter((x) => x.ok).length} von ${album().length} gesammelt</p></span></a></div>`);
       m.className = 'm-kids'; m.querySelector('.kgo').addEventListener('click', () => P.audio.ctx());
     }
 
     /* ---------- Alle Lieder ---------- */
     function lieder() {
-      ctx.shell('lieder', `<div class="hd"><h1>Lieder</h1><p>Jedes Lied hat drei Sterne. Mit einem Stern geht die nächste Station auf.</p></div>${STUFEN.map((t, s) => `<h2 class="sec">${t}</h2><div class="g2e klist">${ST.map((x, i) => (x.stufe !== s ? '' : offen(i) ? `<a class="card kli" href="#k-lied-${x.id}"><span class="kst">${x.st}</span><span><b>${x.t}</b><p>${x.s}</p></span>${sterne(stars(x.id))}</a>` : `<div class="card kli zu"><span class="kst">${I('schloss', 26)}</span><span><b>${x.t}</b><p>Erst die Station davor schaffen</p></span></div>`)).join('')}</div>`).join('')}`);
+      ctx.shell('lieder', `<div class="hd"><h1>Lieder</h1><p>Jedes Lied hat drei Sterne. Mit einem Stern geht die nächste Station auf.</p></div>${STUFEN.map((t, s) => `<h2 class="sec">${t}</h2><div class="g2e klist">${ST.map((x) => (x.stufe !== s ? '' : offen(x) ? `<a class="card kli" href="#k-lied-${x.id}"><span class="kst">${x.st}</span><span><b>${x.t}</b><p>${x.s}</p></span>${sterne(stars(x.id))}</a>` : `<div class="card kli zu"><span class="kst">${I('schloss', 26)}</span><span><b>${x.t}</b><p>Erst die Station davor schaffen</p></span></div>`)).join('')}</div>`).join('')}`);
     }
 
     /* ---------- Ein Lied spielen ---------- */
     function lied(id, o = {}) {
-      const i = ST.findIndex((x) => x.id === id), x = ST[i]; if (!x || !offen(i)) { location.hash = '#start'; return; }
-      const song = P.build({ id: 'kid-' + x.id, title: x.t, by: '', lv: '', ch: '', ...x.song, notes: undefined });
+      const x = ST.find((y) => y.id === id); if (!x || !offen(x)) { location.hash = '#start'; return; }
+      const song = P.build({ id: 'kid-' + x.id, title: x.t, by: '', lv: '', ch: '', ...x.song, notes: undefined }); if (x.tr) song.notes.forEach((n) => { n.m += x.tr; });
       const bpm = Math.max(50, Math.round(song.bpm * .8 / 5) * 5);
       ctx.app.innerHTML = '<div class="full"></div>';
       const S = P.studio(ctx.app.firstElementChild, song, { kids: true, oct: 2, hand: x.hand || 'r', bpm, flow: !!o.flow, title: x.st + ' ' + x.t, sub: o.flow ? 'Im Takt: spiel mit, wenn die Töne unten ankommen' : 'Drück die leuchtende Taste', back: () => { location.hash = '#start'; }, onDone: (pct) => ergebnis(S, x, pct) });
@@ -166,7 +176,7 @@
       const sw = (k, t, s, v) => `<div class="opt"><div><b id="ko-${k}">${t}</b><p>${s}</p></div><button class="sw" role="switch" aria-labelledby="ko-${k}" aria-checked="${!!v}" data-k="${k}"></button></div>`;
       const min = Math.round(P.s.sec / 60);
       const m = ctx.shell('eltern', `<div class="hd"><h1>Für Eltern</h1><p>Einstellungen, Stand und Tipps fürs Üben mit dem Yamaha EZ-310.</p></div>
-        <div class="g3 st kstand"><div class="card"><div><b>${alle()}</b><p>Sterne von ${(ST.length + GAMES.length) * 3}</p></div></div><div class="card"><div><b>${fertig()}</b><p>von ${ST.length} Stationen</p></div></div><div class="card"><div><b>${min}</b><p>Minuten an ${tage()} Tagen</p></div></div></div>
+        <div class="g3 st kstand"><div class="card"><div><b>${alle()}</b><p>Sterne von ${(ST.length + GAMES.length) * 3}</p></div></div><div class="card"><div><b>${fertig()}</b><p>von ${WEG.length} Stationen</p></div></div><div class="card"><div><b>${min}</b><p>Minuten an ${tage()} Tagen</p></div></div></div>
         <section class="card opts"><h2>Einstellungen</h2><label class="opt"><div><b>Name deines Kindes</b><p>Steht auf der Startseite.</p></div><input id="kname" class="in" maxlength="30" value="${P.esc(P.s.name || '')}" placeholder="Name"></label>
         ${sw('vorlesen', 'Vorlesen', 'Die App sagt Aufgaben und Lob laut an. Braucht den Ton am iPad.', P.s.vorlesen)}
         ${sw('licht', 'Tasten am Keyboard leuchten', 'Nur per USB: die nächste Taste leuchtet am EZ-310 auf.', P.s.licht !== false)}
