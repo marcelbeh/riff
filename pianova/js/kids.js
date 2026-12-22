@@ -21,34 +21,43 @@
 
   const von = (id, o) => { const s = P.SONGS.find((x) => x.id === id) || {}; return { r: s.r, l: s.l, bpm: s.bpm, beats: s.beats, pick: s.pick, ...o }; };
   // Die Stationen der Schatzkarte, alles gemeinfrei oder für PLAY 01 geschrieben
-  // Die Stationen, geordnet nach den fünf Welten der Weltkarte (welt: 0 Toninsel … 4 Songuniversum).
-  // Die Reihenfolge ist der Lernweg: eine Station geht mit einem Stern auf der vorigen auf.
+  // Jede Welt der Weltkarte ist eine Einheit: 2–3 Aufgaben (art: 'aufgabe') und ein Abschlusslied (art: 'lied'),
+  // das auf dem Gelernten aufbaut. Eine Station geht mit einem Stern auf der vorigen auf.
+  // Aufgaben mit typ sind Spiele (finden, echo), alle anderen sind kurze Stücke.
+  // Freie Lieder (frei) gehören zu keiner Einheit; sie gehen mit der Welt ab auf, Weihnachtslieder (immer) sofort.
   const ST = [
-    { id: 'daumen', t: 'Daumen sagt Hallo', s: 'Zwei Tasten: C und D', st: '👍', welt: 0, song: { r: 'C4 C C C|D D D D|C D C D|C:4', bpm: 70 } },
-    { id: 'treppe', t: 'Die Treppe', s: 'Fünf Tasten rauf und runter', st: '🪜', welt: 0, song: { r: 'C4 D E F|G:4|G F E D|C:4|C D E F|G:4|G F E D|C:4', bpm: 75 } },
-    { id: 'frosch', t: 'Froschhüpfer', s: 'Über eine Taste springen', st: '🐸', welt: 0, song: { r: 'C4 E G:2|G E C:2|C E G E|C:4|E G E G|C:4', bpm: 75 } },
-    { id: 'takt1', t: 'Der Viertel-Marsch', s: 'Gleichmäßig wie Schritte', st: '🥁', welt: 1, takt: true, song: { r: 'C4 C4 C4 C4|C4 C4 C4 C4|G4 G4 G4 G4|C4:4', bpm: 80 } },
-    { id: 'takt2', t: 'Lange und kurze Töne', s: 'Halten und weiter', st: '🐢', welt: 1, takt: true, song: { r: 'C4:2 C4:2|E4 E4 E4:2|G4:2 G4:2|E4 E4 C4:2|C4:2 E4:2|G4 G4 G4:2|E4 D4 E4 D4|C4:4', bpm: 80 } },
-    { id: 'takt3', t: 'Hüpf-Achtel', s: 'Zwei schnelle Töne auf einen Schlag', st: '🦘', welt: 1, takt: true, song: { r: 'C4 C4:.5 C4:.5 C4 C4|E4 E4:.5 E4:.5 E4:2|G4 G4:.5 G4:.5 G4 G4|C4:.5 C4:.5 C4:.5 C4:.5 C4:2', bpm: 75 } },
-    { id: 'entchen', t: 'Alle meine Entchen', s: 'Dein erstes echtes Lied', st: '🦆', welt: 2, song: { r: 'C4 D E F|G:2 G:2|A A A A|G:4|A A A A|G:4|F F F F|E:2 E:2|D D D D|C:4', bpm: 90 } },
-    { id: 'haenschen1', t: 'Hänschen klein', s: 'Mit der rechten Hand', st: '🎒', welt: 2, song: von('haenschen', { l: '' }) },
-    { id: 'lamm', t: 'Mary hat ein kleines Lamm', s: 'Drei Tasten reichen fast', st: '🐑', welt: 2, song: von('lamm') },
-    { id: 'jakob', t: 'Bruder Jakob', s: 'Ein Lied zum Kanon-Singen', st: '🔔', welt: 2, song: von('jakob', { l: '' }) },
-    { id: 'mauer', t: 'Auf der Mauer, auf der Lauer', s: 'Von C bis A, mit flinken Achteln', st: '🐞', welt: 2, song: { r: 'C4:.5 C4:.5 C4:.5 D4:.5|E4:.5 E4:.5 E4:.5 E4:.5|D4:.5 C4:.5 D4:.5 E4:.5|C4 C4|E4:.5 E4:.5 E4:.5 F4:.5|G4:.5 G4:.5 G4:.5 G4:.5|F4:.5 E4:.5 F4:.5 G4:.5|E4 E4|G4:.5 G4:.5 G4:.5 G4:.5|A4:.5 A4:.5 A4|F4:.5 F4:.5 F4:.5 A4:.5|G4:.5 G4:.5 G4|C4:.5 C4:.5 C4:.5 D4:.5|E4:.5 E4:.5 E4:.5 E4:.5|D4:.5 C4:.5 D4:.5 E4:.5|C4 C4', bpm: 90, beats: 2 } },
-    { id: 'sternlein', t: 'Weißt du, wie viel Sternlein stehen', s: 'Ein Lied für den Abend', st: '🌟', welt: 2, song: { r: 'C4:.5 D4:.5|E4 E4 F4:.5 D4:.5|A4:.5 G4:.5 G4 E4:.5 G4:.5|G4:.5 F4:.5 F4 G4:.5 F4:.5|E4:2 C4:.5 D4:.5|E4 E4 F4:.5 D4:.5|A4:.5 G4:.5 G4 E4:.5 G4:.5|G4:.5 F4:.5 F4 G4:.5 F4:.5|E4:2 G4:.5 E4:.5|E4:.5 D4:.5 D4 A4:.5 F4:.5|F4:.5 E4:.5 E4 G4:.5 E4:.5|E4:.5 D4:.5 D4 A4:.5 F4:.5|F4:.5 E4:.5 E4 C4:.5 D4:.5|E4 E4 F4:.5 D4:.5|A4 G4 E4:.5 G4:.5|G4:.5 F4:.5 F4 G4:.5 F4:.5|E4:2', bpm: 90, beats: 3, pick: 1 } },
-    { id: 'morgen', t: 'Morgen kommt der Weihnachtsmann', s: 'Mit dem A ganz oben', st: '🎅', welt: 2, song: von('morgen', { l: '' }) },
-    { id: 'ode1', t: 'Ode an die Freude', s: 'Ein Lied von Beethoven', st: '🎻', welt: 2, song: von('ode1') },
-    { id: 'akkord1', t: 'Der C-Akkord', s: 'Drei Tasten auf einmal', st: '🏰', welt: 3, song: { r: 'C4+E4+G4:4/135|C4+E4+G4:4/135|C4+E4+G4:2/135 C4+E4+G4:2/135|C4+E4+G4:4/135', bpm: 70 } },
-    { id: 'akkord2', t: 'C und G', s: 'Zwei Akkorde im Wechsel', st: '🎡', welt: 3, song: { r: 'C4+E4+G4:4/135|B3+D4+G4:4/125|C4+E4+G4:4/135|B3+D4+G4:2/125 C4+E4+G4:2/135', bpm: 65 } },
-    { id: 'haenschen2', t: 'Hänschen klein mit zwei Händen', s: 'Links spielt dazu', st: '🧸', welt: 3, hand: 'b', song: von('haenschen') },
-    { id: 'ode2', t: 'Ode an die Freude mit zwei Händen', s: 'Die große Prüfung', st: '🏆', welt: 3, hand: 'b', song: von('ode') },
-    { id: 'geburtstag', t: 'Happy Birthday', s: 'Zum Vorspielen beim Geburtstag', st: '🎂', welt: 4, song: { r: 'G4:.75 G4:.25|A4 G4 C5|B4:2 G4:.75 G4:.25|A4 G4 D5|C5:2 G4:.75 G4:.25|G5 E5 C5|B4 A4 F5:.75 F5:.25|E5 C5 D5|C5:3', bpm: 90, beats: 3, pick: 1 } },
-    // Weihnachtslieder im Songuniversum: immer offen, damit sie zum Fest etwas vorspielen kann
-    { id: 'gloeckchen', t: 'Kling, Glöckchen, klingelingeling', s: 'Mit einer schwarzen Taste, dem Fis', st: '🛎️', welt: 4, insel: true, song: { r: 'G4 E4:.5 C4:.5|G4:.25 A4:.25 G4:.25 A4:.25 G4:.5 -:.5|F4 D4:.5 G4:.5|E4 -:1|D4:.5 D4:.5 E4:.5 C4:.5|E4 D4:.5 -:.5|F4:.5 F4:.5 G4:.5 D4:.5|F4 E4:.5 -:.5|D4:.5 D4:.5 E4:.5 F#4:.5|G4 D4|E4:.5 A4:.5 G4:.5 F#4:.5|A4 G4:.5 -:.5|G4 E4:.5 F4:.5|G4:.25 A4:.25 G4:.25 A4:.25 G4:.5 -:.5|F4 D4:.5 D4:.5|C4 -:1', bpm: 80, beats: 2 } },
-    { id: 'tannenbaum', t: 'O Tannenbaum', s: 'Ein Weihnachtslied im Dreiertakt', st: '🎄', welt: 4, insel: true, tr: -5, song: von('tannen', { l: '', flat: false }) },
-    { id: 'schnee', t: 'Leise rieselt der Schnee', s: 'Etwas höher, die Hand wandert mit', st: '❄️', welt: 4, insel: true, song: { r: 'E5:2 E5 D5 E5 D5|C5:6|C5:2 A4 C5 B4 A4|G4:6|D5 C5 D5 F5 E5 D5|C5:6|D5:1.5 A4:.5 A4 B4 A4 B4|C5:6', bpm: 150, beats: 6 } }
+    { id: 'finde-cde', t: 'Finde C, D und E', s: 'Pico sagt einen Ton, du findest ihn', st: '🔎', welt: 0, art: 'aufgabe', typ: 'finden', pool: [60, 62, 64], N: 8 },
+    { id: 'finde-fuenf', t: 'Die fünf Freunde', s: 'Finde C, D, E, F und G', st: '🖐️', welt: 0, art: 'aufgabe', typ: 'finden', pool: [60, 62, 64, 65, 67], N: 10 },
+    { id: 'treppe', welt: 0, art: 'aufgabe', t: 'Die Treppe', s: 'Fünf Tasten rauf und runter', st: '🪜', song: { r: 'C4 D E F|G:4|G F E D|C:4|C D E F|G:4|G F E D|C:4', bpm: 75 } },
+    { id: 'haenschen1', welt: 0, art: 'lied', t: 'Hänschen klein', s: 'Dein erstes Lied mit allen fünf Tönen', st: '🎒', song: von('haenschen', { l: '' }) },
+    { id: 'takt1', welt: 1, art: 'aufgabe', takt: true, t: 'Der Viertel-Marsch', s: 'Gleichmäßig wie Schritte', st: '🥁', song: { r: 'C4 C4 C4 C4|C4 C4 C4 C4|G4 G4 G4 G4|C4:4', bpm: 80 } },
+    { id: 'takt2', welt: 1, art: 'aufgabe', takt: true, t: 'Lange und kurze Töne', s: 'Halten und weiter', st: '🐢', song: { r: 'C4:2 C4:2|E4 E4 E4:2|G4:2 G4:2|E4 E4 C4:2|C4:2 E4:2|G4 G4 G4:2|E4 D4 E4 D4|C4:4', bpm: 80 } },
+    { id: 'takt3', welt: 1, art: 'aufgabe', takt: true, t: 'Hüpf-Achtel', s: 'Zwei schnelle Töne auf einen Schlag', st: '🦘', song: { r: 'C4 C4:.5 C4:.5 C4 C4|E4 E4:.5 E4:.5 E4:2|G4 G4:.5 G4:.5 G4 G4|C4:.5 C4:.5 C4:.5 C4:.5 C4:2', bpm: 75 } },
+    { id: 'jakob', welt: 1, art: 'lied', takt: true, t: 'Bruder Jakob', s: 'Viertel, Halbe und Achtel im Takt', st: '🔔', song: von('jakob', { l: '' }) },
+    { id: 'melodie-echo', t: 'Melodie-Echo', s: 'Hör eine kleine Melodie und spiel sie nach', st: '🦜', welt: 2, art: 'aufgabe', typ: 'echo', pool: [60, 62, 64, 65, 67], N: 6 },
+    { id: 'frosch', welt: 2, art: 'aufgabe', t: 'Froschhüpfer', s: 'Melodien mit Sprüngen', st: '🐸', song: { r: 'C4 E G:2|G E C:2|C E G E|C:4|E G E G|C:4', bpm: 75 } },
+    { id: 'neues-a', t: 'Das A kommt dazu', s: 'Ein Ton über dem G', st: '🐒', welt: 2, art: 'aufgabe', song: { r: 'C4 D4 E4 F4|G4 A4 G4:2|A4 A4 G4:2|F4 E4 D4 C4|G4 A4 G4 A4|G4:4', bpm: 80 } },
+    { id: 'entchen', welt: 2, art: 'lied', t: 'Alle meine Entchen', s: 'Eine Melodie mit allen Tönen bis A', st: '🦆', song: { r: 'C4 D E F|G:2 G:2|A A A A|G:4|A A A A|G:4|F F F F|E:2 E:2|D D D D|C:4', bpm: 90 } },
+    { id: 'akkord1', welt: 3, art: 'aufgabe', t: 'Der C-Akkord', s: 'Drei Tasten auf einmal', st: '🏰', song: { r: 'C4+E4+G4:4/135|C4+E4+G4:4/135|C4+E4+G4:2/135 C4+E4+G4:2/135|C4+E4+G4:4/135', bpm: 70 } },
+    { id: 'akkord2', welt: 3, art: 'aufgabe', t: 'C und G', s: 'Zwei Akkorde im Wechsel', st: '🎡', song: { r: 'C4+E4+G4:4/135|B3+D4+G4:4/125|C4+E4+G4:4/135|B3+D4+G4:2/125 C4+E4+G4:2/135', bpm: 65 } },
+    { id: 'links', t: 'Die linke Hand', s: 'C und G als Bass, wie unter den Akkorden', st: '🫲', welt: 3, art: 'aufgabe', hand: 'l', song: { l: 'C3:2 G3:2|C3:2 G3:2|C3 C3 G3 G3|C3:4', bpm: 70 } },
+    { id: 'haenschen2', welt: 3, art: 'lied', t: 'Hänschen klein mit zwei Händen', s: 'Rechts die Melodie, links C und G', st: '🧸', hand: 'b', song: von('haenschen') },
+    { id: 'hb1', t: 'Happy Birthday, Teil 1', s: 'Der Auftakt im Dreiertakt', st: '🎈', welt: 4, art: 'aufgabe', song: { r: 'G4:.75 G4:.25|A4 G4 C5|B4:2 G4:.75 G4:.25|A4 G4 D5|C5:2', bpm: 90, beats: 3, pick: 1 } },
+    { id: 'hb2', t: 'Happy Birthday, Teil 2', s: 'Der große Sprung nach oben', st: '🎁', welt: 4, art: 'aufgabe', song: { r: 'G4:.75 G4:.25|G5 E5 C5|B4 A4 F5:.75 F5:.25|E5 C5 D5|C5:2', bpm: 90, beats: 3, pick: 1 } },
+    { id: 'geburtstag', welt: 4, art: 'lied', t: 'Happy Birthday', s: 'Der ganze Song zum Vorspielen', st: '🎂', song: { r: 'G4:.75 G4:.25|A4 G4 C5|B4:2 G4:.75 G4:.25|A4 G4 D5|C5:2 G4:.75 G4:.25|G5 E5 C5|B4 A4 F5:.75 F5:.25|E5 C5 D5|C5:3', bpm: 90, beats: 3, pick: 1 } },
+    // Freie Lieder zum Spielen
+    { id: 'daumen', frei: true, ab: 0, t: 'Daumen sagt Hallo', s: 'Zwei Tasten: C und D', st: '👍', song: { r: 'C4 C C C|D D D D|C D C D|C:4', bpm: 70 } },
+    { id: 'lamm', frei: true, ab: 2, t: 'Mary hat ein kleines Lamm', s: 'Drei Tasten reichen fast', st: '🐑', song: von('lamm') },
+    { id: 'mauer', frei: true, ab: 2, t: 'Auf der Mauer, auf der Lauer', s: 'Von C bis A, mit flinken Achteln', st: '🐞', song: { r: 'C4:.5 C4:.5 C4:.5 D4:.5|E4:.5 E4:.5 E4:.5 E4:.5|D4:.5 C4:.5 D4:.5 E4:.5|C4 C4|E4:.5 E4:.5 E4:.5 F4:.5|G4:.5 G4:.5 G4:.5 G4:.5|F4:.5 E4:.5 F4:.5 G4:.5|E4 E4|G4:.5 G4:.5 G4:.5 G4:.5|A4:.5 A4:.5 A4|F4:.5 F4:.5 F4:.5 A4:.5|G4:.5 G4:.5 G4|C4:.5 C4:.5 C4:.5 D4:.5|E4:.5 E4:.5 E4:.5 E4:.5|D4:.5 C4:.5 D4:.5 E4:.5|C4 C4', bpm: 90, beats: 2 } },
+    { id: 'sternlein', frei: true, ab: 2, t: 'Weißt du, wie viel Sternlein stehen', s: 'Ein Lied für den Abend', st: '🌟', song: { r: 'C4:.5 D4:.5|E4 E4 F4:.5 D4:.5|A4:.5 G4:.5 G4 E4:.5 G4:.5|G4:.5 F4:.5 F4 G4:.5 F4:.5|E4:2 C4:.5 D4:.5|E4 E4 F4:.5 D4:.5|A4:.5 G4:.5 G4 E4:.5 G4:.5|G4:.5 F4:.5 F4 G4:.5 F4:.5|E4:2 G4:.5 E4:.5|E4:.5 D4:.5 D4 A4:.5 F4:.5|F4:.5 E4:.5 E4 G4:.5 E4:.5|E4:.5 D4:.5 D4 A4:.5 F4:.5|F4:.5 E4:.5 E4 C4:.5 D4:.5|E4 E4 F4:.5 D4:.5|A4 G4 E4:.5 G4:.5|G4:.5 F4:.5 F4 G4:.5 F4:.5|E4:2', bpm: 90, beats: 3, pick: 1 } },
+    { id: 'morgen', frei: true, ab: 2, t: 'Morgen kommt der Weihnachtsmann', s: 'Mit dem A ganz oben', st: '🎅', song: von('morgen', { l: '' }) },
+    { id: 'ode1', frei: true, ab: 2, t: 'Ode an die Freude', s: 'Ein Lied von Beethoven', st: '🎻', song: von('ode1') },
+    { id: 'ode2', frei: true, ab: 3, t: 'Ode an die Freude mit zwei Händen', s: 'Die große Prüfung', st: '🏆', hand: 'b', song: von('ode') },
+    { id: 'gloeckchen', frei: true, immer: true, t: 'Kling, Glöckchen, klingelingeling', s: 'Mit einer schwarzen Taste, dem Fis', st: '🛎️', song: { r: 'G4 E4:.5 C4:.5|G4:.25 A4:.25 G4:.25 A4:.25 G4:.5 -:.5|F4 D4:.5 G4:.5|E4 -:1|D4:.5 D4:.5 E4:.5 C4:.5|E4 D4:.5 -:.5|F4:.5 F4:.5 G4:.5 D4:.5|F4 E4:.5 -:.5|D4:.5 D4:.5 E4:.5 F#4:.5|G4 D4|E4:.5 A4:.5 G4:.5 F#4:.5|A4 G4:.5 -:.5|G4 E4:.5 F4:.5|G4:.25 A4:.25 G4:.25 A4:.25 G4:.5 -:.5|F4 D4:.5 D4:.5|C4 -:1', bpm: 80, beats: 2 } },
+    { id: 'tannenbaum', frei: true, immer: true, t: 'O Tannenbaum', s: 'Ein Weihnachtslied im Dreiertakt', st: '🎄', tr: -5, song: von('tannen', { l: '', flat: false }) },
+    { id: 'schnee', frei: true, immer: true, t: 'Leise rieselt der Schnee', s: 'Etwas höher, die Hand wandert mit', st: '❄️', song: { r: 'E5:2 E5 D5 E5 D5|C5:6|C5:2 A4 C5 B4 A4|G4:6|D5 C5 D5 F5 E5 D5|C5:6|D5:1.5 A4:.5 A4 B4 A4 B4|C5:6', bpm: 150, beats: 6 } }
   ];
-  const WEG = ST.filter((x) => !x.insel);
+  const WEG = ST.filter((x) => !x.frei);
   const GAMES = [
     { id: 'finden', t: 'Finde die Taste', s: 'Ich sage einen Ton, du findest ihn', st: '🎯' },
     { id: 'echo', t: 'Papagei-Echo', s: 'Hör zu und spiel es nach', st: '🦜' }
@@ -60,7 +69,7 @@
   P.kidsInit = (ctx) => {
     const I = P.ic, K = () => P.s.kid || (P.s.kid = { stars: {}, games: {} });
     const stars = (id) => K().stars[id] || 0, gstars = (id) => K().games[id] || 0;
-    const offen = (x) => { const i = WEG.indexOf(x); return !!x.insel || i <= 0 || !!K().offen || stars(WEG[i - 1].id) >= 1; };
+    const offen = (x) => { if (x.frei) return !!x.immer || !!K().offen || offen(WEG.find((y) => y.welt === x.ab)); const i = WEG.indexOf(x); return i <= 0 || !!K().offen || stars(WEG[i - 1].id) >= 1; };
     const fertig = () => WEG.filter((x) => stars(x.id) >= 1).length;
     const tage = () => Object.values(P.s.days).filter((s) => s >= 60).length;
     const alle = () => ST.reduce((n, x) => n + stars(x.id), 0) + GAMES.reduce((n, x) => n + gstars(x.id), 0);
@@ -81,12 +90,12 @@
     function start() {
       const nx = naechste(), n = fertig(), name = (P.s.name || '').trim();
       const punkt = (x, nx) => { const o = offen(x), z = stars(x.id); return `<li class="${o ? '' : 'zu'}${x === nx ? ' jetzt' : ''}">${o ? `<a href="#k-lied-${x.id}">` : '<span>'}<span class="kpunkt">${o ? x.st : I('schloss', 26)}</span><span class="kname"><b>${x.t}</b>${o ? sterne(z, 16) : '<small>Noch zu</small>'}</span>${o ? '</a>' : '</span>'}</li>`; };
-      const insel = ST.filter((x) => x.insel).map((x) => punkt(x)).join('');
+      const insel = ST.filter((x) => x.immer).map((x) => punkt(x)).join('');
       const h = new Date().getHours(), gruss = (h < 11 ? 'Guten Morgen' : h >= 18 ? 'Guten Abend' : 'Hallo') + (name ? ' ' + P.esc(name) : '') + '!';
       // Begrüßung nach Lage: neu, zurück, nach längerer Pause, viel geschafft, Schatz, Weihnachten
       const heute = P.day(), tage = Object.keys(P.s.days).filter((d) => d < heute && P.s.days[d] >= 30).sort(), letzter = tage[tage.length - 1];
       const pause = letzter && (new Date(heute) - new Date(letzter)) / 864e5 >= 7;
-      const art = n === 0 && !K().besucht ? 'neu' : pause ? 'pause' : n === WEG.length ? 'schatz' : new Date().getMonth() === 11 && ST.filter((x) => x.insel).every((x) => !stars(x.id)) ? 'weihnachten' : n >= 3 ? 'viel' : 'zurueck';
+      const art = n === 0 && !K().besucht ? 'neu' : pause ? 'pause' : n === WEG.length ? 'schatz' : new Date().getMonth() === 11 && ST.filter((x) => x.immer).every((x) => !stars(x.id)) ? 'weihnachten' : n >= 3 ? 'viel' : 'zurueck';
       if (!K().besucht) { K().besucht = heute; P.save(); }
       const c = { name: name ? P.esc(name) : '', lied: nx.t, n };
       const gr = P.pico.sag('greeting', Object.assign({ art }, c));
@@ -116,20 +125,23 @@
       const st = P.weltStand(hilfe())[i], w = st.w; wahlWelt = i;
       const r = P.pico.sag('world_selected', { In: w.In, Akk: w.Akk, vorAkk: i ? P.WELTEN[i - 1].akk : '', offen: st.offen, geschafft: st.geschafft, aktiv: i === naechste().welt });
       const m = ctx.shell('weltkarte', `<a class="wk-zur" href="#weltkarte">${I('zurueck', 20)}Zur Weltkarte</a>
-        <div class="wk-welt">${P.weltBild(w.id, 'wk-wbild')}<div><h1>${w.name}</h1><p>${w.text}</p><div class="wk-fs"><span>Fortschritt</span><i style="--p:${st.n ? st.done / st.n * 100 : 0}%"></i><small>${st.done} / ${st.n} Missionen</small></div></div></div>
+        <div class="wk-welt">${P.weltBild(w.id, 'wk-wbild')}<div><h1>${w.name}</h1><p>${w.text}</p><div class="wk-fs"><span>Fortschritt</span><i style="--p:${st.n ? st.done / st.n * 100 : 0}%"></i><small>${st.done} / ${st.n} geschafft</small></div></div></div>
         <div class="kpico wk-pz">${pico(r.pose)}<p>${r.text}</p></div>
-        <ol class="g2e klist wk-missionen">${st.alle.map((x, k) => offen(x) ? `<li><a class="card kli" href="#k-lied-${x.id}"><span class="kst">${x.st}</span><span><small>Mission ${k + 1}${x.takt ? ' · im Takt' : ''}${x.insel ? ' · immer offen' : ''}</small><b>${x.t}</b><p>${x.s}</p></span>${sterne(stars(x.id))}</a></li>` : `<li><div class="card kli zu"><span class="kst">${I('schloss', 26)}</span><span><small>Mission ${k + 1}</small><b>${x.t}</b><p>Erst die Mission davor schaffen</p></span></div></li>`).join('')}</ol>`);
+        <ol class="g2e klist wk-missionen">${st.alle.map((x, k) => { const was = x.art === 'lied' ? 'Abschlusslied' : 'Aufgabe ' + (k + 1) + (x.typ === 'finden' ? ' · Taste finden' : x.typ === 'echo' ? ' · Nachspielen' : x.takt ? ' · im Takt' : ''); return offen(x) ? `<li><a class="card kli${x.art === 'lied' ? ' klied' : ''}" href="#k-lied-${x.id}"><span class="kst">${x.st}</span><span><small>${was}</small><b>${x.t}</b><p>${x.s}</p></span>${sterne(stars(x.id))}</a></li>` : `<li><div class="card kli zu${x.art === 'lied' ? ' klied' : ''}"><span class="kst">${I('schloss', 26)}</span><span><small>${was}</small><b>${x.t}</b><p>Erst die Aufgabe davor schaffen</p></span></div></li>`; }).join('')}</ol>`);
       m.className = 'm-kids';
     }
 
     /* ---------- Alle Lieder ---------- */
     function lieder() {
-      ctx.shell('lieder', `<div class="hd"><h1>Lieder</h1><p>Jedes Lied hat drei Sterne. Mit einem Stern geht die nächste Station auf.</p></div>${P.WELTEN.map((w, s) => `<h2 class="sec">${w.name}<small> · ${w.kurz}</small></h2><div class="g2e klist">${ST.map((x) => (x.welt !== s ? '' : offen(x) ? `<a class="card kli" href="#k-lied-${x.id}"><span class="kst">${x.st}</span><span><b>${x.t}</b><p>${x.s}</p></span>${sterne(stars(x.id))}</a>` : `<div class="card kli zu"><span class="kst">${I('schloss', 26)}</span><span><b>${x.t}</b><p>Erst die Station davor schaffen</p></span></div>`)).join('')}</div>`).join('')}`);
+      const karte = (x) => (offen(x) ? `<a class="card kli" href="#k-lied-${x.id}"><span class="kst">${x.st}</span><span><b>${x.t}</b><p>${x.s}</p></span>${sterne(stars(x.id))}</a>` : `<div class="card kli zu"><span class="kst">${I('schloss', 26)}</span><span><b>${x.t}</b><p>${x.frei ? 'Geht mit der Welt ' + P.WELTEN[x.ab].name + ' auf' : 'Erst die Aufgaben davor schaffen'}</p></span></div>`);
+      ctx.shell('lieder', `<div class="hd"><h1>Lieder</h1><p>Die Abschlusslieder der Welten und Lieder zum freien Spielen. Jedes hat drei Sterne.</p></div>
+        <h2 class="sec">Zu Weihnachten<small> · immer offen</small></h2><div class="g2e klist">${ST.filter((x) => x.immer).map(karte).join('')}</div>
+        ${P.WELTEN.map((w, i) => `<h2 class="sec">${w.name}<small> · ${w.kurz}</small></h2><div class="g2e klist">${ST.filter((x) => (x.art === 'lied' && x.welt === i) || (x.frei && !x.immer && x.ab === i)).map(karte).join('')}</div>`).join('')}`);
     }
 
     /* ---------- Ein Lied spielen ---------- */
     function lied(id, o = {}) {
-      const x = ST.find((y) => y.id === id); if (!x || !offen(x)) { location.hash = '#start'; return; }
+      const x = ST.find((y) => y.id === id); if (!x || !offen(x)) { location.hash = '#start'; return; } if (x.typ) { spiel(x.id, x); return; }
       const song = P.build({ id: 'kid-' + x.id, title: x.t, by: '', lv: '', ch: '', ...x.song, notes: undefined }); if (x.tr) song.notes.forEach((n) => { n.m += x.tr; });
       const bpm = Math.max(50, Math.round(song.bpm * .8 / 5) * 5);
       ctx.app.innerHTML = '<div class="full"></div>';
@@ -167,16 +179,18 @@
     function spiele() {
       ctx.shell('spiele', `<div class="hd"><h1>Spiele</h1><p>Kurze Spiele für Ohren und Finger. Jedes hat zehn oder acht Runden.</p></div><div class="g2e klist">${GAMES.map((g) => `<a class="card kli" href="#k-spiel-${g.id}"><span class="kst">${g.st}</span><span><b>${g.t}</b><p>${g.s}</p></span>${sterne(gstars(g.id))}</a>`).join('')}</div>`);
     }
-    function spiel(id) {
-      const G = GAMES.find((g) => g.id === id); if (!G) { location.hash = '#spiele'; return; }
-      const echo = id === 'echo', N = echo ? 8 : 10, back = () => { location.hash = '#spiele'; };
+    // Spiele und Spiel-Aufgaben der Weltkarte (typ finden oder echo, eigener Tonvorrat und Rundenzahl)
+    function spiel(id, auf) {
+      const G = auf || GAMES.find((g) => g.id === id); if (!G) { location.hash = '#spiele'; return; }
+      const echo = auf ? G.typ === 'echo' : id === 'echo', N = G.N || (echo ? 8 : 10), back = () => { location.hash = auf ? '#k-welt-' + P.WELTEN[G.welt].id : '#spiele'; };
+      const merk = auf ? { get: () => stars(G.id), set: (v) => { K().stars[G.id] = v; } } : { get: () => gstars(id), set: (v) => { K().games[id] = v; } };
       ctx.app.innerHTML = '<div class="full"></div>'; const root = ctx.app.firstElementChild;
       root.innerHTML = `<div class="studio lite info kids kspiel"><header class="shead"><button class="back" aria-label="Zurück zu den Spielen">${I('zurueck', 22)}</button><div class="ttl"><h1>${G.st} ${G.t}</h1><p class="cnt"></p></div><div class="stat" role="status"></div><button class="inp" aria-label="Eingabe wählen"></button></header><div class="stage"><div class="card say ask"></div></div><div class="glow"></div><div class="keys"></div></div>`;
       const kb = P.kbd(root.querySelector('.keys'), 60, 72, true); P.kidKeys(kb, echo);
       const coach = P.pico.coach(root.querySelector('.shead')); let serie = 0, erster = true;
       coach.btn.onclick = () => coach.help(echo ? { spiel: 'echo' } : { m: q == null ? undefined : q });
       const ask = root.querySelector('.ask'), stat = root.querySelector('.stat'), timers = [], later = (f, ms) => timers.push(setTimeout(f, ms));
-      const pool = !echo && fertig() >= 5 ? [60, 62, 64, 65, 67, 69, 71] : [60, 62, 64, 65, 67];
+      const pool = G.pool || (!echo && fertig() >= 5 ? [60, 62, 64, 65, 67, 69, 71] : [60, 62, 64, 65, 67]);
       let n = 0, ok = 0, q = null, hit = 0, slips = 0, lock = true;
       const rnd = (a, not) => { let m; do { m = a[Math.floor(Math.random() * a.length)]; } while (m === not && a.length > 1); return m; };
       const want = () => { if (echo) { P.input.want = [q[hit]]; } else { P.input.want = [q - 12, q, q + 12]; } P.input.size = 1; };
@@ -185,7 +199,7 @@
       const runde = () => {
         if (n === N) { ende(); return; } n++; slips = 0; hit = 0; kb.mark({}); root.querySelector('.cnt').textContent = 'Runde ' + n + ' von ' + N;
         if (echo) {
-          const len = n <= 3 ? 2 : n <= 6 ? 3 : 4; q = []; for (let i = 0; i < len; i++) q.push(rnd([60, 62, 64, 65, 67], q[i - 1]));
+          const len = n <= Math.ceil(N * .35) ? 2 : n <= Math.ceil(N * .75) ? 3 : 4; q = []; for (let i = 0; i < len; i++) q.push(rnd(pool, q[i - 1]));
           ask.innerHTML = `<p>Der Papagei spielt ${len} Töne. Spiel sie nach.</p><div class="found">${q.map(() => '<i></i>').join('')}</div><div class="row"><button class="btn2" data-hear>${I('ton', 22)}Noch mal hören</button></div>`;
           ask.querySelector('[data-hear]').onclick = () => { if (!lock) { slips++; vorspielen(); } };
           if (n === 1) { P.sag('Hör gut zu und spiel es nach.'); later(vorspielen, 1700); } else vorspielen();
@@ -205,8 +219,8 @@
       };
       const ende = () => {
         lock = true; P.input.want = []; kb.mark({}); stat.textContent = '';
-        const echt = P.input.src !== 'touch', neu = !echt ? 0 : echo ? (ok >= 8 ? 3 : ok >= 6 ? 2 : ok >= 4 ? 1 : 0) : (ok >= 10 ? 3 : ok >= 8 ? 2 : ok >= 6 ? 1 : 0), alt = gstars(id);
-        K().games[id] = Math.max(alt, neu); P.save(); const sticker = !alt && neu;
+        const echt = P.input.src !== 'touch', r = ok / N, neu = !echt ? 0 : r >= 1 ? 3 : r >= .8 ? 2 : r >= (echo ? .5 : .6) ? 1 : 0, alt = merk.get();
+        merk.set(Math.max(alt, neu)); P.save(); const sticker = !alt && neu;
         const t = !echt ? 'Toll gespielt!' : neu === 3 ? 'Perfekt!' : neu ? 'Gut gemacht!' : 'Fast! Noch mal?', pc = P.pico.sag('game_completed', { echt, sterne: neu });
         ask.innerHTML = `${sterne(neu, 40)}<h2>${t}</h2><p>${ok} von ${N} gleich richtig.${!echt ? ' Sterne gibt es, wenn du auf deinem Keyboard spielst.' : ''}</p>${sticker ? `<div class="kneu"><span>${G.st}</span><b>Neuer Sticker!</b></div>` : ''}<div class="kpico">${pico(pc.pose)}<p>${pc.text}</p></div><div class="row"><button class="btn2" data-b>Fertig</button><button class="btn" data-a>Noch mal</button></div>`;
         P.sag(t + ' ' + pc.text + (sticker ? ' Du hast einen neuen Sticker.' : ''));
@@ -240,7 +254,7 @@
         <div class="opt"><div><b>Zurück zum normalen Modus</b><p>Der Kids-Fortschritt bleibt getrennt gespeichert.</p></div><button class="btn2" data-kids="0">Wechseln</button></div></section>
         <section class="card ktips"><h2>Tipps fürs Üben</h2>
         <h3>Das EZ-310 verbinden</h3><ul><li><b>Mit USB-Kabel:</b> Kabel in die Buchse „USB TO HOST“ hinten am EZ-310, dann bei „Womit spielst du?“ USB-MIDI wählen. So erkennt die App jeden Ton genau, und am EZ-310 leuchtet die nächste Taste auf. Am MacBook geht das in Chrome. Am iPad können Safari und Chrome kein MIDI, dort öffnet ihr PLAY 01 in der kostenlosen App „Web MIDI Browser“.</li><li><b>iPad ohne Kabel:</b> PLAY 01 hört übers Mikrofon zu. Das iPad nah ans Keyboard stellen, die Lautstärke am EZ-310 auf mittel, keine Begleitung und keinen Rhythmus laufen lassen.</li><li><b>Kopfhörer:</b> Steckt ein Kopfhörer im EZ-310, hört das iPad nichts mehr. Mit Kopfhörern also nur per USB spielen.</li><li><b>Klang:</b> Vorher die PIANO-Taste drücken und Transpose auf 0 lassen, sonst passen die Töne nicht zur App.</li></ul>
-        <h3>So funktionieren die Sterne</h3><ul><li><b>1 Stern:</b> Das Lied im Warte-Modus mit mindestens 80 von 100 richtigen Tönen. Damit geht die nächste Station auf.</li><li><b>2 Sterne:</b> Fast ohne Fehler, ab 95 von 100.</li><li><b>3 Sterne:</b> „Im Takt“ mit mindestens 80 von 100. Das Tempo ist dafür langsamer als im normalen Modus.</li><li><b>Rhythmuswald:</b> Hier zählt der Takt. Die Missionen starten im Modus „Im Takt“: 1 Stern ab 60, 2 ab 80, 3 ab 95 von 100.</li><li><b>Nur echt gespielt:</b> Tippen auf dem Bildschirm ist zum Ausprobieren da und bringt keine Sterne. So zählt nur, was sie am Keyboard wirklich kann.</li></ul>
+        <h3>So funktionieren die Sterne</h3><ul><li><b>1 Stern:</b> Das Lied im Warte-Modus mit mindestens 80 von 100 richtigen Tönen. Damit geht die nächste Station auf.</li><li><b>2 Sterne:</b> Fast ohne Fehler, ab 95 von 100.</li><li><b>3 Sterne:</b> „Im Takt“ mit mindestens 80 von 100. Das Tempo ist dafür langsamer als im normalen Modus.</li><li><b>Aufbau der Welten:</b> Jede Welt hat 2–3 Aufgaben und ein Abschlusslied, das genau das Gelernte anwendet. Die übrigen Lieder stehen unter „Lieder“ zum freien Spielen.</li><li><b>Spiel-Aufgaben:</b> Bei „Taste finden“ und „Nachspielen“ gibt es 1 Stern ab 60 von 100 gleich richtigen Antworten (beim Nachspielen ab 50), 2 ab 80, 3 bei allen.</li><li><b>Rhythmuswald:</b> Hier zählt der Takt. Die Missionen starten im Modus „Im Takt“: 1 Stern ab 60, 2 ab 80, 3 ab 95 von 100.</li><li><b>Nur echt gespielt:</b> Tippen auf dem Bildschirm ist zum Ausprobieren da und bringt keine Sterne. So zählt nur, was sie am Keyboard wirklich kann.</li></ul>
         <h3>Gut üben mit sieben</h3><ul><li><b>Kurz und oft:</b> Fünf bis zehn Minuten reichen. Hört auf, solange es noch Spaß macht, am besten mit einem Lied, das sie schon kann.</li><li><b>Keine Serien:</b> Es gibt bewusst keine Tage in Folge, die reißen können. Der Regenbogen-Sticker zählt einfach Tage, an denen sie gespielt hat.</li><li><b>Haltung:</b> Sitzhöhe so, dass die Unterarme etwa waagrecht liegen. Die Hand rund halten, als läge ein kleiner Ball darunter. Der Daumen ist Finger 1 und liegt auf dem C.</li><li><b>Wenn es hakt:</b> Erst „Vorspielen“ anhören, dann im Warte-Modus Ton für Ton. Die App wartet, bis die richtige Taste kommt.</li><li><b>Loben:</b> Lobt das Dranbleiben, nicht nur die Sterne. Ein „Noch mal?“ nach einem Fehler ist ein Erfolg.</li></ul>
         <h3>Farben und Tiere</h3><p>Jeder Ton hat eine Farbe und ein Tier: ${[60, 62, 64, 65, 67, 69, 71].map((x) => `<span class="ktier" style="--kc:${P.KC(x)}">${P.name(x)} ${P.TIER(x)[1]} ${P.TIER(x)[0]}</span>`).join(' ')}. Die Tiere helfen beim Merken. Wer mag, klebt kleine, ablösbare Farbpunkte vorn an die weißen Tasten von C bis H.</p>
         <h3>Was das EZ-310 selbst kann</h3><ul><li><b>Leuchttasten:</b> Mit USB-Kabel steuert PLAY 01 sie selbst. Für die eingebauten Lieder und „Keys to Success“ zeigt das EZ-310 die Tasten auch ohne App an. Gut als Abwechslung.</li><li><b>Duo-Modus:</b> Teilt die Tastatur in zwei Hälften. So könnt ihr nebeneinander spielen, jeder in seiner Hälfte.</li></ul></section>`);

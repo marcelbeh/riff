@@ -17,19 +17,19 @@
 
   // Die fünf Welten. Lage auf der Karte in Prozent (x, y Mitte, w Breite), quer und hochkant getrennt
   P.WELTEN = [
-    { id: 'toninsel', In: 'Auf der Toninsel', Akk: 'Die Toninsel', akk: 'die Toninsel', name: 'Toninsel', kurz: 'Töne & Tasten', text: 'Hier lernst du die Tasten kennen: wo das C wohnt und wie die Töne heißen.', quer: [20, 44, 21], hoch: [66, 83, 38] },
-    { id: 'rhythmuswald', In: 'Im Rhythmuswald', Akk: 'Den Rhythmuswald', akk: 'den Rhythmuswald', name: 'Rhythmuswald', kurz: 'Takt & Rhythmus', text: 'Hier spielst du im Takt: gleichmäßige Schritte, lange und kurze Töne.', quer: [36, 25, 20], hoch: [32, 68, 38] },
-    { id: 'melodieberge', In: 'In den Melodiebergen', Akk: 'Die Melodieberge', akk: 'die Melodieberge', name: 'Melodieberge', kurz: 'Melodien spielen', text: 'Hier lernst du, erste Melodien zu spielen, Töne zu verbinden und kleine Lieder zu meistern.', quer: [54, 52, 24], hoch: [66, 53, 40] },
-    { id: 'akkordstadt', In: 'In der Akkordstadt', Akk: 'Die Akkordstadt', akk: 'die Akkordstadt', name: 'Akkordstadt', kurz: 'Erste Akkorde', text: 'Hier spielst du drei Tasten auf einmal und mit beiden Händen.', quer: [71, 25, 21], hoch: [32, 38, 38] },
-    { id: 'songuniversum', In: 'Im Songuniversum', Akk: 'Das Songuniversum', akk: 'das Songuniversum', name: 'Songuniversum', kurz: 'Ganze Songs', text: 'Hier spielst du ganze Songs, vom Geburtstagslied bis zu den Weihnachtsliedern.', quer: [87, 52, 20], hoch: [66, 25, 38] }
+    { id: 'toninsel', In: 'Auf der Toninsel', Akk: 'Die Toninsel', akk: 'die Toninsel', name: 'Toninsel', kurz: 'Töne & Tasten', text: 'Hier lernst du, wo die Töne wohnen: C, D, E und ihre Freunde. Zum Schluss spielst du Hänschen klein.', quer: [20, 44, 21], hoch: [66, 83, 38] },
+    { id: 'rhythmuswald', In: 'Im Rhythmuswald', Akk: 'Den Rhythmuswald', akk: 'den Rhythmuswald', name: 'Rhythmuswald', kurz: 'Takt & Rhythmus', text: 'Hier spielst du im Takt: Viertel, Halbe und Achtel. Zum Schluss spielst du Bruder Jakob im Takt.', quer: [36, 25, 20], hoch: [32, 68, 38] },
+    { id: 'melodieberge', In: 'In den Melodiebergen', Akk: 'Die Melodieberge', akk: 'die Melodieberge', name: 'Melodieberge', kurz: 'Melodien spielen', text: 'Hier verbindest du Töne zu Melodien, mit Sprüngen und dem neuen A. Zum Schluss: Alle meine Entchen.', quer: [54, 52, 24], hoch: [66, 53, 40] },
+    { id: 'akkordstadt', In: 'In der Akkordstadt', Akk: 'Die Akkordstadt', akk: 'die Akkordstadt', name: 'Akkordstadt', kurz: 'Erste Akkorde', text: 'Hier spielst du drei Tasten auf einmal und die linke Hand dazu. Zum Schluss: Hänschen klein mit zwei Händen.', quer: [71, 25, 21], hoch: [32, 38, 38] },
+    { id: 'songuniversum', In: 'Im Songuniversum', Akk: 'Das Songuniversum', akk: 'das Songuniversum', name: 'Songuniversum', kurz: 'Ganze Songs', text: 'Hier lernst du einen ganzen Song Stück für Stück. Zum Schluss spielst du Happy Birthday komplett.', quer: [87, 52, 20], hoch: [66, 25, 38] }
   ];
 
   // Zustand einer Welt aus den Stationen: offen, geschafft, aktiv, Fortschritt und Sterne
   P.weltStand = (h) => P.WELTEN.map((w, i) => {
-    const alle = h.ST.filter((x) => x.welt === i), weg = alle.filter((x) => !x.insel), erste = weg[0];
+    const alle = h.ST.filter((x) => x.welt === i && !x.frei), weg = alle, erste = weg[0];
     const done = alle.filter((x) => h.sterne(x.id) >= 1).length, summe = alle.reduce((n, x) => n + h.sterne(x.id), 0);
     const offen = erste ? h.offen(erste) : true, geschafft = weg.length > 0 && weg.every((x) => h.sterne(x.id) >= 1);
-    return { w, i, alle, weg, offen, geschafft, done, n: alle.length, sterne: alle.length ? Math.floor(summe / alle.length) : 0, frei: alle.filter((x) => x.insel).length };
+    return { w, i, alle, weg, offen, geschafft, done, n: alle.length, sterne: alle.length ? Math.floor(summe / alle.length) : 0, frei: h.ST.filter((x) => x.frei && x.ab === i).length, lied: alle.find((x) => x.art === 'lied') };
   });
 
   const stern = (n, s = 18) => `<span class="wk-st" role="img" aria-label="${n} von 3 Sternen">${[1, 2, 3].map((i) => `<i class="${i <= n ? 'on' : ''}">${P.ic('stern', s, true)}</i>`).join('')}</span>`;
@@ -57,7 +57,7 @@
     const zeig = (i, mitPico) => {
       wahl = i; const st = stand[i], vor = stand[i - 1];
       host.querySelectorAll('[data-w]').forEach((b) => b.setAttribute('aria-pressed', +b.dataset.w === i));
-      info.innerHTML = `${icon(st.w.id, 'wk-icon gross')}<div class="wk-it"><h2>${st.w.name}</h2><p>${st.w.text}</p><div class="wk-fs"><span>Fortschritt</span><i style="--p:${st.n ? st.done / st.n * 100 : 0}%"></i><small>${st.done} / ${st.n} Missionen</small></div></div>${st.offen ? `<a class="btn wk-los" href="#k-welt-${st.w.id}">${P.ic('start', 22)}Welt betreten</a>` : `<span class="wk-zu">${P.ic('schloss', 18)}Erst ${vor ? vor.w.name : ''} schaffen${st.frei ? `<small>${st.frei} Lieder sind schon offen</small>` : ''}</span>`}${!st.offen && st.frei ? `<a class="btn2 wk-los2" href="#k-welt-${st.w.id}">Offene Lieder</a>` : ''}`;
+      info.innerHTML = `${icon(st.w.id, 'wk-icon gross')}<div class="wk-it"><h2>${st.w.name}</h2><p>${st.w.text}</p><div class="wk-fs"><span>Fortschritt</span><i style="--p:${st.n ? st.done / st.n * 100 : 0}%"></i><small>${st.done} / ${st.n} geschafft</small></div></div>${st.offen ? `<a class="btn wk-los" href="#k-welt-${st.w.id}">${P.ic('start', 22)}Welt betreten</a>` : `<span class="wk-zu">${P.ic('schloss', 18)}Erst ${vor ? vor.w.name : ''} schaffen</span>`}`;
       if (mitPico !== false) { const r = P.pico.sag('world_selected', { In: st.w.In, Akk: st.w.Akk, vorAkk: vor ? vor.w.akk : '', offen: st.offen, geschafft: st.geschafft, aktiv: i === h.aktiv }); sag.textContent = r.text; if (!DA.has(ASSETS.pico)) host.querySelector('.wk-pico img').src = 'bilder/' + P.pico.POSE[r.pose]; }
       if (h.onWahl) h.onWahl(i);
     };
