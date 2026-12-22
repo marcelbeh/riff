@@ -48,6 +48,22 @@
     { id: 'echo', t: 'Papagei-Echo', s: 'Hör zu und spiel es nach', st: '🦜' }
   ];
 
+  // Fips, der kleine Kupferfuchs mit Kopfhörern: Maskottchen der Kids-Startseite (eigene Figur)
+  const FIPS = `<svg viewBox="0 0 200 200" aria-hidden="true">
+    <path d="M140 170c30-4 52-26 46-54-3-14-16-20-24-12 10 4 12 18 2 28-8 9-22 12-30 14z" fill="#C8743F"/><path d="M182 104c-4-6-12-6-16-2 8 3 10 12 6 20 8-2 13-10 10-18z" fill="#F5F2ED"/>
+    <ellipse cx="100" cy="152" rx="46" ry="38" fill="#C8743F"/><ellipse cx="100" cy="160" rx="25" ry="27" fill="#F5F2ED"/>
+    <ellipse cx="78" cy="186" rx="15" ry="9" fill="#A85C30"/><ellipse cx="122" cy="186" rx="15" ry="9" fill="#A85C30"/>
+    <path d="M54 66 66 18 96 56z" fill="#D8895A"/><path d="M146 66 134 18 104 56z" fill="#D8895A"/><path d="M62 58 68 32 84 54z" fill="#6B3A22"/><path d="M138 58 132 32 116 54z" fill="#6B3A22"/>
+    <ellipse cx="100" cy="92" rx="54" ry="44" fill="#D8895A"/>
+    <path d="M52 100c10 22 30 34 48 34s38-12 48-34c-12 8-30 10-48 10s-36-2-48-10z" fill="#F5F2ED"/>
+    <path d="M46 78a54 54 0 0 1 108 0" fill="none" stroke="#8B5CF6" stroke-width="7" stroke-linecap="round"/><rect x="36" y="74" width="18" height="30" rx="8" fill="#6D45D6"/><rect x="146" y="74" width="18" height="30" rx="8" fill="#6D45D6"/>
+    <g class="aug"><ellipse cx="80" cy="90" rx="7" ry="9" fill="#1A1418"/><ellipse cx="120" cy="90" rx="7" ry="9" fill="#1A1418"/><circle cx="82.5" cy="86.5" r="2.6" fill="#fff"/><circle cx="122.5" cy="86.5" r="2.6" fill="#fff"/></g>
+    <circle cx="66" cy="106" r="7" fill="#E8925A" opacity=".55"/><circle cx="134" cy="106" r="7" fill="#E8925A" opacity=".55"/>
+    <ellipse cx="100" cy="110" rx="8" ry="5.5" fill="#1A1418"/><path d="M92 120q8 7 16 0" fill="none" stroke="#1A1418" stroke-width="3" stroke-linecap="round"/>
+  </svg>`;
+  const TIPPS = ['Halte deine Hand schön rund, als ob ein kleiner Ball darunter liegt.', 'Dein Daumen ist Finger 1. Er wohnt auf dem C.', 'Ein neues Lied? Hör es dir erst mit „Vorspielen“ an.', 'Langsam spielen ist super. Schnell wird es von ganz allein.', 'Ein falscher Ton? Kein Problem. Such einfach den richtigen.', 'Weißt du noch? E wie Elefant, G wie Giraffe.', 'Sing beim Spielen leise mit. Dann merkst du dir das Lied besser.', 'Mach mal eine Pause und schüttel deine Hände aus.', 'Spiel ein Lied, das du schon kannst, für Mama oder Papa.', 'Beim Papagei-Echo trainierst du deine Ohren.'];
+  let tippNr = 0;
+
   P.kidsInit = (ctx) => {
     const I = P.ic, K = () => P.s.kid || (P.s.kid = { stars: {}, games: {} });
     const stars = (id) => K().stars[id] || 0, gstars = (id) => K().games[id] || 0;
@@ -71,7 +87,11 @@
       const nx = naechste(), n = fertig(), name = (P.s.name || '').trim();
       const punkt = (x, nx) => { const o = offen(x), z = stars(x.id); return `<li class="${o ? '' : 'zu'}${x === nx ? ' jetzt' : ''}">${o ? `<a href="#k-lied-${x.id}">` : '<span>'}<span class="kpunkt">${o ? x.st : I('schloss', 26)}</span><span class="kname"><b>${x.t}</b>${o ? sterne(z, 16) : '<small>Noch zu</small>'}</span>${o ? '</a>' : '</span>'}</li>`; };
       const karte = WEG.map((x) => punkt(x, nx)).join(''), insel = ST.filter((x) => x.insel).map((x) => punkt(x)).join('');
-      const m = ctx.shell('start', `<div class="khi"><h1>Hallo${name ? ' ' + P.esc(name) : ''}!</h1><p>${n ? 'Schön, dass du wieder spielst.' : 'Lass uns Keyboard spielen.'}</p></div>
+      const h = new Date().getHours(), gruss = (h < 11 ? 'Guten Morgen' : h >= 18 ? 'Guten Abend' : 'Hallo') + (name ? ' ' + P.esc(name) : '') + '!';
+      // Der erste Tipp passt zur Lage, danach kommen allgemeine Tipps der Reihe nach
+      const lage = n === 0 ? 'Ich bin Fips! Fang mit „Daumen sagt Hallo“ an. Drück einfach auf den großen Knopf.' : P.input.src === 'touch' ? 'Verbinde dein Keyboard, dann sammelst du echte Sterne.' : new Date().getMonth() === 11 && ST.filter((x) => x.insel).every((x) => !stars(x.id)) ? 'Bald ist Weihnachten! Probier ein Lied von der Weihnachts-Insel.' : n === WEG.length ? 'Du hast den Schatz gefunden! Jetzt kannst du alle Sterne sammeln.' : 'Schön, dass du wieder da bist! Heute ist „' + nx.t + '“ dran.';
+      const tipps = [lage, ...TIPPS];
+      const m = ctx.shell('start', `<div class="kfips"><button class="kfuchs" aria-label="Fips, noch ein Tipp">${FIPS}</button><div class="kblase" role="status"><b>${gruss}</b><p class="ktipp">${tipps[tippNr % tipps.length]}</p><div class="krow"><button class="kb" data-tipp>Noch ein Tipp</button><button class="kb" data-vor>${I('ton', 18)}<span>Vorlesen</span></button></div></div></div>
         <a class="card kgo" href="#k-lied-${nx.id}"><span class="kst">${nx.st}</span><span class="kt"><small>${n === WEG.length ? 'Hol dir alle Sterne' : 'Dein nächstes Lied'}</small><b>${nx.t}</b><p>${nx.s}</p></span><span class="kplay" aria-hidden="true">${I('start', 30)}</span></a>
         <div class="ksec"><h2>Deine Schatzkarte</h2><p>${n} von ${WEG.length} Stationen geschafft</p></div>
         <ol class="karte">${karte}<li class="kschatz${n === WEG.length ? ' auf' : ''}"><span><span class="kpunkt">💎</span><span class="kname"><b>Der Schatz</b><small>${n === WEG.length ? 'Gefunden!' : 'Am Ende der Karte'}</small></span></span></li></ol>
@@ -79,6 +99,9 @@
         <ol class="karte kinsel">${insel}</ol>
         <div class="g2 kmini"><a class="card" href="#spiele"><span class="kst">🎯</span><span><b>Spiele</b><p>Tasten finden und Echo</p></span></a><a class="card" href="#sticker"><span class="kst">🦆</span><span><b>Sticker</b><p>${album().filter((x) => x.ok).length} von ${album().length} gesammelt</p></span></a></div>`);
       m.className = 'm-kids'; m.querySelector('.kgo').addEventListener('click', () => P.audio.ctx());
+      const tp = m.querySelector('.ktipp'), fuchs = m.querySelector('.kfuchs');
+      const weiter = () => { tippNr++; tp.textContent = tipps[tippNr % tipps.length]; fuchs.classList.remove('hops'); void fuchs.offsetWidth; fuchs.classList.add('hops'); P.sag(tp.textContent); };
+      fuchs.onclick = weiter; m.querySelector('[data-tipp]').onclick = weiter; m.querySelector('[data-vor]').onclick = () => P.sag(m.querySelector('.kblase b').textContent + ' ' + tp.textContent);
     }
 
     /* ---------- Alle Lieder ---------- */

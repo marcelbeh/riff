@@ -216,3 +216,18 @@ aside .modus{margin-top:-8px}
 @media(max-width:1000px){.karte{grid-template-columns:repeat(3,minmax(0,1fr))}.karte li:nth-child(n)::after{display:block}.karte li:nth-child(3n)::after{display:none}}
 @media(max-width:760px){.kidsmode .gear{display:none}.modus [aria-pressed=true]{display:none}.modus{flex:none}.modus button{padding:0 12px;font-size:14px}aside .modus{margin-top:0}.khi h1{font-size:36px}.kgo{gap:14px;padding:16px}.kgo .kst{width:64px;height:64px;font-size:36px}.kgo b{font-size:21px}.kplay{display:none}}
 @media(max-width:620px){.karte{grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 10px}.karte li:nth-child(n)::after{display:block}.karte li:nth-child(2n)::after{display:none}.kpunkt{width:68px;height:68px;font-size:34px}.kalbum{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.kalbum li span{font-size:38px}}
+
+/* Fips, das Maskottchen */
+.kfips{display:flex;align-items:center;gap:22px}
+.kfuchs{flex:none;width:150px;height:150px;border-radius:50%;background:radial-gradient(circle at 50% 60%,#2E2236,#141119 70%);box-shadow:var(--kante);display:flex;align-items:flex-end;justify-content:center;padding:8px 10px 2px;transform-origin:50% 90%}
+.kfuchs svg{width:100%;height:100%}
+.kfuchs .aug{transform-origin:100px 90px;animation:blinz 5s infinite}
+@keyframes blinz{0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.1)}}
+.kfuchs.hops{animation:hops .45s ease-out}
+@keyframes hops{0%{transform:translateY(0) rotate(0)}35%{transform:translateY(-12px) rotate(-4deg)}70%{transform:translateY(0) rotate(3deg)}100%{transform:none}}
+.kblase{position:relative;flex:1;min-width:0;padding:18px 22px;border-radius:22px;background:var(--flaeche);border:1px solid rgba(232,144,90,.25)}
+.kblase::before{content:"";position:absolute;left:-11px;top:50%;width:20px;height:20px;background:#211A26;border-left:1px solid rgba(232,144,90,.25);border-bottom:1px solid rgba(232,144,90,.25);transform:translateY(-50%) rotate(45deg)}
+.kblase b{display:block;font-size:30px;line-height:1.1}.ktipp{margin-top:8px;font-size:19px;line-height:1.4;color:#EDE7E1;min-height:2.8em}
+.krow{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}.kb{min-height:44px;padding:0 16px;border-radius:999px;border:1px solid rgba(245,242,237,.3);font-weight:600;display:inline-flex;align-items:center;gap:8px}
+@media(prefers-reduced-motion:reduce){.kfuchs .aug,.kfuchs.hops{animation:none}}
+@media(max-width:620px){.kfips{gap:12px;align-items:flex-start}.kfuchs{width:96px;height:96px;margin-top:6px}.kblase{padding:14px 16px}.kblase::before{top:48px}.kblase b{font-size:23px}.ktipp{font-size:17px}.kb{padding:0 12px;font-size:14px}.krow{flex-wrap:nowrap}.kb [data-x],.krow [data-vor] span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}.krow [data-vor]{width:44px;padding:0;justify-content:center}}
