@@ -1,4 +1,4 @@
-// Datensicherung als Datei, alle drei Profile in einer. Jede Person wird nur mit sich selbst zusammengeführt. Einspielen führt zusammen und löscht nie etwas, damit iPhone und iPad
+// Datensicherung als Datei, alle vier Profile in einer. Jede Person wird nur mit sich selbst zusammengeführt. Einspielen führt zusammen und löscht nie etwas, damit iPhone und iPad
 // sich gegenseitig ergänzen. Der Freischalt-Code und die geschützten Tabs sind nie enthalten.
 import * as db from './db.js';
 
@@ -56,6 +56,8 @@ export const MERGE = {
     if (p.stufe || q.stufe) kid.stufe = mapKeys(p.stufe, q.stufe, (x, y) => Math.max(num(x, 0, 3), num(y, 0, 3)));
     r.kid = kid; return r;
   },
+  // Leni: gleiche Regeln wie Emma, eigener Stand
+  'pianova.leni': (a, b) => MERGE['pianova.kids'](a, b),
   'riff.school': (a, b) => mapKeys(a, b, (x, y) => { const p = obj(x), q = obj(y); const r = { step: Math.max(num(p.step, 0, 3), num(q.step, 0, 3)) }; ['learn', 'drill', 'quiz', 'exam'].forEach((f) => { if (p[f] || q[f]) r[f] = true; }); const at = maxNum(p.at, q.at); if (at) r.at = at; const qa = maxNum(p.qAt, q.qAt); if (qa) r.qAt = qa; const qs = q.qs == null || (p.qs != null && Math.max(num(p.qAt), num(p.at)) >= Math.max(num(q.qAt), num(q.at))) ? p.qs : q.qs; if (qs != null) r.qs = num(qs, 0, 100); return r; }),
   'riff.mess': (a, b) => { const p = obj(a), q = obj(b), drei = (x) => (Array.isArray(x) && x.length === 3 ? x.map((n) => num(n, 0, 1e6)) : null); return { bend: mapKeys(p.bend, q.bend, (x, y) => { const m = drei(x), n = drei(y); return !m ? n : !n ? m : m[1] >= n[1] ? m : n; }), ex: mapKeys(p.ex, q.ex, (x, y) => ({ ok: Math.max(num(obj(x).ok, 0, 999), num(obj(y).ok, 0, 999)), fail: Math.max(num(obj(x).fail, 0, 999), num(obj(y).fail, 0, 999)) })) }; },
   'riff.hals': (a, b) => mapKeys(a, b, (x, y) => [0, 1, 2, 3, 4].map((i) => Math.max(num((x || [])[i], 0, 3), num((y || [])[i], 0, 3)))),

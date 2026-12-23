@@ -25,7 +25,7 @@ import { save, readBackup, restore, lastSave } from './sicherung.js';
 import { punkt } from './instrument.js';
 import { passagenMischen } from './abgleich.js';
 
-export const APP_VERSION = '134';
+export const APP_VERSION = '135';
 const app = document.getElementById('app');
 const engine = new Engine();
 let cleanup = null;
@@ -538,7 +538,7 @@ async function renderSettings(main, songs) {
     <div><div class="label" style="margin:0 4px 6px">Online-Speicher</div><div class="set-group bk">${WER.onlineHtml('btn')}</div></div>
     <div id="sicherung"><div class="label" style="margin:0 4px 6px">Datensicherung</div>
       <div class="set-group bk">
-        <p>Sichere die Stände von Marcel, Caro und Emma als Datei, zum Beispiel in iCloud Drive. Auf einem anderen Gerät eingespielt, wird jede Person nur mit sich selbst zusammengeführt. Es geht nichts verloren.</p>
+        <p>Sichere die Stände von Marcel, Caro, Emma und Leni als Datei, zum Beispiel in iCloud Drive. Auf einem anderen Gerät eingespielt, wird jede Person nur mit sich selbst zusammengeführt. Es geht nichts verloren.</p>
         <div class="bk-b"><button class="btn amber" id="bkSave">Jetzt sichern</button><button class="btn" id="bkLoad">Sicherung einspielen</button><input type="file" id="bkFile" accept=".json,application/json" hidden></div>
         <p class="muted" id="bkInfo" role="status">${lastSave() ? `Letzte Sicherung: ${new Date(lastSave()).toLocaleDateString('de-DE', { day: 'numeric', month: 'long', year: 'numeric' })}.` : 'Noch keine Sicherung auf diesem Gerät.'} Tabs, Tracks und dein Freischalt-Code sind nicht enthalten.</p>
         <div class="bk-s" id="bkSchutz"></div>

@@ -5,10 +5,10 @@
 //  * Umschaltbares (Favoriten, „Sitzt“, Meilensteine, Passagen) übernimmt die Änderung gegenüber der letzten Fassung.
 import { MERGE, cleanPassage } from './sicherung.js';
 
-export const KEYBOARD = ['pianova.v1', 'pianova.caro', 'pianova.kids'];
+export const KEYBOARD = ['pianova.v1', 'pianova.caro', 'pianova.kids', 'pianova.leni'];
 export const PASSAGEN = 'gitarre.passagen';
 export const BEREICHE = Object.keys(MERGE);
-export const PERSON = (k) => (k === 'pianova.caro' ? 'caro' : k === 'pianova.kids' ? 'emma' : 'marcel');
+export const PERSON = (k) => (k === 'pianova.caro' ? 'caro' : k === 'pianova.kids' ? 'emma' : k === 'pianova.leni' ? 'leni' : 'marcel');
 
 const obj = (x) => (x && typeof x === 'object' && !Array.isArray(x) ? x : {});
 const eigen = (k) => /^eigen-/.test(k); // selbst geladene Songs bleiben auf dem Gerät

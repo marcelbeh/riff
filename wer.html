@@ -16,6 +16,7 @@
 <link rel="preload" href="assets/images/profil-marcel.webp" as="image">
 <link rel="preload" href="assets/images/profil-caro.webp" as="image">
 <link rel="preload" href="assets/images/profil-emma.webp" as="image">
+<link rel="preload" href="assets/images/profil-leni.webp" as="image">
 <link rel="preload" href="vendor/fonts/dm-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <script src="js/schutz.js"></script>
 <link rel="stylesheet" href="tokens.css">
@@ -32,7 +33,7 @@
 <script type="module">if (!SCHUTZ.halt) import('./js/online-konto.js');</script>
 <script>
 document.getElementById('wahl').innerHTML = WER.karten();
-// Am Mac: Tasten 1, 2 und 3
+// Am Mac: Tasten 1 bis 4
 addEventListener('keydown', function (e) { if (document.querySelector('dialog[open]')) return; var id = Object.keys(WER.LEUTE)[Number(e.key) - 1]; if (id && !e.metaKey && !e.ctrlKey && !e.altKey && !e.repeat) WER.waehle(id); });
 // Zurück aus dem Zwischenspeicher: neu zeichnen, damit die Karten zum aktuellen Stand passen
 addEventListener('pageshow', function (e) { if (e.persisted) location.reload(); });

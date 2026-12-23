@@ -149,6 +149,10 @@ async def main():
         await waehle(a, 'caro'); await a.evaluate("document.querySelector('[data-werauf]').click()"); await a.click('.wer-liste [data-wer=emma]'); await a.wait_for_function("window.P && P.wer === 'emma'")
         ok(await a.evaluate('P.s.kid.stars') == {'takt1': 3, 'haenschen1': 1}, 'Wechsel in der App: Emmas neue Sterne sind da')
 
+        # Leni: eigener Bereich, auch online
+        await waehle(i, 'leni'); await tu(i, "P.s.kid.stars.treppe = 2"); await geben(i); await waehle(a, 'leni')
+        ok(await a.evaluate('P.s.kid.stars') == {'treppe': 2} and (await lies(a, 'pianova.kids'))['kid']['stars'] == {'takt1': 3, 'haenschen1': 1}, 'Leni gleicht sich getrennt von Emma ab')
+
         # Von vorn gilt auf beiden, aber nur für diese Person
         m = await lies(i, 'pianova.v1'); await waehle(a, 'caro'); await a.evaluate("async () => { P.reset(); await SCHUTZ.kopie('nach dem Zurücksetzen'); }"); await geben(a); await ruhe(i); x = await lies(i, 'pianova.caro')
         ok(x['lessons'] == {} and x['days'] == {} and x['songs'] == {}, 'Caro beginnt von vorn: gilt auch am iPhone', x)

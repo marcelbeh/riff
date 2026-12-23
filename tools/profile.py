@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""PLAY 01: Test der Profile. Prüft, dass Marcel, Caro und Emma getrennte Stände haben
+"""PLAY 01: Test der Profile. Prüft, dass Marcel, Caro, Emma und Leni getrennte Stände haben
 und dass die Sicherung jede Person vollständig und nur mit sich selbst zusammenführt.
 
   python3 tools/profile.py [Basis-URL]      Standard: http://localhost:8123/riff/
@@ -24,7 +24,7 @@ ALT = {
     'pianova.kids': {'name': 'Emma', 'names': 'de', 'days': {'2026-12-22': 300}, 'sec': 300, 'lessons': {}, 'songs': {}, 'drills': {}, 'fav': [], 'ach': {}, 'own': [], 'last': None, 'run10': 0,
                      'kid': {'stars': {'takt1': 2, 'haenschen1': 3}, 'games': {'finden': 2}, 'log': {'takt1@t': {'n': 4, 'gut': 0, 'gutT': 2, 'last': 85}, 'haenschen1': {'n': 2, 'gut': 2, 'gutT': 0, 'last': 95}}, 'welten': {'toninsel': 1}, 'besucht': '2026-12-22', 'entdeckt': 1, 'besser': 1, 'zaeh': 1}},
 }
-MARCEL, CARO, EMMA = ('riff.', 'pianova.v1'), ('pianova.caro',), ('pianova.kids',)
+MARCEL, CARO, EMMA, LENI = ('riff.', 'pianova.v1'), ('pianova.caro',), ('pianova.kids',), ('pianova.leni',)
 
 
 def ok(bed, text):
@@ -61,6 +61,61 @@ async def geraet(browser, daten=None, **kw):
     return ctx, pg
 
 
+async def leni(b):
+    """Leni: viertes Profil mit eigenem Kids-Bereich. Emma und Leni bleiben überall getrennt"""
+    ctx, pg = await geraet(b, ALT)
+    await waehle(pg, 'emma'); await pg.goto(BASE + 'wer.html'); ve, vm = await stand(pg, EMMA), await stand(pg, MARCEL)
+    ok(not await stand(pg, LENI), 'Leni: vor der ersten Wahl gibt es keinen Stand')
+    await waehle(pg, 'leni')
+    ok(pg.url.endswith('/pianova/#start') and await pg.evaluate("P.kids && P.wer === 'leni' && P.s.name === 'Leni'") and 'Leni' in await pg.inner_text('.kblase'), 'Leni landet direkt in Picos Welt und wird mit Namen begrüßt')
+    ok(await pg.evaluate("!Object.keys(P.s.kid.stars).length && !Object.keys(P.s.kid.games).length && !P.s.kid.log && P.s.sec === 0"), 'Leni beginnt bei null')
+    await pg.goto(BASE + 'pianova/#k-lied-haenschen1'); await pg.wait_for_timeout(400)
+    ok('k-lied' not in pg.url, 'Leni: Stationen sind noch gesperrt, obwohl Emma schon Sterne hat')
+    await pg.goto(BASE + 'pianova/#sticker'); await pg.wait_for_timeout(300); s0 = await pg.inner_text('main')
+    await uebe(pg)
+    await pg.evaluate("P.s.kid.stars['finde-cde'] = 2; P.s.kid.games.echo = 1; P.s.kid.welten = { rhythmuswald: 1 }; P.s.kid.stufe = { echo: 3 }; P.s.kid.log = { 'finde-cde': { n: 1, gut: 1, gutT: 0, last: 88 } }; P.s.vorlesen = false; P.save()")
+    await pg.goto(BASE + 'pianova/#start'); await pg.goto(BASE + 'pianova/#sticker'); await pg.wait_for_timeout(300)
+    ok(await pg.inner_text('main') != s0, 'Leni: eigenes Stickeralbum füllt sich')
+    await pg.goto(BASE + 'pianova/#k-lied-finde-fuenf'); await pg.wait_for_timeout(400)
+    ok('finde-fuenf' in pg.url, 'Leni: ihr Stern öffnet ihre nächste Station')
+    ok(await stand(pg, EMMA) == ve and await stand(pg, MARCEL) == vm, 'Lenis Üben verändert bei Emma und Marcel nichts')
+    await pg.goto(BASE + 'wer.html'); vl = await stand(pg, LENI)
+    await waehle(pg, 'emma')
+    ok(await pg.evaluate("P.s.kid.stars.haenschen1 === 3 && !P.s.kid.stars['finde-cde'] && !P.s.kid.games.echo && !P.s.kid.welten.rhythmuswald && P.s.vorlesen !== false"), 'Emma: Sterne, Spiele, Welten und Einstellungen sind ihre eigenen')
+    await uebe(pg); await pg.evaluate("P.s.kid.stars.takt1 = 3; P.s.kid.games.noten = 2; P.save()")
+    ok(await stand(pg, LENI) == vl, 'Emmas Üben verändert bei Leni nichts')
+    # Direkter Wechsel zwischen den Kindern in der App und durch alle vier
+    await pg.goto(BASE + 'pianova/#k-spiel-finden'); await pg.wait_for_timeout(500); await pg.click('.wer-mini'); await pg.click('.wer-dlg [data-wer=leni]'); await pg.wait_for_timeout(900)
+    ok(await pg.evaluate("P.wer === 'leni' && P.s.kid.stars['finde-cde'] === 2 && !P.s.kid.games.noten"), 'Wechsel mitten im Spiel von Emma zu Leni')
+    await pg.goto(BASE + 'wer.html'); alle = ('riff.', 'pianova.')
+    kern = lambda d: {k: ({f: v for f, v in json.loads(t).items() if f in ('days', 'lessons', 'songs', 'fav', 'ach', 'own', 'kid', 'wdh')} if k.startswith('pianova.') else t) for k, t in d.items()}
+    vor = kern(await stand(pg, alle))
+    for w in ('marcel', 'leni', 'caro', 'emma', 'leni', 'marcel', 'emma', 'caro', 'leni'):
+        await waehle(pg, w)
+    await pg.goto(BASE + 'wer.html'); nach = kern(await stand(pg, alle)); anders = [k for k in vor if vor[k] != nach.get(k)]
+    ok(not anders, 'Neun Wechsel durch alle vier Profile: kein Wert verändert' + (f' ({anders})' if anders else ''))
+    await pg.keyboard.press('4'); await pg.wait_for_timeout(700)
+    ok(await pg.evaluate("WER.id") == 'leni', 'Taste 4 wählt Leni')
+    pg2 = await ctx.new_page(); await pg2.goto(BASE); await pg2.wait_for_timeout(500); ok(pg2.url.endswith('/wer.html'), 'Leni: Neustart fragt wie bei allen, wer spielt'); await pg2.close()
+    # Zurücksetzen gilt nur für ein Kind
+    ve, vl = await stand(pg, EMMA), await stand(pg, LENI); await pg.evaluate('P.reset()'); ok(await stand(pg, EMMA) == ve and json.loads((await stand(pg, LENI))['pianova.leni'])['kid']['stars'] == {}, 'Von vorn bei Leni lässt Emma unberührt')
+    await pg.evaluate("P.zu = true"); await pg.evaluate("(d) => { Object.entries(d).forEach(([k, v]) => localStorage.setItem(k, v)); localStorage.removeItem('play01.neu'); }", vl)
+    # Sicherung für beide Kinder
+    await pg.goto(BASE + 'wer.html'); collect = "import('./js/sicherung.js').then((s) => s.collect()).then(JSON.stringify)"; restore = "(t) => import('./js/sicherung.js').then(async (s) => s.restore(await s.readBackup(new File([t], 'x.json'))))"
+    datei = await pg.evaluate(collect); a = {k: json.loads(v) for k, v in (await stand(pg, EMMA + LENI)).items()}
+    c2, neu = await geraet(b); await neu.goto(BASE + 'wer.html'); await neu.evaluate(restore, datei); n = {k: json.loads(v) for k, v in (await stand(neu, EMMA + LENI)).items()}
+    ok(all(n[k]['days'] == a[k]['days'] and all(n[k]['kid'].get(f) == a[k]['kid'].get(f) for f in ('stars', 'games', 'welten', 'log', 'stufe', 'besucht')) for k in ('pianova.kids', 'pianova.leni')), 'Sicherung: Emma und Leni kommen vollständig und getrennt an')
+    alt = json.loads(datei); del alt['ls']['pianova.leni']; vl = await stand(neu, LENI); await neu.evaluate(restore, json.dumps(alt)); ok(await stand(neu, LENI) == vl, 'Ältere Sicherung ohne Leni ändert bei Leni nichts')
+    c3, leer = await geraet(b); await leer.goto(BASE + 'wer.html'); await leer.evaluate(restore, json.dumps(alt)); ok(not await stand(leer, LENI) and await stand(leer, EMMA), 'Ältere Sicherung legt keinen Stand für Leni an'); await c3.close()
+    # Schutz: beschädigter und fehlender Stand
+    await neu.evaluate("SCHUTZ.kopie('Test')"); gut = await stand(neu, LENI); await neu.evaluate("localStorage.setItem('pianova.leni', '{kaputt')"); await neu.reload(); await neu.wait_for_selector('#schutz button')
+    ok('Lenis Bereich' in await neu.inner_text('#schutz') and 'Emmas' not in await neu.inner_text('#schutz'), 'Schutz: beschädigter Stand von Leni wird erkannt')
+    await neu.click('#schutz button'); await neu.wait_for_timeout(1500); ok(await stand(neu, LENI) == gut, 'Schutz: Lenis Stand kommt aus der Schutzkopie zurück')
+    await neu.evaluate("const k = JSON.parse(localStorage['pianova.leni']); k.kid.stars = {}; localStorage['pianova.leni'] = JSON.stringify(k)"); await neu.reload(); await neu.wait_for_timeout(700)
+    ok('Lenis Bereich' in (await neu.inner_text('#schutz') if await neu.query_selector('#schutz') else ''), 'Schutz: fehlende Sterne von Leni werden gemeldet')
+    await c2.close(); await ctx.close()
+
+
 async def main():
     async with async_playwright() as p:
         kw = {'executable_path': os.environ['CHROME']} if os.environ.get('CHROME') else {}
@@ -70,7 +125,7 @@ async def main():
         # Erster Start nach dem Update
         await pg.goto(BASE); await pg.wait_for_timeout(500)
         ok(pg.url.endswith('/wer.html'), 'Nach dem Update fragt die App: Wer spielt?')
-        ok(await pg.locator('[data-wer]').count() == 3, 'Drei Karten')
+        ok(await pg.locator('[data-wer]').count() == 4 and await pg.locator('[data-wer]:visible b').all_inner_texts() == ['Marcel', 'Caro', 'Emma', 'Leni'], 'Vier Karten: Marcel, Caro, Emma, Leni')
         await pg.click('[data-wer=marcel]'); await pg.wait_for_timeout(900)
         ok(pg.url == BASE + '#/home' and 'Hallo Marcel' in await pg.inner_text('body'), 'Marcel landet auf seiner Startseite')
         await waehle(pg, 'marcel')
@@ -186,6 +241,7 @@ async def main():
         c4, pg = await geraet(b); await pg.add_init_script("Object.defineProperty(window, 'localStorage', { get() { throw new Error('gesperrt'); } })")
         await pg.goto(BASE + 'pianova/'); await pg.wait_for_timeout(700)
         ok('/pianova/' in pg.url and 'Hallo' in await pg.inner_text('body'), 'Ohne Speicher startet das Keyboard trotzdem'); await c4.close()
+        await leni(b)
         await b.close()
     if FEHLER:
         print('\n' + '\n'.join('FEHLER: ' + x for x in FEHLER)); sys.exit(1)

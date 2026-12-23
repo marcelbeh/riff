@@ -160,7 +160,7 @@ P.merke = (h, live) => {
   if (P.s.punkt && P.s.punkt.h === h) P.s.punkt = null; return false;
 };
 P.day = (d = new Date()) => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
-// Bei Marcel zählen Gitarre und Keyboard zusammen (riff.practice). Caro und Emma zählen nur für sich
+// Bei Marcel zählen Gitarre und Keyboard zusammen (riff.practice). Caro, Emma und Leni zählen nur für sich
 P.inRiff = typeof location !== 'undefined' && /\/riff\//.test(location.pathname);
 P.beide = P.inRiff && P.wer === 'marcel';
 const both = { read(k) { try { return JSON.parse(ls.get(k)) || {}; } catch (e) { return {}; } }, wait: 0,

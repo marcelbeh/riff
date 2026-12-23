@@ -69,6 +69,10 @@ async def main():
             await x.evaluate("P.s.lessons.n1 = '2026-12-24'; P.save()"); await y.evaluate('P.save()')
             ok((await lies(y, key))['lessons'] == {'n1': '2026-12-24'}, f'{wer}: Danach zählt neuer Fortschritt normal')
             await c.close()
+        # Emma und Leni gleichzeitig offen
+        c = await b.new_context(); x, y = await fenster(c, 'emma'), await fenster(c, 'leni')
+        await x.evaluate("P.s.kid.stars.treppe = 3; P.save()"); await y.evaluate("P.s.kid.stars['finde-cde'] = 1; P.save()"); await x.evaluate('P.save()')
+        ok((await lies(x, 'pianova.kids'))['kid']['stars'] == {'treppe': 3} and (await lies(x, 'pianova.leni'))['kid']['stars'] == {'finde-cde': 1}, 'Emma und Leni in zwei Fenstern: nichts vermischt sich'); await c.close()
         c = await b.new_context(); x, y = await fenster(c, 'emma'), await fenster(c, 'emma')
         await x.evaluate("P.s.kid.stars['finde-cde'] = 3; P.s.kid.games.finden = 2; P.s.kid.stufe = { finden: 3 }; P.s.kid.log = { 'finde-cde': { n: 2, gut: 1, gutT: 0, last: 90 } }; P.s.kid.offen = true; P.save()")
         await y.evaluate("P.s.kid.stars['finde-fuenf'] = 1; P.s.kid.welten = { toninsel: 1 }; P.s.vorlesen = false; P.save()")

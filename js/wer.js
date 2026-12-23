@@ -1,6 +1,6 @@
 // Profile: Wer spielt? Läuft auf jeder Seite direkt nach schutz.js und vor allen anderen Skripten,
 // legt die Person fest, bevor ein Stand gelesen wird, und zeichnet Auswahl und Profilknopf.
-// Jede Person hat ihren eigenen Stand: Marcel riff.* und pianova.v1, Caro pianova.caro, Emma pianova.kids.
+// Jede Person hat ihren eigenen Stand: Marcel riff.* und pianova.v1, Caro pianova.caro, Emma pianova.kids, Leni pianova.leni.
 // Die gewählte Person gehört zum geöffneten Fenster (sessionStorage). Ein neues Fenster kennt niemanden und fragt deshalb immer.
 (() => {
   const PAUSE = 10 * 60 * 1000; // so lange darf die App im Hintergrund sein, ohne neu zu fragen
@@ -8,7 +8,8 @@
   const LEUTE = {
     marcel: { name: 'Marcel', sub: 'Gitarre und Keyboard', instr: ['gitarre', 'keyboard'], stand: 'pianova.v1', bild: 'assets/images/profil-marcel.webp' },
     caro: { name: 'Caro', sub: 'Keyboard', instr: ['keyboard'], stand: 'pianova.caro', bild: 'assets/images/profil-caro.webp' },
-    emma: { name: 'Emma', sub: 'Spielen mit Pico', instr: ['keyboard'], kids: true, stand: 'pianova.kids', bild: 'assets/images/profil-emma.webp' }
+    emma: { name: 'Emma', sub: 'Spielen mit Pico', instr: ['keyboard'], kids: true, stand: 'pianova.kids', bild: 'assets/images/profil-emma.webp' },
+    leni: { name: 'Leni', sub: 'Spielen mit Pico', instr: ['keyboard'], kids: true, stand: 'pianova.leni', bild: 'assets/images/profil-leni.webp' }
   };
   const get = (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } };
   const set = (k, v) => { try { localStorage.setItem(k, v); return true; } catch (e) { return false; } };
@@ -28,7 +29,7 @@
   };
   const start = (id) => (id === 'marcel' && get('play01.zuletzt') !== 'keyboard' ? '#/home' : 'pianova/#start');
   // Wem gehört eine Adresse? Startseiten gehören niemandem, dort entscheidet allein die Auswahl
-  const gehoert = (z) => (/^pianova\/#(k-|weltkarte|lieder|spiele|sticker|eltern)/.test(z) ? ['emma'] : /^(pianova\/(#start)?|#\/home|)$/.test(z) ? [] : z.startsWith('pianova/') ? ['marcel', 'caro'] : ['marcel']);
+  const gehoert = (z) => (/^pianova\/#(k-|weltkarte|lieder|spiele|sticker|eltern)/.test(z) ? ['emma', 'leni'] : /^(pianova\/(#start)?|#\/home|)$/.test(z) ? [] : z.startsWith('pianova/') ? ['marcel', 'caro'] : ['marcel']);
   // von: Person, die hier gerade gespielt hat. Nur sie landet danach wieder an dieser Stelle. Ohne von: Link oder Lesezeichen
   const zurWahl = (von) => { W.halt = true; kurz.set('play01.ziel', JSON.stringify({ pfad: pfad(), von: von || '' })); kurz.del('play01.wer'); location.replace(ROOT + 'wer.html'); };
   const code = () => /^#\/frei\//.test(location.hash); // Freischalt-Link für die Gitarre
@@ -100,7 +101,7 @@
     ? `<a class="wer-knopf wer-tuer" href="${ROOT}wer.html" aria-label="Wechseln: Wer spielt?"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4H6v16h8M10 12h11M17 8l4 4-4 4"/></svg><b>Wechseln</b></a>`
     : `<button type="button" class="wer-knopf" data-werauf aria-haspopup="dialog" aria-label="Profil ${W.name}, wechseln"><span class="wer-bild w-${W.id}" aria-hidden="true"><img src="${ROOT + W.bild}" alt=""></span><b>${W.name}</b><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>`);
   // Klein im Kopf einer Übung: nur das Bild
-  // Im Kids-Bereich ohne Bild: Emmas Bild ist Pico, und Pico steht dort schon als Hilfe-Knopf
+  // Im Kids-Bereich ohne Bild: Das Bild der Kinder ist Pico, und Pico steht dort schon als Hilfe-Knopf
   W.mini = () => `<button type="button" class="wer-mini${W.kids ? ' wer-mini-tuer' : ''}" data-werauf aria-haspopup="dialog" aria-label="${W.name}, Profil wechseln">${W.kids ? '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4H6v16h8M10 12h11M17 8l4 4-4 4"/></svg>' : `<span class="wer-bild w-${W.id}" aria-hidden="true"><img src="${ROOT + W.bild}" alt=""></span>`}</button>`;
   // Die App kann hier eintragen, wie sie eine laufende Übung anhält (sagt, ob eine Stelle gespeichert wurde) und fortsetzt
   W.halte = null; W.weiter = null;

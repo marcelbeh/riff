@@ -11,7 +11,7 @@ const email = (t) => t.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '
 function inhalt() {
   const k = konto();
   d.innerHTML = kopf + (k
-    ? `<p>Angemeldet als ${email(k.email)}. Lernstände von Marcel, Caro und Emma gleichen sich mit euren anderen Geräten ab.</p><p class="wer-online-text" role="status">${W.onlineText()}</p><button type="button" class="wer-tat" data-jetzt>Jetzt abgleichen</button><button type="button" class="wer-tat zwei" data-weg>Auf diesem Gerät abmelden</button>`
+    ? `<p>Angemeldet als ${email(k.email)}. Lernstände von Marcel, Caro, Emma und Leni gleichen sich mit euren anderen Geräten ab.</p><p class="wer-online-text" role="status">${W.onlineText()}</p><button type="button" class="wer-tat" data-jetzt>Jetzt abgleichen</button><button type="button" class="wer-tat zwei" data-weg>Auf diesem Gerät abmelden</button>`
     : `<p>Ein Konto für die ganze Familie. Danach findet jeder seinen Stand auf allen Geräten, auf denen ihr angemeldet seid.</p><form><label>E-Mail<input type="email" name="email" autocomplete="username" autocapitalize="none" spellcheck="false" required></label><label>Passwort<input type="password" name="passwort" autocomplete="current-password" required></label><p class="wer-meld" role="alert"></p><button class="wer-tat">Anmelden</button></form>`);
 }
 const auf = () => { inhalt(); if (!d.open) d.showModal(); };

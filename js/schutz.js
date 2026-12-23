@@ -9,8 +9,8 @@
   let lager; try { lager = window.localStorage; lager.getItem('x'); } catch (e) { S.kopie = async () => null; S.liste = async () => []; return; } // kein Speicher: nichts zu schützen
   const MEINS = /^(riff|pianova)\./, BEHALTEN = 6;
   // Diese Einträge müssen ein lesbares Objekt sein
-  const STAND = /^(pianova\.(v1|kids|caro)|pianova\.song\..+|riff\.(school|hals|ohr|licks|practice|practice\.art|bootcamp|sound|notiz))$/;
-  const BEREICH = { 'pianova.v1': 'Marcels Keyboard', 'pianova.caro': 'Caros Keyboard', 'pianova.kids': 'Emmas Bereich', 'riff.practice': 'Marcels Übungszeit', 'riff.practice.art': 'Marcels Übungszeit', 'riff.school': 'Gitarrenschule' };
+  const STAND = /^(pianova\.(v1|kids|leni|caro)|pianova\.song\..+|riff\.(school|hals|ohr|licks|practice|practice\.art|bootcamp|sound|notiz))$/;
+  const BEREICH = { 'pianova.v1': 'Marcels Keyboard', 'pianova.caro': 'Caros Keyboard', 'pianova.kids': 'Emmas Bereich', 'pianova.leni': 'Lenis Bereich', 'riff.practice': 'Marcels Übungszeit', 'riff.practice.art': 'Marcels Übungszeit', 'riff.school': 'Gitarrenschule' };
   const lies = (t) => { try { const x = JSON.parse(t); return x && typeof x === 'object' ? x : null; } catch (e) { return null; } };
   const abbild = () => { const r = {}; for (let i = 0; i < lager.length; i++) { const k = lager.key(i); if (MEINS.test(k)) r[k] = lager.getItem(k); } return r; };
 
@@ -44,8 +44,8 @@
   const zahl = (o) => Object.keys(o || {}).length, summe = (o) => Object.values(o || {}).reduce((n, x) => n + (Number(x) || 0), 0);
   const messe = (r) => {
     const m = {}, da = (k) => lies(r[k]) || {};
-    ['pianova.v1', 'pianova.caro', 'pianova.kids'].forEach((k) => { const x = da(k); m[k] = [zahl(x.lessons), Object.keys(x.songs || {}).filter((i) => !i.startsWith('eigen-')).length, zahl(x.days), zahl(x.ach), zahl(x.drills)]; });
-    const kid = da('pianova.kids').kid || {}; m['pianova.kids'].push(summe(kid.stars), summe(kid.games), zahl(kid.log), zahl(kid.welten), ['entdeckt', 'besser', 'zaeh'].filter((f) => kid[f]).length);
+    ['pianova.v1', 'pianova.caro', 'pianova.kids', 'pianova.leni'].forEach((k) => { const x = da(k); m[k] = [zahl(x.lessons), Object.keys(x.songs || {}).filter((i) => !i.startsWith('eigen-')).length, zahl(x.days), zahl(x.ach), zahl(x.drills)]; });
+    ['pianova.kids', 'pianova.leni'].forEach((k) => { const kid = da(k).kid || {}; m[k].push(summe(kid.stars), summe(kid.games), zahl(kid.log), zahl(kid.welten), ['entdeckt', 'besser', 'zaeh'].filter((f) => kid[f]).length); });
     m['riff.school'] = [zahl(da('riff.school'))]; m['riff.practice'] = [zahl(da('riff.practice'))]; return m;
   };
   S.fehlt = (alt, neu) => { const a = messe(alt), b = messe(neu); return Object.keys(a).filter((k) => a[k].some((n, i) => n > b[k][i])); };
