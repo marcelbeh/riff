@@ -27,7 +27,7 @@
 .wer-wahl .w-marcel{--licht:216,137,90}.wer-wahl .w-caro{--licht:139,92,246}.wer-wahl .w-emma{--licht:206,92,214}
 @media(hover:hover){.wer-wahl .wer-karte:hover{transform:translateY(-4px);border-color:rgba(var(--licht),.8);box-shadow:0 18px 50px rgba(var(--licht),.24)}.wer-wahl .wer-karte:hover .wer-bild{filter:brightness(1.12)}}
 .wer-wahl .wer-karte:active{transform:scale(.98);border-color:rgba(var(--licht),.9);box-shadow:0 0 0 3px rgba(var(--licht),.35)}
-.wer-karte:focus-visible,.wer-knopf:focus-visible,.wer-mini:focus-visible,.wer-zu:focus-visible{outline:3px solid #F0C3A3;outline-offset:3px}
+.wer-karte:focus-visible,.wer-knopf:focus-visible,.wer-mini:focus-visible,.wer-zu:focus-visible{outline:3px solid var(--kupfer-schrift);outline-offset:3px}
 @keyframes wer-auf{from{opacity:0;transform:translateY(12px)}}
 /* iPad hochkant: weiter nebeneinander, die Karten werden höher */
 @media(min-width:621px) and (orientation:portrait){.wer-wahl{--h:min(56dvh,680px);grid-template-columns:repeat(3,minmax(0,1fr));max-width:900px}.wer-logo{width:min(40vw,300px)}.wer-wahl .w-marcel img{object-position:16% 0}.wer-wahl .w-emma img{object-position:33% 0}}
@@ -53,9 +53,9 @@
 .wer-wahl b{font-size:22px}.wer-wahl small{display:none}}
 
 /* Profilknopf */
-.wer-knopf{flex:none;display:flex;align-items:center;gap:10px;min-height:48px;padding:5px 14px 5px 6px;border:1px solid rgba(245,242,237,.12);border-radius:999px;background:#151519;color:#F5F2ED;font:600 16px/1.2 "DM Sans",system-ui,sans-serif;text-decoration:none;cursor:pointer;touch-action:manipulation}
-.wer-knopf .wer-bild{width:36px;height:36px;border-radius:50%;flex:none}.wer-knopf b{flex:1;text-align:left;font-weight:600;min-width:0}.wer-knopf svg{flex:none;color:#A3A7B2}
-.wer-knopf .w-marcel{box-shadow:0 0 0 2px #C4834F}.wer-knopf .w-caro{box-shadow:0 0 0 2px #8B74E8}
+.wer-knopf{flex:none;display:flex;align-items:center;gap:10px;min-height:48px;padding:5px 14px 5px 6px;border:1px solid var(--linie-12);border-radius:999px;background:var(--flaeche-1);color:var(--schrift);font:600 16px/1.2 "DM Sans",system-ui,sans-serif;text-decoration:none;cursor:pointer;touch-action:manipulation}
+.wer-knopf .wer-bild{width:36px;height:36px;border-radius:50%;flex:none}.wer-knopf b{flex:1;text-align:left;font-weight:600;min-width:0}.wer-knopf svg{flex:none;color:var(--schrift-3)}
+.wer-knopf .w-marcel{box-shadow:0 0 0 2px var(--kupfer)}.wer-knopf .w-caro{box-shadow:0 0 0 2px var(--profil-caro)}
 .wer-tuer{padding-left:14px;font-size:18px}.wer-tuer svg{color:#F5F2ED}
 /* Auf dem iPhone steht der Knopf anstelle des Logos oben links */
 @media(max-width:760px){.wer-knopf{min-height:44px;padding:3px 10px 3px 4px;gap:7px;font-size:15px}.wer-tuer{padding:3px 14px}.wer-knopf .wer-bild{width:34px;height:34px}}
@@ -66,7 +66,7 @@
 .wer-mini .w-marcel{box-shadow:0 0 0 2px #C4834F}.wer-mini .w-caro{box-shadow:0 0 0 2px #8B74E8}.wer-mini .w-emma{box-shadow:0 0 0 2px #C05CD0}
 
 /* Kompakte Auswahl */
-.wer-dlg{width:min(360px,calc(100vw - 32px));margin:auto;padding:18px;border:1px solid rgba(245,242,237,.14);border-radius:22px;background:#151519;color:#F5F2ED;font:16px/1.35 "DM Sans",system-ui,sans-serif}
+.wer-dlg{width:min(360px,calc(100vw - 32px));margin:auto;padding:18px;border:1px solid rgba(245,242,237,.14);border-radius:22px;background:var(--flaeche-1);color:var(--schrift);font:16px/1.35 "DM Sans",system-ui,sans-serif}
 .wer-dlg::backdrop{background:rgba(5,5,8,.68)}
 .wer-dlg header{display:flex;align-items:center;justify-content:space-between;margin:0 0 10px}.wer-dlg h2{margin:0;font-size:22px;font-weight:650}
 .wer-zu{width:44px;height:44px;border:0;border-radius:12px;background:none;color:#C9C4C0;font-size:28px;line-height:1;cursor:pointer}

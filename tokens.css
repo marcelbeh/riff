@@ -11,6 +11,9 @@
   --flaeche-1: #151519;      /* Karten */
   --flaeche-2: #1B1A1F;      /* Knöpfe auf Grund, Tastenkappen */
   --flaeche-3: #2B2A30;      /* ausgewählt */
+  --flaeche-hover: #1D1924;
+  --rand-haken: #6E7280;     /* leere Kästchen zum Abhaken */
+  --spur-leer: #30283A;
   --ton-1: #231D2A;          /* Hover, ruhige Knöpfe */
   --ton-2: #2C2534;          /* Spur, leerer Balken */
   --ton-3: #473D53;          /* Rand von Feldern, Schalter aus */
@@ -20,6 +23,7 @@
   --schrift-2: #DCD7D3;
   --schrift-3: #A3A7B2;
   --schrift-4: #9095A1;
+  --schrift-ruhig: #C9C4C0;  /* Dialog „Wer spielt?“ */
   --schrift-dunkel: #0F0B12; /* auf Kupfer und Violett */
 
   /* Kupfer: der Akzent */
@@ -39,8 +43,34 @@
   --violett-schrift-2: #D0BDFC;
   --magenta: #C44BB0;
 
+  /* Noten, Tab und Tasten */
+  --tab-notenhals: #9CA3AF;
+  --tab-saite: #5E606C;
+  --tab-wahl: #44394F;
+  --taste-schwarz: #050506;
+  --buehne: #0C0B11;         /* Hintergrund der fallenden Töne */
+
   /* Meldungen */
   --fehler: #F0646A;
+  --erfolg: #79B562;
+  --erfolg-schrift: #CFE9C2;
+
+  /* Kids: Sterne, Weltkarte und Picos Sprechblasen */
+  --kids-gold: #E3BE5C;
+  --kids-gold-2: #E8B45A;
+  --kids-orange: #E8925A;
+  --kids-stern-leer: #3A3242;
+  --kids-punkt: #3A2C44;
+  --kids-punkt-2: #1E1823;
+  --kids-punkt-zu: #141218;
+  --kids-blase: #221A2B;
+  --kids-schrift: #EDE7E1;
+  --kids-siegel: #2A2030;
+  --kids-siegel-zu: #B9A8D8;
+
+  /* Profilfarben */
+  --profil-caro: #8B74E8;
+  --profil-emma: #C05CD0;
 
   /* Linien: Warmweiß mit Deckkraft */
   --linie-06: rgba(245, 242, 237, .06);
