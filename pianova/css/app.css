@@ -401,3 +401,5 @@ html.kids .kfuchs img{animation:kbob 4.5s ease-in-out infinite;transform-origin:
 /* v109 Studio: Kürzel sichtbar wie im Gitarren-Studio, nur mit Maus und Tastatur und genug Platz */
 .sfoot .tasten{display:none}
 @media(hover:hover) and (pointer:fine) and (min-width:1200px){.sfoot .tasten{display:block;margin:0 0 0 auto;font-size:12px;color:#7D7F88;white-space:nowrap}.sfoot .tasten kbd{display:inline-block;min-width:20px;padding:1px 5px;margin:0 1px;border-radius:5px;background:#1B1A1F;box-shadow:0 0 0 1px rgba(245,242,237,.10) inset;color:#C9CCD3;font:inherit;font-size:11px;text-align:center}}
+/* v110 Tastenkürzel-Übersicht (?) */
+.kbd-liste{display:grid;grid-template-columns:max-content 1fr;gap:10px 16px;margin:0 0 8px;align-items:center}.kbd-liste dt,.kbd-liste dd{margin:0}.kbd-liste dd{color:#A3A7B2;font-size:15px}.kbd-liste kbd{display:inline-block;min-width:26px;padding:3px 7px;margin-right:4px;border-radius:6px;background:#1B1A1F;box-shadow:0 0 0 1px rgba(245,242,237,.12) inset;font:inherit;font-size:13px;font-weight:600;text-align:center}

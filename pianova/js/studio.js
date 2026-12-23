@@ -21,7 +21,7 @@ P.studio = (root, song, opt = {}) => {
     </div>
     <canvas class="sheet" aria-label="Noten, rechte Hand violett, linke Hand kupfer" role="img"></canvas>
     <div class="fall"><canvas aria-hidden="true"></canvas><div class="over"></div></div><div class="glow"></div><div class="keys"></div>
-    <footer class="sfoot"><span class="bar"></span><div class="prog"><i></i>${teile.slice(1).map((p) => `<u style="left:${p.b / song.end * 100}%"></u>`).join('')}<input type="range" min="0" max="1000" value="0" aria-label="Stelle im Stück"></div><button class="rnd" data-a="back" aria-label="Zurück">${I('rueck', 28)}</button><button class="demo"></button><button class="play"></button><button class="rnd" data-a="fwd" aria-label="Weiter">${I('vor', 28)}</button><button class="box again">Von vorn</button>${lite ? '' : '<p class="tasten" aria-hidden="true"><kbd>Leertaste</kbd> Play · <kbd>←</kbd><kbd>→</kbd> Takt · <kbd>A</kbd><kbd>B</kbd> Loop setzen · <kbd>L</kbd> Loop · <kbd>R</kbd> Loop-Anfang · <kbd>+</kbd><kbd>−</kbd> Tempo</p>'}</footer></div>`;
+    <footer class="sfoot"><span class="bar"></span><div class="prog"><i></i>${teile.slice(1).map((p) => `<u style="left:${p.b / song.end * 100}%"></u>`).join('')}<input type="range" min="0" max="1000" value="0" aria-label="Stelle im Stück"></div><button class="rnd" data-a="back" aria-label="Zurück">${I('rueck', 28)}</button><button class="demo"></button><button class="play"></button><button class="rnd" data-a="fwd" aria-label="Weiter">${I('vor', 28)}</button><button class="box again">Von vorn</button>${lite ? '' : '<p class="tasten" aria-hidden="true"><kbd>Leertaste</kbd> Play · <kbd>←</kbd><kbd>→</kbd> Takt · <kbd>A</kbd><kbd>B</kbd> Loop setzen · <kbd>L</kbd> Loop · <kbd>R</kbd> Loop-Anfang · <kbd>+</kbd><kbd>−</kbd> Tempo · <kbd>?</kbd> Alle</p>'}</footer></div>`;
   const $ = (q) => root.querySelector(q), cvF = $('.fall canvas'), cvS = $('.sheet'), over = $('.over');
   // Tastenkürzel wie im Gitarren-Studio: Leertaste Play, Pfeile Takt zurück und vor, A und B Loop setzen, L Loop an oder aus, Plus und Minus Tempo, R Loop-Anfang (ohne Loop: von vorn)
   const taste = (e) => {
@@ -38,6 +38,7 @@ P.studio = (root, song, opt = {}) => {
       case '-': case '_': klick('.tempo [data-t="-5"]'); break;
       case 'r': case 'R': if (st.loop && !lite) { e.preventDefault(); seek(barPos(st.la)); } else klick('.again'); break;
       case 'a': case 'A': if (!lite) { e.preventDefault(); st.la = barAt(st.pos + .01); st.lb = Math.max(st.la, st.lb); reset(true); } break;
+      case '?': e.preventDefault(); { const L = [['Leertaste', 'Mitspielen und anhalten (Im Takt)'], ['← →', 'Einen Takt zurück oder vor'], ...(lite ? [] : [['A', 'Loop-Start auf diesen Takt'], ['B', 'Loop-Ende auf diesen Takt, Loop an'], ['L', 'Loop an oder aus']]), ['R', lite ? 'Von vorn' : 'Zum Loop-Anfang, ohne Loop von vorn'], ['+ −', 'Tempo schneller oder langsamer']]; P.sheetUp('Tastenkürzel', `<dl class="kbd-liste">${L.map(([t, w]) => `<dt>${t.split(' ').map((x) => `<kbd>${x}</kbd>`).join('')}</dt><dd>${w}</dd>`).join('')}</dl>`); } break;
       case 'b': case 'B': if (!lite) { e.preventDefault(); st.lb = barAt(st.pos + .01); st.la = Math.min(st.la, st.lb); st.loop = true; reset(true); } break;
       default:
     }
