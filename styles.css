@@ -1461,3 +1461,31 @@ body::before{background:var(--bg)}
 
 /* v119 Gemeinsame Meilensteine im Fortschritt (gleich bei Gitarre und Keyboard) */
 .meilen{padding:20px}.meilen-h{display:flex;align-items:baseline;justify-content:space-between;gap:12px}.meilen-h h2{margin:0}.meilen-h span{color:var(--schrift-ruhig);font-variant-numeric:tabular-nums}.meilen-s{margin:4px 0 14px;color:var(--schrift-ruhig);font-size:15px}.meilen ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}.meilen li{display:flex;align-items:center;gap:12px;min-height:52px;padding:10px 14px;border-radius:var(--radius);background:var(--flaeche-2);box-shadow:0 0 0 1px var(--linie-06) inset}.meilen li i{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:700;font-size:14px;box-shadow:0 0 0 1.5px var(--linie-12) inset;color:var(--schrift-dunkel)}.meilen li.on i{background:var(--kupfer);box-shadow:none}.meilen li b{display:block;font-size:15px}.meilen li small{display:block;font-size:13px;color:var(--schrift-ruhig);font-variant-numeric:tabular-nums}.meilen li:not(.on) b{color:var(--schrift-ruhig)}.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* v121 Midnight Studio: Tiefe auf der Gitarren-Startseite. Nur Hintergrund, Licht und Material, das Layout bleibt.
+   Fester Lichtraum hinter allem (body::before), Foto per Maske statt Farbverlauf eingeblendet, Karten leicht durchscheinend. */
+html:has(.main-home) { background: #09070C; }
+html:has(.main-home) body { background: transparent; }
+body:has(.main-home)::before {
+  content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background:
+    radial-gradient(ellipse 130% 95% at 50% 42%, transparent 52%, rgba(3, 2, 6, .72) 100%),
+    radial-gradient(ellipse 85% 55% at 112% 2%, transparent 63%, rgba(232, 146, 90, .26) 64.2%, rgba(232, 146, 90, .06) 65.6%, transparent 67.5%),
+    radial-gradient(ellipse 120% 48% at -18% 108%, transparent 64%, rgba(232, 146, 90, .2) 65.2%, rgba(232, 146, 90, .04) 66.8%, transparent 68.5%),
+    radial-gradient(ellipse 100% 60% at 118% 96%, transparent 64%, rgba(168, 108, 240, .16) 65.4%, transparent 68%),
+    radial-gradient(ellipse 62% 40% at 8% 20%, rgba(116, 58, 196, .26), transparent 72%),
+    radial-gradient(ellipse 55% 34% at 88% 36%, rgba(214, 128, 62, .16), transparent 72%),
+    radial-gradient(ellipse 70% 42% at 72% 88%, rgba(116, 58, 196, .16), transparent 72%),
+    radial-gradient(ellipse 50% 30% at 18% 72%, rgba(232, 146, 90, .08), transparent 72%),
+    linear-gradient(180deg, #150F1D 0%, #0E0A13 46%, #09070C 100%);
+}
+.main-home :is(.go, .bc-card, .seg.day-seg, .bc-side > a) {
+  background: linear-gradient(180deg, rgba(255, 255, 255, .045), rgba(255, 255, 255, .012)), rgba(22, 18, 28, .64);
+  -webkit-backdrop-filter: blur(14px) saturate(1.15); backdrop-filter: blur(14px) saturate(1.15);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .06), inset 0 0 0 1px rgba(245, 242, 237, .07), 0 16px 36px -20px rgba(0, 0, 0, .75);
+}
+.main-home .bc-row.now { background: linear-gradient(180deg, rgba(255, 255, 255, .04), rgba(255, 255, 255, .01)), rgba(46, 34, 58, .58); box-shadow: inset 0 0 0 1px rgba(245, 242, 237, .07); }
+body:has(.main-home) .tabbar { background: rgba(11, 9, 15, .8); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); }
+@media (max-width: 1000px) {
+  .main-home .bc-hero .bc-pic { background: url("assets/images/hero-riff.webp") 100% 45% / cover no-repeat; -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 14%, #000 58%, transparent 100%); mask-image: linear-gradient(180deg, transparent 0, #000 14%, #000 58%, transparent 100%); }
+}
