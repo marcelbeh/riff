@@ -16,14 +16,12 @@
   const bild = (k, ersatz) => { if (!BILD[k]) return ersatz; if (!KLEIN[k]) return `<img src="bilder/${BILD[k]}" alt="" width="1400" height="612" decoding="async">`; const n = BILD[k].replace('.webp', ''); return `<img src="bilder/${n}-640.webp" srcset="bilder/${n}-640.webp 640w, bilder/${BILD[k]} 1200w" sizes="(max-width:760px) 45vw, 290px" alt="" width="1200" height="675" loading="lazy" decoding="async">`; };
   const KNAV = [['Spielen', [['start', 'Start', 'haus'], ['weltkarte', 'Weltkarte', 'karte'], ['lieder', 'Lieder', 'songs'], ['spiele', 'Spiele', 'uebungen'], ['sticker', 'Sticker', 'stern']]], ['Mehr', [['eltern', 'Für Eltern', 'einstellungen']]]];
   const NAV = P.kids ? KNAV : [['Üben', [['start', 'Start', 'haus'], ['kurse', 'Kurse'], ['songs', 'Songs', 'play'], ['uebungen', 'Trainieren']]], ['Mehr', [['fortschritt', 'Fortschritt'], ['einstellungen', 'Einstellungen']]]];
-  // Instrumente im Schalter. Ein neues Instrument ist eine neue Zeile.
-  const inRiff = P.inRiff;
-  const INSTR = [{ id: 'gitarre', name: 'Gitarre', href: inRiff ? '../' : 'https://marcelbeh.github.io/riff/', out: !inRiff }, { id: 'keyboard', name: 'Keyboard' }];
-  const swt = () => (P.kids ? '' : `<div class="instr" role="group" aria-label="Instrument">${INSTR.map((x) => (x.href ? `<a href="${x.href}"${x.out ? ' target="_blank" rel="noopener"' : ''}>${x.name}</a>` : `<span aria-current="true">${x.name}</span>`)).join('')}</div>`) + `<div class="instr modus" role="group" aria-label="Modus"><button type="button" data-kids="0" aria-pressed="${!P.kids}">Normal</button><button type="button" data-kids="1" aria-pressed="${P.kids}">Kids</button></div>`;
-  document.addEventListener('click', (e) => { const b = e.target.closest('[data-kids]'); if (b && (b.dataset.kids === '1') !== P.kids) P.setKids(b.dataset.kids === '1'); });
+  // Profilknopf und, nur wer beide Instrumente spielt, der Schalter
+  const WR = window.WER;
+  const swt = () => (WR ? WR.knopf() : '') + (P.beide ? '<div class="instr" role="group" aria-label="Instrument"><a href="../">Gitarre</a><span aria-current="true">Keyboard</span></div>' : '');
   let live = null;
   const shell = (cur, html) => {
-    app.innerHTML = `<div class="shell"><aside><a class="brand" href="#start" aria-label="PLAY 01, Keyboard">${logo()}</a>${swt()}<nav aria-label="Hauptmenü">${NAV.map(([g, l]) => `<div class="grp"><span>${g}</span>${l.map(([k, t, i]) => `<a href="#${k}" class="n-${k}"${k === cur ? ' aria-current="page"' : ''}>${k === 'songs' && !P.kids ? `<i class="pill">${I(i || k, 20)}</i>` : I(i || k, 20)}<span>${t}</span></a>`).join('')}</div>`).join('')}</nav><a class="gear" href="#${P.kids ? 'eltern' : 'einstellungen'}" aria-label="${P.kids ? 'Für Eltern' : 'Einstellungen'}">${I('einstellungen', 22)}</a></aside><main class="m-${cur}">${html}</main></div>`;
+    app.innerHTML = `<div class="shell"><aside class="${P.beide ? 'mit-instr' : ''}"><a class="brand" href="#start" aria-label="PLAY 01, Keyboard">${logo()}</a>${swt()}<nav aria-label="Hauptmenü">${NAV.map(([g, l]) => `<div class="grp"><span>${g}</span>${l.map(([k, t, i]) => `<a href="#${k}" class="n-${k}"${k === cur ? ' aria-current="page"' : ''}>${k === 'songs' && !P.kids ? `<i class="pill">${I(i || k, 20)}</i>` : I(i || k, 20)}<span>${t}</span></a>`).join('')}</div>`).join('')}</nav><a class="gear" href="#${P.kids ? 'eltern' : 'einstellungen'}" aria-label="${P.kids ? 'Für Eltern' : 'Einstellungen'}">${I('einstellungen', 22)}</a></aside><main class="m-${cur}">${html}</main></div>`;
     return app.querySelector('main');
   };
   const cover = (s) => {
@@ -58,8 +56,8 @@
       { ic: 'uebungen', href: '#uebung-' + ue.id, t: ue.title, s: ue.sub, r: 'Übung' }
     ];
     if (lastSong) rows.unshift(rows.splice(1, 1)[0]);
-    const go = rows[0], n = k.lessons.filter((l) => P.s.lessons[l.id]).length;
-    shell('start', `<header class="hero"><div class="hin"><h1>Hallo${P.s.name ? ` <b>${P.esc(P.s.name)}!</b>` : '!'}</h1><p>Bereit für die nächste Session?</p><a class="go" href="${go.href}"><i>${I('start', 24)}</i><span><b>${last || Object.keys(P.s.lessons).length ? 'Weiterlernen' : 'Jetzt starten'}</b><small>${P.esc(go.t)}</small></span>${I('weiter', 22)}</a></div><div class="pic" aria-hidden="true">${bild('hero', HERO)}</div></header>
+    const pk = P.s.punkt, go = pk ? { href: pk.h, t: `${pk.t}, ${pk.wo}` } : rows[0], n = k.lessons.filter((l) => P.s.lessons[l.id]).length;
+    shell('start', `<header class="hero"><div class="hin"><h1>Hallo${P.s.name ? ` <b>${P.esc(P.s.name)}!</b>` : '!'}</h1><p>Bereit für die nächste Session?</p><a class="go" href="${go.href}"><i>${I('start', 24)}</i><span><b>${pk ? 'Weiter' : last || Object.keys(P.s.lessons).length ? 'Weiterlernen' : 'Jetzt starten'}</b><small>${P.esc(go.t)}</small></span>${I('weiter', 22)}</a></div><div class="pic" aria-hidden="true">${bild('hero', HERO)}</div></header>
       <div class="body"><div class="cols"><section><div class="bh"><h2>Als Nächstes</h2></div>${rows.map((x, i) => `<a class="nrow${i ? '' : ' now'}" href="${x.href}"><span class="or">${I(x.ic, 24)}</span><span class="t"><b>${P.esc(x.t)}</b><small>${P.esc(x.s)}</small></span><span class="r">${x.r}</span>${I('weiter', 20)}</a>`).join('')}</section>
       <div class="side"><a class="card" href="#kurse"><div class="bh"><h2>Dein Kurs</h2><span>${n} von ${k.lessons.length} Lektionen</span></div><div class="segs">${k.lessons.map((l) => `<i class="${P.s.lessons[l.id] ? 'on' : l === li ? 'nx' : ''}"></i>`).join('')}</div><p>${k.title}</p></a>
       <a class="card" href="#fortschritt"><div class="bh"><h2>Deine Woche</h2><span>${w.min} Min.</span></div><ul class="wk">${w.html}</ul><p>${st ? `${st === 1 ? '1 Tag' : st + ' Tage'} in Folge${did ? '' : ', heute noch üben'}` : 'Heute ist ein guter Tag zum Anfangen.'}</p></a></div></div>
@@ -73,16 +71,16 @@
   }
   function lektion(id) {
     const L = P.lesson(id); if (!L) { location.hash = '#kurse'; return; }
-    app.innerHTML = '<div class="full" id="lk"></div>'; const root = app.firstElementChild; let i = 0, cur = null;
+    app.innerHTML = '<div class="full" id="lk"></div>'; const root = app.firstElementChild, alt = P.punktFuer('#lektion-' + id); let i = alt && alt.i > 0 && alt.i < L.l.steps.length ? alt.i : 0, cur = null, fertig = false;
     const dots = () => `<div class="dots" aria-label="Schritt ${i + 1} von ${L.l.steps.length}">${L.l.steps.map((_, j) => `<i class="${j < i ? 'was' : j === i ? 'on' : ''}"></i>`).join('')}</div>`;
     const back = () => { location.hash = '#kurse'; };
     const nextStep = () => { i++; if (i < L.l.steps.length) step(); else done(); };
     const stopCur = () => { if (cur) cur.stop(); cur = null; };
-    live = { stop: stopCur };
+    live = { stop: stopCur, punkt: () => (i && !fertig ? { t: L.l.title, wo: `Schritt ${i + 1} von ${L.l.steps.length}`, d: { i } } : null), halte: () => { if (cur && cur.halte) cur.halte(); } };
     // Erklärkarte über leuchtenden Tasten
     const panel = (s, body, keys, handler, btn) => {
       stopCur(); const w = root.clientWidth || innerWidth, small = w < 620, all = keys.length ? keys : [{ m: 60 }], [lo, hi] = P.range(all, small ? 2 : 3);
-      root.innerHTML = `<div class="studio lite info"><header class="shead"><button class="back" aria-label="Zurück zu den Kursen">${I('zurueck', 22)}</button><div class="ttl"><h1>${L.l.title}</h1><p>${L.k.title}</p></div>${dots()}</header><div class="stage"><div class="card say"><h2>${s.h}</h2><p>${s.p}</p>${body || ''}<div class="row">${btn}</div></div></div><div class="glow"></div><div class="keys"></div></div>`;
+      root.innerHTML = `<div class="studio lite info"><header class="shead"><button class="back" aria-label="Zurück zu den Kursen">${I('zurueck', 22)}</button><div class="ttl"><h1>${L.l.title}</h1><p>${L.k.title}</p></div>${dots()}${WR ? WR.mini() : ''}</header><div class="stage"><div class="card say"><h2>${s.h}</h2><p>${s.p}</p>${body || ''}<div class="row">${btn}</div></div></div><div class="glow"></div><div class="keys"></div></div>`;
       const kb = P.kbd(root.querySelector('.keys'), lo, hi, P.s.keyNames); const m = {}; keys.forEach((k) => { m[k.m] = k; }); kb.mark(m);
       const h = (e) => { if (e.src !== 'mic' && e.on && (e.src !== 'midi' || P.s.echo)) P.audio.tone(e.m, 1.2); if (e.on) P.practised(); kb.press(e.m, e.on, handler && e.on ? handler(e.m, kb) === false : false); };
       P.input.handler = h; P.input.want = []; P.input.size = 1; cur = { stop() { if (P.input.handler === h) P.input.handler = null; } };
@@ -106,9 +104,9 @@
       S.over.onclick = (e) => { const x = e.target.closest('[data-x]'); if (!x) return; S.over.className = 'over'; S.over.innerHTML = ''; if (x.dataset.x === 'h') { const f = S.st.flow; S.st.flow = false; S.toggle(); S.st.flow = f; } else if (s.flow) S.toggle(); };
     }
     function done() {
-      stopCur(); const neu = !P.s.lessons[id]; P.s.lessons[id] = P.day(); P.save(); P.award('lektion'); if (P.kursPct(L.k) === 100) P.award('kurs');
+      fertig = true; stopCur(); const neu = !P.s.lessons[id]; P.s.lessons[id] = P.day(); P.save(); P.award('lektion'); if (P.kursPct(L.k) === 100) P.award('kurs');
       const n = L.next, kd = P.kursPct(L.k) === 100;
-      root.innerHTML = `<div class="fin"><div class="card res">${ring(P.kursPct(L.k), 128)}<h2>${kd ? 'Kurs geschafft!' : 'Lektion geschafft!'}</h2><p>${L.l.title}${n ? '. Als Nächstes: ' + n.title : ''}</p><div class="row"><a class="btn2" href="#kurse">Zur Übersicht</a>${n ? `<a class="btn" href="#lektion-${n.id}">Nächste Lektion</a>` : ''}</div></div></div>`;
+      root.innerHTML = `<div class="fin"><div class="card res">${ring(P.kursPct(L.k), 128)}<h2>${kd ? 'Kurs geschafft!' : 'Lektion geschafft!'}</h2><p>${L.l.title}${n ? '. Als Nächstes: ' + n.title : ''}</p>${P.fuer()}<div class="row"><a class="btn2" href="#kurse">Zur Übersicht</a>${n ? `<a class="btn" href="#lektion-${n.id}">Nächste Lektion</a>` : ''}</div></div></div>`;
     }
     step();
   }
@@ -149,7 +147,7 @@
       c.querySelector('[data-ok]').onclick = () => { try { const s = P.load.finish(raw, [...c.querySelectorAll('select')].map((x) => x.value), c.querySelector('#imp-titel').value.trim()), r = P.own.add(s); P.sheetDown(); if (!r.ok) P.toast('Der Speicher ist voll. Der Song bleibt nur bis zum Schließen da.'); location.hash = '#song-' + r.id; } catch (e) { P.toast(e.message); } };
     }
   }
-  function song(id) { const s = P.song(id); if (!s) { location.hash = '#songs'; return; } app.innerHTML = '<div class="full"></div>'; live = P.studio(app.firstElementChild, s); }
+  function song(id) { const s = P.song(id); if (!s) { location.hash = '#songs'; return; } app.innerHTML = '<div class="full"></div>'; const alt = P.punktFuer('#song-' + id); live = P.studio(app.firstElementChild, s, { punkt: alt }); if (alt && live.punkt()) P.toast(`Weiter ${live.punkt().wo}. „Von vorn“ startet neu.`); }
 
   /* ---------- Übungen ---------- */
   const rnd = (a) => a[Math.floor(Math.random() * a.length)], CH = { C: [60, 64, 67], G: [59, 62, 67], Am: [60, 64, 69], F: [60, 65, 69], Dm: [62, 65, 69], Em: [59, 64, 67] };
@@ -174,10 +172,10 @@
   }
   function uebung(id) {
     const r = RUN.find((x) => x.id === id), d = DR.find((x) => x.id === id); app.innerHTML = '<div class="full"></div>'; const root = app.firstElementChild, back = () => { location.hash = '#uebungen'; };
-    if (r) { const S = live = P.studio(root, P.build({ title: r.title, ...r.s }), { lite: true, title: r.title, sub: r.sub, flow: r.flow, back, onDone(p) { P.s.drills[id] = Math.max(P.s.drills[id] || 0, p); P.save(); S.over.className = 'over on'; S.over.innerHTML = `<div class="card say"><h2>${p >= 80 ? 'Gut gemacht!' : 'Geschafft!'}</h2><p>${p} % ${S.st.flow ? 'im Takt getroffen' : 'auf Anhieb richtig'}. Dein Bestwert: ${P.s.drills[id]} %.</p><div class="row"><button class="btn2" data-x="b">Fertig</button><button class="btn" data-x="a">Noch mal</button></div></div>`; S.over.onclick = (e) => { const x = e.target.closest('[data-x]'); if (!x) return; if (x.dataset.x === 'b') { S.stop(); back(); } else root.querySelector('.again').click(); }; } }); return; }
+    if (r) { const S = live = P.studio(root, P.build({ title: r.title, ...r.s }), { lite: true, title: r.title, sub: r.sub, flow: r.flow, punkt: P.punktFuer('#uebung-' + id), back, onDone(p) { P.s.drills[id] = Math.max(P.s.drills[id] || 0, p); P.save(); S.over.className = 'over on'; S.over.innerHTML = `<div class="card say"><h2>${p >= 80 ? 'Gut gemacht!' : 'Geschafft!'}</h2><p>${p} % ${S.st.flow ? 'im Takt getroffen' : 'auf Anhieb richtig'}. Dein Bestwert: ${P.s.drills[id]} %.</p>${P.fuer()}<div class="row"><button class="btn2" data-x="b">Fertig</button><button class="btn" data-x="a">Noch mal</button></div></div>`; S.over.onclick = (e) => { const x = e.target.closest('[data-x]'); if (!x) return; if (x.dataset.x === 'b') { S.stop(); back(); } else root.querySelector('.again').click(); }; } }); return; }
     if (!d) { back(); return; }
-    let n = 0, ok = 0, q, hit = [], slips = 0, lock = false; const timers = [];
-    root.innerHTML = `<div class="studio lite info"><header class="shead"><button class="back" aria-label="Zurück zu den Übungen">${I('zurueck', 22)}</button><div class="ttl"><h1>${d.title}</h1><p class="cnt"></p></div><div class="stat" role="status"></div><button class="inp" aria-label="Eingabe wählen">${I('tipp', 22)}</button></header><div class="stage"><div class="card say ask"></div></div><div class="glow"></div><div class="keys"></div></div>`;
+    const alt = P.punktFuer('#uebung-' + id); let n = alt && alt.n > 1 && alt.n <= 10 ? alt.n - 1 : 0, ok = n ? P.clamp(+alt.ok || 0, 0, n) : 0, fertig = false, q, hit = [], slips = 0, lock = false; const timers = [];
+    root.innerHTML = `<div class="studio lite info"><header class="shead"><button class="back" aria-label="Zurück zu den Übungen">${I('zurueck', 22)}</button><div class="ttl"><h1>${d.title}</h1><p class="cnt"></p></div><div class="stat" role="status"></div><button class="inp" aria-label="Eingabe wählen">${I('tipp', 22)}</button>${WR ? WR.mini() : ''}</header><div class="stage"><div class="card say ask"></div></div><div class="glow"></div><div class="keys"></div></div>`;
     const small = (root.clientWidth || innerWidth) < 620, [lo, hi] = P.range([{ m: d.lo || 59 }, { m: d.hi || (d.lo ? 60 : 72) }], small ? 2 : 3), kb = P.kbd(root.querySelector('.keys'), lo, small && !d.lo && d.id !== 'griffe' && d.id !== 'blitz' ? hi : hi, false), ask = root.querySelector('.ask'), stat = root.querySelector('.stat');
     const play = () => { P.input.deaf = true; q.hear.forEach((m, i) => timers.push(setTimeout(() => P.audio.tone(m, .6), 150 + i * 520))); timers.push(setTimeout(() => { P.input.deaf = false; }, 150 + q.hear.length * 520 + 300)); };
     const want = () => { P.input.want = q.seq ? [q.want[hit.length]] : q.any ? [q.want[0] - 12, q.want[0], q.want[0] + 12] : q.want.filter((m) => !hit.includes(m)); P.input.size = q.seq || q.any ? 1 : q.want.length; };
@@ -195,9 +193,9 @@
       if (q.seq || !q.any ? hit.length >= q.want.length : true) { lock = true; if (!slips) { ok++; P.right(true); } stat.textContent = q.sheet ? 'Richtig, ' + P.name(m) : 'Richtig!'; const mk = {}; (q.any ? [m] : q.want).forEach((x) => { mk[x] = { h: x < 57 ? 'l' : 'r' }; }); kb.mark(mk); timers.push(setTimeout(next, 750)); } else want();
     };
     const stop = () => { timers.forEach(clearTimeout); P.input.deaf = false; if (P.input.handler === h) { P.input.handler = null; P.input.want = []; P.input.size = 0; } P.save(); };
-    const end = () => { P.s.drills[id] = Math.max(P.s.drills[id] || 0, ok); P.save(); kb.mark({}); lock = true; P.input.want = []; stat.textContent = ''; ask.innerHTML = `<h2>${ok >= 9 ? 'Stark!' : ok >= 6 ? 'Gut gemacht!' : 'Geschafft!'}</h2><p>${ok} von 10 auf Anhieb richtig. Dein Bestwert: ${P.s.drills[id]}.</p><div class="row"><button class="btn2" data-b>Fertig</button><button class="btn" data-a>Noch mal</button></div>`; ask.querySelector('[data-b]').onclick = back; ask.querySelector('[data-a]').onclick = () => { n = ok = 0; next(); }; };
+    const end = () => { fertig = true; P.s.drills[id] = Math.max(P.s.drills[id] || 0, ok); P.save(); kb.mark({}); lock = true; P.input.want = []; stat.textContent = ''; ask.innerHTML = `<h2>${ok >= 9 ? 'Stark!' : ok >= 6 ? 'Gut gemacht!' : 'Geschafft!'}</h2><p>${ok} von 10 auf Anhieb richtig. Dein Bestwert: ${P.s.drills[id]}.</p>${P.fuer()}<div class="row"><button class="btn2" data-b>Fertig</button><button class="btn" data-a>Noch mal</button></div>`; ask.querySelector('[data-b]').onclick = back; ask.querySelector('[data-a]').onclick = () => { n = ok = 0; fertig = false; next(); }; };
     root.querySelector('.back').onclick = back; const inp = root.querySelector('.inp'), ui = () => { inp.innerHTML = I(P.input.src === 'mic' ? 'mikro' : P.input.src === 'midi' ? 'kabel' : 'tipp', 22); inp.className = 'inp' + (P.input.ok ? ' ok' : ''); }; inp.onclick = () => P.inputSheet(ui); ui();
-    P.input.handler = h; P.input.changed = ui; live = { stop }; next();
+    P.input.handler = h; P.input.changed = ui; live = { stop, punkt: () => (n > 1 && !fertig ? { t: d.title, wo: `Aufgabe ${n} von 10`, d: { n, ok } } : null) }; next();
   }
 
   /* ---------- Fortschritt ---------- */
@@ -209,11 +207,28 @@
   /* ---------- Einstellungen ---------- */
   function einstellungen() {
     const sw = (k, t, s) => `<div class="opt"><div><b id="o-${k}">${t}</b><p>${s}</p></div><button class="sw" role="switch" aria-labelledby="o-${k}" aria-checked="${!!P.s[k]}" data-s="${k}"></button></div>`;
-    const m = shell('einstellungen', `<div class="hd"><h1>Einstellungen</h1></div><section class="card opts"><h2>Womit spielst du?</h2><div class="opt"><div><b>${P.input.state}</b><p>Am iPad hört PLAY 01 übers Mikrofon zu. Am MacBook geht dein Keyboard per USB in Chrome.</p></div><button class="btn2" data-in>Ändern</button></div>${sw('echo', 'Ton auch bei MIDI', 'PLAY 01 spielt den Klang selbst, wenn dein Keyboard stumm ist.')}${sw('licht', 'Tasten am Keyboard leuchten', 'Nur per USB: PLAY 01 lässt am Yamaha EZ-310 die nächste Taste aufleuchten.')}</section><section class="card opts"><h2>Anzeige</h2><label class="opt"><div><b>Dein Name</b></div><input id="name" value="${P.esc(P.s.name)}" maxlength="24" autocomplete="off"></label><div class="opt"><div><b>Tonnamen</b><p>In deutschen Büchern heißt B oft H. In Songs und Akkorden aus dem Netz steht fast immer B.</p></div><div class="box seg" role="group" aria-label="Tonnamen"><button data-n="int" aria-pressed="${P.s.names !== 'de'}">A B C</button><button data-n="de" aria-pressed="${P.s.names === 'de'}">A H C</button></div></div>${sw('keyNames', 'Namen auf den Tasten', 'Schalte sie aus, sobald du dich sicher fühlst.')}</section><section class="card opts"><h2>Beim Üben</h2>${sw('metro', 'Klick im Takt', 'Tickt mit, wenn du „Im Takt“ spielst.')}${sw('other', 'Andere Hand mitspielen', 'Übst du nur eine Hand, spielt PLAY 01 die andere leise dazu. Mit Mikrofon ist das aus.')}</section><section class="card opts"><div class="opt"><div><b>Fortschritt zurücksetzen</b><p>Lektionen, Zeiten und Erfolge beginnen bei null. Eigene Songs bleiben.</p></div><button class="btn2" data-reset>Zurücksetzen</button></div></section><p class="hint">Kein Ton am iPad? Schau, ob der Stummmodus aus ist. Alles, was du hier übst, bleibt auf diesem Gerät.</p><p class="hint ver" id="ver"></p>`);
+    const m = shell('einstellungen', `<div class="hd"><h1>Einstellungen</h1></div><section class="card opts"><h2>Womit spielst du?</h2><div class="opt"><div><b>${P.input.state}</b><p>Am iPad hört PLAY 01 übers Mikrofon zu. Am MacBook geht dein Keyboard per USB in Chrome.</p></div><button class="btn2" data-in>Ändern</button></div>${sw('echo', 'Ton auch bei MIDI', 'PLAY 01 spielt den Klang selbst, wenn dein Keyboard stumm ist.')}${sw('licht', 'Tasten am Keyboard leuchten', 'Nur per USB: PLAY 01 lässt am Yamaha EZ-310 die nächste Taste aufleuchten.')}</section><section class="card opts"><h2>Anzeige</h2><div class="opt"><div><b>Tonnamen</b><p>In deutschen Büchern heißt B oft H. In Songs und Akkorden aus dem Netz steht fast immer B.</p></div><div class="box seg" role="group" aria-label="Tonnamen"><button data-n="int" aria-pressed="${P.s.names !== 'de'}">A B C</button><button data-n="de" aria-pressed="${P.s.names === 'de'}">A H C</button></div></div>${sw('keyNames', 'Namen auf den Tasten', 'Schalte sie aus, sobald du dich sicher fühlst.')}</section><section class="card opts"><h2>Beim Üben</h2>${sw('metro', 'Klick im Takt', 'Tickt mit, wenn du „Im Takt“ spielst.')}${sw('other', 'Andere Hand mitspielen', 'Übst du nur eine Hand, spielt PLAY 01 die andere leise dazu. Mit Mikrofon ist das aus.')}</section>${P.sicherungHtml()}<section class="card opts"><div class="opt"><div><b>Fortschritt zurücksetzen</b><p>Gilt nur für ${P.esc(P.s.name)} am Keyboard. Lektionen, Zeiten und Erfolge beginnen bei null. Eigene Songs bleiben.</p></div><button class="btn2" data-reset>Zurücksetzen</button></div></section><p class="hint">Kein Ton am iPad? Schau, ob der Stummmodus aus ist. Alles, was du hier übst, bleibt auf diesem Gerät.</p><p class="hint ver" id="ver"></p>`);
     fetch('../sw.js').then((r) => r.text()).then((t) => { const v = /riff-v(\d+)/.exec(t), e = document.getElementById('ver'); if (v && e) e.textContent = 'PLAY 01 · Version ' + v[1]; }).catch(() => {});
-    m.querySelector('#name').oninput = (e) => { P.s.name = e.target.value.trim(); P.save(); };
-    m.onclick = (e) => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.s) { P.s[b.dataset.s] = !P.s[b.dataset.s]; b.setAttribute('aria-checked', P.s[b.dataset.s]); P.save(); } if (b.dataset.n) { P.s.names = b.dataset.n; P.save(); m.querySelectorAll('[data-n]').forEach((x) => x.setAttribute('aria-pressed', x === b)); } if ('in' in b.dataset) P.inputSheet(einstellungen); if ('reset' in b.dataset) { const c = P.sheetUp('Wirklich von vorn?', '<p>Dein Fortschritt auf diesem Gerät wird gelöscht. Das lässt sich nicht rückgängig machen.</p><div class="row"><button class="btn2" data-no>Abbrechen</button><button class="btn" data-ok>Zurücksetzen</button></div>'); c.onclick = (ev) => { const x = ev.target.closest('button'); if (!x) return; if ('ok' in x.dataset) { const W = window.SCHUTZ; P.save(); (W ? W.kopie('vor dem Zurücksetzen') : Promise.resolve()).then(() => { P.reset(); einstellungen(); P.toast('Alles auf Anfang.'); if (W) W.kopie('nach dem Zurücksetzen'); }); } P.sheetDown(); }; } };
+    P.sicherungWire(m);
+    m.onclick = (e) => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.s) { P.s[b.dataset.s] = !P.s[b.dataset.s]; b.setAttribute('aria-checked', P.s[b.dataset.s]); P.save(); } if (b.dataset.n) { P.s.names = b.dataset.n; P.save(); m.querySelectorAll('[data-n]').forEach((x) => x.setAttribute('aria-pressed', x === b)); } if ('in' in b.dataset) P.inputSheet(einstellungen); if ('reset' in b.dataset) P.resetFragen(einstellungen); };
   }
+
+  // Zurücksetzen mit Rückfrage und Schutzkopie davor. Gilt immer nur für die eigene Person
+  P.resetFragen = (danach) => { const c = P.sheetUp('Wirklich von vorn?', '<p>Dein Fortschritt auf diesem Gerät wird gelöscht. Das lässt sich nicht rückgängig machen.</p><div class="row"><button class="btn2" data-no>Abbrechen</button><button class="btn" data-ok>Zurücksetzen</button></div>'); c.onclick = (ev) => { const x = ev.target.closest('button'); if (!x) return; if ('ok' in x.dataset) { const W = window.SCHUTZ; P.save(); (W ? W.kopie('vor dem Zurücksetzen') : Promise.resolve()).then(() => { P.reset(); danach(); P.toast('Alles auf Anfang.'); if (W) W.kopie('nach dem Zurücksetzen'); }); } P.sheetDown(); }; };
+
+  /* ---------- Sicherung: dieselbe Datei wie bei der Gitarre, alle drei Profile ---------- */
+  P.fuer = () => `<p class="fuer">Gespeichert bei ${P.esc(P.s.name)}</p>`;
+  P.sicherungHtml = () => (P.inRiff ? `<section class="card opts sich"><h2>Datensicherung</h2><p>Die Stände liegen nur auf diesem Gerät. Die Datei enthält Marcel, Caro und Emma. Beim Einspielen wird jede Person nur mit sich selbst zusammengeführt.</p><div class="row"><button class="btn" data-bk="save">Jetzt sichern</button><button class="btn2" data-bk="load">Sicherung einspielen</button><input type="file" accept=".json,application/json" hidden></div><p class="bkinfo" role="status"></p></section>` : '');
+  P.sicherungWire = (m) => {
+    const el = m.querySelector('.sich'); if (!el) return; const file = el.querySelector('input'), info = (t) => { el.querySelector('.bkinfo').textContent = t; }, mod = import('../../js/sicherung.js');
+    mod.then((s) => { const t = s.lastSave(); info(t ? `Letzte Sicherung: ${new Date(t).toLocaleDateString('de-DE', { day: 'numeric', month: 'long', year: 'numeric' })}.` : 'Noch keine Sicherung auf diesem Gerät.'); }).catch(() => info('Die Sicherung lässt sich gerade nicht laden.'));
+    el.querySelector('[data-bk=save]').onclick = async () => { P.save(); try { await (await mod).save(); info('Gesichert. Leg die Datei an einem Ort ab, den du wiederfindest.'); } catch (e) { if (e.name !== 'AbortError') info('Das Sichern hat nicht geklappt. Versuch es noch einmal.'); } };
+    el.querySelector('[data-bk=load]').onclick = () => file.click();
+    file.onchange = async () => {
+      const f = file.files[0]; file.value = ''; if (!f) return;
+      try { const s = await mod, d = await s.readBackup(f); P.save(); await s.restore(d); P.zu = true; info('Eingespielt. Alle Stände sind zusammengeführt.'); setTimeout(() => location.reload(), 1200); } catch (e) { info(e.message || 'Das Einspielen hat nicht geklappt.'); }
+    };
+  };
 
   /* ---------- Dialoge ---------- */
   const dlg = document.getElementById('dlg');
@@ -230,10 +245,19 @@
 
   const KR = P.kids && P.kidsInit({ shell, app, setLive: (x) => { live = x; } });
   const V = { start, kurse, songs, uebungen, fortschritt, einstellungen };
+  // Übungsstelle sichern: beim Verlassen, beim Wegwischen und beim Profilwechsel
+  let hier = '';
+  const merke = () => P.merke(hier, live);
+  if (WR) {
+    let griff = null;
+    WR.halte = () => { const g = merke(); P.save(); if (live && live.halte) live.halte(); griff = P.input.handler; if (griff) P.input.handler = null; return g; };
+    WR.weiter = () => { if (griff && live) P.input.handler = griff; griff = null; };
+  }
+  const sichern = () => { merke(); P.save(); };
   function route() {
-    if (live) live.stop(); live = null; if (dlg.open) dlg.close(); P.input.dark(); if (KR) { KR(location.hash.slice(1) || 'start'); scrollTo(0, 0); return; } const h = location.hash.slice(1) || 'start', x = h.match(/^(song|lektion|uebung)-(.+)$/);
+    merke(); if (live) live.stop(); live = null; hier = location.hash || '#start'; if (dlg.open) dlg.close(); P.input.dark(); if (KR) { KR(location.hash.slice(1) || 'start'); scrollTo(0, 0); return; } const h = location.hash.slice(1) || 'start', x = h.match(/^(song|lektion|uebung)-(.+)$/);
     if (x) ({ song, lektion, uebung })[x[1]](x[2]); else (V[h] || start)(); scrollTo(0, 0);
   }
-  addEventListener('hashchange', route); addEventListener('pagehide', P.save); document.addEventListener('visibilitychange', () => { if (document.hidden) P.save(); });
+  addEventListener('hashchange', route); addEventListener('pagehide', sichern); document.addEventListener('visibilitychange', () => { if (document.hidden) sichern(); });
   route();
 })();

@@ -47,6 +47,10 @@ def gleich(a, b):
     return a == b
 
 
+async def wer(pg, n):
+    await pg.evaluate("(n) => { sessionStorage.setItem('play01.wer', n); sessionStorage.setItem('play01.aktiv', Date.now()); }", n)
+
+
 async def main():
     async with async_playwright() as p:
         kw = {'executable_path': os.environ['CHROME']} if os.environ.get('CHROME') else {}
@@ -56,6 +60,7 @@ async def main():
             ctx = await b.new_context(viewport={'width': 1180, 'height': 820}); pg = await ctx.new_page()
             pg.on('pageerror', lambda e: FEHLER.append(f'JavaScript-Fehler: {e}'))
             await pg.goto(wo + 'manifest.webmanifest')
+            await wer(pg, 'marcel')
             if daten:
                 await pg.evaluate("(d) => Object.entries(d).forEach(([k, v]) => localStorage.setItem(k, typeof v === 'string' ? v : JSON.stringify(v)))", daten)
             return ctx, pg
@@ -76,9 +81,13 @@ async def main():
         ok(await pg.evaluate(KOPIEN) == ['erster Start'], 'Beim ersten Start der neuen Version entsteht eine Schutzkopie')
         k = await pg.evaluate("SCHUTZ.liste().then((l) => l[0])")
         ok({n: json.loads(v) for n, v in k['ls'].items() if n in STAND} == vorher and k['passages'] == {'sdiabr': PASSAGEN}, 'Die Kopie enthält alle Stände samt Passagen aus dem Gitarren-Studio')
-        for u in ['#/fortschritt', '#/schule', 'pianova/#start', 'pianova/#sticker', 'pianova/#weltkarte']:
+        for u in ['#/fortschritt', '#/schule', 'pianova/#start']:
             await auf(pg, BASE + u, 500)
-        await pg.evaluate("localStorage.setItem('pianova.modus', 'normal')"); await auf(pg, BASE + 'pianova/#fortschritt'); await auf(pg, BASE + 'manifest.webmanifest', 100)
+        await auf(pg, BASE + 'manifest.webmanifest', 100); await wer(pg, 'emma')
+        for u in ['pianova/#start', 'pianova/#sticker', 'pianova/#weltkarte']:
+            await auf(pg, BASE + u, 500)
+        await auf(pg, BASE + 'manifest.webmanifest', 100)
+        await wer(pg, 'marcel'); await auf(pg, BASE + 'pianova/#fortschritt'); await auf(pg, BASE + 'manifest.webmanifest', 100)
         nachher = await stand(pg)
         for n in STAND:
             if not gleich(vorher[n], nachher.get(n)):
@@ -104,7 +113,7 @@ async def main():
         # 4. Beschädigter Stand: anhalten, nichts überschreiben, zurückholen
         kaputt = '{"name":"Emma","kid":{"stars":{"takt1":2'
         await auf(pg, BASE + 'manifest.webmanifest', 100)
-        await pg.evaluate("(t) => { localStorage.setItem('pianova.kids', t); localStorage.setItem('pianova.modus', 'kids'); }", kaputt)
+        await pg.evaluate("(t) => { localStorage.setItem('pianova.kids', t); }", kaputt); await wer(pg, 'emma')
         for u in ['pianova/#start', '#/home']:
             await auf(pg, BASE + u)
             ok('lässt sich nicht lesen' in await pg.inner_text('body'), f'Beschädigter Stand: Die App hält an ({u})')
@@ -123,7 +132,7 @@ async def main():
         await c5.close()
 
         # 6. Fehlende Daten
-        await auf(pg, BASE + 'manifest.webmanifest', 100); await pg.evaluate("localStorage.setItem('pianova.modus', 'normal'); localStorage.removeItem('pianova.v1')")
+        await auf(pg, BASE + 'manifest.webmanifest', 100); await wer(pg, 'marcel'); await pg.evaluate("localStorage.removeItem('pianova.v1')")
         await auf(pg, BASE + 'pianova/#start')
         ok('Es fehlen Daten' in await pg.inner_text('body'), 'Fehlende Daten werden gemeldet'); await pg.screenshot(path='/tmp/schutz-fehlt.png')
         await pg.click('#schutz button >> nth=0'); await pg.wait_for_timeout(1800)

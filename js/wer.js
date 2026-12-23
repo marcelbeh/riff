@@ -1,0 +1,91 @@
+// Profile: Wer spielt? Läuft auf jeder Seite direkt nach schutz.js und vor allen anderen Skripten,
+// legt die Person fest, bevor ein Stand gelesen wird, und zeichnet Auswahl und Profilknopf.
+// Jede Person hat ihren eigenen Stand: Marcel riff.* und pianova.v1, Caro pianova.caro, Emma pianova.kids.
+// Die gewählte Person gehört zum geöffneten Fenster (sessionStorage). Ein neues Fenster kennt niemanden und fragt deshalb immer.
+(() => {
+  const PAUSE = 10 * 60 * 1000; // so lange darf die App im Hintergrund sein, ohne neu zu fragen
+  const skript = document.currentScript, ORT = skript.dataset.ort, ROOT = new URL('../', skript.src).href;
+  const LEUTE = {
+    marcel: { name: 'Marcel', sub: 'Gitarre und Keyboard', instr: ['gitarre', 'keyboard'], stand: 'pianova.v1', bild: 'assets/images/profil-marcel.webp' },
+    caro: { name: 'Caro', sub: 'Keyboard', instr: ['keyboard'], stand: 'pianova.caro', bild: 'assets/images/profil-caro.webp' },
+    emma: { name: 'Emma', sub: 'Spielen mit Pico', instr: ['keyboard'], kids: true, stand: 'pianova.kids', bild: 'assets/images/profil-emma.webp' }
+  };
+  const get = (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+  const set = (k, v) => { try { localStorage.setItem(k, v); return true; } catch (e) { return false; } };
+  const kurz = { get(k) { try { return sessionStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { sessionStorage.setItem(k, v); return sessionStorage.getItem(k) === String(v); } catch (e) { return false; } }, del(k) { try { sessionStorage.removeItem(k); } catch (e) { /* privat */ } } };
+
+  // Ohne Speicher (gesperrtes Fenster) gibt es keine Profile, die App startet dann wie früher
+  const speicher = get('play01.test') !== null || set('play01.test', '1') ? kurz.set('play01.test', '1') : false;
+  const kennt = (id) => Object.prototype.hasOwnProperty.call(LEUTE, id || '');
+  const gewaehlt = kennt(kurz.get('play01.wer')) ? kurz.get('play01.wer') : null;
+  const W = window.WER = { LEUTE, id: gewaehlt || 'marcel', halt: false, root: ROOT };
+  Object.assign(W, LEUTE[W.id]);
+
+  const pfad = () => location.href.split('?')[0].split('#')[0].replace(/index\.html$/, '').slice(ROOT.length) + location.hash;
+  const geh = (rel) => { // auch neu laden, wenn sich nur der Teil hinter # ändert: der Stand gehört zur Person
+    const url = new URL(rel, ROOT).href, ohne = (u) => u.split('#')[0].replace(/index\.html$/, '');
+    if (ohne(url) === ohne(location.href)) { history.replaceState(null, '', url); location.reload(); } else location.replace(url);
+  };
+  const start = (id) => (id === 'marcel' && get('play01.zuletzt') !== 'keyboard' ? '#/home' : 'pianova/#start');
+  // Wem gehört eine Adresse? Startseiten gehören niemandem, dort entscheidet allein die Auswahl
+  const gehoert = (z) => (/^pianova\/#(k-|weltkarte|lieder|spiele|sticker|eltern)/.test(z) ? ['emma'] : /^(pianova\/(#start)?|#\/home|)$/.test(z) ? [] : z.startsWith('pianova/') ? ['marcel', 'caro'] : ['marcel']);
+  // von: Person, die hier gerade gespielt hat. Nur sie landet danach wieder an dieser Stelle. Ohne von: Link oder Lesezeichen
+  const zurWahl = (von) => { W.halt = true; kurz.set('play01.ziel', JSON.stringify({ pfad: pfad(), von: von || '' })); kurz.del('play01.wer'); location.replace(ROOT + 'wer.html'); };
+  const code = () => /^#\/frei\//.test(location.hash); // Freischalt-Link für die Gitarre
+
+  W.waehle = (id) => {
+    let z = null; try { z = JSON.parse(kurz.get('play01.ziel')); } catch (e) { /* kein Ziel */ } kurz.del('play01.ziel');
+    const hin = z && (z.von ? z.von === id : gehoert(z.pfad).includes(id));
+    kurz.set('play01.wer', id); kurz.set('play01.aktiv', Date.now());
+    geh(hin ? z.pfad : start(id));
+  };
+
+  /* ---------- Beim Laden ---------- */
+  if (window.SCHUTZ && window.SCHUTZ.halt) W.halt = true; // erst den beschädigten Stand klären
+  if (ORT !== 'wahl' && speicher && !W.halt) {
+    if (!gewaehlt) zurWahl();
+    else if (Date.now() - (Number(kurz.get('play01.aktiv')) || 0) > PAUSE) zurWahl(W.id); // z. B. wiederhergestellter Tab
+    else if (code() && W.id !== 'marcel') zurWahl();
+    else if (!W.instr.includes(ORT)) { W.halt = true; location.replace(ROOT + start(W.id)); }
+  }
+  if (ORT !== 'wahl' && speicher && !W.halt) {
+    if (W.id === 'marcel') set('play01.zuletzt', ORT);
+    let zuletzt = Date.now();
+    const da = () => { zuletzt = Date.now(); kurz.set('play01.aktiv', zuletzt); };
+    // Läuft auch nach dem Aufwachen: Ist die letzte Meldung zu alt, war die App im Hintergrund oder das Gerät aus
+    const pruefe = () => { if (document.hidden || W.halt) return; if (Date.now() - zuletzt > PAUSE) zurWahl(W.id); else da(); };
+    da(); setInterval(pruefe, 15000);
+    document.addEventListener('visibilitychange', () => { if (document.hidden) { if (Date.now() - zuletzt <= PAUSE) da(); } else pruefe(); });
+    addEventListener('pageshow', (e) => { if (!e.persisted) return; if (kurz.get('play01.wer') !== W.id) location.reload(); else pruefe(); });
+  }
+
+  /* ---------- Auswahl und Profilknopf ---------- */
+  const karte = (id, klein) => { const p = LEUTE[id]; return `<button type="button" class="wer-karte w-${id}" data-wer="${id}"${klein && id === W.id ? ' aria-current="true"' : ''}><span class="wer-bild" aria-hidden="true"><img src="${ROOT + p.bild}" alt="" decoding="async"></span><span class="wer-text"><b>${p.name}</b><small>${p.sub}</small></span>${klein && id === W.id ? '<svg class="wer-da" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>' : ''}</button>`; };
+  W.karten = (klein) => Object.keys(LEUTE).map((id) => karte(id, klein)).join('');
+  W.knopf = () => (W.kids
+    ? `<a class="wer-knopf wer-tuer" href="${ROOT}wer.html" aria-label="Wechseln: Wer spielt?"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4H6v16h8M10 12h11M17 8l4 4-4 4"/></svg><b>Wechseln</b></a>`
+    : `<button type="button" class="wer-knopf" data-werauf aria-haspopup="dialog" aria-label="Profil ${W.name}, wechseln"><span class="wer-bild w-${W.id}" aria-hidden="true"><img src="${ROOT + W.bild}" alt=""></span><b>${W.name}</b><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>`);
+  // Klein im Kopf einer Übung: nur das Bild
+  W.mini = () => `<button type="button" class="wer-mini" data-werauf aria-haspopup="dialog" aria-label="${W.name}, Profil wechseln"><span class="wer-bild w-${W.id}" aria-hidden="true"><img src="${ROOT + W.bild}" alt=""></span></button>`;
+  // Die App kann hier eintragen, wie sie eine laufende Übung anhält (sagt, ob eine Stelle gespeichert wurde) und fortsetzt
+  W.halte = null; W.weiter = null;
+  let dlg = null;
+  const auf = () => {
+    const gemerkt = W.halte ? W.halte() : false;
+    if (!dlg) {
+      dlg = document.createElement('dialog'); dlg.className = 'wer-dlg'; dlg.setAttribute('aria-labelledby', 'wer-t');
+      dlg.innerHTML = `<header><h2 id="wer-t">Wer spielt?</h2><button type="button" class="wer-zu" aria-label="Schließen">×</button></header><p class="wer-info" role="status"></p><div class="wer-liste">${W.karten(true)}</div>`;
+      document.body.append(dlg);
+      dlg.addEventListener('close', () => { if (W.weiter) W.weiter(); });
+      dlg.addEventListener('click', (e) => { if (e.target === dlg || e.target.closest('.wer-zu')) dlg.close(); });
+    }
+    dlg.querySelector('.wer-info').textContent = gemerkt ? 'Deine Übung ist gespeichert.' : '';
+    dlg.showModal(); dlg.querySelector('[aria-current]').focus();
+  };
+  document.addEventListener('click', (e) => {
+    if (e.target.closest('[data-werauf]')) { auf(); return; }
+    const b = e.target.closest('[data-wer]'); if (!b) return;
+    if (dlg && dlg.open && b.dataset.wer === W.id) { dlg.close(); return; }
+    W.waehle(b.dataset.wer);
+  });
+})();

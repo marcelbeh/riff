@@ -1,4 +1,4 @@
-// Datensicherung als Datei. Einspielen führt zusammen und löscht nie etwas, damit iPhone und iPad
+// Datensicherung als Datei, alle drei Profile in einer. Jede Person wird nur mit sich selbst zusammengeführt. Einspielen führt zusammen und löscht nie etwas, damit iPhone und iPad
 // sich gegenseitig ergänzen. Der Freischalt-Code und die geschützten Tabs sind nie enthalten.
 import * as db from './db.js';
 
@@ -23,7 +23,7 @@ const protokoll = (a, b) => {
   }));
 };
 const MERGE = {
-  // Pianova (Keyboard): Lektionen, Bestwerte und Erfolge zusammenführen, Einstellungen vom eigenen Gerät behalten
+  // Marcel am Keyboard: Lektionen, Bestwerte und Erfolge zusammenführen, Einstellungen vom eigenen Gerät behalten
   'pianova.v1': (a, b) => {
     const p = obj(a), q = obj(b); const date = (x, y) => [x, y].filter((d) => /^\d{4}-\d\d-\d\d$/.test(d)).sort()[0]; const list = (x) => (Array.isArray(x) ? x : []);
     const days = mapKeys(p.days, q.days, (x, y) => Math.max(num(x, 0, 86400), num(y, 0, 86400)));
@@ -34,7 +34,9 @@ const MERGE = {
       songs: mapKeys(p.songs, q.songs, (x, y) => mapKeys(x, y, (m, n) => (typeof (m ?? n) === 'string' ? date(m, n) : Math.max(num(m, 0, 100), num(n, 0, 100))))),
       fav: [...new Set([...list(p.fav), ...list(q.fav)].map(String))].filter(okKey) };
   },
-  // Kids-Profil: wie oben, dazu alles aus dem Kids-Bereich
+  // Caro am Keyboard: gleiche Regeln, eigener Stand
+  'pianova.caro': (a, b) => keyboard(a, b),
+  // Emma: wie oben, dazu alles aus dem Kids-Bereich
   'pianova.kids': (a, b) => {
     const r = keyboard(a, b), p = obj(obj(a).kid), q = obj(obj(b).kid), st = (x, y) => Math.max(num(x, 0, 3), num(y, 0, 3));
     const kid = { ...p, stars: mapKeys(p.stars, q.stars, st), games: mapKeys(p.games, q.games, st), offen: !!p.offen, log: protokoll(p.log, q.log), welten: mapKeys(p.welten, q.welten, () => 1) };
@@ -81,8 +83,7 @@ export async function collect() {
   const ls = {};
   [...Object.keys(MERGE), ...PLAIN].forEach((k) => { const v = read(k); if (v != null) ls[k] = v; });
   const pianova = {}; // Töne der selbst geladenen Keyboard-Songs
-  const own = obj(ls['pianova.v1']).own;
-  (Array.isArray(own) ? own : []).forEach((o) => { const v = read('pianova.song.' + o.id); if (v) pianova[o.id] = v; });
+  ['pianova.v1', 'pianova.caro'].flatMap((k) => { const own = obj(ls[k]).own; return Array.isArray(own) ? own : []; }).forEach((o) => { const v = read('pianova.song.' + o.id); if (v) pianova[o.id] = v; });
   const passages = {};
   for (const s of await db.getAll('songs')) if ((s.passages || []).length) passages[s.id] = s.passages;
   // Kennung bleibt „continuum“, damit ältere Sicherungen weiter passen

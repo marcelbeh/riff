@@ -5,8 +5,11 @@ P.studio = (root, song, opt = {}) => {
   const st = { hand: avail === 'b' ? opt.hand || 'b' : avail, bpm: opt.bpm || song.bpm, flow: !!opt.flow, sheet: !!opt.sheet, loop: false, la: 1, lb: 4, run: null, pos: 0, gi: 0, hit: new Set(), wrong: null, miss: 0, ok: 0, total: 0, slip: false, done: false, from: 0, to: song.end };
   const nBars = Math.max(1, Math.round((song.end - song.pick) / song.beats)), barAt = (b) => P.clamp(Math.floor((b - song.pick) / song.beats + 1e-6) + 1, 1, nBars), barPos = (n) => (n <= 1 ? 0 : song.pick + (n - 1) * song.beats);
   st.lb = Math.min(4, nBars);
+  // Angefangene Runde: Einstellungen übernehmen, die Stelle folgt nach dem Aufbau
+  const alt = opt.punkt || null; let tat = false;
+  if (alt) { if (avail === 'b' && /^[lrb]$/.test(alt.hand)) st.hand = alt.hand; st.bpm = P.clamp(+alt.bpm || st.bpm, 30, 200); st.flow = !!alt.flow; st.sheet = !!alt.sheet; st.loop = !!alt.loop; st.la = P.clamp(+alt.la || 1, 1, nBars); st.lb = P.clamp(+alt.lb || st.lb, st.la, nBars); }
   root.innerHTML = `<div class="studio${lite ? ' lite' : ''}${opt.kids ? ' kids' : ''}">
-    <header class="shead"><button class="back" aria-label="Zurück">${I('zurueck', 22)}</button><div class="ttl"><h1>${P.esc(opt.title || song.title)}</h1><p>${P.esc(opt.sub || [song.by, song.lv].filter(Boolean).join(', '))}</p></div><div class="stat" role="status"></div>${song.fit && !lite ? `<button class="inp fitb" aria-label="Passt zu diesen Songs">${I('songs', 22)}</button>` : ''}<button class="inp ein" aria-label="Eingabe wählen"></button></header>
+    <header class="shead"><button class="back" aria-label="Zurück">${I('zurueck', 22)}</button><div class="ttl"><h1>${P.esc(opt.title || song.title)}</h1><p>${P.esc(opt.sub || [song.by, song.lv].filter(Boolean).join(', '))}</p></div><div class="stat" role="status"></div>${song.fit && !lite ? `<button class="inp fitb" aria-label="Passt zu diesen Songs">${I('songs', 22)}</button>` : ''}<button class="inp ein" aria-label="Eingabe wählen"></button>${window.WER ? WER.mini() : ''}</header>
     <div class="tools">
       <div class="box tempo" role="group" aria-label="Tempo"><span>Tempo</span><button data-t="-5" aria-label="Langsamer">−</button><b></b><button data-t="5" aria-label="Schneller">+</button></div>
       ${lite ? '' : `<div class="box loop"><button class="lb" aria-label="Takte für die Wiederholung wählen"></button><button class="sw" role="switch" aria-label="Wiederholen"></button></div>`}
@@ -23,6 +26,7 @@ P.studio = (root, song, opt = {}) => {
   // Tastenkürzel wie im Gitarren-Studio: Leertaste Play, Pfeile Takt zurück und vor, L Wiederholen, Plus und Minus Tempo, R von vorn
   const taste = (e) => {
     if (!document.contains(root)) { document.removeEventListener('keydown', taste); return; }
+    if (document.querySelector('dialog[open]')) return;
     if (e.metaKey || e.ctrlKey || e.altKey || /^(INPUT|SELECT|TEXTAREA)$/.test((e.target && e.target.tagName) || '')) return;
     const klick = (q) => { const b = $(q); if (b && b.offsetParent !== null) { e.preventDefault(); b.click(); } };
     switch (e.key) {
@@ -145,7 +149,7 @@ P.studio = (root, song, opt = {}) => {
     if (!on) { kb.press(m, false); return; }
     if (over.classList.contains('block')) { kb.press(m, true); return; }
     if (st.run === 'demo') { if (src !== 'mic') kb.press(m, true); return; }
-    P.practised();
+    P.practised(); tat = true;
     if (st.run === 'flow') {
       const e = evalPos(src), w = win(); let best = null; act.forEach((n) => { if (n.m === m && !n.s && Math.abs(n.b - e) <= w && (!best || Math.abs(n.b - e) < Math.abs(best.b - e))) best = n; });
       if (best) { best.s = 'ok'; st.ok++; P.right(true); ev('correct_note', { clean: true, flow: true }); } else ev('incorrect_note', { flow: true, m, want: P.input.want.slice() }); kb.press(m, true, !best); marks(); return;
@@ -171,7 +175,7 @@ P.studio = (root, song, opt = {}) => {
     ui(); kick();
     if (opt.onDone) { later(() => opt.onDone(pct), 500); return; }
     const next = st.hand === 'r' && avail === 'b' ? ['Jetzt die linke Hand', { hand: 'l' }] : st.hand === 'l' && avail === 'b' ? ['Jetzt beide Hände', { hand: 'b' }] : !st.flow && good ? ['Jetzt im Takt', { flow: true }] : st.flow && good && st.bpm < song.bpm + 20 ? ['Etwas schneller', { bpm: st.bpm + 10 }] : null;
-    over.className = 'over on'; over.innerHTML = `<div class="card res"><div class="stars" role="img" aria-label="${good ? (pct >= 95 ? 3 : 2) : 1} von 3 Sternen">${[1, 2, 3].map((i) => `<span class="${(i === 1 || (i === 2 && good) || pct >= 95) ? 'on' : ''}">${I('stern', 34)}</span>`).join('')}</div><h2>${pct >= 95 ? 'Stark gespielt!' : good ? 'Gut gemacht!' : 'Durchgespielt!'}</h2><p>${pct} % ${st.flow ? 'im Takt getroffen' : 'auf Anhieb richtig'}${good ? '' : '. Nimm das Tempo runter oder übe die Hände einzeln.'}</p><div class="row"><button class="btn2" data-x="again">Noch mal</button>${next ? `<button class="btn" data-x="next">${next[0]}</button>` : `<button class="btn" data-x="back">Zurück</button>`}</div></div>`;
+    over.className = 'over on'; over.innerHTML = `<div class="card res"><div class="stars" role="img" aria-label="${good ? (pct >= 95 ? 3 : 2) : 1} von 3 Sternen">${[1, 2, 3].map((i) => `<span class="${(i === 1 || (i === 2 && good) || pct >= 95) ? 'on' : ''}">${I('stern', 34)}</span>`).join('')}</div><h2>${pct >= 95 ? 'Stark gespielt!' : good ? 'Gut gemacht!' : 'Durchgespielt!'}</h2><p>${pct} % ${st.flow ? 'im Takt getroffen' : 'auf Anhieb richtig'}${good ? '' : '. Nimm das Tempo runter oder übe die Hände einzeln.'}</p>${P.fuer()}<div class="row"><button class="btn2" data-x="again">Noch mal</button>${next ? `<button class="btn" data-x="next">${next[0]}</button>` : `<button class="btn" data-x="back">Zurück</button>`}</div></div>`;
     over.onclick = (e) => { const x = e.target.closest('[data-x]'); if (!x) return; if (x.dataset.x === 'back') { leave(); return; } if (x.dataset.x === 'next') Object.assign(st, next[1]); reset(); };
   }
   function toggle() {
@@ -222,7 +226,15 @@ P.studio = (root, song, opt = {}) => {
     const zeig = () => { c.querySelectorAll('[data-v]').forEach((b) => b.setAttribute('aria-pressed', +b.dataset.v === P.s.bandVol)); c.querySelector('.sw').setAttribute('aria-checked', P.s.kopf); };
     c.onclick = (e) => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.v) P.s.bandVol = +b.dataset.v; else P.s.kopf = !P.s.kopf; P.save(); zeig(); if (P.band.an && b.dataset.v) P.band.at(st.pos, st.pos); }; zeig();
   }
+  // Zum Fortsetzen: „Warten“ geht mit den bisherigen Treffern weiter, „Im Takt“ beginnt die Runde neu mit denselben Einstellungen
+  function punkt() {
+    const p = keep || st, gi = st.flow ? 0 : p.gi; if (st.done || (st.flow ? !tat : !gi) || gi >= groups.length) return null;
+    return { t: opt.title || song.title, wo: st.flow ? 'im Takt, von vorn' : 'ab Takt ' + barAt(groups[gi].b + .02), d: { gi, ok: st.flow ? 0 : p.ok, miss: st.flow ? 0 : p.miss, slip: !st.flow && !!p.slip, hand: st.hand, bpm: st.bpm, flow: st.flow, sheet: st.sheet, loop: st.loop, la: st.la, lb: st.lb } };
+  }
+  const halte = () => { if (st.run === 'demo') endDemo(); else if (st.run) reset(); };
   const ro = new ResizeObserver(() => { foot.b = 0; requestAnimationFrame(() => { if (!dead) { draw(); foot(); } }); }); ro.observe($('.fall'));
   P.input.handler = input; P.input.changed = () => { if (!dead) ui(); };
-  reset(); return { stop, toggle, st, over, kb, input };
+  reset();
+  if (alt && !st.flow && alt.gi > 0 && alt.gi < groups.length) { st.gi = alt.gi; st.ok = P.clamp(+alt.ok || 0, 0, alt.gi); st.miss = Math.max(0, +alt.miss || 0); st.slip = !!alt.slip; st.pos = drawPos = groups[st.gi].b; ui(); kick(); }
+  return { stop, toggle, st, over, kb, input, punkt, halte };
 };

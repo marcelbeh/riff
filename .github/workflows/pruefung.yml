@@ -29,3 +29,7 @@ jobs:
           python3 tools/smoke.py http://localhost:8123/riff/
       - name: Lernstände sicher
         run: python3 tools/daten.py http://localhost:8123/riff/
+      - name: Profile getrennt, Sicherung vollständig
+        run: python3 tools/profile.py http://localhost:8123/riff/
+      - name: Übungen überstehen jede Unterbrechung
+        run: python3 tools/unterbrechung.py http://localhost:8123/riff/

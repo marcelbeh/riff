@@ -8,7 +8,7 @@ import { LICKS } from './licks.js';
 import { rows as planRows, dayMin, setDay, daySeg, pauseMin } from './plan.js';
 import * as timer from './timer.js';
 import * as stats from './stats.js';
-import { INSTR } from './instrument.js';
+import { INSTR, WERK, punkt } from './instrument.js';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const KEY = 'riff.bootcamp';
@@ -139,8 +139,7 @@ const wire = (root, redraw, attr, change) => root.querySelectorAll(`[data-${attr
 const flip = (a, v) => (a.includes(v) ? a.filter((y) => y !== v) : [...a, v]);
 
 // ---------- Startseite ----------
-// Name aus den Einstellungen im Keyboard-Teil, sonst der voreingestellte
-const wer = () => { try { const d = JSON.parse(localStorage.getItem('pianova.v1')); return d && typeof d.name === 'string' ? d.name : 'Marcel'; } catch (e) { return 'Marcel'; } };
+const wer = () => window.WER.name;
 export function renderHeute(main) {
   const s = load();
   const away = urlaub(); const th = away ? theoryCount() : null;
@@ -158,11 +157,11 @@ export function renderHeute(main) {
       <div class="bc-logo" aria-hidden="true">${logo()}</div>
       <h1 class="bc-hallo">Hallo${wer() ? ` <b>${esc(wer())}!</b>` : '!'}</h1>
       <p class="bc-focus">${next ? 'Bereit für die nächste Session?' : 'Für heute ist alles geschafft. Stark.'}</p>
-      <div class="bc-actions">${next ? `<a class="go" id="goOn" href="${next.href}"><i>${play}</i><span><b>${rows.some((x) => x.done) ? 'Weiter üben' : away ? 'Loslegen' : 'Üben starten'}</b><small>${esc(next.t)}</small></span>${chev}</a>` : '<a class="btn" href="#/schule">Noch mehr üben</a>'}</div>
+      <div class="bc-actions">${next ? `<a class="go" id="goOn" href="${next.href}"><i>${play}</i><span><b>${rows.some((x) => x.done) ? 'Weiter üben' : away ? 'Loslegen' : 'Üben starten'}</b><small>${esc(next.t)}</small></span>${chev}</a>` : '<a class="btn" href="#/schule">Noch mehr üben</a>'}${punkt() ? `<a class="btn bc-weiter" href="#/song/${encodeURIComponent(punkt().id)}/ueben">Weiter im Studio, ab Takt ${Number(punkt().bar)}</a>` : ''}</div>
     </div>
     <div class="bc-pic" aria-hidden="true"></div>
     <a class="round bc-gear" href="#/einstellungen" aria-label="Einstellungen">${gear}</a>
-    <div class="instr-top">${INSTR}</div>
+    <div class="instr-top">${WERK}${INSTR}</div>
   </section>
   <div class="bc-body">
   <div class="bc-grid">

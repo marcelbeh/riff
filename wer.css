@@ -1,0 +1,80 @@
+/* Profile: Seite „Wer spielt?“, Profilknopf und kompakte Auswahl. Gilt für Gitarre, Keyboard und Kids. */
+@font-face{font-family:"DM Sans";font-weight:100 1000;font-display:swap;src:url(vendor/fonts/dm-sans-latin-wght-normal.woff2) format("woff2")}
+.wer-bild{display:block;overflow:hidden;position:relative;background:#151519}
+.wer-bild img{display:block;width:100%;height:100%;object-fit:cover}
+/* Kleiner Ausschnitt für Profilknopf und Liste */
+.wer-knopf .wer-bild img,.wer-mini .wer-bild img,.wer-liste .wer-bild img{position:absolute;max-width:none;height:auto}
+.wer-knopf .w-marcel img,.wer-mini .w-marcel img,.wer-liste .w-marcel img{width:190%;left:-20%;top:-92%}
+.wer-knopf .w-caro img,.wer-mini .w-caro img,.wer-liste .w-caro img{width:170%;left:-20%;top:-62%}
+.wer-knopf .w-emma img,.wer-mini .w-emma img,.wer-liste .w-emma img{width:165%;left:-28%;top:-20%}
+
+/* Seite */
+.wer-seite{margin:0;min-height:100dvh;color:#F5F2ED;font:16px/1.4 "DM Sans",system-ui,sans-serif;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent;background:radial-gradient(80vmax 50vmax at 104% 100%,rgba(108,44,168,.34),transparent 70%),radial-gradient(74vmax 42vmax at 4% -10%,rgba(184,100,45,.3),transparent 72%),#0B0B0F;background-attachment:fixed}
+.wer-seite *{box-sizing:border-box}
+.wer-seite main{min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(10px,2.4vh,26px);padding:calc(20px + env(safe-area-inset-top,0px)) calc(24px + env(safe-area-inset-right,0px)) calc(24px + env(safe-area-inset-bottom,0px)) calc(24px + env(safe-area-inset-left,0px))}
+.wer-logo{width:min(46vw,250px);height:auto;animation:wer-auf .4s ease-out both}
+.wer-seite h1{margin:0;font-size:clamp(22px,3vw,30px);font-weight:500;letter-spacing:-.01em;color:#DCD7D3}
+/* iPad quer, MacBook, Desktop: drei hohe Karten im Format der Bilder. Die Höhe begrenzt, nie abgeschnitten */
+.wer-wahl{--h:min(62dvh,560px);display:grid;grid-template-columns:repeat(3,minmax(0,calc(var(--h)*.76)));justify-content:center;gap:clamp(12px,2.2vw,28px);width:100%}
+.wer-wahl .wer-karte{position:relative;display:block;width:100%;height:var(--h);padding:0;border:1px solid rgba(245,242,237,.14);border-radius:22px;overflow:hidden;background:#0D0912;color:inherit;font:inherit;text-align:center;cursor:pointer;touch-action:manipulation;transition:transform .16s ease,border-color .16s ease,box-shadow .16s ease;animation:wer-auf .32s ease-out both}
+.wer-wahl .wer-karte:nth-child(2){animation-delay:.06s}.wer-wahl .wer-karte:nth-child(3){animation-delay:.12s}
+.wer-wahl .wer-bild{position:absolute;inset:0;transition:filter .16s ease}
+.wer-wahl .wer-bild::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(11,8,15,.92) 0%,rgba(11,8,15,.6) 20%,rgba(11,8,15,0) 40%)}
+.wer-wahl .w-marcel img{object-position:12% 0}.wer-wahl .w-caro img{object-position:40% 0}.wer-wahl .w-emma img{object-position:36% 0}
+.wer-wahl .wer-text{position:absolute;left:0;right:0;bottom:0;padding:0 10px clamp(12px,2.4dvh,24px)}
+.wer-wahl b{display:block;font-size:clamp(24px,3vw,34px);line-height:1.15;font-weight:700;letter-spacing:-.015em}
+.wer-wahl small{display:block;margin-top:4px;font-size:16px;line-height:1.25;color:#D2CCD0}
+.wer-wahl .w-marcel{--licht:216,137,90}.wer-wahl .w-caro{--licht:139,92,246}.wer-wahl .w-emma{--licht:206,92,214}
+@media(hover:hover){.wer-wahl .wer-karte:hover{transform:translateY(-4px);border-color:rgba(var(--licht),.8);box-shadow:0 18px 50px rgba(var(--licht),.24)}.wer-wahl .wer-karte:hover .wer-bild{filter:brightness(1.12)}}
+.wer-wahl .wer-karte:active{transform:scale(.98);border-color:rgba(var(--licht),.9);box-shadow:0 0 0 3px rgba(var(--licht),.35)}
+.wer-karte:focus-visible,.wer-knopf:focus-visible,.wer-mini:focus-visible,.wer-zu:focus-visible{outline:3px solid #F0C3A3;outline-offset:3px}
+@keyframes wer-auf{from{opacity:0;transform:translateY(12px)}}
+/* iPad hochkant: weiter nebeneinander, die Karten werden höher */
+@media(min-width:621px) and (orientation:portrait){.wer-wahl{--h:min(56dvh,680px);grid-template-columns:repeat(3,minmax(0,1fr));max-width:900px}.wer-logo{width:min(40vw,300px)}.wer-wahl .w-marcel img{object-position:16% 0}.wer-wahl .w-emma img{object-position:33% 0}}
+/* iPhone hochkant und schmaler geteilter Bildschirm: Marcel und Caro oben, Emma breit darunter */
+@media(max-width:620px){
+.wer-seite main{justify-content:flex-start;padding:calc(16px + env(safe-area-inset-top,0px)) 18px calc(20px + env(safe-area-inset-bottom,0px));gap:12px}
+.wer-logo{width:min(40vw,170px)}
+.wer-wahl{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;max-width:480px}
+.wer-wahl .wer-karte{height:clamp(206px,34dvh,300px)}
+.wer-wahl .w-emma{grid-column:1/-1;height:clamp(206px,34dvh,310px)}
+.wer-wahl .w-marcel img{object-position:14% 0}.wer-wahl .w-emma img{object-position:50% 14%}
+.wer-wahl b{font-size:26px}.wer-wahl small{font-size:15px}
+.wer-wahl .w-emma .wer-bild::after{background:linear-gradient(0deg,rgba(11,8,15,.94) 0%,rgba(11,8,15,.62) 22%,rgba(11,8,15,0) 46%)}}
+/* Kleine iPhones: Unterzeile bleibt einzeilig, damit die Namen auf einer Höhe stehen */
+@media(min-width:360px) and (max-width:389px){.wer-wahl .wer-text{padding-left:4px;padding-right:4px}.wer-wahl b{font-size:24px}.wer-wahl small{font-size:14px;letter-spacing:-.01em;white-space:nowrap}}
+/* iPhone quer: drei kompakte Karten, kleines Logo */
+@media(max-height:480px) and (orientation:landscape){
+.wer-seite main{gap:8px;padding-top:calc(10px + env(safe-area-inset-top,0px));padding-bottom:calc(12px + env(safe-area-inset-bottom,0px))}
+.wer-logo{width:84px}.wer-seite h1{font-size:18px}
+.wer-wahl{--h:calc(100dvh - 128px);grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;max-width:760px}
+.wer-wahl .wer-karte,.wer-wahl .w-emma{grid-column:auto;height:var(--h)}
+.wer-wahl .w-marcel img{object-position:0 30%}.wer-wahl .w-caro img{object-position:0 42%}.wer-wahl .w-emma img{object-position:50% 16%}
+.wer-wahl b{font-size:22px}.wer-wahl small{display:none}}
+
+/* Profilknopf */
+.wer-knopf{flex:none;display:flex;align-items:center;gap:10px;min-height:48px;padding:5px 14px 5px 6px;border:1px solid rgba(245,242,237,.12);border-radius:999px;background:#151519;color:#F5F2ED;font:600 16px/1.2 "DM Sans",system-ui,sans-serif;text-decoration:none;cursor:pointer;touch-action:manipulation}
+.wer-knopf .wer-bild{width:36px;height:36px;border-radius:50%;flex:none}.wer-knopf b{flex:1;text-align:left;font-weight:600;min-width:0}.wer-knopf svg{flex:none;color:#A3A7B2}
+.wer-knopf .w-marcel{box-shadow:0 0 0 2px #C4834F}.wer-knopf .w-caro{box-shadow:0 0 0 2px #8B74E8}
+.wer-tuer{padding-left:14px;font-size:18px}.wer-tuer svg{color:#F5F2ED}
+/* Auf dem iPhone steht der Knopf anstelle des Logos oben links */
+@media(max-width:760px){.wer-knopf{min-height:44px;padding:3px 10px 3px 4px;gap:7px;font-size:15px}.wer-tuer{padding:3px 14px}.wer-knopf .wer-bild{width:34px;height:34px}}
+
+/* In einer Übung: nur das runde Bild, ganz rechts im Kopf */
+.wer-mini{flex:none;order:8;width:44px;height:44px;padding:4px;border:0;border-radius:50%;background:none;cursor:pointer;touch-action:manipulation}
+.wer-mini .wer-bild{width:36px;height:36px;border-radius:50%;box-shadow:0 0 0 2px rgba(245,242,237,.28)}
+.wer-mini .w-marcel{box-shadow:0 0 0 2px #C4834F}.wer-mini .w-caro{box-shadow:0 0 0 2px #8B74E8}.wer-mini .w-emma{box-shadow:0 0 0 2px #C05CD0}
+
+/* Kompakte Auswahl */
+.wer-dlg{width:min(360px,calc(100vw - 32px));margin:auto;padding:18px;border:1px solid rgba(245,242,237,.14);border-radius:22px;background:#151519;color:#F5F2ED;font:16px/1.35 "DM Sans",system-ui,sans-serif}
+.wer-dlg::backdrop{background:rgba(5,5,8,.68)}
+.wer-dlg header{display:flex;align-items:center;justify-content:space-between;margin:0 0 10px}.wer-dlg h2{margin:0;font-size:22px;font-weight:650}
+.wer-zu{width:44px;height:44px;border:0;border-radius:12px;background:none;color:#C9C4C0;font-size:28px;line-height:1;cursor:pointer}
+.wer-info{margin:-4px 0 12px;font-size:16px;color:#C9C4C0}.wer-info:empty{display:none}
+.wer-liste{display:grid;gap:8px}
+.wer-liste .wer-karte{display:flex;align-items:center;gap:14px;width:100%;min-height:76px;padding:8px 14px 8px 8px;border:1px solid transparent;border-radius:16px;background:#1D1C22;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.wer-liste .wer-karte[aria-current]{border-color:rgba(196,131,79,.7)}.wer-liste .wer-bild{width:60px;height:60px;border-radius:12px;flex:none}
+.wer-liste .wer-text{flex:1}.wer-liste b{display:block;font-size:18px;font-weight:650}.wer-liste small{display:block;font-size:14px;color:#A3A7B2}.wer-da{color:#D8895A;flex:none}
+@media(max-width:760px){.wer-dlg{width:100%;max-width:100%;margin:auto 0 0;border-radius:24px 24px 0 0;border-width:1px 0 0;padding:16px 16px calc(20px + env(safe-area-inset-bottom,0px));animation:wer-hoch .22s ease-out}}
+@keyframes wer-hoch{from{transform:translateY(40px);opacity:0}}
+@media(prefers-reduced-motion:reduce){.wer-logo,.wer-wahl .wer-karte,.wer-dlg{animation:none}.wer-wahl .wer-karte,.wer-wahl .wer-karte:hover,.wer-wahl .wer-karte:active{transform:none;transition:none}}

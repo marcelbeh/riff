@@ -3,7 +3,7 @@ import * as db from './db.js';
 import { Engine, wav } from './audio.js';
 import { totalBars, position, formatTime, barToTime } from './grid.js';
 import * as stats from './stats.js';
-import { INSTR } from './instrument.js';
+import { INSTR, WERK } from './instrument.js';
 import { MicPitch, BendTracker, freqToMidi, noteName } from './pitch.js';
 import { createTabPlayer } from './tabplay.js';
 import { Guide } from './guitar.js';
@@ -21,8 +21,9 @@ import { renderSound, toolTabs } from './sound.js';
 import { Guitar } from './synth.js';
 import { renderFortschritt } from './fortschritt.js';
 import { save, readBackup, restore, lastSave } from './sicherung.js';
+import { punkt } from './instrument.js';
 
-export const APP_VERSION = '103';
+export const APP_VERSION = '104';
 const app = document.getElementById('app');
 const engine = new Engine();
 let cleanup = null;
@@ -182,10 +183,11 @@ async function showShell(page, render) {
     <div class="shell">
       <nav class="sidebar" aria-label="Hauptnavigation">
         <a class="brand" href="#/home" aria-label="${FULL_NAME}">${logo()}</a>
+        ${WERK}
         ${INSTR}
         ${groups.map(([g, items]) => `<div class="nav-group"><span>${g}</span>${items.map(([k, n, ic]) => `<a class="nav" href="#/${k}" ${cur(k)}>${ic}${n}</a>`).join('')}</div>`).join('')}
       </nav>
-      ${page === 'home' ? '' : `<header class="mtop"><a class="brand" href="#/home" aria-label="${FULL_NAME}">${logo()}</a>${INSTR}<a class="round mgear" href="#/einstellungen" aria-label="Einstellungen"${page === 'einstellungen' ? ' aria-current="page"' : ''}>${I.gear}</a></header>`}
+      ${page === 'home' ? '' : `<header class="mtop">${WERK}${INSTR}<a class="round mgear" href="#/einstellungen" aria-label="Einstellungen"${page === 'einstellungen' ? ' aria-current="page"' : ''}>${I.gear}</a></header>`}
       <main class="main ${page === 'home' ? 'main-home' : ''}" id="main"></main>
       <nav class="tabbar" aria-label="Hauptnavigation">${tabs.map(([k, n, ic]) => `<a class="${k === 'studio' ? 'studio-link' : ''}" href="#/${k}" ${k === 'pentatonik' && at === 'tools' ? 'aria-current="page"' : cur(k)}><span>${ic}</span>${n}</a>`).join('')}</nav>
     </div>`;
@@ -506,7 +508,7 @@ async function renderSettings(main, songs) {
     <div class="page-head"><h1>Einstellungen</h1></div>
     <div id="sicherung"><div class="label" style="margin:0 4px 6px">Datensicherung</div>
       <div class="set-group bk">
-        <p>Dein Fortschritt liegt nur auf diesem Gerät. Sichere ihn als Datei, zum Beispiel in iCloud Drive. Auf einem anderen Gerät eingespielt, werden beide Stände zusammengeführt. Es geht nichts verloren.</p>
+        <p>Die Stände von Marcel, Caro und Emma liegen nur auf diesem Gerät. Sichere sie als Datei, zum Beispiel in iCloud Drive. Auf einem anderen Gerät eingespielt, wird jede Person nur mit sich selbst zusammengeführt. Es geht nichts verloren.</p>
         <div class="bk-b"><button class="btn amber" id="bkSave">Jetzt sichern</button><button class="btn" id="bkLoad">Sicherung einspielen</button><input type="file" id="bkFile" accept=".json,application/json" hidden></div>
         <p class="muted" id="bkInfo" role="status">${lastSave() ? `Letzte Sicherung: ${new Date(lastSave()).toLocaleDateString('de-DE', { day: 'numeric', month: 'long', year: 'numeric' })}.` : 'Noch keine Sicherung auf diesem Gerät.'} Tabs, Tracks und dein Freischalt-Code sind nicht enthalten.</p>
         <div class="bk-s" id="bkSchutz"></div>
@@ -676,6 +678,7 @@ async function showStudio(id, passageId, params = new URLSearchParams()) {
         <span class="wide-only">${zoom('zoomLabel')}</span>
         <a class="btn wide-only" href="#/sound">${I.sound}Sound</a>
         <button class="round" data-act="max" aria-label="Tab im Vollbild">${I.full}</button>
+        ${window.WER.mini()}
       </header>
       <div class="s-main">
         <div class="s-body"><div class="tab-wrap"><section class="tab" id="tab" aria-label="Interaktive Tab"><div class="tab-empty">Deine Tab wird vorbereitet …</div></section></div></div>
@@ -1049,6 +1052,7 @@ async function showStudio(id, passageId, params = new URLSearchParams()) {
   }
   function onKey(e) {
     if (e.metaKey || e.ctrlKey || e.altKey) return;
+    if (document.querySelector('dialog[open]')) return;
     const ae = document.activeElement;
     if (ae && (/SELECT|TEXTAREA/.test(ae.tagName) || (ae.tagName === 'INPUT' && ae.type !== 'range'))) return;
     const k = e.key;
@@ -1154,11 +1158,29 @@ async function showStudio(id, passageId, params = new URLSearchParams()) {
           song.passages.sort((x, y) => x.from - y.from);
         }
       }
-      if (p) loadPassage(p);
+      if (p) { loadPassage(p); return; }
+      if (from >= 1 || wantBpm || !alive) return;
+      const alt = punkt(); // dort weiter, wo die letzte Sitzung aufgehört hat
+      if (!alt || alt.id !== id) return;
+      const ganz = totalBarCount() || 999;
+      if (alt.loop && alt.from >= 1 && alt.to >= alt.from && alt.to <= ganz) { loopFrom = alt.from; loopTo = alt.to; applyLoop(true); }
+      if (alt.bar > 1 && alt.bar <= ganz) engine.seekBar(alt.bar);
+      syncUI(); toast(`Weiter ab Takt ${alt.bar}.`);
     });
   }
+  // Übungsstelle: Takt und Loop. Passagen und sichere Tempi werden ohnehin sofort gespeichert
+  const merke = () => {
+    if (!engine.track) return false;
+    const bar = Math.min(totalBarCount() || 999, curBar()), da = bar > 1 || !!engine.loop;
+    try { if (da) localStorage.setItem('riff.punkt', JSON.stringify({ id, bar, loop: !!engine.loop, from: loopFrom, to: loopTo, at: Date.now() })); else if ((punkt() || {}).id === id) localStorage.removeItem('riff.punkt'); } catch (e) { /* voll oder gesperrt */ }
+    return da;
+  };
+  const weg = () => { if (document.hidden) merke(); };
+  window.addEventListener('pagehide', merke); document.addEventListener('visibilitychange', weg);
+  window.WER.halte = () => { const d = merke(); engine.pause(); stats.flush(); return d; };
 
   cleanup = () => {
+    merke(); window.removeEventListener('pagehide', merke); document.removeEventListener('visibilitychange', weg); window.WER.halte = null;
     alive = false;
     cancelAnimationFrame(raf);
     stats.flush();
