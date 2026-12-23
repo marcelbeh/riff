@@ -148,7 +148,13 @@ P.faellig = () => { const heute = Date.parse(P.day()), out = []; P.KURSE.forEach
 P.heuteHat = (art) => !!(P.s.heute && P.s.heute.d === P.day() && P.s.heute.ok && P.s.heute.ok[art]);
 P.reset = () => {
   // Kennzeichen für den Online-Speicher: Ab hier gilt der neue Anfang, auch auf den anderen Geräten
-  let neu = {}; try { neu = JSON.parse(ls.get('play01.neu')) || {}; } catch (e) { /* erster Neubeginn */ } beginn = Date.now(); ls.set('play01.neu', JSON.stringify({ ...neu, [KEY]: beginn }));
+  let neu = {}; try { neu = JSON.parse(ls.get('play01.neu')) || {}; } catch (e) { /* erster Neubeginn */ } beginn = Date.now(); neu = { ...neu, [KEY]: beginn };
+  if (P.beide) { // Marcel: auch sein Keyboard-Anteil an der gemeinsamen Übungszeit, die Gitarre behält ihren
+    both.flush(); const t = both.read('riff.practice'), a = both.read('riff.practice.art');
+    Object.keys(a).forEach((k) => { const s = Number(a[k] && a[k].keyboard) || 0; if (!s) return; delete a[k].keyboard; const r = (Number(t[k]) || 0) - s; if (r >= 1) t[k] = r; else delete t[k]; if (!Object.keys(a[k]).length) delete a[k]; });
+    ls.set('riff.practice', JSON.stringify(t)); ls.set('riff.practice.art', JSON.stringify(a)); neu['riff.practice'] = neu['riff.practice.art'] = beginn;
+  }
+  ls.set('play01.neu', JSON.stringify(neu));
   const own = P.s.own; P.s = Object.assign(fresh(), { own, name: P.s.name }); schreib();
 };
 // Angefangene Übung: eine Stelle je Person. h = Adresse, t = Titel, wo = lesbare Stelle, d = was die Übung zum Fortsetzen braucht.

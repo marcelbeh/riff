@@ -1455,6 +1455,9 @@ body::before{background:var(--bg)}
 .kbd-dlg dd { color: var(--muted); font-size: var(--text-m); }
 .kbd-dlg kbd { display: inline-block; min-width: 26px; padding: 3px 7px; margin-right: 4px; border-radius: 6px; background: var(--flaeche-2); box-shadow: 0 0 0 1px var(--linie-12) inset; font: inherit; font-size: var(--text-xs); font-weight: 600; text-align: center; }
 .kbd-dlg form { display: flex; justify-content: flex-end; }
+.zur-dlg { margin: auto; height: fit-content; max-height: calc(100dvh - 40px); overflow: auto; } #zurueck .bk-b { margin-bottom: 0; }
+.zur-dlg p { margin: 0 0 12px; font-size: var(--text-m); line-height: 1.5; } .zur-dlg .zur-info:empty { display: none; } .zur-dlg .bk-b { margin: 20px 0 0; justify-content: flex-end; }
+#zurueck a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
 /* Abzeichen kommen mit festem Farbwert aus js/fortschritt.js */
 .erf [stroke="#D8895A"] { stroke: var(--kupfer); }
 .erf [fill="#D8895A"] { fill: var(--kupfer); }

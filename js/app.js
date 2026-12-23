@@ -24,8 +24,9 @@ import { renderFortschritt } from './fortschritt.js';
 import { save, readBackup, restore, lastSave } from './sicherung.js';
 import { punkt } from './instrument.js';
 import { passagenMischen } from './abgleich.js';
+import { fragen as zurueckFragen } from './zurueck.js';
 
-export const APP_VERSION = '137';
+export const APP_VERSION = '138';
 const app = document.getElementById('app');
 const engine = new Engine();
 let cleanup = null;
@@ -543,6 +544,11 @@ async function renderSettings(main, songs) {
         <p class="muted" id="bkInfo" role="status">${lastSave() ? `Letzte Sicherung: ${new Date(lastSave()).toLocaleDateString('de-DE', { day: 'numeric', month: 'long', year: 'numeric' })}.` : 'Noch keine Sicherung auf diesem Gerät.'} Tabs, Tracks und dein Freischalt-Code sind nicht enthalten.</p>
         <div class="bk-s" id="bkSchutz"></div>
       </div></div>
+    <div id="zurueck"><div class="label" style="margin:0 4px 6px">Fortschritt zurücksetzen</div>
+      <div class="set-group bk">
+        <p>Gilt nur für Marcel an der Gitarre. Davor entsteht eine Schutzkopie. Das Keyboard setzt du in den <a href="pianova/#einstellungen">Keyboard-Einstellungen</a> zurück.</p>
+        <div class="bk-b"><button class="btn" id="zurueckKnopf">Gitarre zurücksetzen</button></div>
+      </div></div>
     <div><div class="label" style="margin:0 4px 6px">Speicher und Version</div>
       <div class="set-group">
         <div class="set-row"><span class="nm">Belegter Speicher</span><span class="v">${usage}</span></div>
@@ -557,6 +563,7 @@ async function renderSettings(main, songs) {
     el.querySelector('button').onclick = (e) => { if (e.target.dataset.sicher) { e.target.disabled = true; stats.flush(); window.SCHUTZ.hole(k); } else { e.target.dataset.sicher = 1; e.target.textContent = 'Jetzt zusammenführen? Neueres bleibt erhalten'; } };
   });
   main.querySelector('#bkSave').onclick = async () => { stats.flush(); try { await save(); info('Gesichert. Leg die Datei an einem Ort ab, den du wiederfindest.'); } catch (e) { if (e.name !== 'AbortError') info('Das Sichern hat nicht geklappt. Versuch es noch einmal.'); } };
+  main.querySelector('#zurueckKnopf').onclick = zurueckFragen;
   main.querySelector('#bkLoad').onclick = () => main.querySelector('#bkFile').click();
   main.querySelector('#bkFile').onchange = async (e) => {
     const f = e.target.files[0]; e.target.value = '';

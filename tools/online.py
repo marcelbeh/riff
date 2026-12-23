@@ -225,6 +225,13 @@ async def main():
         ok(r == [403, 0, 0], 'Datenbank: ohne Konto kein Zugriff, fremdes Konto liest und ändert nichts', r)
         await i.goto(BASE + 'wer.html#konto'); await i.click('[data-weg]'); await i.wait_for_selector('.wer-konto form')
         ok((await lies(i, 'pianova.caro'))['lessons'].get('n1') == '2026-12-24' and await lies(i, 'play01.konto') is None, 'Abmelden: Stände bleiben auf dem Gerät')
+        # Gitarre von vorn: gilt auch auf dem anderen Gerät, das Keyboard bleibt samt Übungszeit
+        srv('/_sql', 'delete from public.staende'); srv('/_sql', 'delete from public.verlauf')
+        g1 = await geraet(b, {'pianova.v1': KB, 'riff.licks': {'probe': True}, 'riff.school': {'u1': {'step': 3}}, 'riff.practice': {TAG: 1200}, 'riff.practice.art': {TAG: {'song': 700, 'keyboard': 500}}}); await ruhe(g1); g2 = await geraet(b); await ruhe(g2)
+        vor = {k: await lies(g2, k) for k in ('riff.licks', 'riff.practice', 'pianova.v1')}
+        await waehle(g1, 'marcel'); await g1.evaluate("async () => { const z = await import(WER.root + 'js/zurueck.js'); await z.gitarreZurueck(); }"); await geben(g1); await ruhe(g2)
+        ok(vor['riff.licks'] == {'probe': True} and vor['riff.practice'] == {TAG: 1200} and await lies(g2, 'riff.licks') == {} and await lies(g2, 'riff.school') == {} and await lies(g2, 'riff.practice') == {TAG: 500}, 'Gitarre von vorn: gilt auch auf dem anderen Gerät', (vor, await lies(g2, 'riff.licks'), await lies(g2, 'riff.practice')))
+        ok(await lies(g2, 'pianova.v1') == vor['pianova.v1'], 'Gitarre von vorn: Marcels Keyboard bleibt'); await g2.reload(); await g2.wait_for_timeout(500); ok(not await g2.query_selector('#schutz'), 'Gitarre von vorn: kein Fehlalarm auf dem anderen Gerät')
         await b.close()
     print('\nOnline-Speicher in Ordnung.' if not FEHLER else f'\n{len(FEHLER)} Fehler: ' + '; '.join(FEHLER))
     sys.exit(1 if FEHLER else 0)

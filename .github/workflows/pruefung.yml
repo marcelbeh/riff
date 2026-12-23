@@ -33,6 +33,8 @@ jobs:
         run: python3 tools/profile.py http://localhost:8123/riff/
       - name: Profile getrennt, auch unter Störungen
         run: python3 tools/trennung.py http://localhost:8123/riff/
+      - name: Zurücksetzen trifft nur die eigene Person
+        run: python3 tools/zurueck.py http://localhost:8123/riff/
       - name: Zwei Fenster derselben Person
         run: python3 tools/fenster.py http://localhost:8123/riff/
       - name: Übungen überstehen jede Unterbrechung
