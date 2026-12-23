@@ -176,6 +176,12 @@ async def main():
         g = await pg.inner_text('.kgo')
         ok('Band-Bass' in g, 'Nach den schwarzen Inseln geht es auf die Band-Bühne', g[:80])
         ok(await pg.evaluate("P.WELTEN.length") == 7, 'Die Weltkarte kennt sieben Welten')
+        # Eigene Datei laden: Steuerdaten am Anfang, kurzer Vorlauf in anderem Tempo, zwei Spuren ohne Namen
+        midi = await pg.evaluate("""() => { const tr = [0, 0xF0, 3, 1, 2, 0xF7, 0, 0xFF, 0x51, 3, 0x04, 0x93, 0xE0, 0, 0xC0, 0, 0, 0xC1, 32]; tr.push(96, 0xFF, 0x51, 3, 0x07, 0xA1, 0x20);
+            for (let i = 0; i < 8; i++) tr.push(0, 0x90, 60 + i, 80, 0, 0x91, 40, 80, 96, 0x80, 60 + i, 0, 0, 0x81, 40, 0); tr.push(0, 0xFF, 0x2F, 0);
+            const r = P.load.midi(new Uint8Array([77, 84, 104, 100, 0, 0, 0, 6, 0, 0, 0, 1, 0, 96, 77, 84, 114, 107, 0, 0, tr.length >> 8, tr.length & 255, ...tr]).buffer);
+            return JSON.stringify([r.bpm, r.parts.map((p) => [p.name, p.notes.length, p.notes[0].b])]); }""")
+        ok(midi == '[120,[["Klavier",8,1],["Bass",8,1]]]', 'MIDI laden: richtiges Tempo, richtiger Anfang, Spuren nach Instrument benannt', midi)
         await pg.goto(K + '#k-lied-band-bass'); await pg.wait_for_timeout(900)
         await pg.evaluate("() => { const x = document.querySelector('[data-i=los]'); if (x) x.click(); }"); await pg.wait_for_timeout(300)
         ok(await pg.locator('.box.band').count() == 1, 'Im Kids-Studio spielt die Begleitband mit')

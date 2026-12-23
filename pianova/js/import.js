@@ -1,29 +1,30 @@
 // Eigene Songs laden: MIDI, MusicXML, MXL. Alles bleibt auf dem Gerät.
 P.load = (() => {
+  const GM = ['Klavier', 'Glockenspiel', 'Orgel', 'Gitarre', 'Bass', 'Zupf- und Streichinstrument', 'Streicher und Chor', 'Bläser', 'Saxofon und Holzbläser', 'Flöte', 'Synthesizer, Melodie', 'Synthesizer, Fläche', 'Effekte', 'Weltinstrumente', 'Schlaginstrumente', 'Geräusche'];
   const midi = (buf) => {
     const d = new DataView(buf); let p = 0; const s4 = () => { let s = ''; for (let i = 0; i < 4; i++) s += String.fromCharCode(d.getUint8(p++)); return s; };
     if (s4() !== 'MThd') throw new Error('Das ist keine MIDI-Datei.');
     const hl = d.getUint32(p); p += 4; const nt = d.getUint16(p + 2), div = d.getUint16(p + 4); p += hl;
     if (div & 0x8000) throw new Error('Diese MIDI-Datei hat kein Taktraster.');
-    const parts = new Map(); let bpm = 0, beats = 0, fifths = 0, title = '';
+    const parts = new Map(), tempi = []; let bpm = 0, beats = 0, fifths = 0, title = '';
     for (let t = 0; t < nt && p < d.byteLength - 8; t++) {
       const id = s4(), len = d.getUint32(p); p += 4; const end = Math.min(d.byteLength, p + len); if (id !== 'MTrk') { p = end; continue; }
-      let tick = 0, run = 0, name = ''; const open = new Map();
+      let tick = 0, run = 0, name = ''; const open = new Map(), klang = {};
       const v = () => { let n = 0, b; do { b = d.getUint8(p++); n = (n << 7) | (b & 127); } while (b & 128); return n; };
       while (p < end) {
         tick += v(); let s = d.getUint8(p); if (s & 128) p++; else s = run;
         if (s === 0xFF) {
           const ty = d.getUint8(p++), l = v();
-          if (ty === 0x51 && !bpm) bpm = 6e7 / ((d.getUint8(p) << 16) | d.getUint16(p + 1));
+          if (ty === 0x51) tempi.push([tick / div, 6e7 / ((d.getUint8(p) << 16) | d.getUint16(p + 1))]);
           if (ty === 0x58 && !beats) beats = d.getUint8(p) * 4 / (1 << d.getUint8(p + 1));
           if (ty === 0x59) fifths = d.getInt8(p);
           if (ty === 3) { name = new TextDecoder('latin1').decode(new Uint8Array(buf, p, l)).trim(); if (t === 0 && !title) title = name; }
           p += l;
-        } else if (s === 0xF0 || s === 0xF7) { p += v(); } else {
-          run = s; const c = s & 15, ty = s >> 4, a = d.getUint8(p++), b = ty === 12 || ty === 13 ? 0 : d.getUint8(p++), k = c * 128 + a;
+        } else if (s === 0xF0 || s === 0xF7) { const l = v(); p += l; } else {
+          run = s; const c = s & 15, ty = s >> 4, a = d.getUint8(p++), b = ty === 12 || ty === 13 ? 0 : d.getUint8(p++), k = c * 128 + a; if (ty === 12) klang[c] = a;
           if (ty === 9 || ty === 8) {
             const o = open.get(k); if (o) { o.d = Math.max(.1, tick / div - o.b); open.delete(k); }
-            if (ty === 9 && b && c !== 9) { const pk = t + ':' + c, n = { m: a, b: tick / div, d: 1 }; if (!parts.has(pk)) parts.set(pk, { name: '', notes: [] }); parts.get(pk).notes.push(n); parts.get(pk).tr = t; open.set(k, n); }
+            if (ty === 9 && b && c !== 9) { const pk = t + ':' + c, n = { m: a, b: tick / div, d: 1 }; if (!parts.has(pk)) parts.set(pk, { name: '', notes: [], klang: klang[c] || 0 }); parts.get(pk).notes.push(n); parts.get(pk).tr = t; open.set(k, n); }
           }
         }
       }
@@ -31,6 +32,13 @@ P.load = (() => {
     }
     if ([...parts.values()].some((x) => x.tr === 0)) title = '';
     const list = [...parts.values()].filter((x) => x.notes.length); if (!list.length) throw new Error('In der Datei sind keine Töne.');
+    // Tempo: das, was im Song am längsten gilt. Manche Dateien beginnen mit einem kurzen Vorlauf in anderem Tempo
+    tempi.sort((a, b) => a[0] - b[0]); const ab = Math.min(...list.map((x) => x.notes[0].b)), bis = Math.max(...list.map((x) => x.notes[x.notes.length - 1].b)), dauer = new Map();
+    tempi.forEach(([b, v], i) => { const e = i + 1 < tempi.length ? tempi[i + 1][0] : bis, l = Math.min(e, bis) - Math.max(b, ab), k = Math.round(v); if (l > 0) dauer.set(k, (dauer.get(k) || 0) + l); });
+    bpm = dauer.size ? [...dauer].sort((a, b) => b[1] - a[1])[0][0] : tempi.length ? tempi[0][1] : 0;
+    // Heißen mehrere Spuren gleich (oder gar nicht), hilft das Instrument beim Auswählen
+    list.forEach((x) => { if (list.length > 1 && (!x.name || list.some((y) => y !== x && y.name === x.name))) x.inst = GM[x.klang >> 3]; }); const zahl = {};
+    list.forEach((x) => { if (x.inst) { zahl[x.inst] = (zahl[x.inst] || 0) + 1; x.name = x.inst + (zahl[x.inst] > 1 ? ' ' + zahl[x.inst] : ''); } });
     list.forEach((x) => x.notes.forEach((n) => { n.b = Math.round(n.b * 24) / 24; n.d = Math.max(1 / 12, Math.round(n.d * 24) / 24); }));
     return { title, by: 'Eigene Datei', bpm: Math.round(bpm || 100), beats: beats || 4, pick: 0, flat: fifths < 0, parts: list };
   };
