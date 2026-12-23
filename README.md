@@ -37,6 +37,8 @@ Lokal: `python3 -m http.server 8000` im Projektordner, dann `http://localhost:80
 | `js/plan.js` | Zeitvorgabe pro Tag (10 Minuten bis 2 Stunden) samt Pausen |
 | `js/timer.js` | Pausen-Timer |
 | `js/fortschritt.js` | Seite Fortschritt |
+| `js/schutz.js` | läuft auf jeder Seite zuerst: Schutzkopien, hält bei beschädigten Ständen an, meldet Fehlendes und vollen Speicher |
+| `tools/daten.py` | Test: Update verändert keinen Stand, Sicherungen kommen vollständig zurück |
 | `js/sicherung.js` | Sicherung als Datei, Einspielen, Zusammenführen |
 | `js/lessons.js`, `js/theorie.js` | Lehrplan und Inhalte der Gitarrenschule (36 Einheiten, 8 Kapitel) |
 | `js/hals.js` | Hals-Trainer: Spiel fürs ganze Griffbrett mit Erklärung vor jedem Töne-Level, Teil der Gitarrenschule |

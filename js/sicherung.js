@@ -12,6 +12,16 @@ const maxNum = (a, b) => Math.max(num(a), num(b));
 
 // Je Bereich: wie zwei Stände zusammenkommen (a = hier, b = Datei). Alles wird dabei auf erlaubte Werte geprüft
 const EIGEN = /^eigen-[a-z0-9]{1,24}$/; // selbst geladene Keyboard-Songs
+const tagText = (d) => /^\d{4}-\d\d-\d\d$/.test(d);
+const keyboard = (a, b) => MERGE['pianova.v1'](a, b);
+// Lernprotokoll der Kids-Stationen: Schlüssel dürfen „@t“ enthalten, je Station zählt der weitere Stand
+const protokoll = (a, b) => {
+  const p = obj(a), q = obj(b), n = (x) => num(obj(x).n, 0, 1e5);
+  return Object.fromEntries([...new Set([...Object.keys(p), ...Object.keys(q)])].filter((k) => /^[\w.:@-]{1,80}$/.test(k) && !/^(__proto__|constructor|prototype)$/.test(k)).map((k) => {
+    const neuer = obj(n(q[k]) > n(p[k]) ? q[k] : p[k]), l = neuer.last;
+    return [k, { n: Math.max(n(p[k]), n(q[k])), gut: Math.max(num(obj(p[k]).gut, 0, 1e5), num(obj(q[k]).gut, 0, 1e5)), gutT: Math.max(num(obj(p[k]).gutT, 0, 1e5), num(obj(q[k]).gutT, 0, 1e5)), last: l == null ? null : num(l, 0, 100) }];
+  }));
+};
 const MERGE = {
   // Pianova (Keyboard): Lektionen, Bestwerte und Erfolge zusammenführen, Einstellungen vom eigenen Gerät behalten
   'pianova.v1': (a, b) => {
@@ -24,10 +34,13 @@ const MERGE = {
       songs: mapKeys(p.songs, q.songs, (x, y) => mapKeys(x, y, (m, n) => (typeof (m ?? n) === 'string' ? date(m, n) : Math.max(num(m, 0, 100), num(n, 0, 100))))),
       fav: [...new Set([...list(p.fav), ...list(q.fav)].map(String))].filter(okKey) };
   },
-  // Kids-Profil: wie oben, dazu die Sterne der Lieder und Spiele
+  // Kids-Profil: wie oben, dazu alles aus dem Kids-Bereich
   'pianova.kids': (a, b) => {
-    const r = MERGE['pianova.v1'](a, b), p = obj(obj(a).kid), q = obj(obj(b).kid), st = (x, y) => Math.max(num(x, 0, 3), num(y, 0, 3));
-    r.kid = { stars: mapKeys(p.stars, q.stars, st), games: mapKeys(p.games, q.games, st), offen: !!p.offen }; return r;
+    const r = keyboard(a, b), p = obj(obj(a).kid), q = obj(obj(b).kid), st = (x, y) => Math.max(num(x, 0, 3), num(y, 0, 3));
+    const kid = { ...p, stars: mapKeys(p.stars, q.stars, st), games: mapKeys(p.games, q.games, st), offen: !!p.offen, log: protokoll(p.log, q.log), welten: mapKeys(p.welten, q.welten, () => 1) };
+    ['entdeckt', 'besser', 'zaeh'].forEach((k) => { if (p[k] || q[k]) kid[k] = 1; });
+    const seit = [p.besucht, q.besucht].filter(tagText).sort()[0]; if (seit) kid.besucht = seit;
+    r.kid = kid; return r;
   },
   'riff.school': (a, b) => mapKeys(a, b, (x, y) => { const p = obj(x), q = obj(y); const r = { step: Math.max(num(p.step, 0, 3), num(q.step, 0, 3)) }; ['learn', 'drill', 'quiz', 'exam'].forEach((f) => { if (p[f] || q[f]) r[f] = true; }); const at = maxNum(p.at, q.at); if (at) r.at = at; return r; }),
   'riff.hals': (a, b) => mapKeys(a, b, (x, y) => [0, 1, 2, 3, 4].map((i) => Math.max(num((x || [])[i], 0, 3), num((y || [])[i], 0, 3)))),
@@ -96,7 +109,8 @@ export async function readBackup(file) {
   if (!d || d.app !== 'continuum' || d.format !== 1 || typeof d.ls !== 'object') throw new Error('Diese Datei ist keine PLAY-01-Sicherung.');
   return d;
 }
-export async function restore(d) {
+export async function restore(d, kopie = true) {
+  if (kopie && window.SCHUTZ) await window.SCHUTZ.kopie('vor dem Einspielen');
   Object.entries(MERGE).forEach(([k, fn]) => { if (d.ls[k] != null) localStorage.setItem(k, JSON.stringify(fn(read(k), d.ls[k]))); });
   PLAIN.forEach((k) => { if (read(k) == null && Number.isFinite(Number(d.ls[k])) && d.ls[k] != null) localStorage.setItem(k, String(Number(d.ls[k]))); });
   Object.entries(obj(d.pianova)).forEach(([id, v]) => { const c = EIGEN.test(id) && read('pianova.song.' + id) == null && cleanSong(v); if (c) localStorage.setItem('pianova.song.' + id, JSON.stringify(c)); });

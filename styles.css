@@ -1496,3 +1496,7 @@ body::before{background:var(--bg)}
 .tr-sub { margin: 0 0 16px; font-size: 15px; }
 .fo-davon { display: block; margin-top: 4px; font-size: 13px; color: var(--muted); }
 .mono, [class*="mono"] { font-variant-numeric: tabular-nums; }
+
+/* v102 Schutzkopie in den Einstellungen */
+.bk-s:not(:empty) { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--line); }
+.bk-s p { margin: 0 0 12px; }
