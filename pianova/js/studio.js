@@ -2,7 +2,7 @@
 P.studio = (root, song, opt = {}) => {
   P.build(song);
   const lite = !!opt.lite, I = P.ic, avail = P.hands(song), mitBand = !lite && P.band.fits(song), teile = (!lite && song.parts) || [];
-  const st = { hand: avail === 'b' ? opt.hand || 'b' : avail, bpm: opt.bpm || song.bpm, flow: !!opt.flow, sheet: !!opt.sheet, loop: false, la: 1, lb: 4, run: null, pos: 0, gi: 0, hit: new Set(), wrong: null, miss: 0, ok: 0, total: 0, slip: false, done: false, from: 0, to: song.end };
+  const st = { hand: avail === 'b' ? opt.hand || 'b' : avail, bpm: opt.bpm || song.bpm, flow: !!opt.flow, sheet: !!opt.sheet, loop: false, la: 1, lb: 4, run: null, pos: 0, gi: 0, hit: new Set(), wrong: null, miss: 0, ok: 0, err: {}, total: 0, slip: false, done: false, from: 0, to: song.end };
   const nBars = Math.max(1, Math.round((song.end - song.pick) / song.beats)), barAt = (b) => P.clamp(Math.floor((b - song.pick) / song.beats + 1e-6) + 1, 1, nBars), barPos = (n) => (n <= 1 ? 0 : song.pick + (n - 1) * song.beats);
   st.lb = Math.min(4, nBars);
   // Angefangene Runde: Einstellungen übernehmen, die Stelle folgt nach dem Aufbau
@@ -60,8 +60,11 @@ P.studio = (root, song, opt = {}) => {
     act = song.notes.filter((n) => mine(n) && n.b >= st.from - .01 && n.b < st.to - .01);
     groups = []; act.forEach((n) => { const g = groups[groups.length - 1]; if (g && n.b - g.b < .07) { if (!g.n.some((x) => x.m === n.m)) g.n.push(n); } else groups.push({ b: n.b, n: [n] }); });
   }
+  // Problemtakte: Fehler je Takt zählen, die zwei schwierigsten Takte nebeneinander merken
+  const fehler = (b) => { const t = barAt(b); st.err[t] = (st.err[t] || 0) + 1; };
+  const hartTakte = () => { if (nBars < 3) return null; let best = null; for (let t = 1; t < nBars; t++) { const n = (st.err[t] || 0) + (st.err[t + 1] || 0); if (n >= 2 && (!best || n > best.n)) best = { a: t, b: t + 1, n }; } return best; };
   function reset(keepPos) {
-    P.band.stop();    timers.forEach(clearTimeout); timers = []; prepare(); st.run = null; st.hit = new Set(); st.wrong = null; st.miss = st.ok = 0; st.slip = false; st.done = false; song.notes.forEach((n) => { delete n.s; });
+    P.band.stop();    timers.forEach(clearTimeout); timers = []; prepare(); st.run = null; st.hit = new Set(); st.wrong = null; st.miss = st.ok = 0; st.err = {}; st.slip = false; st.done = false; song.notes.forEach((n) => { delete n.s; });
     st.gi = keepPos ? Math.max(0, groups.findIndex((g) => g.b >= st.pos - .01)) : 0; st.pos = groups[st.gi] ? groups[st.gi].b : st.from; if (!keepPos) drawPos = st.pos;
     over.className = 'over'; over.innerHTML = ''; ui(); kick();
   }
@@ -136,7 +139,7 @@ P.studio = (root, song, opt = {}) => {
       if (n.b >= b) break; if (n.b < a || n.b < st.from - .01 || n.b >= st.to - .01) continue;
       if (st.run === 'demo' ? vis(n) : !mine(n) && P.s.other && P.input.src !== 'mic') P.audio.tone(n.m, n.d * 60 / st.bpm, st.run === 'demo' ? .8 : .45);
     }
-    if (st.run === 'flow') { const e = evalPos(P.input.src), w = win(); act.forEach((n) => { if (!n.s && n.b < e - w) { n.s = 'miss'; st.miss++; P.right(false); ev('missed_note', { m: n.m }); } }); }
+    if (st.run === 'flow') { const e = evalPos(P.input.src), w = win(); act.forEach((n) => { if (!n.s && n.b < e - w) { n.s = 'miss'; st.miss++; fehler(n.b); P.right(false); ev('missed_note', { m: n.m }); } }); }
     const key = (st.run === 'demo' ? song.notes.filter(vis) : act).filter((n) => b >= n.b - .02 && b < n.b + n.d - .06).map((n) => n.m + (n.s || '')).join(); if (key !== mk) { mk = key; marks(); } expect();
     if ((b >= 0 && a < 0) || Math.floor(a) !== Math.floor(b)) status();
     if (b >= st.to + (st.run === 'flow' && !st.loop ? .4 : 0)) {
@@ -160,7 +163,7 @@ P.studio = (root, song, opt = {}) => {
     if (st.flow || st.done) { kb.press(m, true); return; }
     const g = groups[st.gi]; if (!g) return;
     const n = g.n.find((x) => x.m === m);
-    if (!n) { if (st.hit.has(m)) return; kb.press(m, true, true); st.wrong = m; st.slips = (st.slips || 0) + 1; if (!st.slip) { st.slip = true; st.miss++; P.right(false); } ev('incorrect_note', { m, slips: st.slips, want: g.n.filter((x) => !st.hit.has(x.m)).map((x) => x.m) }); status(); marks(); return; }
+    if (!n) { if (st.hit.has(m)) return; kb.press(m, true, true); st.wrong = m; st.slips = (st.slips || 0) + 1; if (!st.slip) { st.slip = true; st.miss++; fehler(g.b); P.right(false); } ev('incorrect_note', { m, slips: st.slips, want: g.n.filter((x) => !st.hit.has(x.m)).map((x) => x.m) }); status(); marks(); return; }
     kb.press(m, true); st.hit.add(m); st.wrong = null;
     if (g.n.every((x) => st.hit.has(x.m))) {
       g.n.forEach((x) => { x.s = 'ok'; }); if (!st.slip) { st.ok++; P.right(true); } ev('correct_note', { clean: !st.slip });
@@ -174,16 +177,17 @@ P.studio = (root, song, opt = {}) => {
   function remember() { P.s.last = { t: 'song', id: song.id, pct: Math.round(st.pos / song.end * 100), hand: st.hand }; }
   function finish(q) {
     P.band.stop(true); st.run = null; st.done = true; const pct = Math.round(q * 100), good = pct >= 80; P.save();
-    if (!lite && song.id) { if (!P.kids) P.heuteOk('song', song.title); remember(); P.s.last.pct = 100; const r = P.s.songs[song.id] = P.s.songs[song.id] || {}; const k = st.hand + (st.flow ? 't' : ''); r[k] = Math.max(r[k] || 0, pct); if (st.hand === avail && good) { if (!r.done) r.done = P.day(); P.award('song'); } P.save(); }
+    if (!lite && song.id) { if (!P.kids) P.heuteOk('song', song.title); remember(); P.s.last.pct = 100; const r = P.s.songs[song.id] = P.s.songs[song.id] || {}; const k = st.hand + (st.flow ? 't' : ''); r[k] = Math.max(r[k] || 0, pct); { const h = hartTakte(); if (h) r.hart = [h.a, h.b, P.day()]; else if (good && !st.loop) delete r.hart; } if (st.hand === avail && good) { if (!r.done) r.done = P.day(); P.award('song'); } P.save(); }
     ui(); kick();
     if (opt.onDone) { later(() => opt.onDone(pct), 500); return; }
     const next = st.hand === 'r' && avail === 'b' ? ['Jetzt die linke Hand', { hand: 'l' }] : st.hand === 'l' && avail === 'b' ? ['Jetzt beide Hände', { hand: 'b' }] : !st.flow && good ? ['Jetzt im Takt', { flow: true }] : st.flow && good && st.bpm < song.bpm + 20 ? ['Etwas schneller', { bpm: st.bpm + 10 }] : null;
-    over.className = 'over on'; over.innerHTML = `<div class="card res"><div class="stars" role="img" aria-label="${good ? (pct >= 95 ? 3 : 2) : 1} von 3 Sternen">${[1, 2, 3].map((i) => `<span class="${(i === 1 || (i === 2 && good) || pct >= 95) ? 'on' : ''}">${I('stern', 34)}</span>`).join('')}</div><h2>${pct >= 95 ? 'Stark gespielt!' : good ? 'Gut gemacht!' : 'Durchgespielt!'}</h2><p>${pct} % ${st.flow ? 'im Takt getroffen' : 'auf Anhieb richtig'}${good ? '' : '. Nimm das Tempo runter oder übe die Hände einzeln.'}</p>${P.fuer()}<div class="row"><button class="btn2" data-x="again">Noch mal</button>${next ? `<button class="btn" data-x="next">${next[0]}</button>` : `<button class="btn" data-x="back">Zurück</button>`}</div></div>`;
-    over.onclick = (e) => { const x = e.target.closest('[data-x]'); if (!x) return; if (x.dataset.x === 'back') { leave(); return; } if (x.dataset.x === 'next') Object.assign(st, next[1]); reset(); };
+    const hart = !lite && !P.kids && !(st.loop && st.lb - st.la <= 1) ? hartTakte() : null;
+    over.className = 'over on'; over.innerHTML = `<div class="card res"><div class="stars" role="img" aria-label="${good ? (pct >= 95 ? 3 : 2) : 1} von 3 Sternen">${[1, 2, 3].map((i) => `<span class="${(i === 1 || (i === 2 && good) || pct >= 95) ? 'on' : ''}">${I('stern', 34)}</span>`).join('')}</div><h2>${pct >= 95 ? 'Stark gespielt!' : good ? 'Gut gemacht!' : 'Durchgespielt!'}</h2><p>${pct} % ${st.flow ? 'im Takt getroffen' : 'auf Anhieb richtig'}${good ? '' : '. Nimm das Tempo runter oder übe die Hände einzeln.'}</p>${hart ? `<p class="hart">Takt ${hart.a}–${hart.b} hat noch gehakt.</p>` : ''}${P.fuer()}<div class="row">${hart ? `<button class="btn2" data-x="hart">Takt ${hart.a}–${hart.b} üben</button>` : ''}<button class="btn2" data-x="again">Noch mal</button>${next ? `<button class="btn" data-x="next">${next[0]}</button>` : `<button class="btn" data-x="back">Zurück</button>`}</div></div>`;
+    over.onclick = (e) => { const x = e.target.closest('[data-x]'); if (!x) return; if (x.dataset.x === 'back') { leave(); return; } if (x.dataset.x === 'next') Object.assign(st, next[1]); if (x.dataset.x === 'hart') Object.assign(st, { la: hart.a, lb: hart.b, loop: true, bpm: Math.max(40, Math.round(st.bpm * .85)) }); reset(); };
   }
   function toggle() {
     P.audio.ctx(); if (!st.flow) { demo(); return; } if (st.run === 'demo') endDemo(); else if (st.run) { reset(); return; }
-    if (st.done) reset(); song.notes.forEach((n) => { delete n.s; }); st.wrong = null; st.hit = new Set(); st.ok = st.miss = 0;
+    if (st.done) reset(); song.notes.forEach((n) => { delete n.s; }); st.wrong = null; st.hit = new Set(); st.ok = st.miss = 0; st.err = {};
     { const s = groups[st.gi] ? barPos(barAt(groups[st.gi].b)) : st.from; act.forEach((n) => { if (n.b < s - .01) n.s = 'ok'; }); st.ok = act.filter((n) => n.s).length; st.pos = s === 0 && song.pick ? song.pick - 2 * song.beats : s - song.beats; st.run = 'flow'; if (mitBand && P.s.band) P.band.at(st.pos, s, true); }
     ui(); kick();
   }

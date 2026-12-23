@@ -33,3 +33,5 @@ jobs:
         run: python3 tools/profile.py http://localhost:8123/riff/
       - name: Übungen überstehen jede Unterbrechung
         run: python3 tools/unterbrechung.py http://localhost:8123/riff/
+      - name: Lernweg (Stufe, Wiederholung, Problemtakte, neue Inhalte)
+        run: python3 tools/lernweg.py http://localhost:8123/riff/

@@ -55,9 +55,11 @@
       { art: 'song', ic: 'songs', href: '#song-' + sg.id, t: sg.title, s: lastSong ? hand[last.hand] || 'Zuletzt gespielt' : 'Passt zu deiner Stufe', r: lastSong ? last.pct + ' %' : 'Song' },
       { art: 'uebung', ic: 'uebungen', href: '#uebung-' + ue.id, t: ue.title, s: ue.sub, r: 'Übung' }
     ];
+    // Wiederholen: eine geschaffte Lektion, deren Abstand abgelaufen ist (4, 10, dann 30 Tage), oder sie wurde heute schon wiederholt
+    const wl = P.faellig(); if (wl || P.heuteHat('wdh')) rows.push({ art: 'wdh', ic: 'kurse', href: wl ? '#lektion-' + wl.l.id : '#kurse', t: wl ? wl.l.title : '', s: wl ? 'Wiederholen, damit es sitzt' : '', r: 'Wiederholen' });
     // Tagesplan: die Minuten verteilen sich auf Kurs, Song und Übung. Erledigtes bekommt einen Haken und rückt nach hinten.
     const plan = [10, 15, 20, 30, 45, 60].includes(P.s.plan) ? P.s.plan : 20, ANT = { kurs: .45, song: .35, uebung: .2 };
-    const mk = Math.round(plan * ANT.kurs), ms = Math.round(plan * ANT.song), MIN = { kurs: mk, song: ms, uebung: Math.max(2, plan - mk - ms) };
+    const mw = rows.some((x) => x.art === 'wdh') ? Math.max(2, Math.round(plan * .1)) : 0, mk = Math.round(plan * ANT.kurs) - mw, ms = Math.round(plan * ANT.song), MIN = { kurs: mk, song: ms, wdh: mw, uebung: Math.max(2, plan - mk - ms - mw) };
     rows.forEach((x) => { x.min = MIN[x.art]; x.ok = P.heuteHat(x.art); if (x.ok && P.heuteWas(x.art)) x.t = P.heuteWas(x.art); });
     if (lastSong) rows.unshift(rows.splice(1, 1)[0]);
     const offen = rows.filter((x) => !x.ok), alles = !offen.length, pk = P.s.punkt, go = pk ? { href: pk.h, t: `${pk.t}, ${pk.wo}` } : offen[0] || rows[0], n = k.lessons.filter((l) => P.s.lessons[l.id]).length;
@@ -109,7 +111,7 @@
       S.over.onclick = (e) => { const x = e.target.closest('[data-x]'); if (!x) return; S.over.className = 'over'; S.over.innerHTML = ''; if (x.dataset.x === 'h') { const f = S.st.flow; S.st.flow = false; S.toggle(); S.st.flow = f; } else if (s.flow) S.toggle(); };
     }
     function done() {
-      fertig = true; stopCur(); const neu = !P.s.lessons[id]; P.s.lessons[id] = P.day(); P.heuteOk('kurs', L.l.title); P.award('lektion'); if (P.kursPct(L.k) === 100) P.award('kurs');
+      fertig = true; stopCur(); const neu = !P.s.lessons[id]; if (!neu && P.s.lessons[id] !== P.day()) { P.s.wdh[id] = (P.s.wdh[id] || 0) + 1; P.heuteOk('wdh', L.l.title); } P.s.lessons[id] = P.day(); if (neu) P.heuteOk('kurs', L.l.title); P.award('lektion'); if (P.kursPct(L.k) === 100) P.award('kurs');
       const n = L.next, kd = P.kursPct(L.k) === 100;
       root.innerHTML = `<div class="fin"><div class="card res">${ring(P.kursPct(L.k), 128)}<h2>${kd ? 'Kurs geschafft!' : 'Lektion geschafft!'}</h2><p>${L.l.title}${n ? '. Als Nächstes: ' + n.title : ''}</p>${P.fuer()}<div class="row"><a class="btn2" href="#kurse">Zur Übersicht</a>${n ? `<a class="btn" href="#lektion-${n.id}">Nächste Lektion</a>` : ''}</div></div></div>`;
     }
@@ -120,7 +122,8 @@
   const CATS = [['a', 'Alle Songs', 's0', '<path d="M0 130V92l50-26 44 22 50-34 76 40v36z" fill="#24182A"/><path d="M110 84V58M110 66c-14 0-18-8-18-14 12 0 18 5 18 14zM110 60c12 0 16-8 16-14-11 0-16 5-16 14z" stroke="#F0C3A3" stroke-width="4" fill="#F0C3A3"/>'], ['m', 'Pop & Rock', 's1', '<path d="M20 0l34 130h-40zM110 0l26 130H84zM200 0l-34 130h40z" fill="#fff" fill-opacity=".14"/><g fill="#0B0B0F"><rect y="104" width="220" height="30"/>' + Array.from({ length: 12 }, (_, i) => `<circle cx="${6 + i * 19}" cy="${102 + (i * 5) % 7}" r="10"/>`).join('') + '<rect x="60" y="74" width="5" height="30" rx="2"/><rect x="146" y="70" width="5" height="34" rx="2"/></g>'], ['k', 'Klassiker', 's2', '<circle cx="110" cy="62" r="16" fill="#F0C3A3"/><path d="M0 84l52-34 40 30 38-22 90 34v38H0z" fill="#1E1826"/><rect y="98" width="220" height="32" fill="#0F0E14"/>'], ['e', 'Eigene Songs', 's3', '<g stroke="#F0C3A3" stroke-width="5" fill="none" stroke-linejoin="round" stroke-linecap="round"><path d="M110 56V24M97 36l13-13 13 13M84 50v18h52V50"/></g>']];
   let cat = 'a', ganz = false, mel = false; const auf = {}; // auf- und zugeklappte Stufen
   // Deine Stufe: die erste, in der noch nicht die Hälfte sitzt
-  const stufe = () => { for (let i = 1; i <= 5; i++) { const l = P.SONGS.filter((x) => x.st === i); if (l.filter((x) => (P.s.songs[x.id] || {}).done).length < l.length / 2) return i; } return 5; };
+  // Die Stufe sinkt nie: neue leichte Songs dürfen eine erreichte Stufe nicht zurücksetzen (P.s.stufe = höchste erreichte)
+  const stufe = () => { let r = 5; for (let i = 1; i <= 5; i++) { const l = P.SONGS.filter((x) => x.st === i); if (l.filter((x) => (P.s.songs[x.id] || {}).done).length < l.length / 2) { r = i; break; } } if (!P.kids && r > (P.s.stufe || 0)) { P.s.stufe = r; P.save(); } return Math.max(r, P.kids ? 0 : P.s.stufe || 0); };
   function songs() {
     const m = shell('songs', `<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>${[['s0', '#B87333', '#2A1A20'], ['s1', '#6D3FD0', '#2A1840'], ['s2', '#43286E', '#B87333'], ['s3', '#372D44', '#17141D']].map(([i, a, b]) => `<linearGradient id="${i}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient>`).join('')}<linearGradient id="sh" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-opacity="0"/><stop offset="1" stop-opacity=".75"/></linearGradient></defs></svg><div class="hd two"><div><h1>Songs</h1><p>Deine Songs, von der ersten Taste bis zum richtigen Song.</p></div><label class="find">${I('lupe', 20)}<input type="search" id="suche" aria-label="Songs suchen" placeholder="Songs suchen"></label></div><div class="cats">${CATS.map(([k, t, g, art]) => `<button data-c="${k}"><svg viewBox="0 0 220 130" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="220" height="130" fill="url(#${g})"/>${art}<rect y="40" width="220" height="90" fill="url(#sh)"/></svg>${bild({ a: 'songs', m: 'pop', k: 'klassiker', e: 'eigene' }[k], '')}<span>${t.replace('&', '&amp;')}</span></button>`).join('')}</div><div class="chips filt"><button class="chip mel" aria-pressed="false">Mit Melodie</button><button class="chip ganz" aria-pressed="false">Ganze Songs mit Band</button></div><div class="list"></div>`);
     const list = m.querySelector('.list'), q = m.querySelector('#suche');
