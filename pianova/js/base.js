@@ -121,7 +121,11 @@ let saved = null; try { saved = JSON.parse(ls.get(KEY) || 'null'); } catch (e) {
 P.s = Object.assign(fresh(), saved || {}, { name: WER.name });
 P.first = !saved;
 P.save = () => { if (P.zu) return true; both.flush(); return ls.set(KEY, JSON.stringify(P.s)); };
-P.reset = () => { const own = P.s.own; P.s = Object.assign(fresh(), { own, name: P.s.name }); P.save(); };
+P.reset = () => {
+  // Kennzeichen für den Online-Speicher: Ab hier gilt der neue Anfang, auch auf den anderen Geräten
+  let neu = {}; try { neu = JSON.parse(ls.get('play01.neu')) || {}; } catch (e) { /* erster Neubeginn */ } ls.set('play01.neu', JSON.stringify({ ...neu, [KEY]: Date.now() }));
+  const own = P.s.own; P.s = Object.assign(fresh(), { own, name: P.s.name }); P.save();
+};
 // Angefangene Übung: eine Stelle je Person. h = Adresse, t = Titel, wo = lesbare Stelle, d = was die Übung zum Fortsetzen braucht.
 // Jede Übung bietet dafür live.punkt() an. Nichts angefangen oder fertig: null, dann verschwindet eine alte Stelle derselben Übung.
 P.punktFuer = (h) => { const p = P.s.punkt; return p && typeof p === 'object' && p.h === h && p.d ? p.d : null; };

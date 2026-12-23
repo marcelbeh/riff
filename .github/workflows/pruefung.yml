@@ -33,3 +33,9 @@ jobs:
         run: python3 tools/profile.py http://localhost:8123/riff/
       - name: Übungen überstehen jede Unterbrechung
         run: python3 tools/unterbrechung.py http://localhost:8123/riff/
+      - name: Online-Speicher mit mehreren Geräten
+        run: |
+          npm install --no-save --no-package-lock @electric-sql/pglite@0.6.4
+          (node tools/online-server.mjs server/online-stand.sql >/dev/null 2>&1 &)
+          sleep 8
+          python3 tools/online.py http://localhost:8123/riff/

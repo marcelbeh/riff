@@ -27,10 +27,12 @@
 <h1>Wer spielt?</h1>
 <div class="wer-wahl" id="wahl"></div>
 </main>
+<button type="button" class="wer-wolke" data-online aria-haspopup="dialog" aria-label="Online-Speicher"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 18a4.5 4.5 0 0 1-.6-8.96A6 6 0 0 1 18 10.2 3.9 3.9 0 0 1 17.5 18z"/><path class="w-ok" d="M9.2 13.4l2 2 3.6-3.8"/></svg></button>
+<script type="module">if (!SCHUTZ.halt) import('./js/online-konto.js');</script>
 <script>
 document.getElementById('wahl').innerHTML = WER.karten();
 // Am Mac: Tasten 1, 2 und 3
-addEventListener('keydown', function (e) { var id = Object.keys(WER.LEUTE)[Number(e.key) - 1]; if (id && !e.metaKey && !e.ctrlKey && !e.altKey && !e.repeat) WER.waehle(id); });
+addEventListener('keydown', function (e) { if (document.querySelector('dialog[open]')) return; var id = Object.keys(WER.LEUTE)[Number(e.key) - 1]; if (id && !e.metaKey && !e.ctrlKey && !e.altKey && !e.repeat) WER.waehle(id); });
 // Zurück aus dem Zwischenspeicher: neu zeichnen, damit die Karten zum aktuellen Stand passen
 addEventListener('pageshow', function (e) { if (e.persisted) location.reload(); });
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function () {});

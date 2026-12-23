@@ -40,6 +40,6 @@ setTimeout(function again() {
   box.innerHTML = '<div style="padding:30vh 24px 0;text-align:center;color:#F5F2ED;font:18px/1.5 sans-serif">PLAY 01 konnte nicht starten.<br><button onclick="sessionStorage.removeItem(\'start\');location.reload()" style="margin-top:20px;min-height:48px;padding:0 24px;border:0;border-radius:12px;background:#D8895A;color:#0F0B12;font:600 16px sans-serif">Neu laden</button></div>';
 }, 6000);
 </script>
-<script type="module">if (!SCHUTZ.halt && !WER.halt) import('./js/app.js');</script>
+<script type="module">if (!SCHUTZ.halt && !WER.halt) { import('./js/app.js'); import('./js/online.js'); }</script>
 </body>
 </html>

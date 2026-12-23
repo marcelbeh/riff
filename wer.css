@@ -78,3 +78,14 @@
 @media(max-width:760px){.wer-dlg{width:100%;max-width:100%;margin:auto 0 0;border-radius:24px 24px 0 0;border-width:1px 0 0;padding:16px 16px calc(20px + env(safe-area-inset-bottom,0px));animation:wer-hoch .22s ease-out}}
 @keyframes wer-hoch{from{transform:translateY(40px);opacity:0}}
 @media(prefers-reduced-motion:reduce){.wer-logo,.wer-wahl .wer-karte,.wer-dlg{animation:none}.wer-wahl .wer-karte,.wer-wahl .wer-karte:hover,.wer-wahl .wer-karte:active{transform:none;transition:none}}
+
+/* Online-Speicher: Wolke auf „Wer spielt?“, Anmeldung im Dialog */
+.wer-laedt .wer-bild{animation:wer-puls 1s ease-in-out infinite alternate}@keyframes wer-puls{to{opacity:.55}}
+.wer-wolke{position:absolute;top:calc(12px + env(safe-area-inset-top,0px));right:calc(12px + env(safe-area-inset-right,0px));width:48px;height:48px;display:grid;place-items:center;border:0;border-radius:50%;background:none;color:#A3A7B2;cursor:pointer;touch-action:manipulation}
+.wer-wolke:focus-visible,.wer-dlg input:focus-visible,.wer-tat:focus-visible{outline:3px solid #F0C3A3;outline-offset:2px}
+.wer-wolke .w-ok{display:none}.wer-wolke.an{color:#D8895A}.wer-wolke.an .w-ok{display:block}.wer-wolke.achtung::after{content:"";position:absolute;top:9px;right:8px;width:10px;height:10px;border-radius:50%;background:#E8B04A}
+.wer-konto{width:min(420px,calc(100vw - 32px))}@media(max-width:760px){.wer-konto{width:100%}}.wer-konto p{margin:0 0 14px;font-size:16px;color:#C9C4C0}.wer-konto form{display:grid;gap:12px}
+.wer-konto label{display:grid;gap:6px;font-size:15px;color:#C9C4C0}.wer-konto input{width:100%;box-sizing:border-box;min-height:50px;padding:0 14px;border:1px solid rgba(245,242,237,.2);border-radius:12px;background:#0B0B0F;color:#F5F2ED;font:17px/1.2 "DM Sans",system-ui,sans-serif}
+.wer-tat{width:100%;min-height:50px;padding:0 18px;border:0;border-radius:12px;background:#C4834F;color:#0F0B12;font:650 17px/1.2 "DM Sans",system-ui,sans-serif;cursor:pointer}.wer-tat.zwei{margin-top:10px;border:1px solid rgba(245,242,237,.18);background:none;color:#F5F2ED;font-weight:600}.wer-tat[disabled]{opacity:.6}
+.wer-konto .wer-meld{margin:0;color:#F0C3A3}.wer-konto .wer-meld:empty{display:none}
+.wer-online-text{margin:0 0 12px!important}

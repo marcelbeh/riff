@@ -18,7 +18,7 @@
   const speicher = get('play01.test') !== null || set('play01.test', '1') ? kurz.set('play01.test', '1') : false;
   const kennt = (id) => Object.prototype.hasOwnProperty.call(LEUTE, id || '');
   const gewaehlt = kennt(kurz.get('play01.wer')) ? kurz.get('play01.wer') : null;
-  const W = window.WER = { LEUTE, id: gewaehlt || 'marcel', halt: false, root: ROOT };
+  const W = window.WER = { LEUTE, ort: ORT, id: gewaehlt || 'marcel', halt: false, root: ROOT };
   Object.assign(W, LEUTE[W.id]);
 
   const pfad = () => location.href.split('?')[0].split('#')[0].replace(/index\.html$/, '').slice(ROOT.length) + location.hash;
@@ -33,7 +33,16 @@
   const zurWahl = (von) => { W.halt = true; kurz.set('play01.ziel', JSON.stringify({ pfad: pfad(), von: von || '' })); kurz.del('play01.wer'); location.replace(ROOT + 'wer.html'); };
   const code = () => /^#\/frei\//.test(location.hash); // Freischalt-Link für die Gitarre
 
-  W.waehle = (id) => {
+  // Online-Speicher (js/online.js): vor dem Öffnen kurz auf den neuesten Stand warten, höchstens 2,5 Sekunden
+  const abgleich = (id) => {
+    const o = window.ONLINE; if (!o || !o.konto()) return null;
+    const p = ORT === 'wahl' ? o.bereit : id === W.id ? null : o.geben().then(() => o.holen(W.id));
+    return p && Promise.race([p, new Promise((ja) => setTimeout(ja, 2500))]).catch(() => {});
+  };
+  let laeuft = false;
+  W.waehle = async (id) => {
+    if (laeuft) return; const warte = abgleich(id);
+    if (warte) { laeuft = true; document.querySelectorAll(`[data-wer="${id}"]`).forEach((b) => b.classList.add('wer-laedt')); await warte; laeuft = false; }
     let z = null; try { z = JSON.parse(kurz.get('play01.ziel')); } catch (e) { /* kein Ziel */ } kurz.del('play01.ziel');
     const hin = z && (z.von ? z.von === id : gehoert(z.pfad).includes(id));
     kurz.set('play01.wer', id); kurz.set('play01.aktiv', Date.now());
@@ -58,6 +67,17 @@
     document.addEventListener('visibilitychange', () => { if (document.hidden) { if (Date.now() - zuletzt <= PAUSE) da(); } else pruefe(); });
     addEventListener('pageshow', (e) => { if (!e.persisted) return; if (kurz.get('play01.wer') !== W.id) location.reload(); else pruefe(); });
   }
+
+  /* ---------- Online-Speicher: Zeile für die Einstellungen ---------- */
+  const lies = (k) => { try { return JSON.parse(get(k)); } catch (e) { return null; } };
+  W.onlineText = () => {
+    const k = lies('play01.konto'), s = lies('play01.status') || {};
+    if (!k) return s.art === 'abgemeldet' ? 'Bitte melde dich neu an. Bis dahin bleiben die Stände auf diesem Gerät.' : 'Aus. Die Stände liegen nur auf diesem Gerät.';
+    const wann = s.at ? `Zuletzt abgeglichen: ${new Date(s.at).toLocaleString('de-DE', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' })} Uhr.` : 'Noch nicht abgeglichen.';
+    return s.art === 'ok' || !s.art ? wann : s.art === 'wartet' ? `Auf einem anderen Gerät wurde auch geübt. Beides kommt beim nächsten Profilwechsel zusammen. ${wann}` : s.art === 'netz' ? `Gerade nicht erreichbar. Du kannst normal weiterüben. ${wann}` : `Der letzte Abgleich hat nicht geklappt. Auf diesem Gerät ist alles gespeichert. ${wann}`;
+  };
+  W.onlineHtml = (klasse) => `<p class="wer-online-text" role="status">${W.onlineText()}</p><button type="button" class="${klasse}" data-online>${lies('play01.konto') ? 'Verwalten' : 'Einrichten'}</button>`;
+  addEventListener('play01-online', () => document.querySelectorAll('.wer-online-text').forEach((e) => { e.textContent = W.onlineText(); }));
 
   /* ---------- Auswahl und Profilknopf ---------- */
   const karte = (id, klein) => { const p = LEUTE[id]; return `<button type="button" class="wer-karte w-${id}" data-wer="${id}"${klein && id === W.id ? ' aria-current="true"' : ''}><span class="wer-bild" aria-hidden="true"><img src="${ROOT + p.bild}" alt="" decoding="async"></span><span class="wer-text"><b>${p.name}</b><small>${p.sub}</small></span>${klein && id === W.id ? '<svg class="wer-da" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>' : ''}</button>`; };
@@ -84,6 +104,7 @@
   };
   document.addEventListener('click', (e) => {
     if (e.target.closest('[data-werauf]')) { auf(); return; }
+    if (ORT !== 'wahl' && e.target.closest('[data-online]')) { kurz.set('play01.ziel', JSON.stringify({ pfad: pfad(), von: W.id })); location.href = ROOT + 'wer.html#konto'; return; }
     const b = e.target.closest('[data-wer]'); if (!b) return;
     if (dlg && dlg.open && b.dataset.wer === W.id) { dlg.close(); return; }
     W.waehle(b.dataset.wer);

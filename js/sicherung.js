@@ -22,7 +22,7 @@ const protokoll = (a, b) => {
     return [k, { n: Math.max(n(p[k]), n(q[k])), gut: Math.max(num(obj(p[k]).gut, 0, 1e5), num(obj(q[k]).gut, 0, 1e5)), gutT: Math.max(num(obj(p[k]).gutT, 0, 1e5), num(obj(q[k]).gutT, 0, 1e5)), last: l == null ? null : num(l, 0, 100) }];
   }));
 };
-const MERGE = {
+export const MERGE = {
   // Marcel am Keyboard: Lektionen, Bestwerte und Erfolge zusammenführen, Einstellungen vom eigenen Gerät behalten
   'pianova.v1': (a, b) => {
     const p = obj(a), q = obj(b); const date = (x, y) => [x, y].filter((d) => /^\d{4}-\d\d-\d\d$/.test(d)).sort()[0]; const list = (x) => (Array.isArray(x) ? x : []);
@@ -65,7 +65,7 @@ const MERGE = {
 // Persönliche Einstellungen gelten nur, wenn hier noch nichts steht
 const PLAIN = ['riff.schule.tag', 'riff.metro', 'riff.a4', 'riff.bendSteps'];
 
-const cleanPassage = (p) => {
+export const cleanPassage = (p) => {
   const q = obj(p); if (!okKey(String(q.id))) return null;
   const out = { ...q, id: String(q.id), name: String(q.name || 'Passage').slice(0, 80), from: num(q.from, 1, 999), to: num(q.to, 1, 999) };
   ['safe', 'lastAt'].forEach((k) => { if (k in out) out[k] = out[k] == null ? null : num(out[k], 0, 1e14); });

@@ -56,6 +56,8 @@ Lokal: `python3 -m http.server 8000` im Projektordner, dann `http://localhost:80
 | `wer.html`, `wer.css`, `js/wer.js` | Profile: Auswahlseite, Profilknopf, Zuordnung der Stände |
 | `tools/profile.py` | Test: Stände getrennt, Sicherung vollständig |
 | `tools/unterbrechung.py` | Test: Übungen gehen nach Wechsel oder Schließen an derselben Stelle weiter |
+| `tools/online.py`, `tools/online-server.mjs` | Test: Online-Speicher mit mehreren Geräten gegen ein lokales Postgres |
+| `server/online-stand.sql` | Tabellen und Zugriffsregeln des Online-Speichers (Supabase) |
 | `js/instrument.js` | Schalter zwischen Gitarre und Keyboard |
 | `js/db.js` | lokaler Speicher (IndexedDB) |
 | `sw.js` | Service Worker für Offline-Betrieb |
