@@ -70,6 +70,8 @@ async def main():
         await pg.evaluate("""(p) => new Promise((ja) => { const q = indexedDB.open('riff'); q.onsuccess = () => { const t = q.result.transaction('songs', 'readwrite'), s = t.objectStore('songs'); s.put({ id: 'sdiabr', title: 'x', tracks: [], passages: p }); t.oncomplete = () => { q.result.close(); ja(); }; }; })""", PASSAGEN)
         await pg.evaluate("localStorage.setItem('pianova.modus', 'kids')"); await auf(pg, ALT + 'pianova/#start')
         await auf(pg, ALT + 'manifest.webmanifest', 100); vorher = await stand(pg)
+        # Ohne alte Version hat schon die neue eine Kopie angelegt: entfernen, damit der erste Start wirklich der erste ist
+        await pg.evaluate("new Promise((ja) => { const q = indexedDB.deleteDatabase('play01-schutz'); q.onsuccess = q.onerror = q.onblocked = ja; })")
         await auf(pg, BASE)
         ok(await pg.evaluate(KOPIEN) == ['erster Start'], 'Beim ersten Start der neuen Version entsteht eine Schutzkopie')
         k = await pg.evaluate("SCHUTZ.liste().then((l) => l[0])")
