@@ -117,10 +117,29 @@ P.wer = WER.id; P.kids = !!WER.kids; document.documentElement.classList.toggle('
 if (WER.halt) { ls.set = () => true; ls.del = () => {}; } // Seite wird gerade verlassen: nichts mehr schreiben
 const KEY = WER.stand;
 const fresh = () => ({ name: WER.name, names: P.kids ? 'de' : 'int', vorlesen: true, licht: true, kid: { stars: {}, games: {}, neu: {} }, keyNames: true, metro: true, other: true, band: true, bandVol: 1, kopf: false, echo: false, days: {}, sec: 0, lessons: {}, songs: {}, drills: {}, fav: [], ach: {}, own: [], last: null, punkt: null, run10: 0, plan: 20, heute: null, wdh: {} });
-let saved = null; try { saved = JSON.parse(ls.get(KEY) || 'null'); } catch (e) { /* neu anfangen */ }
+let stand = ls.get(KEY); // was dieses Fenster zuletzt gelesen oder geschrieben hat
+let saved = null; try { saved = JSON.parse(stand || 'null'); } catch (e) { /* neu anfangen */ }
 P.s = Object.assign(fresh(), saved || {}, { name: WER.name });
 P.first = !saved;
-P.save = () => { if (P.zu) return true; both.flush(); return ls.set(KEY, JSON.stringify(P.s)); };
+// Dieselbe Person kann in zwei Fenstern offen sein. Vor dem Schreiben wird deshalb nachgesehen, ob ein anderes Fenster gespeichert hat,
+// und dessen Stand eingearbeitet (Regeln in js/abgleich.js). P.s und alles darin bleiben dieselben Objekte, laufende Übungen merken nichts.
+const lesen = (t) => { try { const x = JSON.parse(t); return x && typeof x === 'object' && !Array.isArray(x) ? x : null; } catch (e) { return null; } };
+const flach = (x) => !!x && typeof x === 'object' && !Array.isArray(x);
+const uebernimm = (ziel, quelle) => { Object.keys(ziel).forEach((k) => { if (!(k in quelle)) delete ziel[k]; }); Object.keys(quelle).forEach((k) => { if (flach(ziel[k]) && flach(quelle[k])) uebernimm(ziel[k], quelle[k]); else ziel[k] = quelle[k]; }); };
+const neuAm = () => { const n = lesen(ls.get('play01.neu')); return (n && n[KEY]) || 0; };
+let regeln = null, regelnFehlen = false, offen = false, beginn = neuAm();
+if (typeof document !== 'undefined' && document.currentScript) import(new URL('../../js/abgleich.js', document.currentScript.src).href).then((m) => { regeln = m; }, () => { regelnFehlen = true; }).then(() => { if (offen) P.save(); });
+const schreib = () => { const t = JSON.stringify(P.s), ok = ls.set(KEY, t); if (ok) stand = t; offen = false; return ok; };
+P.save = () => {
+  if (P.zu) return true; both.flush();
+  const jetzt = ls.get(KEY);
+  if (jetzt !== stand && lesen(jetzt)) {
+    if (neuAm() > beginn) { beginn = neuAm(); uebernimm(P.s, Object.assign(fresh(), lesen(jetzt), { name: WER.name })); stand = jetzt; return true; } // im anderen Fenster von vorn begonnen: das gilt
+    if (!regeln && !regelnFehlen) { offen = true; return true; } // Regeln laden noch, gleich danach wird gespeichert
+    if (regeln) uebernimm(P.s, Object.assign(regeln.zusammen(KEY, lesen(stand), P.s, lesen(jetzt)), { name: WER.name }));
+  }
+  return schreib();
+};
 // Tagesplan: was heute schon geschafft ist (kurs, song, uebung). Gilt nur für heute, am nächsten Tag ist alles wieder offen.
 P.heuteOk = (art, was) => { const d = P.day(); if (!P.s.heute || P.s.heute.d !== d) P.s.heute = { d, ok: {} }; P.s.heute.ok[art] = was ? String(was).slice(0, 80) : 1; P.save(); };
 P.heuteWas = (art) => (P.heuteHat(art) && typeof P.s.heute.ok[art] === 'string' ? P.s.heute.ok[art] : '');
@@ -129,8 +148,8 @@ P.faellig = () => { const heute = Date.parse(P.day()), out = []; P.KURSE.forEach
 P.heuteHat = (art) => !!(P.s.heute && P.s.heute.d === P.day() && P.s.heute.ok && P.s.heute.ok[art]);
 P.reset = () => {
   // Kennzeichen für den Online-Speicher: Ab hier gilt der neue Anfang, auch auf den anderen Geräten
-  let neu = {}; try { neu = JSON.parse(ls.get('play01.neu')) || {}; } catch (e) { /* erster Neubeginn */ } ls.set('play01.neu', JSON.stringify({ ...neu, [KEY]: Date.now() }));
-  const own = P.s.own; P.s = Object.assign(fresh(), { own, name: P.s.name }); P.save();
+  let neu = {}; try { neu = JSON.parse(ls.get('play01.neu')) || {}; } catch (e) { /* erster Neubeginn */ } beginn = Date.now(); ls.set('play01.neu', JSON.stringify({ ...neu, [KEY]: beginn }));
+  const own = P.s.own; P.s = Object.assign(fresh(), { own, name: P.s.name }); schreib();
 };
 // Angefangene Übung: eine Stelle je Person. h = Adresse, t = Titel, wo = lesbare Stelle, d = was die Übung zum Fortsetzen braucht.
 // Jede Übung bietet dafür live.punkt() an. Nichts angefangen oder fertig: null, dann verschwindet eine alte Stelle derselben Übung.

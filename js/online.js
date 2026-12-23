@@ -3,7 +3,7 @@
 //  holen()  Fremde Änderungen einarbeiten. Nur auf „Wer spielt?“ und beim Personenwechsel, nie während eine Übung den Stand im Speicher hält.
 //  geben()  Eigene Änderungen hochladen, jederzeit. War ein anderes Gerät schneller, ändert es nichts und wartet auf das nächste Holen.
 import * as db from './db.js';
-import { BEREICHE, KEYBOARD, PASSAGEN, PERSON, auszug, mische, einsetzen, gleich } from './abgleich.js';
+import { BEREICHE, KEYBOARD, PASSAGEN, PERSON, auszug, mische, ohneVerlust, einsetzen, gleich } from './abgleich.js';
 
 const lokal = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
 const lies = (k) => { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } };
@@ -82,8 +82,8 @@ export const holen = (ohne = '') => versuche(async () => {
     if (!z) { if (b) setzeBasis(k, null); continue; }
     // Hochgeladen, aber die Antwort kam nicht mehr an: dann ist das die letzte gemeinsame Fassung
     const offen = (lies(SCHUB) || {})[k]; if (offen && z.schub === offen.id) { b = { f: z.fassung, d: offen.d, neu: offen.neu }; setzeBasis(k, b); }
-    // Nichts Neues online. Fehlt der Bereich hier aber ganz (Daten verloren), kommt er trotzdem zurück
-    if (b && b.f === z.fassung && (k === PASSAGEN || lies(k) != null)) continue;
+    // Nichts Neues online. Fehlt hier aber etwas, das beim letzten Abgleich da war, kommt es trotzdem zurück
+    if (b && b.f === z.fassung && (k === PASSAGEN || (lies(k) != null && ((b.neu || 0) !== neu(k) || gleich(ohneVerlust(k, b.d, auszug(k, lies(k))), auszug(k, lies(k))))))) continue;
     const dNeu = Number(z.daten.neu) || 0, r = auszug(k, z.daten.d), bd = b && (b.neu || 0) === dNeu ? b.d : null;
     if (dNeu > neu(k) && S) await S.kopie('vor einem Neubeginn von einem anderen Gerät');
     const alle = k === PASSAGEN ? await songs() : null;
@@ -110,7 +110,9 @@ export const holen = (ohne = '') => versuche(async () => {
 export const geben = (eilig = false) => versuche(async () => {
   const alle = await songs(); let veraltet = false;
   for (const k of ALLE) {
-    const b = basis()[k], l = hier(k, alle, b && b.d), n = neu(k);
+    const b = basis()[k], n = neu(k), roh = hier(k, alle, b && b.d);
+    // Online wird Erreichtes nie weniger, außer nach „Von vorn beginnen“ (neu)
+    const l = b && (b.neu || 0) === n ? ohneVerlust(k, b.d, roh) : roh;
     if (l == null || (b && gleich(l, b.d) && (b.neu || 0) === n)) continue;
     const id = (crypto.randomUUID ? crypto.randomUUID() : String(Math.random()).slice(2) + Date.now()), body = JSON.stringify({ ...(b ? {} : { bereich: k }), daten: { neu: n, d: l }, schub: id });
     setze(SCHUB, { ...lies(SCHUB), [k]: { id, d: l, neu: n } });

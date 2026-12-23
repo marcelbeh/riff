@@ -65,7 +65,7 @@
     const pruefe = () => { if (document.hidden || W.halt) return; if (Date.now() - zuletzt > PAUSE) zurWahl(W.id); else da(); };
     da(); setInterval(pruefe, 15000);
     document.addEventListener('visibilitychange', () => { if (document.hidden) { if (Date.now() - zuletzt <= PAUSE) da(); } else pruefe(); });
-    addEventListener('pageshow', (e) => { if (!e.persisted) return; if (kurz.get('play01.wer') !== W.id) location.reload(); else pruefe(); });
+    addEventListener('pageshow', (e) => { if (e.persisted) location.reload(); }); // aus dem Zwischenspeicher zurück (Zurück-Geste): immer den aktuellen Stand laden
   }
 
   /* ---------- Online-Speicher: Zeile für die Einstellungen ---------- */

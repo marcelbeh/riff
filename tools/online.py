@@ -189,6 +189,16 @@ async def main():
         ok(v['lessons']['n1'] == '2026-12-23' and v['wdh']['n1'] == 2 and 'hart' not in v['songs']['ode1'], 'Nächste Wiederholung gilt, gelöste Problemtakte verschwinden', v)
         ok(m1 == m2 == {'bend': {'2026-12-23': [70, 8, 5]}, 'ex': {'u1': {'ok': 1, 'fail': 2}}}, 'Messwerte beider Geräte zählen zusammen', (m1, m2))
 
+        # Ein geschrumpfter Stand auf dem Gerät darf online nichts wegnehmen und kommt selbst zurück
+        await waehle(i, 'caro'); await tu(i, "P.s.lessons.n3 = '2026-12-23'; P.s.songs.ode1 = { best: 60 }"); await geben(i); await i.goto(BASE + 'wer.html'); await i.wait_for_function('window.ONLINE'); await i.evaluate('ONLINE.bereit')
+        await i.evaluate("const s = JSON.parse(localStorage.getItem('pianova.caro')); delete s.lessons.n3; s.songs = {}; localStorage.setItem('pianova.caro', JSON.stringify(s))"); await geben(i)
+        o = srv('/_sql', "select daten->'d' as d from public.staende where bereich = 'pianova.caro'")[0]['d']
+        ok(o['lessons'].get('n3') and o['songs'].get('ode1'), 'Geschrumpfter Stand: online bleibt alles erhalten', o)
+        await ruhe(i); x = await lies(i, 'pianova.caro'); ok(x['lessons'].get('n3') and x['songs'].get('ode1'), 'Geschrumpfter Stand: das Gerät bekommt es zurück', x)
+        n = srv('/_sql', "select count(*)::int as n from public.verlauf where bereich = 'pianova.kids'")[0]['n']
+        srv('/_sql', "update public.staende set daten = jsonb_build_object('neu', 0, 'd', '{}'::jsonb) where bereich = 'pianova.kids'")
+        ok(srv('/_sql', "select count(*)::int as n from public.verlauf where bereich = 'pianova.kids'")[0]['n'] == n + 1, 'Wird ein Stand online kleiner, liegt die Fassung davor immer im Verlauf')
+
         # Anmeldung läuft ab, fremdes Konto
         srv('/_ablauf'); await waehle(i, 'caro'); await tu(i, "P.s.lessons.n1 = '2026-12-24'")
         ok(await geben(i), 'Abgelaufene Anmeldung erneuert sich von selbst')
@@ -198,7 +208,7 @@ async def main():
           const an = await fetch(u + 'staende?select=bereich'), v = await (await fetch(u + 'verlauf?select=bereich,fassung', { headers: h })).json(), p = await (await fetch(u + "staende?bereich=eq.pianova.v1&fassung=eq.1", { method: 'PATCH', headers: h, body: JSON.stringify({ daten: {}, schub: 'x' }) })).json(); return [an.status, v.length, p.length]; }""")
         ok(r == [403, 0, 0], 'Datenbank: ohne Konto kein Zugriff, fremdes Konto liest und ändert nichts', r)
         await i.goto(BASE + 'wer.html#konto'); await i.click('[data-weg]'); await i.wait_for_selector('.wer-konto form')
-        ok((await lies(i, 'pianova.caro'))['lessons'] == {'n1': '2026-12-24'} and await lies(i, 'play01.konto') is None, 'Abmelden: Stände bleiben auf dem Gerät')
+        ok((await lies(i, 'pianova.caro'))['lessons'].get('n1') == '2026-12-24' and await lies(i, 'play01.konto') is None, 'Abmelden: Stände bleiben auf dem Gerät')
         await b.close()
     print('\nOnline-Speicher in Ordnung.' if not FEHLER else f'\n{len(FEHLER)} Fehler: ' + '; '.join(FEHLER))
     sys.exit(1 if FEHLER else 0)

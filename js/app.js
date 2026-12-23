@@ -23,8 +23,9 @@ import { Guitar } from './synth.js';
 import { renderFortschritt } from './fortschritt.js';
 import { save, readBackup, restore, lastSave } from './sicherung.js';
 import { punkt } from './instrument.js';
+import { passagenMischen } from './abgleich.js';
 
-export const APP_VERSION = '133';
+export const APP_VERSION = '134';
 const app = document.getElementById('app');
 const engine = new Engine();
 let cleanup = null;
@@ -747,7 +748,20 @@ async function showStudio(id, passageId, params = new URLSearchParams()) {
   wideMQ.addEventListener('change', onWide);
   const $ = (sel) => root.querySelector(sel);
   const $$ = (sel) => root.querySelectorAll(sel);
-  const save = () => { song.updatedAt = Date.now(); if (isOwn()) db.put('songs', own); return db.put('songs', song); };
+  // Vor dem Schreiben nachsehen, ob ein zweites Fenster Passagen geändert hat, und sie einarbeiten statt überschreiben
+  let passBasis = JSON.stringify(song.passages), reihe = Promise.resolve();
+  const save = () => {
+    song.updatedAt = Date.now(); if (isOwn()) db.put('songs', own);
+    reihe = reihe.then(async () => {
+      const da = await db.get('songs', song.id);
+      if (da && Array.isArray(da.passages) && JSON.stringify(da.passages) !== passBasis) {
+        const hier = new Map(song.passages.map((p) => [p.id, p]));
+        song.passages = passagenMischen(JSON.parse(passBasis), song.passages, da.passages).map((p) => { const h = hier.get(p.id); return h && h !== p ? Object.assign(h, p) : p; });
+      }
+      passBasis = JSON.stringify(song.passages); await db.put('songs', song);
+    }).catch((e) => console.error(e));
+    return reihe;
+  };
   save();
 
   function totalBarCount() {
@@ -1147,7 +1161,7 @@ async function showStudio(id, passageId, params = new URLSearchParams()) {
     engine.pause(); toast(ownTab ? 'Deine Tab wird eingespielt …' : 'Dein Track wird eingespielt …');
     try {
       await importTrack(f, id);
-      if (!ownTab) { song.view.band = 'own'; await db.put('songs', song); }
+      if (!ownTab) { song.view.band = 'own'; await save(); }
       if (!alive) return;
       toast(ownTab ? 'Deine Tab ist eingestellt.' : 'Dein Track ist eingestellt.'); route();
     } catch (x) { if (alive) toast(x.plain ? x.message : 'Das hat nicht geklappt. Ist auf dem Gerät noch genug Speicher frei?'); }

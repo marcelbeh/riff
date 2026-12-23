@@ -75,3 +75,27 @@ export function einsetzen(k, voll, m) {
   if (m.kid) x.kid = { neu: {}, ...obj(v.kid), ...m.kid };
   return x;
 }
+
+// Nur Rückschritte ausgleichen: l bleibt führend, aber Erreichtes aus der letzten gemeinsamen Fassung b geht nicht verloren
+export const ohneVerlust = (k, b, l) => (b == null || l == null ? l : mische(k, b, l, b));
+
+// Zwei Fenster derselben Person am Keyboard: ganzer Stand samt Einstellungen, eigenen Songs und angefangener Übung.
+// b = was dieses Fenster zuletzt gelesen oder geschrieben hat, l = Arbeitsspeicher, r = was inzwischen im Speicher steht
+export function zusammen(k, b, l, r) {
+  const B = obj(b), L = obj(l), R = obj(r), m = mische(k, auszug(k, B), auszug(k, L), auszug(k, R));
+  const kopie = (x) => (x === undefined ? undefined : JSON.parse(JSON.stringify(x)));
+  const x = jeKey(B, L, R, (p, q, s) => drei(p, q, s, (u, v) => (v === undefined ? u : u === undefined ? v : u))); // Einstellungen: die Änderung zählt, bei Streit dieses Fenster
+  const neuer = drei(B.punkt || null, L.punkt || null, R.punkt || null, (u, v) => (u && v ? ((v.at || 0) > (u.at || 0) ? v : u) : u)); x.punkt = neuer || null;
+  const ids = (o) => (Array.isArray(o.own) ? o.own : []).map((e) => e.id), bleibt = new Set(menge(ids(B), ids(L), ids(R)));
+  x.own = [...new Map([...(R.own || []), ...(L.own || [])].map((e) => [e.id, e])).values()].filter((e) => bleibt.has(e.id));
+  Object.assign(x, m); x.sec = Object.values(m.days).reduce((n, s) => n + s, 0);
+  const eig = (o) => filter(o.songs, (id) => eigen(id) && bleibt.has(id));
+  x.songs = { ...m.songs, ...jeKey(eig(B), eig(L), eig(R), (p, q, s) => (!q ? s : !s ? q : drei(p, q, s, (u, v) => jeKey(p, u, v, (g, h, i) => (h === undefined ? i : i === undefined ? h : typeof h === 'number' && typeof i === 'number' ? Math.max(h, i) : h)))))};
+  const fe = (o) => (Array.isArray(o.fav) ? o.fav : []).map(String).filter((id) => eigen(id) && bleibt.has(id));
+  x.fav = [...m.fav, ...menge(fe(B), fe(L), fe(R))];
+  if (m.kid) x.kid = { ...jeKey(B.kid, L.kid, R.kid, (p, q, s) => drei(p, q, s, (u, v) => (v === undefined ? u : u === undefined ? v : u))), ...m.kid };
+  return kopie(x);
+}
+
+// Passagen eines Songs aus zwei Fenstern des Gitarren-Studios
+export const passagenMischen = (b, l, r) => { const x = (a) => (a && a.length ? { s: a } : {}); if (!l.length || !r.length) { const weg = new Set((b || []).map((p) => p.id)); return [...l, ...r].filter((p) => !weg.has(p.id)); } return mische(PASSAGEN, x(b), x(l), x(r)).s || []; };

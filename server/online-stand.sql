@@ -9,7 +9,7 @@ create table public.staende (
   geaendert timestamptz not null default now(),
   primary key (konto, bereich)
 );
--- Frühere Fassungen, höchstens eine je Stunde, die letzten 60 je Bereich
+-- Frühere Fassungen: eine je Stunde, dazu jede, nach der der Stand kleiner wurde. Die letzten 100 je Bereich
 create table public.verlauf (
   id bigint generated always as identity primary key,
   konto uuid not null references auth.users (id) on delete cascade,
@@ -36,11 +36,11 @@ create function public.staende_ablegen() returns trigger language plpgsql securi
 begin
   new.fassung := old.fassung + 1;
   new.geaendert := now();
-  if old.daten is distinct from new.daten and (old.daten -> 'neu' is distinct from new.daten -> 'neu' or not exists (
+  if old.daten is distinct from new.daten and (old.daten -> 'neu' is distinct from new.daten -> 'neu' or octet_length(new.daten::text) < octet_length(old.daten::text) or not exists (
     select 1 from public.verlauf v where v.konto = old.konto and v.bereich = old.bereich and v.abgelegt > now() - interval '1 hour')) then
     insert into public.verlauf (konto, bereich, daten, fassung, stand_von) values (old.konto, old.bereich, old.daten, old.fassung, old.geaendert);
     delete from public.verlauf v where v.konto = old.konto and v.bereich = old.bereich and v.id not in (
-      select x.id from public.verlauf x where x.konto = old.konto and x.bereich = old.bereich order by x.id desc limit 60);
+      select x.id from public.verlauf x where x.konto = old.konto and x.bereich = old.bereich order by x.id desc limit 100);
   end if;
   return new;
 end $$;
