@@ -104,7 +104,7 @@ async def main():
         await waehle('emma', K + '#start')
         await pg.evaluate("() => { P.s.kid.stars = {}; ['finde-cde','finde-fuenf','treppe','haenschen1','takt1','takt2','takt3','jakob','melodie-echo','frosch','neues-a','entchen','akkord1','akkord2','links','haenschen2','hohe-toene','hb1','hb2','noten-detektiv','geburtstag'].forEach((id, i) => { P.s.kid.stars[id] = i % 2 ? 3 : 1; }); P.save(); }")
         await pg.goto(K + '#weltkarte'); await pg.wait_for_timeout(800)
-        ok(await pg.locator('.wk-leiste button').count() >= 6 and await pg.locator('.wk-insel').count() == 5, 'Sechste Welt steht in der Leiste, die Karte bleibt ohne Bild bei fünf Inseln')
+        ok(await pg.locator('.wk-leiste button').count() == 7 and await pg.locator('.wk-insel').count() == 7, 'Alle sieben Welten stehen mit Bild auf der Karte')
         await pg.goto(K + '#weltkarte'); await pg.goto(K + '#start'); await pg.wait_for_timeout(600)
         g = await pg.inner_text('.kgo')
         ok('Fis und B' in g, 'Nach Welt 5 geht es mit den schwarzen Inseln weiter', g[:80])

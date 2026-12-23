@@ -18,8 +18,8 @@ Beschriftungen, Sterne, Fortschritt, Schlösser, Wege und Buttons kommen aus HTM
 | `rhythmuswald.webp` | wie oben | wie oben |
 | `melodieberge.webp` | wie oben | wie oben |
 | `akkordstadt.webp` | wie oben | wie oben |
-| `schwarzeinseln.webp` (ab v126) | Welt 6, schwarze Tasten; erscheint auf der Karte, sobald eingetragen | wie oben, Lage in `P.WELTEN` unter `quer`/`hoch` anpassen |
-| `bandbuehne.webp` (ab v130) | Welt 7, Spielen mit Band; erscheint auf der Karte, sobald eingetragen | wie oben |
+| `schwarzeinseln.webp` (ab v126) | Welt 6, schwarze Tasten, geliefert und eingetragen (v131) | wie oben, Lage in `P.WELTEN` unter `quer`/`hoch` anpassen |
+| `bandbuehne.webp` (ab v130) | Welt 7, Spielen mit Band, geliefert und eingetragen (v131) | wie oben |
 | `songuniversum.webp` | wie oben | wie oben |
 | `icons/toninsel.webp` … `icons/songuniversum.webp` | Welt-Icon je Insel, quadratisch | 256 × 256, WebP |
 | `pico/pico-weltkarte.webp` | Pico (Waschbär) als Entdecker mit Rucksack und Fliegerbrille, winkend (geliefert, freigestellt) | 600 × 813, WebP mit Alpha |
