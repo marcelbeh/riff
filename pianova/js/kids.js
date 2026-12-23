@@ -236,14 +236,14 @@
     const verhalten = (o) => (o.vorher != null && o.pct >= o.vorher + 15 && o.vorher < 90 ? 'besser' : o.fehler >= 6 && o.neu ? 'dran' : !o.hilfen && o.pct >= 90 ? 'allein' : null);
     const merkLog = (L, o) => { L.n++; if (o.pct >= 75) { if (o.flow) L.gutT++; else L.gut++; } if (o.fehler >= 6 && o.neu) K().zaeh = 1; if (o.vorher != null && o.pct >= o.vorher + 15 && o.vorher < 90) K().besser = 1; L.last = o.pct; };
     function ergebnis(S, x, pct) {
-      const echt = P.input.src !== 'touch', flow = S.st.flow, alt = stars(x.id), L = LOG(x.id + (flow ? '@t' : '')), ks = S.kid || { hilfen: 0, fehler: 0 }, vorher = L.last, ln = lern(x);
+      const echt = S.echt() >= .8, flow = S.st.flow, alt = stars(x.id), L = LOG(x.id + (flow ? '@t' : '')), ks = S.kid || { hilfen: 0, fehler: 0 }, vorher = L.last, ln = lern(x);
       const neu = echt ? bewerte(L, { pct, flow, hilfen: ks.hilfen, takt: x.takt }) : 0;
       const art = echt ? verhalten({ pct, vorher, fehler: ks.fehler, hilfen: ks.hilfen, neu }) : null;
       if (echt) merkLog(L, { pct, flow, fehler: ks.fehler, vorher, neu });
       const best = Math.max(alt, neu); K().stars[x.id] = best; P.save();
       const sticker = alt === 0 && best > 0, leicht = echt && ((!flow && pct < 50) || (flow && pct < 65 && L.n >= 2));
       const h = !echt ? 'Toll probiert!' : neu === 3 ? 'Wow, ganz sicher!' : neu === 2 ? 'Super gespielt!' : neu === 1 ? 'Geschafft!' : 'Gut mitgespielt!';
-      const p = !echt ? 'Sterne gibt es, wenn du auf deinem Keyboard spielst.' : vorher != null && pct >= vorher && pct > 0 ? `Letztes Mal ${Math.floor(vorher / 10)}, heute ${Math.floor(pct / 10)} von 10 Punkten.` : pct < 50 ? (flow ? 'Du hast bis zum Ende mitgespielt.' : 'Du hast das Lied bis zum Ende gespielt.') : `${Math.floor(pct / 10)} von 10 Punkten.`;
+      const p = !echt ? (S.echt() > 0 ? 'Sterne gibt es, wenn du das ganze Lied auf deinem Keyboard spielst.' : 'Sterne gibt es, wenn du auf deinem Keyboard spielst.') : vorher != null && pct >= vorher && pct > 0 ? `Letztes Mal ${Math.floor(vorher / 10)}, heute ${Math.floor(pct / 10)} von 10 Punkten.` : pct < 50 ? (flow ? 'Du hast bis zum Ende mitgespielt.' : 'Du hast das Lied bis zum Ende gespielt.') : `${Math.floor(pct / 10)} von 10 Punkten.`;
       const pc = P.pico.sag('lesson_completed', { echt, sterne: neu, station: sticker, art: leicht && !neu ? 'leichter' : art, alt: vorher == null ? '' : Math.floor(vorher / 10), jetzt: Math.floor(pct / 10) }); if (S.coach) S.coach.ruhe();
       const tipp = best >= 3 ? 'Alle drei Sterne. Du bist ein echter Profi!' : x.takt && !flow ? 'Im Takt gibt es mehr Sterne.' : flow ? 'Spiel es noch mal im Takt, du wirst jedes Mal sicherer.' : best === 1 ? 'Den zweiten Stern gibt es, wenn du es fast allein schaffst.' : 'Den dritten Stern gibt es, wenn es noch einmal so sicher klappt.';
       S.over.className = 'over on';
@@ -275,7 +275,7 @@
       coach.btn.onclick = () => { hilfen++; if (noten && q != null) { zeigName(); return; } coach.help(echo ? { spiel: 'echo' } : { m: q == null ? undefined : q }); };
       const ask = root.querySelector('.ask'), stat = root.querySelector('.stat'), timers = [], later = (f, ms) => timers.push(setTimeout(f, ms));
       const lvl = !auf && !mini && !o.leicht ? (K().stufe || {})[id] : 0, pool = G.pool || (lvl ? STUFE_POOL[lvl] : !echo && fertig() >= 5 ? [60, 62, 64, 65, 67, 69, 71] : [60, 62, 64, 65, 67]);
-      let n = 0, ok = 0, q = null, hit = 0, slips = 0, lock = true;
+      let n = 0, ok = 0, q = null, hit = 0, slips = 0, lock = true, tipp = 0, tippt = false;
       const rnd = (a, not) => { let m; do { m = a[Math.floor(Math.random() * a.length)]; } while (m === not && a.length > 1); return m; };
       const want = () => { if (echo) { P.input.want = [q[hit]]; } else { P.input.want = [q - 12, q, q + 12]; } P.input.size = 1; };
       const zeigName = () => { const e = ask.querySelector('.knote'); if (!e) return; const [tier, emo] = P.TIER(q); e.hidden = false; e.innerHTML = `${emo} Das ist ein <b>${P.name(q)}</b>, ${P.name(q)} wie ${tier}.`; P.sag('Das ist ein ' + P.name(q) + '.'); };
@@ -301,15 +301,16 @@
       };
       const h = ({ m, on, src }) => {
         if (on && (src === 'touch' || (src === 'midi' && P.s.echo))) P.audio.tone(m, 1);
-        if (!on) { kb.press(m, false); return; } P.practised(); if (lock) { kb.press(m, true); return; }
+        if (!on) { kb.press(m, false); return; } P.practised(); if (lock) { kb.press(m, true); return; } if (src === 'touch') tippt = true;
         const soll = echo ? q[hit] : q, gut = pc(m) === pc(soll) && (!noten || pc(soll) !== 0 || (soll === 72 ? m >= 66 : m < 66)); kb.press(m, true, !gut);
         if (!gut) { slips++; serie = 0; fehler++; if (slips === 2 && !echo && !gezeigt) { gezeigt = true; hilfen++; } if (!echo && slips === 2) coach.react('repeated_trouble', { m: q }, { force: true, ms: 5200 }); else if (slips === 1) coach.react('incorrect_note'); if (echo) { stat.textContent = 'Fast! Hör noch mal.'; ask.querySelectorAll('.found i').forEach((e) => { e.className = ''; }); later(vorspielen, 700); lock = true; } else { stat.textContent = (P.isWhite(m) ? 'Das war ' + P.name(m) : 'Das war eine schwarze Taste') + '. Such weiter.'; if (slips >= 2) { zeig([q]); if (noten) zeigName(); } } return; }
         if (echo) { ask.querySelectorAll('.found i')[hit].className = 'on'; hit++; if (hit < q.length) { want(); return; } }
-        lock = true; if (!slips) { ok++; serie++; if (erster) { erster = false; coach.react('correct_note'); } else if (serie === 4 || serie === 7) coach.react('success_streak', { n: serie }, { force: true }); } stat.textContent = slips ? 'Richtig!' : 'Super, gleich gefunden!'; zeig(echo ? [m] : [q]); later(runde, 1000);
+        lock = true; if (tippt) tipp++; tippt = false; if (!slips) { ok++; serie++; if (erster) { erster = false; coach.react('correct_note'); } else if (serie === 4 || serie === 7) coach.react('success_streak', { n: serie }, { force: true }); } stat.textContent = slips ? 'Richtig!' : 'Super, gleich gefunden!'; zeig(echo ? [m] : [q]); later(runde, 1000);
       };
       const ende = () => {
         fertigG = true; lock = true; P.input.want = []; kb.mark({}); stat.textContent = '';
-        const echt = P.input.src !== 'touch', r = ok / N, L = mini ? { n: 0, gut: 0, last: null } : LOG(G.id + (o.leicht ? '@l' : '')), vorher = L.last, pct = Math.round(r * 100);
+        const echt = P.input.src !== 'touch' && tipp <= N * .2, // auf dem Bildschirm getippte Runden zählen nicht
+          r = ok / N, L = mini ? { n: 0, gut: 0, last: null } : LOG(G.id + (o.leicht ? '@l' : '')), vorher = L.last, pct = Math.round(r * 100);
         // 1 Stern: Spiel geschafft. 2: weitgehend allein. 3: sehr sicher oder sicher wiederholt. Leichte Runde: der erste Stern.
         let neu = !echt ? 0 : r >= .9 && hilfen <= 1 || (r >= .8 && L.gut >= 1) ? 3 : r >= .7 && hilfen <= 1 ? 2 : 1; if (o.leicht) neu = Math.min(neu, 1);
         const art = echt ? verhalten({ pct, vorher, fehler, hilfen, neu }) : null;
@@ -320,7 +321,7 @@
         const pc = P.pico.sag('game_completed', { echt, sterne: neu, art: schwer ? 'leichter' : art, alt: vorher == null ? '' : Math.round(vorher / 10), jetzt: ok }), ln = lern(G0);
         ask.classList.toggle('k3', echt && neu === 3 && !mini); ask.innerHTML = `${mini ? '' : sterne(neu, 40)}<h2>${t}</h2><p>Alle ${N} Runden geschafft${ok ? `, ${ok} davon gleich beim ersten Mal` : ''}.${!echt ? ' Sterne gibt es, wenn du auf deinem Keyboard spielst.' : vorher != null && !mini && pct >= vorher && pct > vorher ? ` Letztes Mal waren es ${Math.round(vorher * N / 100)}.` : ''}</p>${hoch ? `<p class="kkannjetzt">Nächstes Mal: <b>Stufe ${K().stufe[id]}</b> mit mehr Tönen</p>` : ''}${echt && neu && ln.kann && !mini ? `<p class="kkannjetzt">Das kannst du jetzt: <b>${ln.kann}</b></p>` : ''}${sticker ? `<div class="kneu"><span>${G.st}</span><b>Neuer Sticker!</b></div>` : ''}<div class="kpico">${pico(pc.pose)}<p>${pc.text}</p></div><div class="row"><button class="btn2" data-b>Fertig</button>${schwer ? '<button class="btn2" data-l>Leichtere Runde</button>' : ''}<button class="btn" data-a>Noch mal</button></div>`;
         P.sag(t + ' ' + pc.text + (sticker ? ' Du hast einen neuen Sticker.' : ''));
-        ask.querySelector('[data-b]').onclick = back; ask.querySelector('[data-a]').onclick = () => { n = ok = serie = hilfen = fehler = 0; fertigG = false; erster = true; q = null; runde(); };
+        ask.querySelector('[data-b]').onclick = back; ask.querySelector('[data-a]').onclick = () => { n = ok = serie = hilfen = fehler = tipp = 0; tippt = false; fertigG = false; erster = true; q = null; runde(); };
         const l = ask.querySelector('[data-l]'); if (l) l.onclick = () => { stop(); spiel(id, auf, { leicht: true, frisch: true }); };
       };
       const stop = () => { coach.stop(); timers.forEach(clearTimeout); P.input.deaf = false; if (typeof speechSynthesis !== 'undefined') speechSynthesis.cancel(); if (P.input.handler === h) { P.input.handler = null; P.input.want = []; P.input.size = 0; } P.save(); };
@@ -359,7 +360,7 @@
       root.innerHTML = `<div class="studio lite info kids kspiel ktrommel"><header class="shead"><button class="back" aria-label="Zurück zu den Spielen">${I('zurueck', 22)}</button><div class="ttl"><h1>🥁 Rhythmus-Trommel</h1><p class="cnt"></p></div><div class="stat" role="status"></div><button class="inp" aria-label="Eingabe wählen"></button>${window.WER ? WER.mini() : ''}</header><div class="stage"><div class="card say ask"></div></div><div class="glow"></div><div class="keys"></div></div>`;
       const kb = P.kbd(root.querySelector('.keys'), 60, 72, true); P.kidKeys(kb, true);
       const ask = root.querySelector('.ask'), stat = root.querySelector('.stat'), timers = [], later = (f, ms) => timers.push(setTimeout(f, ms));
-      let n = 0, ok = 0, mu = null, schlaege = [], hoeren = false, fertigT = false, letzt = -1;
+      let tipp = 0, n = 0, ok = 0, mu = null, schlaege = [], hoeren = false, fertigT = false, letzt = -1;
       const want = () => { P.input.want = [48, 60, 72]; P.input.size = 1; };
       const runde = () => {
         if (n === N) { ende(); return; } n++; schlaege = []; hoeren = false; root.querySelector('.cnt').textContent = 'Runde ' + n + ' von ' + N;
@@ -378,10 +379,10 @@
       };
       const h = ({ m, on, src }) => {
         if (on && (src === 'touch' || (src === 'midi' && P.s.echo))) P.audio.tone(m, .2); kb.press(m, on); if (!on || !hoeren || fertigT) return; P.practised();
-        schlaege.push(performance.now()); if (schlaege.length === mu.length) pruefe(); else { clearTimeout(h.zeit); h.zeit = setTimeout(() => { if (hoeren) pruefe(); }, 2600); }
+        if (src === 'touch') tipp++; schlaege.push(performance.now()); if (schlaege.length === mu.length) pruefe(); else { clearTimeout(h.zeit); h.zeit = setTimeout(() => { if (hoeren) pruefe(); }, 2600); }
       };
       const ende = () => {
-        fertigT = true; P.input.want = []; const echt = P.input.src !== 'touch', r = ok / N;
+        fertigT = true; P.input.want = []; const echt = P.input.src !== 'touch' && tipp <= 4, r = ok / N;
         const neu = !echt ? 0 : r >= .9 ? 3 : r >= .66 ? 2 : 1, alt = gstars('trommel'); K().games.trommel = Math.max(alt, neu); P.save();
         ask.innerHTML = `${sterne(neu, 40)}<h2>${neu === 3 ? 'Wow, ganz im Takt!' : neu ? 'Super gemacht!' : 'Toll gespielt!'}</h2><p>${ok} von ${N} Rhythmen genau getroffen.${!echt ? ' Sterne gibt es, wenn du auf deinem Keyboard spielst.' : ''}</p><div class="row"><button class="btn2" data-x="b">Fertig</button><button class="btn" data-x="a">Noch mal</button></div>`;
         ask.onclick = (e) => { const x = e.target.closest('[data-x]'); if (!x) return; if (x.dataset.x === 'b') location.hash = '#spiele'; else trommel(); };

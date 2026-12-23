@@ -205,6 +205,8 @@ P.grussSatz = (v) => (v.heute ? `Heute schon ${v.heute} ${v.heute === 1 ? 'Minut
 P.streak = () => { const d = new Date(); let n = 0; if (!P.didDay(P.day(d))) d.setDate(d.getDate() - 1); while (P.didDay(P.day(d))) { n++; d.setDate(d.getDate() - 1); } return n; };
 let lastHit = 0, dirtySec = 0;
 // Übungszeit: Pausen über 20 Sekunden zählen nicht mit
+// Richtiger Ton, falsche Oktave: sagt, in welche Richtung es geht. Sonst leer
+P.oktave = (m, soll) => { const s = soll.filter((x) => x !== m && (x - m) % 12 === 0).sort((x, y) => Math.abs(x - m) - Math.abs(y - m))[0]; if (s == null) return ''; const n = Math.abs(s - m) / 12, zahl = n === 1 ? 'eine Oktave' : n + ' Oktaven'; return P.kids ? `Fast! Das ${P.name(s)} ist weiter ${s > m ? 'rechts' : 'links'}.` : `Richtiger Ton, aber ${zahl} zu ${s > m ? 'tief' : 'hoch'}.`; };
 P.practised = () => {
   const t = Date.now(), g = (t - lastHit) / 1000; lastHit = t;
   const k = P.day(), add = g < 20 ? g : 1;

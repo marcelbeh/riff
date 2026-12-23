@@ -11,54 +11,87 @@ P.hear = (() => {
     for (let i = 0; i < F / 2; i++) mag[i] = Math.sqrt(re[i] * re[i] + im[i] * im[i]) * 4 / N;
     return mag;
   };
-  let sr = 48000;
+  let sr = 48000, S = mag; // S = Spektrum, in dem gerade gesucht wird
   const hz = (m) => 440 * Math.pow(2, (m - 69) / 12);
-  const at = (f) => { const b = f * F / sr, r = Math.max(1, b * .012), lo = Math.max(1, Math.round(b - r)), hi = Math.min(F / 2 - 1, Math.round(b + r)); let v = 0; for (let i = lo; i <= hi; i++) if (mag[i] > v) v = mag[i]; return v; };
+  const at = (f) => { const b = f * F / sr, r = Math.max(1, b * .012), lo = Math.max(1, Math.round(b - r)), hi = Math.min(F / 2 - 1, Math.round(b + r)); let v = 0; for (let i = lo; i <= hi; i++) if (S[i] > v) v = S[i]; return v; };
   const energy = (m) => { const f = hz(m); return m < 57 ? at(f) * .5 + at(2 * f) + at(3 * f) * .8 + at(4 * f) * .5 : at(f) + at(2 * f) * .5 + at(3 * f) * .3; };
-  // Klingt Ton m? alone = es wird nur dieser eine Ton erwartet, dann auch falsche Oktave ausschließen
-  const present = (m, ref, alone) => {
+  // Ragt der stärkste Teilton aus seiner Umgebung heraus? Rauschen und Stimmen tun das nicht
+  const klar = (m) => {
+    const f = hz(m); let k = 1, v = 0; for (let i = 1; i <= 3; i++) { const e = at(i * f); if (e > v) { v = e; k = i; } }
+    const b = k * f * F / sr, w = Math.max(14, b * .05), lo = Math.max(1, Math.round(b - w)), hi = Math.min(F / 2 - 1, Math.round(b + w)); let s = 0; for (let i = lo; i <= hi; i++) s += S[i];
+    return v > 2.6 * s / (hi - lo + 1);
+  };
+  const nah = (x, y) => Math.abs(x / y - 1) < .022;
+  // Teiltöne von m, die kein anderer verlangter Ton auch hat. Nur sie beweisen, dass m selbst klingt. Höhere Teiltöne sind dafür zu schwach
+  const eigene = (m, andere) => [1, 2].filter((k) => !andere.some((o) => { const q = k * hz(m) / hz(o), n = Math.round(q); return n >= 1 && n <= 8 && nah(q, n); }));
+  // Klingt Ton m? andere = Töne, die gleichzeitig verlangt sind. ref = stärkster Ton
+  const present = (m, ref, andere) => {
     const f = hz(m), e = energy(m);
     if (e < ref * .16) return 0;
-    if (e < 1.25 * Math.max(energy(m - 1), energy(m + 1))) return 0;
-    const a1 = at(f), a2 = at(2 * f);
-    if (m >= 57 && a1 < .12 * a2) return 0;
-    if (alone) {
-      const body = m < 57 ? Math.max(a1, a2) : a1;
-      if (Math.max(at(1.5 * f), m >= 48 ? at(.5 * f) : 0, at(2.5 * f)) > .55 * body) return 0;
-      if (Math.max(at(f * 2 / 3), at(f * 4 / 3)) > .55 * body) return 0;
+    if (e < 1.25 * Math.max(energy(m - 1), energy(m + 1)) && !andere.some((o) => Math.abs(o - m) === 1)) return 0;
+    const a = [0, 1, 2, 3, 4, 5].map((k) => (k ? at(k * f) : 0));
+    if (m >= 57 && a[1] < .12 * a[2]) return 0;
+    if (!klar(m)) return 0;
+    // Eine Oktave höher gespielt: Dann fehlen die ungeraden Teiltöne
+    if (Math.max(a[1], a[3], a[5]) < .16 * Math.max(a[2], a[4])) return 0;
+    // Tiefer gespielt (Oktave, Duodezime, Quinte): Dann klingen Teiltöne zwischen denen von m, die kein verlangter Ton erklärt
+    const body = m < 57 ? Math.max(a[1], a[2]) : a[1], fremd = (x) => !andere.some((o) => { const q = x / hz(o), n = Math.round(q); return n >= 1 && nah(q, n); });
+    const stark = (x, g) => x > 60 && fremd(x) && at(x) > g * body;
+    if (stark(.5 * f, G.okt) || stark(1.5 * f, G.okt) || stark(2.5 * f, G.okt)) return 0;
+    if (stark(f * 2 / 3, G.quint) || stark(f * 4 / 3, G.quint)) return 0;
+    if (andere.length) {
+      const k = eigene(m, andere); // Oktaven haben keine eigenen Teiltöne: dann reicht, dass der Ton mitklingt
+      if (k.length) { const best = Math.max(...k.map((i) => a[i])), all = Math.max(...andere.map((o) => Math.max(at(hz(o)), at(2 * hz(o)))), a[1], a[2]); if (best < G.akk * all) return 0; }
     }
     return e;
   };
+  const G = { okt: .14, quint: .55, akk: .08, neu: .3, anstieg: 2.2, sprung: 1.7 };
   const rms = (x, a, b) => { let s = 0; for (let i = a; i < b; i++) s += x[i] * x[i]; return Math.sqrt(s / (b - a)); };
+  /* Jeder Anschlag gibt höchstens eine Notengruppe frei. Gesucht wird nur in dem, was seit dem Anschlag dazugekommen ist:
+     Vom Spektrum wird das von kurz davor abgezogen, ein noch klingender Ton zählt so nicht noch einmal. */
   class Listener {
     constructor() { this.reset(); }
-    reset() { this.hist = new Map(); this.acc = new Map(); this.on = -1e9; this.lv = []; this.cand = 0; this.candN = 0; this.told = 0; this.floor = .004; }
+    reset() { this.acc = new Map(); this.on = -1e9; this.start = -1e9; this.used = -1e9; this.steigt = false; this.lv = []; this.alt = []; this.vor = null; this.cand = 0; this.candN = 0; this.told = 0; this.floor = .004; }
     // samples: letzte 8192 Werte, t in Sekunden, want: noch erwartete Töne, size: wie viele gleichzeitig verlangt sind. Liefert erkannte Töne.
     feed(x, rate, t, want, listenAll, size = want.length) {
       sr = rate; const out = [];
-      const now = rms(x, N - 1024, N); this.lv.push([t, now]); while (this.lv[0][0] < t - .16) this.lv.shift();
-      const before = this.lv[0][1];
-      if (now > this.floor && now > before * 1.3 && this.lv.length > 1) this.on = t;
-      if (now < this.floor * .6) { this.hist.clear(); this.candN = 0; return out; }
-      spectrum(x);
-      let ref = 0; for (let m = 36; m <= 96; m++) { const e = energy(m); if (e > ref) ref = e; }
-      const alone = size === 1;
+      const now = rms(x, N - 1024, N), letzter = this.lv.length ? this.lv[this.lv.length - 1][1] : 0; this.lv.push([t, now]); while (this.lv[0][0] < t - .16) this.lv.shift();
+      const tief = Math.min(...this.lv.map((q) => q[1])), steigt = now > this.floor && now > this.lv[0][1] * 1.3 && this.lv.length > 1;
+      spectrum(x); const voll = Float32Array.from(mag);
+      if (steigt && (!this.steigt || (t - this.start > .12 && now > 1.3 * letzter && now > 1.3 * tief))) { this.start = t; this.vor = this.alt[Math.max(0, this.alt.length - 2)] || null; this.candN = 0; }
+      if (steigt) this.on = t; this.steigt = steigt;
+      this.alt.push(voll); voll.t = t; if (this.alt.length > 7) this.alt.shift();
+      if (now < this.floor * .6) { this.candN = 0; this.cand = 0; return out; }
+      const spitze = Math.max(...this.lv.map((q) => q[1])); if (steigt) this.sprung = Math.max(this.start === t ? 0 : this.sprung || 0, spitze / Math.max(tief, 1e-6));
+      const frisch = t - this.start < .55 && this.start > this.used, diff = this.diff = this.diff || new Float32Array(F / 2);
+      const gegen = (vor) => { if (vor) for (let i = 0; i < F / 2; i++) diff[i] = Math.max(0, voll[i] - vor[i]); else diff.set(voll); S = diff; let r = 0; for (let m = 36; m <= 96; m++) { const e = energy(m); if (e > r) r = e; } return r; };
+      S = voll; let refVoll = 0; voll.e = new Float32Array(97); for (let m = 36; m <= 96; m++) { const e = voll.e[m] = energy(m); if (e > refVoll) refVoll = e; }
+      if (size > 1) { if (!this.gruppe || this.gruppe.length !== size || !want.every((m) => this.gruppe.includes(m))) this.gruppe = want.slice(); } else this.gruppe = null;
       for (const m of want) {
-        const e = present(m, ref, alone), last = this.acc.get(m) ?? -1e9;
-        const h = this.hist.get(m) || []; h.push([t, e]); while (h.length && (h[0][0] < t - .45 || h[0][0] < last + .1)) h.shift(); this.hist.set(m, h);
-        if (!e || t - last < .16) continue;
-        const min = Math.min(...h.map((q) => q[1]));
-        if ((this.on > last + .1 && t - this.on < .5) || (h.length > 2 && e > 1.9 * Math.max(min, ref * .02))) { this.acc.set(m, t); out.push(m); }
+        const last = this.acc.get(m) ?? -1e9; if (t - last < .16 || last >= this.start && frisch) continue;
+        S = voll; if (!klar(m)) continue;
+        const andere = size > 1 ? this.gruppe.filter((o) => o !== m) : [], ganz = voll.e[m]; let ja = false;
+        // Weg 1: neuer Anschlag, und der Ton ist seitdem dazugekommen
+        if (frisch) { const r = gegen(this.vor), e = r > refVoll * .06 ? present(m, r, andere) : 0; ja = e > ganz * G.neu; }
+        // Weg 2: Der Ton selbst steigt deutlich an, auch wenn ein anderer noch laut klingt
+        if (!ja) { const nach = this.alt.filter((x) => x.e && x !== voll && x.t >= this.used + (t - last < 1.5 ? .15 : 0)); if (nach.length > 1) { const v = nach.reduce((p, x) => (x.e[m] < p.e[m] ? x : p)); S = voll; const tiefer = !andere.includes(m - 12) && at(hz(m - 12)) > .3 * at(hz(m)); if (!tiefer && ganz > G.anstieg * v.e[m]) { const r = gegen(v); ja = r > refVoll * .1 && present(m, r, andere) > ganz * .5; } } }
+        // Weg 3: derselbe Ton noch einmal angeschlagen. Er klingt durchgehend, also darf kein anderer Ton dazugekommen sein
+        if (!ja && frisch && t - this.start > .08 && t - last < 1.5 && this.sprung > G.sprung && this.vor && ganz > .7 * (this.vor.e ? this.vor.e[m] : 0)) {
+          const r = gegen(this.vor); let fremd = 0; for (let o = 36; o <= 96; o++) if (o !== m && !andere.includes(o) && energy(o) > fremd && present(o, r, [])) fremd = energy(o);
+          S = voll; ja = fremd < .35 * ganz && !!present(m, refVoll, andere);
+        }
+        if (ja) { this.acc.set(m, t); out.push(m); }
       }
-      // Einzelner klarer Ton, der nicht erwartet war
-      if (listenAll && alone) {
-        let best = 0, be = 0; for (let m = 36; m <= 96; m++) { const e = present(m, ref, true); if (e > be) { be = e; best = m; } }
+      // Alle verlangten Töne da: Dieser Anschlag ist verbraucht
+      if (want.length && out.length === want.length) this.used = t;
+      // Einzelner klarer Ton, der nicht erwartet war, auch in der falschen Oktave
+      if (listenAll && size === 1 && frisch && !out.length) {
+        const ref = gegen(this.vor); let best = 0, be = 0; for (let m = 36; m <= 96; m++) { const e = present(m, ref, []); if (e > be) { be = e; best = m; } }
         if (best && be > ref * .6 && best === this.cand) this.candN++; else { this.cand = best; this.candN = 1; }
-        const last = this.acc.get(best) ?? -1e9;
-        if (best && this.candN === 4 && !want.some((m) => (m - best) % 12 === 0) && ![...this.acc].some(([m, a]) => t - a < .9 && (m - best) % 12 === 0) && this.on > last + .1 && t - this.on < .6 && this.told !== this.on) { this.told = this.on; this.acc.set(best, t); out.push(best); }
+        if (best && this.candN === 4 && !want.includes(best) && this.told !== this.start && t - (this.acc.get(best) ?? -1e9) > .9 && !want.some((m) => energy(m) > .6 * be && (m - best) % 12)) { this.told = this.start; this.used = t; this.acc.set(best, t); out.push(best); }
       }
-      return out;
+      S = mag; return out;
     }
   }
-  return { Listener, N };
+  return { Listener, N, G };
 })();

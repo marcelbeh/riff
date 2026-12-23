@@ -201,7 +201,7 @@
     const h = ({ m, on, src }) => {
       if (on && (src === 'touch' || (src === 'midi' && P.s.echo))) P.audio.tone(m, 1); if (!on) { kb.press(m, false); return; } P.practised(); if (lock) { kb.press(m, true); return; }
       const good = q.seq ? m === q.want[hit.length] : q.any ? m % 12 === q.want[0] % 12 : q.want.includes(m); kb.press(m, true, !good);
-      if (!good) { slips++; if (slips === 1) P.right(false); stat.textContent = d.id === 'tasten' || d.id === 'griffe' ? 'Das war ' + P.name(m) : 'Noch nicht'; if (slips >= 2) hint(); return; }
+      if (!good) { slips++; if (slips === 1) P.right(false); stat.textContent = P.oktave(m, q.want) || (d.id === 'tasten' || d.id === 'griffe' ? 'Das war ' + P.name(m) : 'Noch nicht'); if (slips >= 2) hint(); return; }
       if (q.seq || !hit.includes(m)) hit.push(m); if (q.hear) ask.querySelectorAll('.found i')[hit.length - 1].className = 'on'; if (slips >= 2) hint();
       if (q.seq || !q.any ? hit.length >= q.want.length : true) { lock = true; if (!slips) { ok++; P.right(true); } stat.textContent = q.sheet ? 'Richtig, ' + P.name(m) : 'Richtig!'; const mk = {}; (q.any ? [m] : q.want).forEach((x) => { mk[x] = { h: x < 57 ? 'l' : 'r' }; }); kb.mark(mk); timers.push(setTimeout(next, 750)); } else want();
     };
@@ -272,7 +272,7 @@
   P.inputSheet = (cb) => {
     const o = [['touch', 'tipp', 'Bildschirmtasten', 'Direkt hier tippen, zum Ausprobieren'], ['mic', 'mikro', 'Mikrofon', 'Fürs iPad: PLAY 01 hört deinem Keyboard zu'], ['midi', 'kabel', 'USB-MIDI', 'Fürs MacBook in Chrome: am genauesten']];
     const c = P.sheetUp('Womit spielst du?', `<div class="ins">${o.map(([k, i, t, s]) => `<button data-k="${k}" aria-pressed="${P.input.src === k}"><span class="or">${I(i, 28)}</span><span><b>${t}</b><small>${s}</small></span></button>`).join('')}</div><p class="msg" role="status">${P.input.src !== 'touch' ? P.esc(P.input.state) : ''}</p>`);
-    c.onclick = async (e) => { const b = e.target.closest('[data-k]'); if (!b) return; const msg = c.querySelector('.msg'); msg.textContent = 'Moment …'; const r = await P.input[b.dataset.k](); msg.textContent = r.msg; c.querySelectorAll('[data-k]').forEach((x) => x.setAttribute('aria-pressed', P.input.src === x.dataset.k)); if (cb) cb(); };
+    c.onclick = async (e) => { const b = e.target.closest('[data-k]'); if (!b) return; const msg = c.querySelector('.msg'); msg.textContent = 'Moment …'; const r = await P.input.waehle(b.dataset.k); if (!r.msg) return; msg.textContent = r.msg; c.querySelectorAll('[data-k]').forEach((x) => x.setAttribute('aria-pressed', P.input.src === x.dataset.k)); if (cb) cb(); };
   };
 
   const KR = P.kids && P.kidsInit({ shell, app, setLive: (x) => { live = x; } });

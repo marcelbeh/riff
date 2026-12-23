@@ -465,3 +465,7 @@ html.kids body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-event
 @media(min-width:761px){html.kids body:not(:has(.full))::after{left:224px}}
 /* In Liedern und Spielen dunkler: Dort zählen die fallenden Töne */
 html.kids body:has(.full)::before,html.kids body:has(.full)::after{filter:brightness(.45)}
+
+/* Frage nach der zuletzt benutzten Eingabe (Mikrofon oder Keyboard am Kabel) */
+.einfrage { position: fixed; z-index: 60; left: 50%; top: calc(env(safe-area-inset-top, 0px) + 76px); transform: translateX(-50%); width: max-content; max-width: calc(100vw - 24px); display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px 12px; padding: 12px 14px 12px 18px; border-radius: 18px; background: #1B1A22; color: #F5F2ED; border: 1px solid rgba(245, 242, 237, .16); box-shadow: 0 16px 40px rgba(0, 0, 0, .5); font-size: 17px; }
+.einfrage button { min-height: 44px; }
