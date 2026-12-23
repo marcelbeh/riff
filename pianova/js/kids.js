@@ -249,7 +249,7 @@
       const merk = mini ? { get: () => 0, set: () => {} } : auf ? { get: () => stars(G.id), set: (v) => { K().stars[G.id] = v; } } : { get: () => gstars(id), set: (v) => { K().games[id] = v; } };
       let hilfen = 0, fehler = 0, gezeigt = false, fertigG = false;
       ctx.app.innerHTML = '<div class="full"></div>'; const root = ctx.app.firstElementChild;
-      root.innerHTML = `<div class="studio lite info kids kspiel"><header class="shead"><button class="back" aria-label="Zurück zu den Spielen">${I('zurueck', 22)}</button><div class="ttl"><h1>${G.st} ${G.t}</h1><p class="cnt"></p></div><div class="stat" role="status"></div><button class="inp" aria-label="Eingabe wählen"></button></header><div class="stage"><div class="card say ask"></div></div><div class="glow"></div><div class="keys"></div></div>`;
+      root.innerHTML = `<div class="studio lite info kids kspiel"><header class="shead"><button class="back" aria-label="Zurück zu den Spielen">${I('zurueck', 22)}</button><div class="ttl"><h1>${G.st} ${G.t}</h1><p class="cnt"></p></div><div class="stat" role="status"></div><button class="inp" aria-label="Eingabe wählen"></button>${window.WER ? WER.mini() : ''}</header><div class="stage"><div class="card say ask"></div></div><div class="glow"></div><div class="keys"></div></div>`;
       const kb = P.kbd(root.querySelector('.keys'), 60, 72, true); P.kidKeys(kb, echo);
       const coach = P.pico.coach(root.querySelector('.shead')); let serie = 0, erster = true;
       coach.btn.onclick = () => { hilfen++; if (noten && q != null) { zeigName(); return; } coach.help(echo ? { spiel: 'echo' } : { m: q == null ? undefined : q }); };
@@ -317,7 +317,7 @@
     /* ---------- Frei spielen: keine Aufgabe, keine Sterne, nur ausprobieren ---------- */
     function frei() {
       ctx.app.innerHTML = '<div class="full"></div>'; const root = ctx.app.firstElementChild;
-      root.innerHTML = `<div class="studio lite info kids kspiel kfrei"><header class="shead"><button class="back" aria-label="Zurück zum Start">${I('zurueck', 22)}</button><div class="ttl"><h1>🎹 Frei spielen</h1><p class="cnt">Keine Aufgabe, keine Sterne</p></div><div class="stat" role="status"></div><button class="inp" aria-label="Eingabe wählen"></button></header><div class="stage"><div class="card say ask"><div class="kpico">${pico('hallo')}<p>Hier darfst du einfach ausprobieren. Spiel, was dir einfällt! Ich sage dir, welcher Ton das war.</p></div><div class="kfreiton" hidden></div></div></div><div class="glow"></div><div class="keys"></div></div>`;
+      root.innerHTML = `<div class="studio lite info kids kspiel kfrei"><header class="shead"><button class="back" aria-label="Zurück zum Start">${I('zurueck', 22)}</button><div class="ttl"><h1>🎹 Frei spielen</h1><p class="cnt">Keine Aufgabe, keine Sterne</p></div><div class="stat" role="status"></div><button class="inp" aria-label="Eingabe wählen"></button>${window.WER ? WER.mini() : ''}</header><div class="stage"><div class="card say ask"><div class="kpico">${pico('hallo')}<p>Hier darfst du einfach ausprobieren. Spiel, was dir einfällt! Ich sage dir, welcher Ton das war.</p></div><div class="kfreiton" hidden></div></div></div><div class="glow"></div><div class="keys"></div></div>`;
       const kb = P.kbd(root.querySelector('.keys'), 60, 72, true); P.kidKeys(kb, true);
       const ton = root.querySelector('.kfreiton'); let n = 0;
       if (!K().entdeckt) { K().entdeckt = 1; P.save(); }

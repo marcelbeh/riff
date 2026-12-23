@@ -66,7 +66,8 @@
     ? `<a class="wer-knopf wer-tuer" href="${ROOT}wer.html" aria-label="Wechseln: Wer spielt?"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4H6v16h8M10 12h11M17 8l4 4-4 4"/></svg><b>Wechseln</b></a>`
     : `<button type="button" class="wer-knopf" data-werauf aria-haspopup="dialog" aria-label="Profil ${W.name}, wechseln"><span class="wer-bild w-${W.id}" aria-hidden="true"><img src="${ROOT + W.bild}" alt=""></span><b>${W.name}</b><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>`);
   // Klein im Kopf einer Übung: nur das Bild
-  W.mini = () => `<button type="button" class="wer-mini" data-werauf aria-haspopup="dialog" aria-label="${W.name}, Profil wechseln"><span class="wer-bild w-${W.id}" aria-hidden="true"><img src="${ROOT + W.bild}" alt=""></span></button>`;
+  // Im Kids-Bereich ohne Bild: Emmas Bild ist Pico, und Pico steht dort schon als Hilfe-Knopf
+  W.mini = () => `<button type="button" class="wer-mini${W.kids ? ' wer-mini-tuer' : ''}" data-werauf aria-haspopup="dialog" aria-label="${W.name}, Profil wechseln">${W.kids ? '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4H6v16h8M10 12h11M17 8l4 4-4 4"/></svg>' : `<span class="wer-bild w-${W.id}" aria-hidden="true"><img src="${ROOT + W.bild}" alt=""></span>`}</button>`;
   // Die App kann hier eintragen, wie sie eine laufende Übung anhält (sagt, ob eine Stelle gespeichert wurde) und fortsetzt
   W.halte = null; W.weiter = null;
   let dlg = null;

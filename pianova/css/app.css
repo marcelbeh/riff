@@ -388,3 +388,5 @@ html.kids .kfuchs img{animation:kbob 4.5s ease-in-out infinite;transform-origin:
 /* v106 Seitenleiste ohne Farbverlauf */
 @media(min-width:761px){aside{background:#0B0A0F;box-shadow:-1px 0 0 rgba(245,242,237,.06) inset}}
 @media(max-width:760px){aside{background:none;box-shadow:none}}
+/* v107 Kids: Wechseln mitten in der Übung als neutraler Knopf statt Profilbild */
+.wer-mini.wer-mini-tuer{display:inline-flex;align-items:center;justify-content:center;background:#1B1A1F;color:#F5F2ED;box-shadow:0 0 0 1px rgba(245,242,237,.10) inset}
