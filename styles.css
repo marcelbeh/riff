@@ -1525,3 +1525,6 @@ body::before{background:var(--bg)}
 @media (max-width: 760px) {
   .bc-hero .bc-gear, .bc-hero .instr-top, .bc-hero .bc-logo { display: none !important; }
 }
+/* v109 Zeitplan in Kurse: nur Zusammenfassung, eingestellt wird auf der Startseite */
+.sc-tag { margin: 6px 0 4px; color: var(--muted); }
+.sc-tag a { color: var(--ivory); text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; }

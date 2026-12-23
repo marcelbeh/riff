@@ -398,3 +398,6 @@ html.kids .kfuchs img{animation:kbob 4.5s ease-in-out infinite;transform-origin:
 .heute-fertig{margin:10px 4px 0;color:#CFE9C2;font-size:15px}
 .heute .bh span{font-variant-numeric:tabular-nums}
 @media(min-width:900px){.heute .plan button{flex:1 1 0}}
+/* v109 Studio: Kürzel sichtbar wie im Gitarren-Studio, nur mit Maus und Tastatur und genug Platz */
+.sfoot .tasten{display:none}
+@media(hover:hover) and (pointer:fine) and (min-width:1200px){.sfoot .tasten{display:block;margin:0 0 0 auto;font-size:12px;color:#7D7F88;white-space:nowrap}.sfoot .tasten kbd{display:inline-block;min-width:20px;padding:1px 5px;margin:0 1px;border-radius:5px;background:#1B1A1F;box-shadow:0 0 0 1px rgba(245,242,237,.10) inset;color:#C9CCD3;font:inherit;font-size:11px;text-align:center}}

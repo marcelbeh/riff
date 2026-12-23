@@ -12,7 +12,7 @@ P.studio = (root, song, opt = {}) => {
     <header class="shead"><button class="back" aria-label="Zurück">${I('zurueck', 22)}</button><div class="ttl"><h1>${P.esc(opt.title || song.title)}</h1><p>${P.esc(opt.sub || [song.by, song.lv].filter(Boolean).join(', '))}</p></div><div class="stat" role="status"></div>${song.fit && !lite ? `<button class="inp fitb" aria-label="Passt zu diesen Songs">${I('songs', 22)}</button>` : ''}<button class="inp ein" aria-label="Eingabe wählen"></button>${window.WER ? WER.mini() : ''}</header>
     <div class="tools">
       <div class="box tempo" role="group" aria-label="Tempo"><span>Tempo</span><button data-t="-5" aria-label="Langsamer">−</button><b></b><button data-t="5" aria-label="Schneller">+</button></div>
-      ${lite ? '' : `<div class="box loop"><button class="lb" aria-label="Takte für die Wiederholung wählen"></button><button class="sw" role="switch" aria-label="Wiederholen"></button></div>`}
+      ${lite ? '' : `<div class="box loop"><button class="lb" aria-label="Takte für die Wiederholung wählen"></button><button class="sw" role="switch" aria-label="Loop an"></button></div>`}
       ${mitBand ? `<div class="box band"><button class="bb" aria-label="Band einstellen">Band</button><button class="sw" role="switch" aria-label="Band"></button></div>` : ''}
       <i class="gap"></i>
       <div class="box seg mode" role="group" aria-label="Spielweise"><button data-f="0">Warten</button><button data-f="1">Im Takt</button></div>
@@ -21,9 +21,9 @@ P.studio = (root, song, opt = {}) => {
     </div>
     <canvas class="sheet" aria-label="Noten, rechte Hand violett, linke Hand kupfer" role="img"></canvas>
     <div class="fall"><canvas aria-hidden="true"></canvas><div class="over"></div></div><div class="glow"></div><div class="keys"></div>
-    <footer class="sfoot"><span class="bar"></span><div class="prog"><i></i>${teile.slice(1).map((p) => `<u style="left:${p.b / song.end * 100}%"></u>`).join('')}<input type="range" min="0" max="1000" value="0" aria-label="Stelle im Stück"></div><button class="rnd" data-a="back" aria-label="Zurück">${I('rueck', 28)}</button><button class="demo"></button><button class="play"></button><button class="rnd" data-a="fwd" aria-label="Weiter">${I('vor', 28)}</button><button class="box again">Von vorn</button></footer></div>`;
+    <footer class="sfoot"><span class="bar"></span><div class="prog"><i></i>${teile.slice(1).map((p) => `<u style="left:${p.b / song.end * 100}%"></u>`).join('')}<input type="range" min="0" max="1000" value="0" aria-label="Stelle im Stück"></div><button class="rnd" data-a="back" aria-label="Zurück">${I('rueck', 28)}</button><button class="demo"></button><button class="play"></button><button class="rnd" data-a="fwd" aria-label="Weiter">${I('vor', 28)}</button><button class="box again">Von vorn</button>${lite ? '' : '<p class="tasten" aria-hidden="true"><kbd>Leertaste</kbd> Play · <kbd>←</kbd><kbd>→</kbd> Takt · <kbd>A</kbd><kbd>B</kbd> Loop setzen · <kbd>L</kbd> Loop · <kbd>R</kbd> Loop-Anfang · <kbd>+</kbd><kbd>−</kbd> Tempo</p>'}</footer></div>`;
   const $ = (q) => root.querySelector(q), cvF = $('.fall canvas'), cvS = $('.sheet'), over = $('.over');
-  // Tastenkürzel wie im Gitarren-Studio: Leertaste Play, Pfeile Takt zurück und vor, L Wiederholen, Plus und Minus Tempo, R von vorn
+  // Tastenkürzel wie im Gitarren-Studio: Leertaste Play, Pfeile Takt zurück und vor, A und B Loop setzen, L Loop an oder aus, Plus und Minus Tempo, R Loop-Anfang (ohne Loop: von vorn)
   const taste = (e) => {
     if (!document.contains(root)) { document.removeEventListener('keydown', taste); return; }
     if (document.querySelector('dialog[open]')) return;
@@ -31,12 +31,14 @@ P.studio = (root, song, opt = {}) => {
     const klick = (q) => { const b = $(q); if (b && b.offsetParent !== null) { e.preventDefault(); b.click(); } };
     switch (e.key) {
       case ' ': klick('.play'); break;
-      case 'ArrowLeft': klick('[data-a="back"]'); break;
-      case 'ArrowRight': klick('[data-a="fwd"]'); break;
+      case 'ArrowLeft': e.preventDefault(); seek(barPos(Math.max(1, barAt(st.pos + .01) - 1))); break;
+      case 'ArrowRight': e.preventDefault(); seek(barPos(Math.min(nBars, barAt(st.pos + .01) + 1))); break;
       case 'l': case 'L': klick('.loop .sw'); break;
       case '+': case '=': klick('.tempo [data-t="5"]'); break;
       case '-': case '_': klick('.tempo [data-t="-5"]'); break;
-      case 'r': case 'R': klick('.again'); break;
+      case 'r': case 'R': if (st.loop && !lite) { e.preventDefault(); seek(barPos(st.la)); } else klick('.again'); break;
+      case 'a': case 'A': if (!lite) { e.preventDefault(); st.la = barAt(st.pos + .01); st.lb = Math.max(st.la, st.lb); reset(true); } break;
+      case 'b': case 'B': if (!lite) { e.preventDefault(); st.lb = barAt(st.pos + .01); st.la = Math.min(st.la, st.lb); st.loop = true; reset(true); } break;
       default:
     }
   };
@@ -87,7 +89,7 @@ P.studio = (root, song, opt = {}) => {
     root.querySelectorAll('.mode button').forEach((b) => b.setAttribute('aria-pressed', (b.dataset.f === '1') === st.flow));
     root.querySelectorAll('.hand button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.h === st.hand));
     $('.nt .sw').setAttribute('aria-checked', st.sheet); $('.studio').classList.toggle('withsheet', st.sheet);
-    if (!lite) { const tl = teile.find((p) => barAt(p.b) === st.la && barAt(p.end - 1) === st.lb); $('.lb').innerHTML = P.esc(tl ? tl.n : st.la === st.lb ? 'Takt ' + st.la : 'Takt ' + st.la + '–' + st.lb) + '<span class="lang"> wiederholen</span>'; $('.loop .sw').setAttribute('aria-checked', st.loop); }
+    if (!lite) { const tl = teile.find((p) => barAt(p.b) === st.la && barAt(p.end - 1) === st.lb); $('.lb').innerHTML = '<span class="lang">Loop: </span>' + P.esc(tl ? tl.n : st.la === st.lb ? 'Takt ' + st.la : 'Takt ' + st.la + '–' + st.lb); $('.loop .sw').setAttribute('aria-checked', st.loop); }
     if (mitBand) $('.band .sw').setAttribute('aria-checked', P.s.band);
     const p = $('.play'); p.hidden = !st.flow; p.innerHTML = I(st.run === 'flow' ? 'pause' : 'start', 32); p.setAttribute('aria-label', st.run === 'flow' ? 'Anhalten' : 'Mitspielen');
     const dm = $('.demo'); dm.innerHTML = st.run === 'demo' ? I('pause', 22) + 'Stopp' : I('start', 22) + 'Vorspielen'; dm.classList.toggle('zwei', st.flow); $('.studio').classList.toggle('imtakt', st.flow);
