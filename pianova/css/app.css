@@ -1,7 +1,7 @@
-/* Keyboard-Bereich von PLAY 01: Farben von PLAY 01, Schriften aus vendor/fonts. Orange = linke Hand, Pink = rechte Hand */
+/* Keyboard-Bereich von PLAY 01: gemeinsame Werte aus tokens.css (wird vorher geladen), Schriften aus vendor/fonts. Orange = linke Hand, Pink = rechte Hand */
 @font-face{font-family:"DM Sans";font-weight:100 1000;font-display:swap;src:url(../../vendor/fonts/dm-sans-latin-ext-wght-normal.woff2) format("woff2");unicode-range:U+0100-02BA,U+1E00-1E9F,U+20A0-20AB}
 @font-face{font-family:"DM Sans";font-weight:100 1000;font-display:swap;src:url(../../vendor/fonts/dm-sans-latin-wght-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215}
-:root{color-scheme:dark;--serif:"DM Sans",system-ui,sans-serif;--hair:rgba(245, 242, 237,.12);--bg:#0B0B0F;--card:#151519;--line:#151519;--ink:#F5F2ED;--dim:#A3A7B2;--or:#D8895A;--or2:#D8895A;--r:#8B5CF6;--l:#D8895A;--ende:0}
+:root{color-scheme:dark;--serif:"DM Sans",system-ui,sans-serif;--hair:var(--linie-12);--card:var(--flaeche-1);--line:var(--flaeche-1);--ink:var(--schrift);--dim:var(--schrift-3);--or:var(--kupfer-hell);--or2:var(--kupfer-hell);--r:var(--violett);--l:var(--kupfer-hell);--ende:0}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 "DM Sans",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
@@ -118,7 +118,6 @@ h1{font-size:34px}.g2.eq,.g2e,.kurs ol{grid-template-columns:minmax(0,1fr)}.g3{g
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
 /* Ränder für Statusleiste und Home-Balken, wenn die App vom Home-Bildschirm startet */
-:root{--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px);--sl:env(safe-area-inset-left,0px);--sr:env(safe-area-inset-right,0px)}
 .shell{padding-left:var(--sl);padding-right:var(--sr)}.studio{padding:var(--st) var(--sr) var(--sb) var(--sl)}#toast{margin-top:var(--st)}
 @media(min-width:761px){aside{padding-top:calc(28px + var(--st));padding-bottom:calc(18px + var(--sb))}main:not(.m-start){padding-top:calc(40px + var(--st))}.hero{padding-top:var(--st)}}
 @media(max-width:760px){aside{padding-top:calc(12px + var(--st))}.shell{padding-bottom:calc(78px + var(--sb))}nav{padding-bottom:calc(8px + var(--sb))}}
@@ -144,7 +143,7 @@ h1{font-size:34px}.g2.eq,.g2e,.kurs ol{grid-template-columns:minmax(0,1fr)}.g3{g
 @media(max-width:480px){.dl .opt:has(.seg){flex-wrap:wrap}}
 @media(min-width:1001px) and (max-width:1120px){.tools .tempo>span{display:none}.tools{gap:5px;padding-left:10px;padding-right:10px}.tools .box{padding:0 6px;font-size:14px}.tools .seg button{padding:0 8px}}
 /* PLAY 01, Visual Identity (Version 79): Verlauf Kupfer über Magenta nach Violett = aktiv und Aktion. Kupfer = linke Hand, Violett = rechte Hand */
-:root{--brand:linear-gradient(100deg,#D7611D 0%,#A83E3C 42%,#7A2560 72%,#5E1F86 100%);--brand-bar:linear-gradient(90deg,#D8895A,#C44BB0 58%,#8B5CF6);--aktiv:linear-gradient(100deg,#B4551F,#7E3040 55%,#4F2063);--glow:0 6px 24px rgba(139,60,160,.26),0 0 0 1px rgba(214,140,190,.28) inset,0 1px 0 rgba(255,214,184,.38) inset;--kante:0 0 0 1px rgba(196,140,190,.15) inset,0 1px 0 rgba(237,180,143,.12) inset;--flaeche:linear-gradient(150deg,rgba(74,34,84,.30),rgba(40,22,40,.14) 60%,rgba(21,21,25,0)),#151519}
+html.kids{--brand:linear-gradient(100deg,#D7611D 0%,#A83E3C 42%,#7A2560 72%,#5E1F86 100%);--brand-bar:linear-gradient(90deg,#D8895A,#C44BB0 58%,#8B5CF6);--aktiv:linear-gradient(100deg,#B4551F,#7E3040 55%,#4F2063);--glow:0 6px 24px rgba(139,60,160,.26),0 0 0 1px rgba(214,140,190,.28) inset,0 1px 0 rgba(255,214,184,.38) inset;--kante:0 0 0 1px rgba(196,140,190,.15) inset,0 1px 0 rgba(237,180,143,.12) inset;--flaeche:linear-gradient(150deg,rgba(74,34,84,.30),rgba(40,22,40,.14) 60%,rgba(21,21,25,0)),#151519}
 html{background:#0B0B0F}body{background:transparent}body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(64vw 58vh at 102% 78%,rgba(108,44,168,.17),transparent 72%),radial-gradient(54vw 44vh at 18% -6%,rgba(184,115,51,.13),transparent 72%),var(--bg)}
 h2{font-size:23px}
 .btn,.pl,.play,.demo:not(.zwei){background:var(--brand);color:#F5F2ED;box-shadow:var(--glow)}.btn:hover,.demo:not(.zwei):hover{background:var(--brand);filter:brightness(1.12)}
@@ -323,7 +322,6 @@ img.wk-icon{border-radius:0;object-fit:contain;filter:drop-shadow(0 4px 10px rgb
 .wk-leiste .zu img.wk-icon,.wk-mini.zu img.wk-icon{filter:saturate(.35) brightness(.7)}
 
 /* v96 Schlicht: ein Akzent in Kupfer, keine Verläufe, neutraler Hintergrund. */
-html:not(.kids){--brand:#C4834F;--brand-bar:#C4834F;--aktiv:#2B2A30;--glow:0 0 0 1px rgba(245,242,237,.10) inset;--kante:0 0 0 1px rgba(245,242,237,.06) inset;--flaeche:#151519}
 html:not(.kids) body::before{background:var(--bg)}
 html:not(.kids) .hero h1 b,html:not(.kids) .bc-hallo b{background:none;-webkit-text-fill-color:currentColor;color:inherit}
 html:not(.kids) .go{background:#1B1A1F;box-shadow:0 0 0 1px rgba(245,242,237,.10) inset}

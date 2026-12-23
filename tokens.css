@@ -1,0 +1,91 @@
+/* PLAY 01: gemeinsame Gestaltungswerte. Wird auf jeder Seite als erste CSS-Datei geladen.
+   Gilt für Gitarre (styles.css), Keyboard und Kids (pianova/css/app.css) und Profilwahl (wer.css).
+   Regeln: Kupfer ist der einzige Akzent. Violett nur für Musik-Inhalte (rechte Hand, Technik, Theorie).
+   Radien 10, 16 und 999. Abstände im Raster von 4 px. Neue Farben zuerst hier anlegen, nicht in den anderen Dateien. */
+:root {
+  /* Grund und Flächen, von dunkel nach hell */
+  --grund: #0B0B0F;
+  --grund-leiste: #0B0A0F;
+  --grund-tief: #09080D;
+  --grund-blatt: #0F0E14;
+  --flaeche-1: #151519;      /* Karten */
+  --flaeche-2: #1B1A1F;      /* Knöpfe auf Grund, Tastenkappen */
+  --flaeche-3: #2B2A30;      /* ausgewählt */
+  --ton-1: #231D2A;          /* Hover, ruhige Knöpfe */
+  --ton-2: #2C2534;          /* Spur, leerer Balken */
+  --ton-3: #473D53;          /* Rand von Feldern, Schalter aus */
+
+  /* Schrift */
+  --schrift: #F5F2ED;
+  --schrift-2: #DCD7D3;
+  --schrift-3: #A3A7B2;
+  --schrift-4: #9095A1;
+  --schrift-dunkel: #0F0B12; /* auf Kupfer und Violett */
+
+  /* Kupfer: der Akzent */
+  --kupfer: #C4834F;
+  --kupfer-hell: #D8895A;    /* bisheriger zweiter Kupferton: linke Hand, Kids */
+  --kupfer-tief: #B87333;
+  --kupfer-hover: #E8A077;
+  --kupfer-schrift: #F0C3A3; /* Fokusrahmen, Schrift auf Kupferfläche */
+  --kupfer-schrift-2: #EDB48F;
+  --kupfer-schrift-3: #E1B48F;
+  --kupfer-flaeche: #2A1A20;
+
+  /* Violett: nur für Musik-Inhalte */
+  --violett: #8B5CF6;        /* rechte Hand */
+  --violett-hell: #A78BFA;
+  --violett-schrift: #B79CFA;
+  --violett-schrift-2: #D0BDFC;
+  --magenta: #C44BB0;
+
+  /* Meldungen */
+  --fehler: #F0646A;
+
+  /* Linien: Warmweiß mit Deckkraft */
+  --linie-06: rgba(245, 242, 237, .06);
+  --linie-10: rgba(245, 242, 237, .10);
+  --linie-12: rgba(245, 242, 237, .12);
+  --linie-34: rgba(245, 242, 237, .34);
+
+  /* Radien */
+  --radius: 10px;            /* Knöpfe, Felder */
+  --radius-karte: 16px;      /* Karten, Dialoge */
+  --radius-rund: 999px;      /* Pillen */
+
+  /* Schriftgrößen */
+  --text-xs: 13px;
+  --text-s: 14px;
+  --text-m: 15px;
+  --text-l: 16px;
+  --text-xl: 18px;
+  --titel-s: 22px;
+  --titel-m: 26px;
+  --titel-l: 34px;
+
+  /* Abstände */
+  --abstand-1: 4px;
+  --abstand-2: 8px;
+  --abstand-3: 12px;
+  --abstand-4: 16px;
+  --abstand-5: 20px;
+  --abstand-6: 24px;
+  --abstand-8: 32px;
+
+  /* Schatten und Kanten */
+  --schatten-karte: 0 0 0 1px var(--linie-06) inset;
+  --schatten-knopf: 0 0 0 1px var(--linie-10) inset;
+
+  /* Bisherige Namen, die in Gitarre und Keyboard dasselbe bedeuten. Kids überschreibt die Verläufe in app.css */
+  --bg: var(--grund);
+  --brand: var(--kupfer);
+  --brand-bar: var(--kupfer);
+  --aktiv: var(--flaeche-3);
+  --glow: var(--schatten-knopf);
+  --kante: var(--schatten-karte);
+  --flaeche: var(--flaeche-1);
+  --st: env(safe-area-inset-top, 0px);
+  --sb: env(safe-area-inset-bottom, 0px);
+  --sl: env(safe-area-inset-left, 0px);
+  --sr: env(safe-area-inset-right, 0px);
+}

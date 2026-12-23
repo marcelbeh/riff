@@ -1,34 +1,32 @@
-/* Continuum – Designsprache „Proberaum & Bühne“
-   Üben: hell wie ein Proberaum am Tag. Bühne und Steuerpult: dunkel.
-   Amber = „jetzt dran“, Oliv = Fortschritt. Schrift: Archivo (breit für Titel, schmal für Zahlen). */
+/* PLAY 01, Gitarre. Gemeinsame Farben, Radien, Abstände und Schatten stehen in tokens.css, die vorher geladen wird. */
 :root {
-  --bg: #ECEEE8;
-  --panel: #F8F9F5;
-  --panel-2: #E2E6DE;
-  --sheet: #F4F5F1;
-  --tabbg: #FBFBF8;
-  --amber: #E0892E;      /* Fläche */
-  --amber-2: #C8701A;
-  --amber-ink: #9A5310;  /* Amber als Schrift, lesbar auf hell */
-  --on-accent: #18201D;  /* Schrift auf Amber */
-  --ivory: #18201D;      /* Hauptschrift (Name aus dem dunklen Thema beibehalten) */
-  --ivory-2: #3A4541;
-  --steel: #6C7772;
-  --muted: #4F5A55;
-  --olive: #5E6E52;
-  --olive-text: #4C5C40;
-  --line: rgba(24, 32, 29, .10);
-  --line-2: rgba(24, 32, 29, .22);
-  --track: #D9DED5;
-  --track-2: #C3C9BF;
-  --danger: #B2472B;
-  --bar: rgba(236, 238, 232, .94);
-  --sans: Archivo, -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
-  --mono: Archivo, -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
-  --st: env(safe-area-inset-top, 0px);
-  --sb: env(safe-area-inset-bottom, 0px);
-  --sl: env(safe-area-inset-left, 0px);
-  --sr: env(safe-area-inset-right, 0px);
+  color-scheme: dark;
+  /* Bisherige Namen der Gitarre, die Werte stehen in tokens.css */
+  --panel: var(--flaeche-1);
+  --panel-2: var(--ton-1);
+  --sheet: var(--grund-blatt);
+  --tabbg: var(--flaeche-1);
+  --amber: var(--kupfer-hell);
+  --amber-2: var(--kupfer-tief);
+  --amber-ink: var(--kupfer-hell);
+  --on-accent: var(--schrift-dunkel);
+  --ivory: var(--schrift);      /* Hauptschrift */
+  --ivory-2: var(--schrift-2);
+  --steel: var(--schrift-4);
+  --muted: var(--schrift-3);
+  --olive: var(--kupfer-tief);  /* Fortschritt */
+  --olive-text: var(--kupfer-schrift);
+  --line: var(--linie-12);
+  --line-2: var(--linie-34);
+  --track: var(--ton-2);
+  --track-2: var(--ton-3);
+  --danger: var(--fehler);
+  --bar: rgba(9, 8, 13, .96);
+  --walnut: #655447;
+  --blue: var(--ton-1);
+  --serif: "DM Sans", -apple-system, BlinkMacSystemFont, Arial, sans-serif;
+  --sans: "DM Sans", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+  --mono: "DM Sans", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
 }
 * { box-sizing: border-box; }
 html, body, #app { margin: 0; height: 100%; }
@@ -649,29 +647,7 @@ dialog::backdrop { background: rgba(0, 0, 0, .65); }
 
 /* ---------- Version 16: Proberaum & Bühne ---------- */
 /* Dunkles Thema: Steuerpult beim Üben, Mini-Player und der ganze Bühnenmodus */
-.deck, .mini {
-  --bg: #0F1412;
-  --panel: #1C2521;
-  --panel-2: #26302B;
-  --sheet: #141A18;
-  --tabbg: #151519;
-  --amber: #F0A040;
-  --amber-2: #D4882C;
-  --amber-ink: #F0A040;
-  --on-accent: #0F1412;
-  --ivory: #EEF0E8;
-  --ivory-2: #C9CFC9;
-  --muted: #9AA59F;
-  --olive: #65745C;
-  --olive-text: #A78BFA;
-  --line: rgba(238, 240, 232, .08);
-  --line-2: rgba(238, 240, 232, .18);
-  --track: #33302E;
-  --track-2: #43403E;
-  --danger: #F0646A;
-  --bar: rgba(15, 20, 18, .96);
-  color: var(--ivory);
-}
+.deck, .mini { color: var(--ivory); }
 .deck { background: var(--sheet); }
 .mini { background: rgba(28, 37, 33, .97); }
 
@@ -702,35 +678,6 @@ body { font-variant-numeric: tabular-nums; }
 /* ---------- Version 17: John Mayer Guitar Bootcamp ----------
    Dunkles Boutique-Studio: Midnight Black, Deep Blue, Vintage Gold (Fortschritt, aktiv),
    Warm Cream (Schrift), Walnut (Ruhiges). Titel: Cormorant Garamond, Text: Inter. */
-:root, .deck, .mini {
-  --bg: #1B1816;
-  --panel: #252220;
-  --panel-2: #393634;
-  --sheet: #221F1D;
-  --tabbg: #221F1D;
-  --amber: #B18A55;
-  --amber-2: #9C7745;
-  --amber-ink: #C9A36E;
-  --on-accent: #1B1816;
-  --ivory: #D5C7A9;
-  --ivory-2: #BFB297;
-  --steel: #8E8574;
-  --muted: #A99C84;
-  --olive: #B18A55;
-  --olive-text: #C9A36E;
-  --line: rgba(213, 199, 169, .10);
-  --line-2: rgba(213, 199, 169, .22);
-  --track: #34312F;
-  --track-2: #44413F;
-  --danger: #D07A5F;
-  --bar: rgba(21, 25, 28, .96);
-  --walnut: #655447;
-  --blue: #393634;
-  --serif: "Cormorant Garamond", Georgia, "Times New Roman", serif;
-  --sans: Inter, -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
-  --mono: Inter, -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
-  color-scheme: dark;
-}
 body { background: var(--bg); color: var(--ivory); }
 .mini { background: rgba(29, 36, 40, .97); }
 .deck { background: var(--sheet); }
@@ -771,33 +718,6 @@ body { background: var(--bg); color: var(--ivory); }
 /* ---------- Version 26, seit Version 76 in den Farben von PLAY 01: Navy, Gelb bis Pink, Weiß ---------- */
 @font-face { font-family: "DM Sans"; font-weight: 100 1000; font-display: swap; src: url("vendor/fonts/dm-sans-latin-ext-wght-normal.woff2") format("woff2"); unicode-range: U+0100-02BA, U+1E00-1E9F, U+20A0-20AB; }
 @font-face { font-family: "DM Sans"; font-weight: 100 1000; font-display: swap; src: url("vendor/fonts/dm-sans-latin-wght-normal.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215; }
-:root, .deck, .mini {
-  --bg: #0B0B0F;
-  --panel: #151519;
-  --panel-2: #231D2A;
-  --sheet: #0F0E14;
-  --tabbg: #151519;
-  --amber: #D8895A;
-  --amber-2: #B87333;
-  --amber-ink: #D8895A;
-  --on-accent: #0F0B12;
-  --ivory: #F5F2ED;
-  --ivory-2: #DCD7D3;
-  --steel: #9095A1;
-  --muted: #A3A7B2;
-  --olive: #B87333;
-  --olive-text: #F0C3A3;
-  --line: rgba(245, 242, 237, .12);
-  --line-2: rgba(245, 242, 237, .34);
-  --track: #2C2534;
-  --track-2: #473D53;
-  --danger: #F0646A;
-  --bar: rgba(9, 8, 13, .96);
-  --blue: #231D2A;
-  --serif: "DM Sans", -apple-system, BlinkMacSystemFont, Arial, sans-serif;
-  --sans: "DM Sans", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
-  --mono: "DM Sans", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
-}
 body, h1, h2, h3, b { font-variant-numeric: lining-nums tabular-nums !important; }
 :focus-visible { outline: 2px solid #F0C3A3; outline-offset: 3px; }
 input[type=range] { accent-color: var(--amber) !important; }
@@ -1415,7 +1335,6 @@ input[type=range] { accent-color: var(--amber) !important; }
 /* ---------- PLAY 01, Visual Identity (Version 79) ----------
    Tiefschwarz und Anthrazit, Bronze und Kupfer, Violett, wenig Magenta, Warmweiß, Grau.
    Verlauf Kupfer über Magenta nach Violett = aktiv und Aktion. Kupfer = Hinweis, Violett = Theorie und Technik. */
-:root{--brand:linear-gradient(100deg,#D7611D 0%,#A83E3C 42%,#7A2560 72%,#5E1F86 100%);--brand-bar:linear-gradient(90deg,#D8895A,#C44BB0 58%,#8B5CF6);--aktiv:linear-gradient(100deg,#B4551F,#7E3040 55%,#4F2063);--glow:0 6px 24px rgba(139,60,160,.26),0 0 0 1px rgba(214,140,190,.28) inset,0 1px 0 rgba(255,214,184,.38) inset;--kante:0 0 0 1px rgba(196,140,190,.15) inset,0 1px 0 rgba(237,180,143,.12) inset;--flaeche:linear-gradient(150deg,rgba(74,34,84,.30),rgba(40,22,40,.14) 60%,rgba(21,21,25,0)),#151519}
 html { background: #0B0B0F; } body { background: transparent; }
 body::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none; background: radial-gradient(64vw 58vh at 102% 78%,rgba(108,44,168,.17),transparent 72%),radial-gradient(54vw 44vh at 18% -6%,rgba(184,115,51,.13),transparent 72%),var(--bg); }
 .page-head h1, .detail-title, .resume-card h2, .set-hd h2, .school-next h2, .lesson-title, .finish h2, .s-title .t, .studio.stage .s-title .t { font-weight: 650; letter-spacing: -.015em; }
@@ -1465,7 +1384,6 @@ body::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-even
 @media (max-width: 760px) { .fo .erf ul { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px 6px; } .fo .erf li { font-size: 14px; } }
 
 /* v96 Schlicht: ein Akzent in Kupfer, keine Verläufe, neutraler Hintergrund. */
-:root{--brand:#C4834F;--brand-bar:#C4834F;--aktiv:#2B2A30;--glow:0 0 0 1px rgba(245,242,237,.10) inset;--kante:0 0 0 1px rgba(245,242,237,.06) inset;--flaeche:#151519}
 body::before{background:var(--bg)}
 .hero h1 b,.bc-hallo b{background:none;-webkit-text-fill-color:currentColor;color:inherit}
 .go{background:#1B1A1F;box-shadow:0 0 0 1px rgba(245,242,237,.10) inset}
