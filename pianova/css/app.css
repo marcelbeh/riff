@@ -389,7 +389,7 @@ html.kids .kfuchs img{animation:kbob 4.5s ease-in-out infinite;transform-origin:
 /* v107 Kids: Wechseln mitten in der Übung als neutraler Knopf statt Profilbild */
 .wer-mini.wer-mini-tuer{display:inline-flex;align-items:center;justify-content:center;background:var(--flaeche-2);color:var(--schrift);box-shadow:var(--schatten-knopf)}
 /* v108 Tagesplan auf der Keyboard-Startseite, wie bei der Gitarre */
-.heute .plan{display:flex;flex-wrap:wrap;gap:6px;padding:6px;margin:0 0 12px;border-radius:14px;background:var(--flaeche-1);box-shadow:var(--schatten-karte)}
+.heute .plan{display:flex;flex-wrap:wrap;gap:6px;padding:6px;margin:0 0 12px;border-radius:var(--radius-karte);background:var(--flaeche-1);box-shadow:var(--schatten-karte)}
 .heute .plan button{flex:1 1 calc(33% - 6px);min-height:40px;border:0;border-radius:var(--radius);background:none;color:var(--schrift-3);font:inherit;font-size:var(--text-s);font-weight:600;cursor:pointer;font-variant-numeric:tabular-nums}
 .heute .plan button[aria-pressed=true]{background:var(--flaeche-3);color:var(--schrift);box-shadow:var(--schatten-knopf)}
 .nrow.ok{opacity:.62}.nrow.ok .or{color:var(--erfolg)}
@@ -409,3 +409,7 @@ html:not(.kids) .seg [aria-pressed=true],html:not(.kids) .chip[aria-pressed=true
 @media(min-width:761px){html:not(.kids) nav [aria-current=page]{background:var(--aktiv);box-shadow:var(--schatten-knopf)}html:not(.kids) nav [aria-current=page] svg{color:var(--kupfer)}}
 @media(max-width:760px){html:not(.kids) nav{background:var(--grund-leiste)}html:not(.kids) nav [aria-current=page]{color:var(--kupfer)}}
 @media(hover:hover){html:not(.kids) nav a:not([aria-current]):hover{background:var(--linie-06)}}
+/* Radien 10, 16 und 999. Nur kleine Details (Balken, Tastenkappen) bleiben kleiner */
+html:not(.kids) .kurs li a,html:not(.kids) .tag,html:not(.kids) .opt input,html:not(.kids) .fld input,html:not(.kids) select,html:not(.kids) .stp button,html:not(.kids) .back,html:not(.kids) .inp,html:not(.kids) .seg button{border-radius:var(--radius)}
+html:not(.kids) .instr,html:not(.kids) .nrow,html:not(.kids) .cats button,html:not(.kids) .ins button,html:not(.kids) #toast,html:not(.kids) .stufe summary,html:not(.kids) .brd{border-radius:var(--radius-karte)}
+html:not(.kids) .sw,html:not(.kids) .demo,html:not(.kids) .chip,html:not(.kids) nav .pill,html:not(.kids) .prog i{border-radius:var(--radius-rund)}
