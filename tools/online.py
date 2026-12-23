@@ -150,7 +150,7 @@ async def main():
         ok(await a.evaluate('P.s.kid.stars') == {'takt1': 3, 'haenschen1': 1}, 'Wechsel in der App: Emmas neue Sterne sind da')
 
         # Von vorn gilt auf beiden, aber nur für diese Person
-        m = await lies(i, 'pianova.v1'); await waehle(a, 'caro'); await a.evaluate('P.reset()'); await geben(a); await ruhe(i); x = await lies(i, 'pianova.caro')
+        m = await lies(i, 'pianova.v1'); await waehle(a, 'caro'); await a.evaluate("async () => { P.reset(); await SCHUTZ.kopie('nach dem Zurücksetzen'); }"); await geben(a); await ruhe(i); x = await lies(i, 'pianova.caro')
         ok(x['lessons'] == {} and x['days'] == {} and x['songs'] == {}, 'Caro beginnt von vorn: gilt auch am iPhone', x)
         ok(await lies(i, 'pianova.v1') == m and (await lies(i, 'pianova.kids'))['kid']['stars']['takt1'] == 3, 'Marcel und Emma bleiben davon unberührt')
         await i.reload(); await i.wait_for_timeout(600)
@@ -163,7 +163,10 @@ async def main():
         await a.evaluate("['pianova.v1', 'riff.practice', 'pianova.kids'].forEach((k) => localStorage.removeItem(k))"); await a.evaluate('ONLINE.geben()')
         ok(len(srv('/_sql', "select 1 from public.staende where bereich in ('pianova.v1','riff.practice','pianova.kids') and daten->'d' <> 'null'")) == 3, 'Gelöschte Daten auf einem Gerät löschen online nichts')
         n1 = await geraet(b); ok((await lies(n1, 'pianova.v1'))['lessons'].get('n1') and (await lies(n1, 'riff.practice')) == {TAG: 1200}, 'Neues Gerät: anmelden, alles da')
-        await a.evaluate("localStorage.removeItem('play01.basis')"); await ruhe(a)
+        await ruhe(a)
+        ok(await lies(a, 'riff.practice') == {TAG: 1200}, 'Teilverlust auf einem Gerät: kommt beim nächsten Start zurück')
+        await a.evaluate("['play01.basis', 'play01.schub', 'pianova.v1', 'pianova.kids'].forEach((k) => localStorage.removeItem(k))"); await ruhe(a)
+        await a.reload(); await a.wait_for_timeout(600); ok(not await a.query_selector('#schutz'), 'Danach kein Hinweis auf fehlende Daten mehr', await a.evaluate("(document.getElementById('schutz') || {}).textContent"))
         ok((await lies(a, 'pianova.v1') or {}).get('lessons', {}).get('n1') and (await lies(a, 'pianova.kids'))['kid']['stars'], 'Gerät ohne Daten holt sie sich zurück')
 
         # Passagen im Gitarren-Studio
@@ -174,6 +177,17 @@ async def main():
         ok([q['id'] for q in await i.evaluate(raus)] == ['p1', 'p2'], 'Passagen kommen auf dem zweiten Gerät an')
         await i.evaluate(rein, [{**P1, 'safe': 67, 'lastAt': 9}]); await ruhe(i); await ruhe(a); q = await a.evaluate(raus)
         ok([z['id'] for z in q] == ['p1'] and q[0]['safe'] == 67, 'Tempo und gelöschte Passage kommen an', q)
+
+        # Lernweg ab v122: Wiederholung, Stufe, Problemtakte, Messwerte
+        await waehle(a, 'marcel'); await a.goto(BASE + 'pianova/#start'); await a.wait_for_function('window.ONLINE && window.P')
+        await tu(a, "P.s.lessons.n1 = '2026-12-10'; P.s.wdh = { n1: 1 }; P.s.stufe = 3; P.s.songs.ode1.hart = [2, 3, '2026-12-22']; P.s.songs.ode1.tempo = 120; P.heuteOk('kurs', 'A'); localStorage.setItem('riff.mess', JSON.stringify({ bend: { '2026-12-23': [40, 4, 2] }, ex: { u1: { ok: 1, fail: 1 } } }))"); await geben(a); await ruhe(i)
+        v = await lies(i, 'pianova.v1')
+        ok(v['lessons']['n1'] == '2026-12-10' and v['wdh'] == {'n1': 1} and v['stufe'] == 3 and v['songs']['ode1']['hart'] == [2, 3, '2026-12-22'] and v['songs']['ode1']['tempo'] == 120 and v['heute']['ok'] == {'kurs': 'A'}, 'Wiederholung, Stufe, Problemtakte und Tagesplan kommen an', v)
+        await i.evaluate("localStorage.setItem('riff.mess', JSON.stringify({ bend: { '2026-12-23': [50, 5, 3] }, ex: { u1: { ok: 1, fail: 2 } } })); const s = JSON.parse(localStorage.getItem('pianova.v1')); s.lessons.n1 = '2026-12-23'; s.wdh.n1 = 2; delete s.songs.ode1.hart; localStorage.setItem('pianova.v1', JSON.stringify(s))")
+        await a.goto(BASE + 'wer.html'); await a.evaluate("localStorage.setItem('riff.mess', JSON.stringify({ bend: { '2026-12-23': [60, 7, 4] }, ex: { u1: { ok: 1, fail: 1 } } }))")
+        await ruhe(i); await ruhe(a); await ruhe(i); v = await lies(a, 'pianova.v1'); m1, m2 = await lies(a, 'riff.mess'), await lies(i, 'riff.mess')
+        ok(v['lessons']['n1'] == '2026-12-23' and v['wdh']['n1'] == 2 and 'hart' not in v['songs']['ode1'], 'Nächste Wiederholung gilt, gelöste Problemtakte verschwinden', v)
+        ok(m1 == m2 == {'bend': {'2026-12-23': [70, 8, 5]}, 'ex': {'u1': {'ok': 1, 'fail': 2}}}, 'Messwerte beider Geräte zählen zusammen', (m1, m2))
 
         # Anmeldung läuft ab, fremdes Konto
         srv('/_ablauf'); await waehle(i, 'caro'); await tu(i, "P.s.lessons.n1 = '2026-12-24'")

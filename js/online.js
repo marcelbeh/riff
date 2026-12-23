@@ -82,7 +82,8 @@ export const holen = (ohne = '') => versuche(async () => {
     if (!z) { if (b) setzeBasis(k, null); continue; }
     // Hochgeladen, aber die Antwort kam nicht mehr an: dann ist das die letzte gemeinsame Fassung
     const offen = (lies(SCHUB) || {})[k]; if (offen && z.schub === offen.id) { b = { f: z.fassung, d: offen.d, neu: offen.neu }; setzeBasis(k, b); }
-    if (b && b.f === z.fassung) continue;
+    // Nichts Neues online. Fehlt der Bereich hier aber ganz (Daten verloren), kommt er trotzdem zurück
+    if (b && b.f === z.fassung && (k === PASSAGEN || lies(k) != null)) continue;
     const dNeu = Number(z.daten.neu) || 0, r = auszug(k, z.daten.d), bd = b && (b.neu || 0) === dNeu ? b.d : null;
     if (dNeu > neu(k) && S) await S.kopie('vor einem Neubeginn von einem anderen Gerät');
     const alle = k === PASSAGEN ? await songs() : null;
