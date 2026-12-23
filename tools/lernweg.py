@@ -91,6 +91,15 @@ async def main():
         await pg.goto(K + '#songs'); await pg.goto(K + '#start'); await pg.wait_for_timeout(400)
         ok(await pg.evaluate('P.s.stufe') == 2, 'Wer die alten Stufe-1-Songs kann, bleibt trotz neuer Songs auf Stufe 2', str(await pg.evaluate('P.s.stufe')))
 
+        # 6. Akkorde verstehen (v125): Kurs nach dem Pop-Kurs, neue Übungen
+        ids = await pg.evaluate("P.KURSE.map((k) => k.id).join('')")
+        ok(ids == 'ghavn', 'Kurs „Akkorde verstehen“ steht nach dem Pop-Kurs', ids)
+        await pg.goto(K + '#uebungen'); await pg.wait_for_timeout(400)
+        ok(await pg.locator('a[href="#uebung-umkehr"]').count() == 1 and await pg.locator('a[href="#uebung-tonleiter"]').count() == 1, 'Trainieren zeigt Umkehrungen und Tonleiter-Trainer')
+        await pg.goto(K + '#uebung-umkehr'); await pg.wait_for_timeout(600)
+        w = await pg.evaluate("P.input.want.length")
+        ok(w == 3, 'Umkehrungen-Übung wartet auf drei Töne', str(w))
+
         await b.close()
     if FEHLER:
         print('\n' + '\n'.join('FEHLER: ' + x for x in FEHLER)); sys.exit(1)

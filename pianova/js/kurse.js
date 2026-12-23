@@ -87,6 +87,29 @@ P.KURSE = [
       { t: 'info', h: 'Zwei Töne reichen', p: 'Daumen und kleiner Finger, der Rest bleibt frei. Das ist der Powerchord, den du von der Gitarre kennst.', keys: K('r', [57, 1], [64, 5]) },
       { t: 'play', h: 'Das Riff', p: 'Die Hand behält ihre Form und wandert als Ganzes.', song: 'quinten', hand: 'r' },
       { t: 'play', h: 'Achtel im Bass', p: 'Links läuft der Motor, rechts kommen die Akkorde.', song: 'rock', hand: 'b' }] }] },
+  { id: 'v', title: 'Akkorde verstehen', sub: 'Dur und Moll, Umkehrungen, kurze Wege und Stufen', lessons: [
+    { id: 'v1', title: 'Dur und Moll bauen', sub: 'Ein Ton macht den Unterschied', steps: [
+      { t: 'info', h: 'So ist ein Dur-Akkord gebaut', p: 'Grundton, dann vier Halbtöne höher, dann drei Halbtöne höher. Bei C sind das C, E und G. Zähl ruhig die schwarzen Tasten mit.', keys: K('r', [60, 1], [64, 3], [67, 5]) },
+      { t: 'info', h: 'Moll: der mittlere Ton rutscht', p: 'Nimm den mittleren Ton einen Halbton tiefer. Aus C-Dur wird c-Moll: C, Es und G. Er klingt sofort dunkler.', keys: K('r', [60, 1], [63, 3], [67, 5]) },
+      { t: 'play', h: 'Hell und dunkel im Wechsel', p: 'Nur der Mittelfinger bewegt sich.', r: 'C4+E4+G4:2/135 C4+Eb4+G4:2/135|C4+E4+G4:2/135 C4+Eb4+G4:2/135|D4+F#4+A4:2/135 D4+F4+A4:2/135|C4+E4+G4:4/135', bpm: 60 }] },
+    { id: 'v2', title: 'Drei Lagen von C', sub: 'Umkehrungen', steps: [
+      { t: 'info', h: 'Dieselben drei Töne, anders gestapelt', p: 'C, E und G bleiben C-Dur, egal welcher Ton unten liegt. Liegt E unten, heißt das erste Umkehrung, liegt G unten, zweite Umkehrung.', keys: K('r', [64, 1], [67, 2], [72, 5]) },
+      { t: 'play', h: 'Die Treppe hinauf', p: 'Grundstellung, erste Umkehrung, zweite Umkehrung, wieder Grundstellung eine Oktave höher.', r: 'C4+E4+G4:4/135|E4+G4+C5:4/125|G4+C5+E5:4/125|C5+E5+G5:4/135', bpm: 55 },
+      { t: 'play', h: 'Und wieder hinunter', p: 'Die Hand springt nicht, sie rutscht.', r: 'C5+E5+G5:4/135|G4+C5+E5:4/125|E4+G4+C5:4/125|C4+E4+G4:4/135', bpm: 55 }] },
+    { id: 'v3', title: 'Kurze Wege', sub: 'Akkorde wechseln ohne zu springen', steps: [
+      { t: 'info', h: 'Gemeinsame Töne bleiben liegen', p: 'Von C nach F bleibt das C liegen, die anderen zwei Finger rücken nach oben: C, F, A. Zum G rutscht die Hand nach unten: H, D, G. Das kennst du schon aus dem Pop-Kurs, jetzt weißt du warum.', keys: K('r', [60, 1], [65, 3], [69, 5]) },
+      { t: 'play', h: 'C, F, G, C', p: 'Die Hand bleibt fast an ihrem Platz.', r: 'C4+E4+G4:4/135|C4+F4+A4:4/135|B3+D4+G4:4/125|C4+E4+G4:4/135', bpm: 60 },
+      { t: 'play', h: 'Mit Am dazu', p: 'Von C nach Am wandert nur ein einziger Finger.', r: 'C4+E4+G4:4/135|C4+E4+A4:4/125|C4+F4+A4:4/135|B3+D4+G4:4/125', l: 'C3:4/1|A2:4/3|F2:4/5|G2:4/4', bpm: 60 }] },
+    { id: 'v4', title: 'Vier neue Griffe', sub: 'Dm, Em, D und E', steps: [
+      { t: 'info', h: 'Gleiche Form, neuer Platz', p: 'Dm ist D, F, A, also dieselbe Form wie Am. Für D-Dur rutscht das F auf die schwarze Taste Fis. Bei Em und E ist es genauso: G oder Gis.', keys: K('r', [62, 1], [66, 3], [69, 5]) },
+      { t: 'play', h: 'Moll und Dur im Wechsel', p: 'Achte auf den mittleren Finger.', r: 'D4+F4+A4:2/135 D4+F#4+A4:2/135|E4+G4+B4:2/135 E4+G#4+B4:2/135|D4+F4+A4:2/135 E4+G4+B4:2/135|C4+E4+G4:4/135', bpm: 60 }] },
+    { id: 'v5', title: 'Die Stufen', sub: 'Warum vier Akkorde für so viele Songs reichen', steps: [
+      { t: 'info', h: 'Akkorde haben Nummern', p: 'In C-Dur ist C die Stufe I, F die IV, G die V und Am die vi. Viele Popsongs spielen I, V, vi, IV. Wer die Nummern kennt, kann dieselbe Folge in jeder Tonart spielen.', keys: K('r', [60, 1], [64, 3], [67, 5]) },
+      { t: 'play', h: 'I, V, vi, IV in C-Dur', p: 'Die bekannteste Folge im Pop.', r: 'C4+E4+G4:4/135|B3+D4+G4:4/125|C4+E4+A4:4/125|C4+F4+A4:4/135', l: 'C3:4/1|G2:4/4|A2:4/3|F2:4/5', bpm: 65 },
+      { t: 'play', h: 'Dieselbe Folge in G-Dur', p: 'Jetzt ist G die I, D die V, Em die vi und C die IV. Es klingt vertraut, nur etwas höher.', r: 'B3+D4+G4:4/125|A3+D4+F#4:4/125|B3+E4+G4:4/125|C4+E4+G4:4/135', l: 'G2:4/1|D3:4/1|E2:4/5|C3:4/1', bpm: 65 }] },
+    { id: 'v6', title: 'Der Septakkord', sub: 'Spannung, die nach Hause will', steps: [
+      { t: 'info', h: 'Ein vierter Ton dazu', p: 'Zum G-Dur kommt das F. Dieser Akkord heißt G7 und klingt, als wolle er weiter. Zum C aufgelöst, kommt die Musik zur Ruhe. Das nennt man Kadenz.', keys: K('r', [59, 1], [62, 2], [65, 3], [67, 5]) },
+      { t: 'play', h: 'Spannung und Auflösung', p: 'Achte darauf, wie das F zum E fällt.', r: 'C4+E4+G4:4/135|C4+F4+A4:4/135|B3+D4+F4+G4:4/1235|C4+E4+G4:4/135', l: 'C3:4/1|F2:4/5|G2:4/4|C3:4/1', bpm: 60 }] }] },
   { id: 'n', title: 'Noten lesen', sub: 'Vom ersten Notenbild bis zum Stück mit beiden Händen', lessons: [
     { id: 'n1', title: 'Höher heißt höher', sub: 'Noten sind eine Treppe', steps: [
       { t: 'info', h: 'Du kennst das schon', p: 'Steht eine Note weiter oben, liegt die Taste weiter rechts. Eine Stufe auf der Treppe ist eine weiße Taste. Mehr steckt erst mal nicht dahinter.', keys: H5, sheet: [60, 62, 64, 65, 67] },

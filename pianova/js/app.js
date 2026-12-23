@@ -158,6 +158,7 @@
   function song(id) { const s = P.song(id); if (!s) { location.hash = '#songs'; return; } app.innerHTML = '<div class="full"></div>'; const alt = P.punktFuer('#song-' + id); live = P.studio(app.firstElementChild, s, { punkt: alt }); if (alt && live.punkt()) P.toast(`Weiter ${live.punkt().wo}. „Von vorn“ startet neu.`); }
 
   /* ---------- Übungen ---------- */
+  const UMK = { C: [[60, 64, 67], [64, 67, 72], [55, 60, 64]], F: [[53, 57, 60], [57, 60, 65], [60, 65, 69]], G: [[55, 59, 62], [59, 62, 67], [62, 67, 71]], Am: [[57, 60, 64], [60, 64, 69], [64, 69, 72]] };
   const rnd = (a) => a[Math.floor(Math.random() * a.length)], CH = { C: [60, 64, 67], G: [59, 62, 67], Am: [60, 64, 69], F: [60, 65, 69], Dm: [62, 65, 69], Em: [59, 64, 67] };
   const DR = [
     { id: 'tasten', icon: 'keyboard', title: 'Tastenfinder', sub: 'Name lesen, Taste drücken', ask: 'Wo ist das?', next: () => { const m = rnd([60, 62, 64, 65, 67, 69, 71]); return { key: m, big: P.name(m), want: [m], any: true }; } },
@@ -166,12 +167,14 @@
     { id: 'blitz2', icon: 'songs', title: 'Notenblitz weit', sub: 'Von G unten bis C oben, mit Hilfslinien', ask: 'Welche Taste ist das?', lo: 55, hi: 72, next: () => { const m = rnd([55, 57, 59, 60, 62, 64, 65, 67, 69, 71, 72]); return { key: m, sheet: [m], clef: 'r', want: [m] }; } },
     { id: 'gemischt', icon: 'songs', title: 'Notenblitz beide Zeilen', sub: 'Mal Violin-, mal Bassschlüssel', ask: 'Welche Taste ist das?', lo: 48, hi: 72, next: () => { const m = rnd([48, 50, 52, 53, 55, 57, 60, 62, 64, 65, 67, 69, 71]); return { key: m, sheet: [m], clef: m < 58 ? 'l' : 'r', want: [m] }; } },
     { id: 'griffe', icon: 'uebungen', title: 'Akkord-Griffe', sub: 'C, G, Am, F und zwei mehr', ask: 'Greif diesen Akkord', next: () => { const n = rnd(Object.keys(CH)); return { key: n, big: P.chordName(n), want: CH[n] }; } },
+    { id: 'umkehr', icon: 'uebungen', title: 'Umkehrungen greifen', sub: 'C, F, G und Am in allen drei Lagen', ask: 'Greif diesen Akkord in dieser Lage', next: () => { const n = rnd(['C', 'F', 'G', 'Am']), u = rnd([0, 1, 2]), g = UMK[n][u]; return { key: n + u, big: P.chordName(n) + ['', ', 1. Umkehrung', ', 2. Umkehrung'][u], want: g }; } },
     { id: 'ohr', icon: 'ton', title: 'Hör-Echo', sub: 'Drei Töne hören und nachspielen', ask: 'Spiel nach, was du hörst. Es beginnt immer mit C.', next: () => { const a = [60, rnd([62, 64, 65, 67]), rnd([60, 62, 64, 65, 67])]; return { key: a.join(), hear: a, want: a, seq: true }; } }
   ];
   const RUN = [
     { id: 'fuenf', title: 'Fünf-Finger-Lauf', sub: 'Macht die Hände locker', s: { r: 'C4/1 D/2 E/3 F/4|G/5 F/4 E/3 D/2|C/1 E/3 D/2 F/4|E/3 G/5 F/4 D/2|C:4/1', l: 'C3/5 D/4 E/3 F/2|G/1 F/2 E/3 D/4|C/5 E/3 D/4 F/2|E/3 G/1 F/2 D/4|C:4/5', bpm: 70 } },
     { id: 'wechsel', title: 'Akkordwechsel', sub: 'C, G, Am, F im Klick', flow: true, s: { r: 'C4+E4+G4:2/135 C4+E4+G4:2/135|B3+D4+G4:2/125 B3+D4+G4:2/125|C4+E4+A4:2/125 C4+E4+A4:2/125|C4+F4+A4:2/135 C4+F4+A4:2/135|C4+E4+G4:4/135', ch: 'C:4 G:4 Am:4 F:4 C:4', bpm: 60 } },
     { id: 'unabhaengig', title: 'Links hält, rechts läuft', sub: 'Unabhängige Hände', s: { r: 'C4/1 D/2 E/3 F/4|G/5 E/3 F/4 D/2|E/3 C/1 D/2 E/3|C:4/1', l: 'C3:4/5|G3:4/1|C3:2/5 G3:2/1|C3:4/5', bpm: 60 } },
+    { id: 'tonleiter', title: 'Tonleiter-Trainer', sub: 'C-Dur mit beiden Händen, Daumen drunter', s: { r: 'C4/1 D/2 E/3 F/1|G/2 A/3 B/4 C5/5|C5/5 B4/4 A/3 G/2|F/1 E/3 D/2 C/1', l: 'C3/5 D/4 E/3 F/2|G/1 A/3 B/2 C4/1|C4/1 B3/2 A/3 G/1|F/2 E/3 D/4 C/5', bpm: 55 } },
     { id: 'puls', title: 'Klopf im Takt', sub: 'Ein Ton, viele Rhythmen', flow: true, s: { r: 'G4/3 G/3 G/3 G/3|G:2/3 G:2/3|G/3 G:.5/3 G:.5/3 G/3 G/3|G:.5/3 G:.5/3 G/3 G:2/3|G/3 G/3 G:2/3', bpm: 75 } }
   ];
   function uebungen() {
