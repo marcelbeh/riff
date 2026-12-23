@@ -28,7 +28,8 @@
 
   /* Kupfer: der Akzent */
   --kupfer: #C4834F;
-  --kupfer-hell: #D8895A;    /* bisheriger zweiter Kupferton: linke Hand, Kids */
+  --kupfer-rgb: 196, 131, 79; /* derselbe Ton für rgba(var(--kupfer-rgb), .14) */
+  --kupfer-hell: #D8895A;    /* nur Kids und linke Hand am Keyboard */
   --kupfer-tief: #B87333;
   --kupfer-hover: #E8A077;
   --kupfer-schrift: #F0C3A3; /* Fokusrahmen, Schrift auf Kupferfläche */

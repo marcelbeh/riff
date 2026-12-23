@@ -24,7 +24,7 @@
 .wer-wahl .wer-text{position:absolute;left:0;right:0;bottom:0;padding:0 10px clamp(12px,2.4dvh,24px)}
 .wer-wahl b{display:block;font-size:clamp(24px,3vw,34px);line-height:1.15;font-weight:700;letter-spacing:-.015em}
 .wer-wahl small{display:block;margin-top:4px;font-size:var(--text-l);line-height:1.25;color:#D2CCD0}
-.wer-wahl .w-marcel{--licht:216,137,90}.wer-wahl .w-caro{--licht:139,92,246}.wer-wahl .w-emma{--licht:206,92,214}
+.wer-wahl .w-marcel{--licht:var(--kupfer-rgb)}.wer-wahl .w-caro{--licht:139,92,246}.wer-wahl .w-emma{--licht:206,92,214}
 @media(hover:hover){.wer-wahl .wer-karte:hover{transform:translateY(-4px);border-color:rgba(var(--licht),.8);box-shadow:0 18px 50px rgba(var(--licht),.24)}.wer-wahl .wer-karte:hover .wer-bild{filter:brightness(1.12)}}
 .wer-wahl .wer-karte:active{transform:scale(.98);border-color:rgba(var(--licht),.9);box-shadow:0 0 0 3px rgba(var(--licht),.35)}
 .wer-karte:focus-visible,.wer-knopf:focus-visible,.wer-mini:focus-visible,.wer-zu:focus-visible{outline:3px solid var(--kupfer-schrift);outline-offset:3px}
@@ -78,3 +78,4 @@
 @media(max-width:760px){.wer-dlg{width:100%;max-width:100%;margin:auto 0 0;border-radius:24px 24px 0 0;border-width:1px 0 0;padding:16px 16px calc(20px + env(safe-area-inset-bottom,0px));animation:wer-hoch .22s ease-out}}
 @keyframes wer-hoch{from{transform:translateY(40px);opacity:0}}
 @media(prefers-reduced-motion:reduce){.wer-logo,.wer-wahl .wer-karte,.wer-dlg{animation:none}.wer-wahl .wer-karte,.wer-wahl .wer-karte:hover,.wer-wahl .wer-karte:active{transform:none;transition:none}}
+html:not(.kids) .wer-da{color:var(--kupfer)}
