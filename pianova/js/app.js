@@ -223,11 +223,30 @@
     const m = shell('einstellungen', `<div class="hd"><h1>Einstellungen</h1></div><section class="card opts"><h2>Eingabe und Gerät</h2><div class="opt"><div><b>${P.input.state}</b><p>Am iPad hört PLAY 01 übers Mikrofon zu. Am MacBook geht dein Keyboard per USB in Chrome.</p></div><button class="btn2" data-in>Ändern</button></div>${sw('echo', 'Ton auch bei MIDI', 'PLAY 01 spielt den Klang selbst, wenn dein Keyboard stumm ist.')}${sw('licht', 'Tasten am Keyboard leuchten', 'Nur per USB: PLAY 01 lässt am Yamaha EZ-310 die nächste Taste aufleuchten.')}</section><section class="card opts"><h2>Üben</h2>${sw('metro', 'Klick im Takt', 'Tickt mit, wenn du „Im Takt“ spielst.')}${sw('other', 'Andere Hand mitspielen', 'Übst du nur eine Hand, spielt PLAY 01 die andere leise dazu. Mit Mikrofon ist das aus.')}</section><section class="card opts"><h2>Anzeige</h2><div class="opt"><div><b>Tonnamen</b><p>In deutschen Büchern heißt B oft H. In Songs und Akkorden aus dem Netz steht fast immer B.</p></div><div class="box seg" role="group" aria-label="Tonnamen"><button data-n="int" aria-pressed="${P.s.names !== 'de'}">A B C</button><button data-n="de" aria-pressed="${P.s.names === 'de'}">A H C</button></div></div>${sw('keyNames', 'Namen auf den Tasten', 'Schalte sie aus, sobald du dich sicher fühlst.')}</section>${P.sicherungHtml()}<section class="card opts"><div class="opt"><div><b>Fortschritt zurücksetzen</b><p>Gilt nur für ${P.esc(P.s.name)} am Keyboard. Lektionen, Zeiten und Erfolge beginnen bei null. Eigene Songs bleiben.</p></div><button class="btn2" data-reset>Zurücksetzen</button></div></section><p class="hint">Kein Ton am iPad? Schau, ob der Stummmodus aus ist. Alles, was du hier übst, bleibt auf diesem Gerät.</p><p class="hint ver" id="ver"></p>`);
     fetch('../sw.js').then((r) => r.text()).then((t) => { const v = /riff-v(\d+)/.exec(t), e = document.getElementById('ver'); if (v && e) e.textContent = 'PLAY 01 · Version ' + v[1]; }).catch(() => {});
     P.sicherungWire(m);
+    P.holenZeile(m);
     m.onclick = (e) => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.s) { P.s[b.dataset.s] = !P.s[b.dataset.s]; b.setAttribute('aria-checked', P.s[b.dataset.s]); P.save(); } if (b.dataset.n) { P.s.names = b.dataset.n; P.save(); m.querySelectorAll('[data-n]').forEach((x) => x.setAttribute('aria-pressed', x === b)); } if ('in' in b.dataset) P.inputSheet(einstellungen); if ('reset' in b.dataset) P.resetFragen(einstellungen); };
   }
 
+  // Rückgängig nach dem Zurücksetzen: Zeile unter dem Knopf, solange die Schutzkopie von davor da ist (Regeln in js/zurueck.js)
+  const zur = () => import('../../js/zurueck.js');
+  P.holenZeile = (m) => {
+    const nach = m.querySelector('[data-reset]'), z = nach && nach.closest('.opt'); if (!z || !window.SCHUTZ) return;
+    zur().then((x) => x.angebot(WER.stand)).then((k) => {
+      if (!k || !z.isConnected || z.parentNode.querySelector('[data-holen]')) return;
+      const r = P.el(`<div class="opt"><div><b>Rückgängig machen</b><p>Zurückgesetzt am ${window.SCHUTZ.wann(k.at)}.</p></div><button class="btn2" data-holen>Zurückholen</button></div>`);
+      r.querySelector('button').onclick = () => {
+        const c = P.sheetUp('Stand zurückholen?', `<p>Der Stand von ${P.esc(P.s.name)} vom ${window.SCHUTZ.wann(k.at)} kommt zurück. Was seitdem geübt wurde, bleibt erhalten.</p><p class="msg" role="status" hidden></p><div class="row"><button class="btn2" data-no>Abbrechen</button><button class="btn" data-ok>Zurückholen</button></div>`);
+        c.onclick = async (ev) => {
+          const b = ev.target.closest('button'); if (!b) return; if (!('ok' in b.dataset)) { P.sheetDown(); return; }
+          c.querySelectorAll('button').forEach((e) => { e.disabled = true; });
+          try { P.save(); P.zu = true; await (await zur()).profilHolen(WER.stand, P.frisch()); location.reload(); } catch (e) { P.zu = false; c.querySelectorAll('button').forEach((e2) => { e2.disabled = false; }); c.querySelector('.msg').hidden = false; c.querySelector('.msg').textContent = 'Das hat nicht geklappt. Bitte versuch es noch einmal.'; }
+        };
+      };
+      z.after(r);
+    }).catch(() => {});
+  };
   // Zurücksetzen mit Rückfrage und Schutzkopie davor. Gilt immer nur für die eigene Person
-  P.resetFragen = (danach) => { const c = P.sheetUp('Wirklich von vorn?', '<p>Dein Fortschritt beginnt bei null, mit Online-Speicher auch auf euren anderen Geräten.</p><div class="row"><button class="btn2" data-no>Abbrechen</button><button class="btn" data-ok>Zurücksetzen</button></div>'); c.onclick = (ev) => { const x = ev.target.closest('button'); if (!x) return; if ('ok' in x.dataset) { const W = window.SCHUTZ; P.save(); (W ? W.kopie('vor dem Zurücksetzen') : Promise.resolve()).then(() => { P.reset(); danach(); P.toast('Alles auf Anfang.'); if (W) W.kopie('nach dem Zurücksetzen'); }); } P.sheetDown(); }; };
+  P.resetFragen = (danach) => { const c = P.sheetUp('Wirklich von vorn?', `<p>Dein Fortschritt beginnt bei null, mit Online-Speicher auch auf euren anderen Geräten.</p>${window.SCHUTZ ? '<p>Auf diesem Gerät lässt sich das 30 Tage lang rückgängig machen.</p>' : ''}<div class="row"><button class="btn2" data-no>Abbrechen</button><button class="btn" data-ok>Zurücksetzen</button></div>`); c.onclick = (ev) => { const x = ev.target.closest('button'); if (!x) return; if ('ok' in x.dataset) { const W = window.SCHUTZ; P.save(); Promise.all([W ? W.kopie('vor dem Zurücksetzen') : null, zur().catch(() => null)]).then(([k, z]) => { if (z) z.merken(WER.stand, k, z.leer(P.s)); P.reset(); danach(); P.toast('Alles auf Anfang.'); if (W) W.kopie('nach dem Zurücksetzen'); }).catch(() => P.toast('Das hat nicht geklappt.')); } P.sheetDown(); }; };
 
   /* ---------- Sicherung: dieselbe Datei wie bei der Gitarre, alle vier Profile ---------- */
   P.fuer = () => `<p class="fuer">Gespeichert bei ${P.esc(P.s.name)}</p>`;

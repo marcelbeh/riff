@@ -24,9 +24,9 @@ import { renderFortschritt } from './fortschritt.js';
 import { save, readBackup, restore, lastSave } from './sicherung.js';
 import { punkt } from './instrument.js';
 import { passagenMischen } from './abgleich.js';
-import { fragen as zurueckFragen } from './zurueck.js';
+import { fragen as zurueckFragen, angebot, holenFragen } from './zurueck.js';
 
-export const APP_VERSION = '138';
+export const APP_VERSION = '139';
 const app = document.getElementById('app');
 const engine = new Engine();
 let cleanup = null;
@@ -548,6 +548,7 @@ async function renderSettings(main, songs) {
       <div class="set-group bk">
         <p>Gilt nur für Marcel an der Gitarre. Davor entsteht eine Schutzkopie. Das Keyboard setzt du in den <a href="pianova/#einstellungen">Keyboard-Einstellungen</a> zurück.</p>
         <div class="bk-b"><button class="btn" id="zurueckKnopf">Gitarre zurücksetzen</button></div>
+        <div class="bk-s" id="holenBox"></div>
       </div></div>
     <div><div class="label" style="margin:0 4px 6px">Speicher und Version</div>
       <div class="set-group">
@@ -564,6 +565,7 @@ async function renderSettings(main, songs) {
   });
   main.querySelector('#bkSave').onclick = async () => { stats.flush(); try { await save(); info('Gesichert. Leg die Datei an einem Ort ab, den du wiederfindest.'); } catch (e) { if (e.name !== 'AbortError') info('Das Sichern hat nicht geklappt. Versuch es noch einmal.'); } };
   main.querySelector('#zurueckKnopf').onclick = zurueckFragen;
+  angebot('gitarre').then((k) => { const el = main.querySelector('#holenBox'); if (!el || !k) return; el.innerHTML = `<p class="muted">Zurückgesetzt am ${window.SCHUTZ.wann(k.at)}. Der Stand davor ist noch auf diesem Gerät.</p><button class="btn soft" id="holenKnopf">Rückgängig machen</button>`; el.querySelector('button').onclick = () => holenFragen(k); });
   main.querySelector('#bkLoad').onclick = () => main.querySelector('#bkFile').click();
   main.querySelector('#bkFile').onchange = async (e) => {
     const f = e.target.files[0]; e.target.value = '';

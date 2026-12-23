@@ -232,6 +232,9 @@ async def main():
         await waehle(g1, 'marcel'); await g1.evaluate("async () => { const z = await import(WER.root + 'js/zurueck.js'); await z.gitarreZurueck(); }"); await geben(g1); await ruhe(g2)
         ok(vor['riff.licks'] == {'probe': True} and vor['riff.practice'] == {TAG: 1200} and await lies(g2, 'riff.licks') == {} and await lies(g2, 'riff.school') == {} and await lies(g2, 'riff.practice') == {TAG: 500}, 'Gitarre von vorn: gilt auch auf dem anderen Gerät', (vor, await lies(g2, 'riff.licks'), await lies(g2, 'riff.practice')))
         ok(await lies(g2, 'pianova.v1') == vor['pianova.v1'], 'Gitarre von vorn: Marcels Keyboard bleibt'); await g2.reload(); await g2.wait_for_timeout(500); ok(not await g2.query_selector('#schutz'), 'Gitarre von vorn: kein Fehlalarm auf dem anderen Gerät')
+        # Rückgängig gilt auch auf dem anderen Gerät
+        await waehle(g1, 'marcel'); await g1.evaluate("async () => { const z = await import(WER.root + 'js/zurueck.js'); await z.gitarreHolen(); }"); await geben(g1); await ruhe(g2)
+        ok(await lies(g2, 'riff.licks') == {'probe': True} and await lies(g2, 'riff.practice') == {TAG: 1200} and (await lies(g2, 'riff.school'))['u1']['step'] == 3, 'Gitarre rückgängig: kommt auch auf dem anderen Gerät an', (await lies(g2, 'riff.licks'), await lies(g2, 'riff.practice')))
         await b.close()
     print('\nOnline-Speicher in Ordnung.' if not FEHLER else f'\n{len(FEHLER)} Fehler: ' + '; '.join(FEHLER))
     sys.exit(1 if FEHLER else 0)

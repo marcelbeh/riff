@@ -34,7 +34,8 @@
     try {
       const alle = await S.liste(), k = { at: Math.max(Date.now(), alle.length ? alle[0].at + 1 : 0), grund, ls: daten, passages: await passagen() };
       await tu('readwrite', (s) => s.put(k));
-      const weg = alle.slice(BEHALTEN - 1, -1); // die älteste bleibt immer
+      const m = lies(lager.getItem('play01.zurueck')) || {}, noetig = Object.values(m).filter((at) => Date.now() - at < 30 * 864e5); // für „Rückgängig“ nach dem Zurücksetzen
+      const weg = alle.slice(BEHALTEN - 1, -1).filter((x) => !noetig.includes(x.at)); // die älteste bleibt immer
       for (const x of weg) await tu('readwrite', (s) => s.delete(x.at));
       return k;
     } catch (e) { return null; }

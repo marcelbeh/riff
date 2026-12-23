@@ -84,7 +84,7 @@ async def spur(b):
             await pg.goto(BASE + s)
             await pg.wait_for_timeout(250)
             for _ in range(6):
-                await pg.evaluate("""(r) => { const l = [...document.querySelectorAll('#app button, #app [role=switch]')].filter((e) => e.offsetParent && !e.matches('[data-werauf], [data-online], [data-bk], #bkSave, #bkLoad, [data-reset], #zurueckKnopf')); if (l.length) l[Math.floor(r * l.length)].click(); }""", random.random())
+                await pg.evaluate("""(r) => { const l = [...document.querySelectorAll('#app button, #app [role=switch]')].filter((e) => e.offsetParent && !e.matches('[data-werauf], [data-online], [data-bk], #bkSave, #bkLoad, [data-reset], #zurueckKnopf, #holenKnopf, [data-holen]')); if (l.length) l[Math.floor(r * l.length)].click(); }""", random.random())
                 await pg.wait_for_timeout(20)
             await pg.evaluate("window.P && (P.practised(), P.save())")
     for wer in STAND:

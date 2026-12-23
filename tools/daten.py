@@ -148,7 +148,7 @@ async def main():
         # 8. Die erste Kopie bleibt, die Zahl ist begrenzt
         for i in range(9):
             await pg.evaluate("SCHUTZ.kopie('Test')")
-        g = await pg.evaluate(KOPIEN); ok(g[-1] == 'erster Start' and len(g) <= 7, f'Höchstens 7 Kopien, die allererste bleibt ({len(g)})')
+        g = await pg.evaluate(KOPIEN); ok(g[-1] == 'erster Start' and len(g) <= 8 and 'vor dem Zurücksetzen' in g, f'Höchstens 7 Kopien und eine fürs Rückgängigmachen, die allererste bleibt ({len(g)})')
 
         # 9. Speicher voll
         await auf(pg, BASE + 'pianova/#start')

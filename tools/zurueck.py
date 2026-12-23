@@ -118,6 +118,94 @@ async def main():
             await pg.wait_for_timeout(500)
             ok(not await pg.query_selector('#schutz'), f'{wer.capitalize()}: kein Fehlalarm danach')
             await c.close()
+        # Rückgängig: Gitarre
+        c, pg = await geraet(b)
+        await waehle(pg, 'marcel', '#/einstellungen')
+        heute = await pg.evaluate("(async () => (await import('./js/stats.js')).dayKey())()")
+        await pg.evaluate("(h) => { for (const [k, x] of [['riff.practice', { [h]: 300 }], ['riff.practice.art', { [h]: { song: 200, keyboard: 100 } }]]) localStorage.setItem(k, JSON.stringify({ ...JSON.parse(localStorage.getItem(k)), ...x })); }", heute)
+        vor = await alles(pg)
+        ok(await pg.locator('#holenKnopf').count() == 0, 'Rückgängig: ohne Zurücksetzen kein Knopf')
+
+        async def null():
+            await pg.click('#zurueckKnopf')
+            await pg.click('.zur-dlg [data-ja]')
+            await pg.wait_for_timeout(1300)
+            await pg.goto(BASE + '#/einstellungen')
+            await pg.wait_for_selector('#holenKnopf')
+
+        await null()
+        await null()  # zweimal hintereinander: der volle Stand bleibt gemerkt
+        for i in range(9):
+            await pg.evaluate("SCHUTZ.kopie('Test')")
+        # Seitdem geübt: neue Lektion, neue Passage, 60 Sekunden Gitarre und 40 Sekunden Keyboard
+        await pg.evaluate("""async (h) => { localStorage.setItem('riff.school', JSON.stringify({ u2: { step: 1 } })); localStorage.setItem('riff.practice', JSON.stringify({ '2026-12-20': 500, [h]: 200 })); localStorage.setItem('riff.practice.art', JSON.stringify({ '2026-12-20': { keyboard: 500 }, [h]: { song: 60, keyboard: 140 } }));
+          const m = await import('./js/db.js'), s = await m.get('songs', 'probe'); s.passages.push({ id: 'neu', name: 'Neu', from: 5, to: 6 }); await m.put('songs', s); }""", heute)
+        await pg.reload()
+        await pg.click('#holenKnopf')
+        await pg.click('.zur-dlg [data-ja]')
+        await pg.wait_for_timeout(1500)
+        n = await alles(pg)
+        ok(n['riff.school'] == {**vor['riff.school'], 'u2': {'step': 1}} and all(n[k] == vor[k] for k in ('riff.mess', 'riff.hals', 'riff.ohr', 'riff.licks', 'riff.bootcamp', 'riff.punkt')), 'Gitarre rückgängig: alles wieder da, Neues bleibt', n)
+        ok(n['riff.practice'] == {T: 1200, '2026-12-21': 600, heute: 400} and n['riff.practice.art'][heute] == {'song': 260, 'keyboard': 140} and n['riff.practice.art'][T] == {'song': 700, 'keyboard': 500}, 'Gitarre rückgängig: Zeiten vom selben Tag zählen zusammen', (n['riff.practice'], n['riff.practice.art']))
+        s = await pg.evaluate("async () => (await (await import('./js/db.js')).get('songs', 'probe')).passages")
+        ok(s[0]['safe'] == 60 and len(s[0]['hist']) == 1 and s[1]['id'] == 'neu', 'Gitarre rückgängig: sicheres Tempo wieder da, neue Passage bleibt', s)
+        ok(all(n[k] == vor[k] for k in list(BLEIBT) + ['pianova.v1', 'pianova.caro', 'pianova.kids', 'pianova.leni']), 'Gitarre rückgängig: alle anderen unverändert')
+        await pg.goto(BASE + '#/einstellungen')
+        await pg.wait_for_timeout(500)
+        ok(await pg.locator('#holenKnopf').count() == 0 and not await pg.query_selector('#schutz'), 'Rückgängig: Knopf ist danach weg, kein Fehlalarm')
+        await c.close()
+
+        # Rückgängig: Keyboard und Kids
+        for wer, stand, ziel in (('marcel', 'pianova.v1', '#einstellungen'), ('caro', 'pianova.caro', '#einstellungen'), ('emma', 'pianova.kids', '#eltern'), ('leni', 'pianova.leni', '#eltern')):
+            c, pg = await geraet(b)
+            await waehle(pg, wer, 'pianova/' + ziel)
+            await pg.evaluate("P.s.metro = false; P.s.own = [{ id: 'eigen-a', title: 'Mein', by: '' }]; P.s.songs['eigen-a'] = { best: 50 }; P.s.days[P.day()] = 100; P.s.punkt = { h: '#song-ode1', t: 'Ode', wo: 'ab Takt 3', d: { gi: 4 }, at: 5 }; P.save()")
+            vor = await alles(pg)
+            for i in range(2):
+                await pg.click('[data-reset]')
+                await pg.click('dialog[open] [data-ok]')
+                await pg.wait_for_selector('[data-holen]')
+                await pg.wait_for_timeout(400)
+            mitte = await alles(pg)
+            await pg.evaluate("P.s.lessons.n2 = '2026-12-23'; P.s.days[P.day()] = 30; P.s.vorlesen = false; if (P.kids) P.s.kid.stars.neu1 = 3; P.save()")
+            await pg.click('[data-holen]')
+            await pg.click('dialog[open] [data-ok]')
+            await pg.wait_for_timeout(1500)
+            n = await alles(pg)
+            x, v = n[stand], vor[stand]
+            ok(not mitte[stand]['lessons'] and x['lessons'] == {'n1': T, 'n2': '2026-12-23'} and x['songs'] == v['songs'] and x['own'] == v['own'] and x['days'] == {T: 300, heute: 130} and x['sec'] == 430, f'{wer.capitalize()} rückgängig: Fortschritt und Neues zusammen', x)
+            ok(x['metro'] is False and x['vorlesen'] is False and x['names'] == 'de' and x['punkt'] == v['punkt'], f'{wer.capitalize()} rückgängig: Einstellungen und angefangene Übung wieder da', x)
+            if wer in ('emma', 'leni'):
+                ok(x['kid']['stars'] == {'takt1': 2, 'neu1': 3} and x['kid']['games'] == v['kid']['games'] and x['kid']['welten'] == v['kid']['welten'], f'{wer.capitalize()} rückgängig: Sterne, Spiele und Welten', x['kid'])
+            ok(all(n[k] == vor[k] for k in vor if k != stand), f'{wer.capitalize()} rückgängig: alle anderen unverändert', [k for k in vor if n.get(k) != vor[k]])
+            await pg.goto(BASE + 'pianova/' + ziel)
+            await pg.wait_for_timeout(500)
+            ok(await pg.locator('[data-holen]').count() == 0 and not await pg.query_selector('#schutz'), f'{wer.capitalize()} rückgängig: Knopf ist danach weg, kein Fehlalarm')
+            await c.close()
+
+        # Emma und Leni beide zurückgesetzt: jede holt nur sich zurück
+        c, pg = await geraet(b)
+        for wer in ('emma', 'leni'):
+            await waehle(pg, wer, 'pianova/#eltern')
+            await pg.click('[data-reset]')
+            await pg.click('dialog[open] [data-ok]')
+            await pg.wait_for_selector('[data-holen]')
+            await pg.wait_for_timeout(400)
+        await waehle(pg, 'emma', 'pianova/#eltern')
+        await pg.click('[data-holen]')
+        await pg.click('dialog[open] [data-ok]')
+        await pg.wait_for_timeout(1500)
+        n = await alles(pg)
+        ok(n['pianova.kids']['kid']['stars'] == {'takt1': 2} and n['pianova.leni']['kid']['stars'] == {}, 'Emma holt nur Emmas Stand zurück, Leni bleibt bei null')
+        await waehle(pg, 'leni', 'pianova/#eltern')
+        await pg.wait_for_selector('[data-holen]')
+        ok(True, 'Leni kann danach weiter selbst zurückholen')
+        # Nach 30 Tagen ist Schluss
+        await pg.evaluate("localStorage.setItem('play01.zurueck', JSON.stringify(Object.fromEntries(Object.entries(JSON.parse(localStorage['play01.zurueck'])).map(([k, at]) => [k, at - 31 * 864e5]))))")
+        await pg.reload()
+        await pg.wait_for_timeout(700)
+        ok(await pg.locator('[data-holen]').count() == 0, 'Nach 30 Tagen kein Knopf mehr')
+        await c.close()
         await b.close()
     print('\nZurücksetzen trifft nur, was es soll.' if not FEHLER else f'\n{len(FEHLER)} Fehler: ' + '; '.join(FEHLER))
     sys.exit(1 if FEHLER else 0)
