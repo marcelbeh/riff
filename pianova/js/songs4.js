@@ -53,6 +53,8 @@
   );
   // Bekannte Lieder aus den früheren Lieferungen bekommen auch die Band
   Object.entries({ ode: 'pop', jingle: 'pop', susanna: 'pop', saints: 'soul', drunken: 'rock', joy: 'vier', kanon: 'ballade', stille: 'walzer', wish: 'walzer', tannen: 'walzer', grace: 'walzer', scar: 'walzer', greens: 'walzer' }).forEach(([id, b]) => { P.SONGS.find((s) => s.id === id).band = b; });
+  // Seit 2017 gemeinfrei. Zwei Durchgänge: erst lange Grundtöne, dann links im Walzer
+  P.SONGS.push({ id: 'geburtstag', neu: 143, title: 'Happy Birthday', by: 'Geburtstagslied', st: 2, cat: 'k', bpm: 90, beats: 3, pick: 1, band: 'walzer', r: 'G4:.75 G4:.25|A4 G4 C5|B4:2 G4:.75 G4:.25|A4 G4 D5|C5:2 G4:.75 G4:.25|G5 E5 C5|B4 A4 F5:.75 F5:.25|E5 C5 D5|C5:2 G4:.75 G4:.25|A4 G4 C5|B4:2 G4:.75 G4:.25|A4 G4 D5|C5:2 G4:.75 G4:.25|G5 E5 C5|B4 A4 F5:.75 F5:.25|E5 C5 D5|C5:3', l: '-:1|C3:3|G2:3|G2:3|C3:3|C3:3|F2:3|C3:2 G2|C3:3|C3 G3 G3|G2 D3 D3|G2 D3 D3|C3 G3 G3|C3 G3 G3|F2 C3 C3|C3:2 G2|C3:3', ch: '-:1 C:3 G:6 C:6 F:3 C:2 G:1 C:6 G:6 C:6 F:3 C:2 G:1 C:3' });
   P.SONGS.sort((a, b) => a.st - b.st); P.SONGS.forEach((s) => { s.lv = 'Stufe ' + s.st; });
 })();
 // Spielt die rechte Hand eine Melodie (überwiegend einzelne Töne) oder nur Akkorde?
