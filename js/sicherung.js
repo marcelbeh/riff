@@ -33,6 +33,9 @@ const hart = (x, y) => { const o = (h) => (Array.isArray(h) && h.length === 3 &&
 const liedStand = (x, y, date) => { const r = {}; keys(x, y).forEach((k) => { const m = obj(x)[k], n = obj(y)[k]; if (k === 'hart') { const h = hart(m, n); if (h) r.hart = h; } else r[k] = typeof (m ?? n) === 'string' ? date(m, n) : Math.max(num(m, 0, k === 'tempo' ? 300 : 100), num(n, 0, k === 'tempo' ? 300 : 100)); }); return r; };
 // Heute schon Geschafftes: am selben Tag zusammen, sonst der spätere Tag
 const heute = (x, y) => { const o = (h) => (tagText(obj(h).d) ? { d: h.d, ok: Object.fromEntries(keys(h.ok).map((k) => [k, typeof h.ok[k] === 'string' ? h.ok[k].slice(0, 80) : 1])) } : null), a = o(x), b = o(y); return !a ? b : !b ? a : a.d === b.d ? { d: a.d, ok: { ...b.ok, ...a.ok } } : a.d > b.d ? a : b; };
+// Häkchen im Gitarrenplan gelten nur für heute: vom selben Tag zusammen, ältere aus der Datei zählen nicht
+const datum = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+const haken = (x, y) => { const t = datum(), l = (o) => (Array.isArray(obj(o)[t]) ? obj(o)[t] : []).map(String).filter(okKey), neu = l(y); return neu.length ? { ...obj(x), [t]: [...new Set([...l(x), ...neu])] } : obj(x); };
 export const MERGE = {
   // Marcel am Keyboard: Lektionen, Bestwerte und Erfolge zusammenführen, Einstellungen vom eigenen Gerät behalten
   'pianova.v1': (a, b) => {
@@ -68,7 +71,7 @@ export const MERGE = {
   'riff.bootcamp': (a, b) => {
     const p = obj(a), q = obj(b); const list = (x) => (Array.isArray(x) ? x : []);
     const own = a != null;
-    return { phase: num(own ? p.phase : q.phase, 0, 4), part: num(own ? p.part : q.part, 0, 11), bars: mapKeys(p.bars, q.bars, (x, y) => Math.max(num(x, 0, 132), num(y, 0, 132))), goals: mapKeys(p.goals, q.goals, (x, y) => [...new Set([...list(x), ...list(y)].map((n) => num(n, 0, 9)))]), days: obj(p.days) };
+    return { phase: num(own ? p.phase : q.phase, 0, 4), part: num(own ? p.part : q.part, 0, 11), bars: mapKeys(p.bars, q.bars, (x, y) => Math.max(num(x, 0, 132), num(y, 0, 132))), goals: mapKeys(p.goals, q.goals, (x, y) => [...new Set([...list(x), ...list(y)].map((n) => num(n, 0, 9)))]), days: haken(p.days, q.days) };
   },
   'riff.sound': (a, b) => {
     const p = obj(a), q = obj(b); const amp = (v) => (Array.isArray(v) && v.length === 5 ? v.map((n) => num(n, 0, 10)) : null);
@@ -77,6 +80,28 @@ export const MERGE = {
   },
   'riff.notiz': (a, b) => { const p = obj(a), q = obj(b); const x = num(q.at) > num(p.at) ? q : p; return { text: String(x.text || '').slice(0, 4000), at: num(x.at) }; }
 };
+// Einstellungen, Elternschalter und angefangene Übung gehören zum Gerät. Aus der Datei kommen sie nur, wenn die Person hier noch nichts geübt hat.
+// Ein Stand mit reinen Vorgaben zählt als leer: Er entsteht schon, wenn man die App zum Einspielen öffnet
+const leer = (x) => { const s = obj(x), k = obj(s.kid), n = (o) => Object.keys(obj(o)).length; return !Object.values(obj(s.days)).some((t) => Number(t) > 0) && ![s.lessons, s.songs, s.drills, s.ach, k.stars, k.games, k.log].some(n); };
+const SCHALTER = ['vorlesen', 'licht', 'keyNames', 'metro', 'other', 'band', 'kopf', 'echo'];
+const einfach = (v) => (typeof v === 'number' && Number.isFinite(v)) || typeof v === 'boolean' || v === null || (typeof v === 'string' && v.length <= 80);
+const stelle = (x) => {
+  const p = obj(x); if (!/^#[\w-]{1,80}$/.test(p.h) || typeof p.t !== 'string' || typeof p.wo !== 'string') return null;
+  return { h: p.h, t: p.t.slice(0, 120), wo: p.wo.slice(0, 120), d: Object.fromEntries(Object.entries(obj(p.d)).filter(([k, v]) => okKey(k) && (einfach(v) || (Array.isArray(v) && v.length <= 200 && v.every(einfach))))), at: num(p.at) };
+};
+export function einstellungen(ziel, quelle) {
+  const q = obj(quelle), r = { ...ziel };
+  SCHALTER.forEach((k) => { if (typeof q[k] === 'boolean') r[k] = q[k]; });
+  if (['de', 'int'].includes(q.names)) r.names = q.names;
+  if (typeof q.bandVol === 'number') r.bandVol = num(q.bandVol, 0, 2);
+  if (typeof q.plan === 'number') r.plan = num(q.plan, 5, 120);
+  const p = stelle(q.punkt); if (p) r.punkt = p;
+  if (r.kid && obj(q.kid).offen === true) r.kid = { ...r.kid, offen: true };
+  return r;
+}
+export const PROFILE = ['pianova.v1', 'pianova.caro', 'pianova.kids', 'pianova.leni'];
+// Angefangene Stelle im Gitarren-Studio
+const gitarrenStelle = (x) => { const p = obj(x); return okKey(String(p.id)) && num(p.bar) >= 1 ? { id: String(p.id), bar: num(p.bar, 1, 9999), loop: !!p.loop, from: p.from == null ? null : num(p.from, 1, 9999), to: p.to == null ? null : num(p.to, 1, 9999), at: num(p.at) } : null; };
 // Persönliche Einstellungen gelten nur, wenn hier noch nichts steht
 const PLAIN = ['riff.schule.tag', 'riff.metro', 'riff.a4', 'riff.bendSteps'];
 
@@ -96,7 +121,7 @@ const cleanSong = (v) => {
 
 export async function collect() {
   const ls = {};
-  [...Object.keys(MERGE), ...PLAIN].forEach((k) => { const v = read(k); if (v != null) ls[k] = v; });
+  [...Object.keys(MERGE), ...PLAIN, 'riff.punkt'].forEach((k) => { const v = read(k); if (v != null) ls[k] = v; });
   const pianova = {}; // Töne der selbst geladenen Keyboard-Songs
   ['pianova.v1', 'pianova.caro'].flatMap((k) => { const own = obj(ls[k]).own; return Array.isArray(own) ? own : []; }).forEach((o) => { const v = read('pianova.song.' + o.id); if (v) pianova[o.id] = v; });
   const passages = {};
@@ -106,7 +131,7 @@ export async function collect() {
 }
 
 export async function save() {
-  const d = new Date(); const day = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  const day = datum();
   const file = new File([JSON.stringify(await collect())], `PLAY-01-Sicherung-${day}.json`, { type: 'application/json' });
   const touch = navigator.maxTouchPoints > 1;
   if (touch && navigator.canShare && navigator.canShare({ files: [file] })) await navigator.share({ files: [file] }); // iPhone, iPad: „In Dateien sichern“ oder AirDrop
@@ -127,7 +152,13 @@ export async function readBackup(file) {
 }
 export async function restore(d, kopie = true) {
   if (kopie && window.SCHUTZ) await window.SCHUTZ.kopie('vor dem Einspielen');
-  Object.entries(MERGE).forEach(([k, fn]) => { if (d.ls[k] != null) localStorage.setItem(k, JSON.stringify(fn(read(k), d.ls[k]))); });
+  const ohneGitarre = read('riff.punkt') == null && !Object.values(obj(read('riff.practice'))).some((t) => Number(t) > 0);
+  Object.entries(MERGE).forEach(([k, fn]) => {
+    if (d.ls[k] == null) return;
+    const hier = read(k), x = fn(hier, d.ls[k]);
+    localStorage.setItem(k, JSON.stringify(PROFILE.includes(k) && leer(hier) ? einstellungen(x, d.ls[k]) : x));
+  });
+  const g = ohneGitarre && gitarrenStelle(d.ls['riff.punkt']); if (g) localStorage.setItem('riff.punkt', JSON.stringify(g));
   PLAIN.forEach((k) => { if (read(k) == null && Number.isFinite(Number(d.ls[k])) && d.ls[k] != null) localStorage.setItem(k, String(Number(d.ls[k]))); });
   Object.entries(obj(d.pianova)).forEach(([id, v]) => { const c = EIGEN.test(id) && read('pianova.song.' + id) == null && cleanSong(v); if (c) localStorage.setItem('pianova.song.' + id, JSON.stringify(c)); });
   let skipped = 0;

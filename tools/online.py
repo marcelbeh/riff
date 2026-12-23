@@ -203,6 +203,18 @@ async def main():
         srv('/_sql', "update public.staende set daten = jsonb_build_object('neu', 0, 'd', '{}'::jsonb) where bereich = 'pianova.kids'")
         ok(srv('/_sql', "select count(*)::int as n from public.verlauf where bereich = 'pianova.kids'")[0]['n'] == n + 1, 'Wird ein Stand online kleiner, liegt die Fassung davor immer im Verlauf')
 
+        # Langsames Netz beim Wechsel von Emma zu Leni: Die letzten Töne gehören noch Emma
+        await waehle(i, 'emma'); await i.goto(BASE + 'pianova/#k-spiel-finden'); await i.wait_for_timeout(500)
+
+        async def lahm(r):
+            await asyncio.sleep(1.5); await r.continue_()
+        await i.route('**://localhost:8200/**', lahm)
+        await i.click('.wer-mini'); await i.click('.wer-dlg [data-wer=leni]'); await i.wait_for_timeout(900)
+        await tu(i, "P.s.kid.stars.imWarten = 1"); await i.wait_for_function("P.wer === 'leni'", timeout=15000); await i.wait_for_timeout(500)
+        await tu(i, "P.s.kid.stars.danach = 1"); e, l = await lies(i, 'pianova.kids'), await lies(i, 'pianova.leni')
+        ok('imWarten' in e['kid']['stars'] and 'danach' not in e['kid']['stars'] and 'danach' in l['kid']['stars'] and 'imWarten' not in l['kid']['stars'], 'Wechsel bei langsamem Netz: Emma und Leni bleiben getrennt', (e, l))
+        await i.unroute('**://localhost:8200/**')
+
         # Anmeldung läuft ab, fremdes Konto
         srv('/_ablauf'); await waehle(i, 'caro'); await tu(i, "P.s.lessons.n1 = '2026-12-24'")
         ok(await geben(i), 'Abgelaufene Anmeldung erneuert sich von selbst')

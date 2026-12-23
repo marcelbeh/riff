@@ -9,8 +9,8 @@
   let lager; try { lager = window.localStorage; lager.getItem('x'); } catch (e) { S.kopie = async () => null; S.liste = async () => []; return; } // kein Speicher: nichts zu schützen
   const MEINS = /^(riff|pianova)\./, BEHALTEN = 6;
   // Diese Einträge müssen ein lesbares Objekt sein
-  const STAND = /^(pianova\.(v1|kids|leni|caro)|pianova\.song\..+|riff\.(school|hals|ohr|licks|practice|practice\.art|bootcamp|sound|notiz))$/;
-  const BEREICH = { 'pianova.v1': 'Marcels Keyboard', 'pianova.caro': 'Caros Keyboard', 'pianova.kids': 'Emmas Bereich', 'pianova.leni': 'Lenis Bereich', 'riff.practice': 'Marcels Übungszeit', 'riff.practice.art': 'Marcels Übungszeit', 'riff.school': 'Gitarrenschule' };
+  const STAND = /^(pianova\.(v1|kids|leni|caro)|pianova\.song\..+|riff\.(school|hals|ohr|licks|practice|practice\.art|bootcamp|sound|notiz|mess))$/;
+  const BEREICH = { 'pianova.v1': 'Marcels Keyboard', 'pianova.caro': 'Caros Keyboard', 'pianova.kids': 'Emmas Bereich', 'pianova.leni': 'Lenis Bereich', 'riff.practice': 'Marcels Übungszeit', 'riff.practice.art': 'Marcels Übungszeit', 'riff.school': 'Gitarrenschule', 'riff.mess': 'Marcels Messwerte' };
   const lies = (t) => { try { const x = JSON.parse(t); return x && typeof x === 'object' ? x : null; } catch (e) { return null; } };
   const abbild = () => { const r = {}; for (let i = 0; i < lager.length; i++) { const k = lager.key(i); if (MEINS.test(k)) r[k] = lager.getItem(k); } return r; };
 

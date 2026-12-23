@@ -13,7 +13,13 @@
   };
   const get = (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } };
   const set = (k, v) => { try { localStorage.setItem(k, v); return true; } catch (e) { return false; } };
-  const kurz = { get(k) { try { return sessionStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { sessionStorage.setItem(k, v); return sessionStorage.getItem(k) === String(v); } catch (e) { return false; } }, del(k) { try { sessionStorage.removeItem(k); } catch (e) { /* privat */ } } };
+  // Sperrt der Browser nur den Sitzungsspeicher, merkt sich das Fenster die Person in seinem Namen (window.name). Er gilt ebenfalls nur für dieses Fenster.
+  // Sonst ginge die Auswahl verloren, und die App würde als Marcel starten und in seinen Stand schreiben
+  const sitzung = (() => { try { sessionStorage.setItem('play01.test', '1'); return sessionStorage.getItem('play01.test') === '1'; } catch (e) { return false; } })();
+  const NAME = 'play01:', fenster = () => { try { return window.name.startsWith(NAME) ? JSON.parse(window.name.slice(NAME.length)) || {} : {}; } catch (e) { return {}; } };
+  const kurz = sitzung
+    ? { get: (k) => sessionStorage.getItem(k), set(k, v) { try { sessionStorage.setItem(k, v); return true; } catch (e) { return false; } }, del: (k) => sessionStorage.removeItem(k) }
+    : { get: (k) => { const x = fenster()[k]; return x === undefined ? null : x; }, set(k, v) { window.name = NAME + JSON.stringify({ ...fenster(), [k]: String(v) }); return fenster()[k] === String(v); }, del(k) { const x = fenster(); delete x[k]; window.name = NAME + JSON.stringify(x); } };
 
   // Ohne Speicher (gesperrtes Fenster) gibt es keine Profile, die App startet dann wie früher
   const speicher = get('play01.test') !== null || set('play01.test', '1') ? kurz.set('play01.test', '1') : false;
@@ -60,6 +66,8 @@
   }
   if (ORT !== 'wahl' && speicher && !W.halt) {
     if (W.id === 'marcel') set('play01.zuletzt', ORT);
+    // Den Browser bitten, die Stände bei Platzmangel nicht wegzuräumen. Gilt für alle Profile auf dem Gerät. Ob er zustimmt, entscheidet er selbst
+    try { const s = navigator.storage; if (s && s.persist) s.persisted().then((ja) => ja || s.persist()).catch(() => {}); } catch (e) { /* kennt der Browser nicht */ }
     let zuletzt = Date.now();
     const da = () => { zuletzt = Date.now(); kurz.set('play01.aktiv', zuletzt); };
     // Läuft auch nach dem Aufwachen: Ist die letzte Meldung zu alt, war die App im Hintergrund oder das Gerät aus

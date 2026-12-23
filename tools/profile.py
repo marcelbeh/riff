@@ -215,7 +215,7 @@ async def main():
         n = {k: json.loads(v) for k, v in (await stand(neu, ('pianova.v1', 'pianova.caro', 'pianova.kids'))).items()}
         felder = ['days', 'lessons', 'songs', 'fav', 'ach', 'own']
         ok(all(n[k][f] == a[k][f] for k in a for f in felder), 'Sicherung: Lektionen, Songs, Zeiten, Favoriten und Erfolge aller drei kommen vollständig an')
-        ok(n['pianova.kids']['kid'] == {**a['pianova.kids']['kid'], 'offen': False}, 'Sicherung: Emmas Kids-Stand ist vollständig, auch Lernprotokoll, Welten und Sticker')
+        ok(n['pianova.kids']['kid'] == {'offen': False, **a['pianova.kids']['kid']}, 'Sicherung: Emmas Kids-Stand ist vollständig, auch Lernprotokoll, Welten und Sticker')
         ok(len(await stand(neu, ('pianova.song.',))) == 1, 'Sicherung: Caros eigener Song ist dabei')
 
         # Einspielen auf einem Gerät mit weiterem Stand nimmt nichts weg

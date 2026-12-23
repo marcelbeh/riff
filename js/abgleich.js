@@ -3,9 +3,9 @@
 //  * Erreichtes (Lektionen, Sterne, Bestwerte, Erfolge) wird nie weniger. Nur „Von vorn“ setzt es zurück, erkennbar an „neu“.
 //  * Übungszeit vom selben Tag wird addiert, wenn auf zwei Geräten geübt wurde.
 //  * Umschaltbares (Favoriten, „Sitzt“, Meilensteine, Passagen) übernimmt die Änderung gegenüber der letzten Fassung.
-import { MERGE, cleanPassage } from './sicherung.js';
+import { MERGE, PROFILE, cleanPassage } from './sicherung.js';
 
-export const KEYBOARD = ['pianova.v1', 'pianova.caro', 'pianova.kids', 'pianova.leni'];
+export const KEYBOARD = PROFILE;
 export const PASSAGEN = 'gitarre.passagen';
 export const BEREICHE = Object.keys(MERGE);
 export const PERSON = (k) => (k === 'pianova.caro' ? 'caro' : k === 'pianova.kids' ? 'emma' : k === 'pianova.leni' ? 'leni' : 'marcel');
