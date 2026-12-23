@@ -116,11 +116,15 @@ const WER = window.WER || { id: 'marcel', name: 'Marcel', stand: 'pianova.v1' };
 P.wer = WER.id; P.kids = !!WER.kids; document.documentElement.classList.toggle('kids', P.kids); document.documentElement.classList.toggle('kidsmode', P.kids);
 if (WER.halt) { ls.set = () => true; ls.del = () => {}; } // Seite wird gerade verlassen: nichts mehr schreiben
 const KEY = WER.stand;
-const fresh = () => ({ name: WER.name, names: P.kids ? 'de' : 'int', vorlesen: true, licht: true, kid: { stars: {}, games: {}, neu: {} }, keyNames: true, metro: true, other: true, band: true, bandVol: 1, kopf: false, echo: false, days: {}, sec: 0, lessons: {}, songs: {}, drills: {}, fav: [], ach: {}, own: [], last: null, punkt: null, run10: 0 });
+const fresh = () => ({ name: WER.name, names: P.kids ? 'de' : 'int', vorlesen: true, licht: true, kid: { stars: {}, games: {}, neu: {} }, keyNames: true, metro: true, other: true, band: true, bandVol: 1, kopf: false, echo: false, days: {}, sec: 0, lessons: {}, songs: {}, drills: {}, fav: [], ach: {}, own: [], last: null, punkt: null, run10: 0, plan: 20, heute: null });
 let saved = null; try { saved = JSON.parse(ls.get(KEY) || 'null'); } catch (e) { /* neu anfangen */ }
 P.s = Object.assign(fresh(), saved || {}, { name: WER.name });
 P.first = !saved;
 P.save = () => { if (P.zu) return true; both.flush(); return ls.set(KEY, JSON.stringify(P.s)); };
+// Tagesplan: was heute schon geschafft ist (kurs, song, uebung). Gilt nur für heute, am nächsten Tag ist alles wieder offen.
+P.heuteOk = (art, was) => { const d = P.day(); if (!P.s.heute || P.s.heute.d !== d) P.s.heute = { d, ok: {} }; P.s.heute.ok[art] = was ? String(was).slice(0, 80) : 1; P.save(); };
+P.heuteWas = (art) => (P.heuteHat(art) && typeof P.s.heute.ok[art] === 'string' ? P.s.heute.ok[art] : '');
+P.heuteHat = (art) => !!(P.s.heute && P.s.heute.d === P.day() && P.s.heute.ok && P.s.heute.ok[art]);
 P.reset = () => { const own = P.s.own; P.s = Object.assign(fresh(), { own, name: P.s.name }); P.save(); };
 // Angefangene Übung: eine Stelle je Person. h = Adresse, t = Titel, wo = lesbare Stelle, d = was die Übung zum Fortsetzen braucht.
 // Jede Übung bietet dafür live.punkt() an. Nichts angefangen oder fertig: null, dann verschwindet eine alte Stelle derselben Übung.

@@ -171,7 +171,7 @@ P.studio = (root, song, opt = {}) => {
   function remember() { P.s.last = { t: 'song', id: song.id, pct: Math.round(st.pos / song.end * 100), hand: st.hand }; }
   function finish(q) {
     P.band.stop(true); st.run = null; st.done = true; const pct = Math.round(q * 100), good = pct >= 80; P.save();
-    if (!lite && song.id) { remember(); P.s.last.pct = 100; const r = P.s.songs[song.id] = P.s.songs[song.id] || {}; const k = st.hand + (st.flow ? 't' : ''); r[k] = Math.max(r[k] || 0, pct); if (st.hand === avail && good) { if (!r.done) r.done = P.day(); P.award('song'); } P.save(); }
+    if (!lite && song.id) { if (!P.kids) P.heuteOk('song', song.title); remember(); P.s.last.pct = 100; const r = P.s.songs[song.id] = P.s.songs[song.id] || {}; const k = st.hand + (st.flow ? 't' : ''); r[k] = Math.max(r[k] || 0, pct); if (st.hand === avail && good) { if (!r.done) r.done = P.day(); P.award('song'); } P.save(); }
     ui(); kick();
     if (opt.onDone) { later(() => opt.onDone(pct), 500); return; }
     const next = st.hand === 'r' && avail === 'b' ? ['Jetzt die linke Hand', { hand: 'l' }] : st.hand === 'l' && avail === 'b' ? ['Jetzt beide Hände', { hand: 'b' }] : !st.flow && good ? ['Jetzt im Takt', { flow: true }] : st.flow && good && st.bpm < song.bpm + 20 ? ['Etwas schneller', { bpm: st.bpm + 10 }] : null;

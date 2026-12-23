@@ -390,3 +390,11 @@ html.kids .kfuchs img{animation:kbob 4.5s ease-in-out infinite;transform-origin:
 @media(max-width:760px){aside{background:none;box-shadow:none}}
 /* v107 Kids: Wechseln mitten in der Übung als neutraler Knopf statt Profilbild */
 .wer-mini.wer-mini-tuer{display:inline-flex;align-items:center;justify-content:center;background:#1B1A1F;color:#F5F2ED;box-shadow:0 0 0 1px rgba(245,242,237,.10) inset}
+/* v108 Tagesplan auf der Keyboard-Startseite, wie bei der Gitarre */
+.heute .plan{display:flex;flex-wrap:wrap;gap:6px;padding:6px;margin:0 0 12px;border-radius:14px;background:#151519;box-shadow:0 0 0 1px rgba(245,242,237,.06) inset}
+.heute .plan button{flex:1 1 calc(33% - 6px);min-height:40px;border:0;border-radius:10px;background:none;color:#A3A7B2;font:inherit;font-size:14px;font-weight:600;cursor:pointer;font-variant-numeric:tabular-nums}
+.heute .plan button[aria-pressed=true]{background:#2B2A30;color:#F5F2ED;box-shadow:0 0 0 1px rgba(245,242,237,.10) inset}
+.nrow.ok{opacity:.62}.nrow.ok .or{color:#79B562}
+.heute-fertig{margin:10px 4px 0;color:#CFE9C2;font-size:15px}
+.heute .bh span{font-variant-numeric:tabular-nums}
+@media(min-width:900px){.heute .plan button{flex:1 1 0}}
