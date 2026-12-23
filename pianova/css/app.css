@@ -405,3 +405,7 @@ html.kids .kfuchs img{animation:kbob 4.5s ease-in-out infinite;transform-origin:
 html:not(.kids){--or:var(--kupfer);--or2:var(--kupfer)}
 html:not(.kids) .go>i{box-shadow:0 0 0 1px rgba(237,180,143,.55) inset,0 0 16px rgba(var(--kupfer-rgb),.3)}
 html:not(.kids) .erf [stroke="#D8895A"]{stroke:var(--kupfer)}html:not(.kids) .erf [fill="#D8895A"]{fill:var(--kupfer)}
+html:not(.kids) .seg [aria-pressed=true],html:not(.kids) .chip[aria-pressed=true],html:not(.kids) .instr [aria-current]{border-color:var(--linie-34);box-shadow:var(--schatten-knopf)}
+@media(min-width:761px){html:not(.kids) nav [aria-current=page]{background:var(--aktiv);box-shadow:var(--schatten-knopf)}html:not(.kids) nav [aria-current=page] svg{color:var(--kupfer)}}
+@media(max-width:760px){html:not(.kids) nav{background:var(--grund-leiste)}html:not(.kids) nav [aria-current=page]{color:var(--kupfer)}}
+@media(hover:hover){html:not(.kids) nav a:not([aria-current]):hover{background:var(--linie-06)}}

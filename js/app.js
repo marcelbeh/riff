@@ -23,7 +23,7 @@ import { renderFortschritt } from './fortschritt.js';
 import { save, readBackup, restore, lastSave } from './sicherung.js';
 import { punkt } from './instrument.js';
 
-export const APP_VERSION = '116';
+export const APP_VERSION = '117';
 const app = document.getElementById('app');
 const engine = new Engine();
 let cleanup = null;
