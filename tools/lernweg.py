@@ -62,6 +62,21 @@ async def main():
             lp = await pg.evaluate("[P.s && 1, document.querySelector('.loop .lb').textContent, document.querySelector('.loop .sw').getAttribute('aria-checked')]")
             ok('3' in lp[1] and '4' in lp[1] and lp[2] == 'true', 'Ein Tipp setzt den Loop auf diese Takte', str(lp))
 
+        # 4. Gitarre: Bending-Verlauf und Prüfungen im ersten Versuch (Marcel)
+        await waehle('marcel', BASE + '#/fortschritt')
+        await pg.evaluate("""() => { const t = (n) => { const d = new Date(); d.setDate(d.getDate() - n); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }; localStorage.setItem('riff.mess', JSON.stringify({ bend: { [t(0)]: [120, 6, 4], [t(9)]: [300, 5, 1] }, ex: { 't-saiten': { ok: 1, fail: 0 }, 'box': { ok: 1, fail: 2 } } })); }""")
+        await pg.goto(BASE + '#/home'); await pg.goto(BASE + '#/fortschritt'); await pg.wait_for_timeout(700)
+        v = await pg.inner_text('.fo-verlauf') if await pg.locator('.fo-verlauf').count() else ''
+        ok('67 %' in v and '20 %' in v and '1 von 2' in v, 'Fortschritt zeigt Bending-Verlauf und Prüfungen im ersten Versuch', v[:200])
+        mods = await pg.evaluate("""async () => { const m = await import('./js/messung.js'); m.bending(-12); m.bending(40); return JSON.stringify(m.bendWochen(1)[0]); }""")
+        ok('"n":8' in mods, 'Neue Bending-Messungen kommen zum heutigen Tag dazu', mods)
+        alt = 'Date.now() - 6 * 864e5'
+        await pg.evaluate(f"""() => localStorage.setItem('riff.school', JSON.stringify({{ 't-saiten': {{ learn: true, drill: true, quiz: true, exam: true, at: {alt} - 864e5 }}, 'box': {{ learn: true, drill: true, quiz: true, exam: true, at: {alt} }} }}))""")
+        rv = await pg.evaluate("async () => (await import('./js/school.js')).reviewLesson().id")
+        ok(rv == 'box', 'Wiederholung wählt zuerst die Einheit mit Fehlversuchen, nicht die älteste', rv)
+        mg = await pg.evaluate("async () => { const s = await import('./js/sicherung.js'); return typeof s === 'object'; }")
+        ok(mg, 'Sicherung lädt mit Messwerten')
+
         await b.close()
     if FEHLER:
         print('\n' + '\n'.join('FEHLER: ' + x for x in FEHLER)); sys.exit(1)

@@ -44,7 +44,8 @@ const MERGE = {
     const seit = [p.besucht, q.besucht].filter(tagText).sort()[0]; if (seit) kid.besucht = seit;
     r.kid = kid; return r;
   },
-  'riff.school': (a, b) => mapKeys(a, b, (x, y) => { const p = obj(x), q = obj(y); const r = { step: Math.max(num(p.step, 0, 3), num(q.step, 0, 3)) }; ['learn', 'drill', 'quiz', 'exam'].forEach((f) => { if (p[f] || q[f]) r[f] = true; }); const at = maxNum(p.at, q.at); if (at) r.at = at; return r; }),
+  'riff.school': (a, b) => mapKeys(a, b, (x, y) => { const p = obj(x), q = obj(y); const r = { step: Math.max(num(p.step, 0, 3), num(q.step, 0, 3)) }; ['learn', 'drill', 'quiz', 'exam'].forEach((f) => { if (p[f] || q[f]) r[f] = true; }); const at = maxNum(p.at, q.at); if (at) r.at = at; const qs = p.qs != null ? p.qs : q.qs; if (qs != null) r.qs = num(qs, 0, 100); return r; }),
+  'riff.mess': (a, b) => { const p = obj(a), q = obj(b), drei = (x) => (Array.isArray(x) && x.length === 3 ? x.map((n) => num(n, 0, 1e6)) : null); return { bend: mapKeys(p.bend, q.bend, (x, y) => { const m = drei(x), n = drei(y); return !m ? n : !n ? m : m[1] >= n[1] ? m : n; }), ex: mapKeys(p.ex, q.ex, (x, y) => ({ ok: Math.max(num(obj(x).ok, 0, 999), num(obj(y).ok, 0, 999)), fail: Math.max(num(obj(x).fail, 0, 999), num(obj(y).fail, 0, 999)) })) }; },
   'riff.hals': (a, b) => mapKeys(a, b, (x, y) => [0, 1, 2, 3, 4].map((i) => Math.max(num((x || [])[i], 0, 3), num((y || [])[i], 0, 3)))),
   'riff.ohr': (a, b) => ({ level: [0, 1, 2, 3, 4].map((i) => Math.max(num((obj(a).level || [])[i], 0, 3), num((obj(b).level || [])[i], 0, 3))) }),
   'riff.licks': (a, b) => mapKeys(a, b, (x, y) => !!(x || y)),

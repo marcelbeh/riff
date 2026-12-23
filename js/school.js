@@ -5,6 +5,7 @@ import { noteName } from './pitch.js';
 import { Guitar } from './synth.js';
 import { mountPhrase } from './phrase.js';
 import { runExam } from './exam.js';
+import * as mess from './messung.js';
 import { halsCard, halsLink } from './hals.js';
 import { ohrLink } from './ohr.js';
 import { urlaub, setUrlaub } from './urlaub.js';
@@ -66,9 +67,10 @@ export function theoryOpen() { const all = progress.all(); return order.filter((
 export function theoryCount() { const all = progress.all(); return { n: order.filter((x) => all[x] && all[x].quiz).length, all: order.length, wait: order.filter((x) => all[x] && all[x].quiz && !all[x].exam).length }; }
 export function reviewLesson() { const id = refresh(progress.all()); return id ? { id, ...LESSONS[id] } : null; }
 export function schoolCount() { const all = progress.all(); return { n: core.filter((id) => passed(all[id])).length, all: core.length, powers: order.filter((id) => passed(all[id])).map((id) => LESSONS[id].power) }; }
-// Wiederholen: die bestandene Einheit, die am längsten liegt (ab vier Tagen)
+// Wiederholen: bestandene Einheiten ab vier Tagen. Zuerst die schwachen (Fehlversuche in der Prüfung, Quiz nicht voll), dann die älteste
+const schwach = (id, p) => mess.schwaeche(id) + (p.qs != null && p.qs < 100 ? 1 : 0);
 function refresh(all) {
-  return order.filter((id) => passed(all[id]) && Date.now() - (all[id].at || 0) > 4 * DAY).sort((a, b) => (all[a].at || 0) - (all[b].at || 0))[0];
+  return order.filter((id) => passed(all[id]) && Date.now() - (all[id].at || 0) > 4 * DAY).sort((a, b) => schwach(b, all[b]) - schwach(a, all[a]) || (all[a].at || 0) - (all[b].at || 0))[0];
 }
 
 // ---------- Griffbrett ----------
@@ -357,7 +359,7 @@ export function renderLesson(main, id, { getCtx }) {
     function finish() {
       const ok = score >= need;
       const before = passed(progress.get(id));
-      if (ok) progress.set(id, { quiz: true, qAt: Date.now(), ...(before ? { at: Date.now() } : {}) });
+      progress.set(id, { qs: Math.round((score / L.quiz.length) * 100) }); if (ok) progress.set(id, { quiz: true, qAt: Date.now(), ...(before ? { at: Date.now() } : {}) });
       if (ok && away) {
         const nt = theoryOpen()[0];
         result(box, { ok, title: 'Theorie geschafft', lines: [[`${score} von ${L.quiz.length} richtig`, true], ...(before ? [] : [['Die Mission wartet zu Hause auf dich', false]])] }, { again: () => { k = 0; score = 0; show(); }, next: nt ? [`Weiter: ${nt.title}`, () => { location.hash = `#/schule/${nt.id}`; }] : ['Zur Übersicht', () => { location.hash = '#/schule'; }], back: ['', null], tip: '' });
@@ -384,6 +386,7 @@ export function renderLesson(main, id, { getCtx }) {
     };
     function finish(res) {
       clear();
+      if (!res.leak) mess.pruefung(id, !!res.ok);
       if (res.ok) progress.set(id, { exam: true, learn: true, drill: true, at: Date.now() });
       const p = progress.get(id);
       const all = passed(p);

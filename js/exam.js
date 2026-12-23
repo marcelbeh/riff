@@ -1,6 +1,7 @@
 // Spielprüfung mit Mikrofon: Töne treffen, im Takt spielen, Rhythmus, Bending, Vibrato.
 // Alle Prüfungen geben { ok, title, lines } zurück. Ohne Mikrofon gibt es die Selbstprüfung.
 import { MicPitch, BendTracker, freqToMidi, noteName } from './pitch.js';
+import * as mess from './messung.js';
 import { expected } from './phrase.js';
 import { Band } from './synth.js';
 
@@ -151,7 +152,7 @@ export function runExam(box, ex, { guitar, done }) {
       if (ex.type === 'bend') {
         const tr = new BendTracker({ onResult: (r) => {
           if (Math.abs(r.ref / 100 - ex.start) > 0.6) { say(`Das war ein anderer Startton (${nm(r.ref / 100)}). Dieser Versuch zählt nicht.`); return; }
-          const hit = Math.abs(r.dev) <= 30;
+          mess.bending(r.dev); const hit = Math.abs(r.dev) <= 30;
           const held = r.heldMs >= 450;
           add(hit && held, hit ? (held ? 'Getroffen und gehalten. Sauber.' : 'Getroffen, aber zu kurz. Bleib oben stehen.') : r.dev < 0 ? `Zu tief: Es fehlen ${-r.dev} Cent. Zieh weiter.` : `${r.dev} Cent zu hoch. Etwas weniger ziehen.`);
         } });

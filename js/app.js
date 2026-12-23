@@ -5,6 +5,7 @@ import { totalBars, position, formatTime, barToTime } from './grid.js';
 import * as stats from './stats.js';
 import { INSTR, WERK } from './instrument.js';
 import { MicPitch, BendTracker, freqToMidi, noteName } from './pitch.js';
+import * as mess from './messung.js';
 import { createTabPlayer } from './tabplay.js';
 import { Guide } from './guitar.js';
 import { renderSchool, renderLesson, board, confetti } from './school.js';
@@ -23,7 +24,7 @@ import { renderFortschritt } from './fortschritt.js';
 import { save, readBackup, restore, lastSave } from './sicherung.js';
 import { punkt } from './instrument.js';
 
-export const APP_VERSION = '122';
+export const APP_VERSION = '123';
 const app = document.getElementById('app');
 const engine = new Engine();
 let cleanup = null;
@@ -355,6 +356,7 @@ function renderTools(main) {
   const results = [];
   const bend = new BendTracker({
     onResult(r) {
+      mess.bending(r.dev);
       results.unshift(r);
       if (results.length > 6) results.pop();
       drawResults();
