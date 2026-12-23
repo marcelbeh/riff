@@ -110,6 +110,23 @@ P.KURSE = [
     { id: 'v6', title: 'Der Septakkord', sub: 'Spannung, die nach Hause will', steps: [
       { t: 'info', h: 'Ein vierter Ton dazu', p: 'Zum G-Dur kommt das F. Dieser Akkord heißt G7 und klingt, als wolle er weiter. Zum C aufgelöst, kommt die Musik zur Ruhe. Das nennt man Kadenz.', keys: K('r', [59, 1], [62, 2], [65, 3], [67, 5]) },
       { t: 'play', h: 'Spannung und Auflösung', p: 'Achte darauf, wie das F zum E fällt.', r: 'C4+E4+G4:4/135|C4+F4+A4:4/135|B3+D4+F4+G4:4/1235|C4+E4+G4:4/135', l: 'C3:4/1|F2:4/5|G2:4/4|C3:4/1', bpm: 60 }] }] },
+  { id: 'b', title: 'Begleiten wie ein Profi', sub: 'Nur nach Akkordsymbolen spielen, mit eigenen Mustern', lessons: [
+    { id: 'b1', title: 'Das Leadsheet', sub: 'Nur Akkordsymbole', steps: [
+      { t: 'info', h: 'So sehen viele Songs aus', p: 'Im Leadsheet stehen nur die Akkorde. Welche Lage du greifst, entscheidest du selbst. PLAY 01 zählt jede Lage und jede Oktave.', keys: K('r', [60, 1], [64, 3], [67, 5]) },
+      { t: 'play', h: 'Nur nach Symbolen', p: 'Lies das Symbol und greif den Akkord. Nimm den kürzesten Weg.', lead: true, blind: true, r: 'C4+E4+G4:4/135|B3+D4+G4:4/125|C4+E4+A4:4/125|C4+F4+A4:4/135', ch: 'C:4 G:4 Am:4 F:4', bpm: 60 },
+      { t: 'play', h: 'Eine neue Folge', p: 'Dieselben Griffe, andere Reihenfolge.', lead: true, blind: true, r: 'C4+E4+A4:4/125|C4+F4+A4:4/135|C4+E4+G4:4/135|B3+D4+G4:4/125', ch: 'Am:4 F:4 C:4 G:4', bpm: 60 }] },
+    { id: 'b2', title: 'Gebrochene Akkorde', sub: 'Ein Ton nach dem anderen', steps: [
+      { t: 'info', h: 'Der Akkord wird zur Bewegung', p: 'Statt alle drei Töne zugleich spielst du sie nacheinander: unten, Mitte, oben, Mitte. So klingt eine Ballade.', keys: K('r', [60, 1], [64, 3], [67, 5]) },
+      { t: 'play', h: 'C und Am gebrochen', p: 'Gleichmäßige Achtel.', flow: true, r: 'C4:.5/1 E:.5/3 G:.5/5 E:.5/3 C:.5/1 E:.5/3 G:.5/5 E:.5/3|C4:.5/1 E:.5/2 A:.5/5 E:.5/2 C:.5/1 E:.5/2 A:.5/5 E:.5/2|C4:.5/1 F:.5/3 A:.5/5 F:.5/3 C:.5/1 F:.5/3 A:.5/5 F:.5/3|B3:.5/1 D4:.5/2 G:.5/5 D:.5/2 B3:.5/1 D4:.5/2 G:.5/5 D:.5/2', l: 'C3:4/1|A2:4/3|F2:4/5|G2:4/4', bpm: 70 }] },
+    { id: 'b3', title: 'Der Walzer', sub: 'Bass, Akkord, Akkord', steps: [
+      { t: 'info', h: 'Eins, zwei, drei', p: 'Links spielt auf der Eins den Bass, rechts auf zwei und drei den Akkord. Das ist die Begleitung für jeden Dreiertakt.', keys: [...K('l', [48, 5]), ...K('r', [64, 3], [67, 5])] },
+      { t: 'play', h: 'C, F, G, C im Walzer', p: 'Locker aus dem Handgelenk.', flow: true, beats: 3, r: '-:1 E4+G4/35 E4+G4/35|-:1 F4+A4/24 F4+A4/24|-:1 D4+G4/25 D4+G4/25|-:1 E4+G4/35 E4+G4/35', l: 'C3/1 -:2|F2/5 -:2|G2/4 -:2|C3/1 -:2', bpm: 90 }] },
+    { id: 'b4', title: 'Der Pop-Rhythmus', sub: 'Eins, zwei-und, vier', steps: [
+      { t: 'info', h: 'Ein Muster für viele Songs', p: 'Der Akkord kommt auf eins, auf das Und nach zwei und auf vier. Links hält den Bass. Das treibt, ohne zu hetzen.', keys: K('r', [60, 1], [64, 3], [67, 5]) },
+      { t: 'play', h: 'Mit den vier Akkorden', p: 'Zähl leise mit: eins, zwei und, drei, vier.', flow: true, r: 'C4+E4+G4:1.5/135 C4+E4+G4:1.5/135 C4+E4+G4:1/135|B3+D4+G4:1.5/125 B3+D4+G4:1.5/125 B3+D4+G4:1/125|C4+E4+A4:1.5/125 C4+E4+A4:1.5/125 C4+E4+A4:1/125|C4+F4+A4:1.5/135 C4+F4+A4:1.5/135 C4+F4+A4:1/135', l: 'C3:4/1|G2:4/4|A2:4/3|F2:4/5', bpm: 75 }] },
+    { id: 'b5', title: 'Dein eigenes Muster', sub: 'Leadsheet mit Begleitung', steps: [
+      { t: 'info', h: 'Jetzt entscheidest du', p: 'Hier stehen wieder nur die Symbole. Spiel jeden Akkord so, wie es dir gefällt: als Griff, gebrochen oder im Pop-Rhythmus. Danach probier „Stand by Me“ oder „Let It Be“ im Songstudio mit Band.', keys: K('r', [60, 1], [64, 3], [67, 5]) },
+      { t: 'play', h: 'Die Folge aus „Stand by Me“', p: 'Nur Symbole. Jede Lage zählt.', lead: true, blind: true, r: 'C4+E4+G4:4/135|C4+E4+A4:4/125|C4+F4+A4:4/135|B3+D4+G4:4/125|C4+E4+G4:4/135', ch: 'C:4 Am:4 F:4 G:4 C:4', bpm: 70 }] }] },
   { id: 'n', title: 'Noten lesen', sub: 'Vom ersten Notenbild bis zum Stück mit beiden Händen', lessons: [
     { id: 'n1', title: 'Höher heißt höher', sub: 'Noten sind eine Treppe', steps: [
       { t: 'info', h: 'Du kennst das schon', p: 'Steht eine Note weiter oben, liegt die Taste weiter rechts. Eine Stufe auf der Treppe ist eine weiße Taste. Mehr steckt erst mal nicht dahinter.', keys: H5, sheet: [60, 62, 64, 65, 67] },
@@ -158,10 +175,11 @@ P.ZIELE = {
   h1: 'Du setzt die Hand in eine neue Lage um.', h2: 'Der Daumen geht ruhig unter der Hand durch.', h3: 'Der Mittelfinger greift abwärts über den Daumen.', h4: 'Du spielst die C-Dur-Tonleiter rechts, auch im Takt.', h5: 'Du spielst die C-Dur-Tonleiter links.', h6: 'Du spielst die C-Dur-Tonleiter mit beiden Händen.',
   a1: 'Du wechselst zwischen C und G.', a2: 'Du greifst Am und F.', a3: 'Du spielst die vier Akkorde der Popmusik im Takt.', a4: 'Die linke Hand spielt den Bass zu den Akkorden.', a5: 'Du spielst Akkorde im Puls eines Songs.', a6: 'Du spielst Quinten und treibende Achtel.',
   v1: 'Du baust Dur- und Moll-Akkorde selbst.', v2: 'Du greifst C-Dur in drei Lagen.', v3: 'Du wechselst Akkorde auf dem kürzesten Weg.', v4: 'Du greifst Dm, Em, D und E.', v5: 'Du spielst I, V, vi, IV in zwei Tonarten.', v6: 'Du spielst G7 und löst ihn nach C auf.',
+  b1: 'Du spielst Akkorde nur nach Symbolen.', b2: 'Du spielst Akkorde gebrochen in Achteln.', b3: 'Du begleitest im Walzer.', b4: 'Du begleitest im Pop-Rhythmus.', b5: 'Du begleitest eine Folge nach Leadsheet.',
   n1: 'Du siehst, ob eine Note höher oder tiefer ist.', n2: 'Du erkennst C, E und G in Noten.', n3: 'Du liest D und F zwischen den Linien.', n4: 'Du liest ganze, halbe und Viertelnoten.', n5: 'Du liest die linke Hand im Bassschlüssel.', n6: 'Du spielst ein Lied nur nach Noten.',
   n7: 'Du liest A, H und das obere C.', n8: 'Du liest Noten unter dem mittleren C.', n9: 'Du liest Kreuz und b.', n10: 'Du liest den Dreiertakt.', n11: 'Du liest beide Systeme zugleich.', n12: 'Du spielst ein Stück mit beiden Händen vom Blatt.'
 };
-P.KURSE.forEach((k) => { k.needs = { h: 'g', a: 'g', v: 'a' }[k.id]; k.lessons.forEach((l) => { if (P.ZIELE[l.id]) l.ziel = P.ZIELE[l.id]; }); });
+P.KURSE.forEach((k) => { k.needs = { h: 'g', a: 'g', v: 'a', b: 'v' }[k.id]; k.lessons.forEach((l) => { if (P.ZIELE[l.id]) l.ziel = P.ZIELE[l.id]; }); });
 // Empfehlung: nach den Grundlagen kommt Noten lesen bis n4 im Wechsel mit dem Hauptkurs, damit Lesen und Spielen zusammen wachsen
 P.kursNow = () => {
   const haupt = P.KURSE.filter((k) => k.id !== 'n').find((k) => P.kursPct(k) < 100), n = P.KURSE.find((k) => k.id === 'n'), g = P.KURSE[0];

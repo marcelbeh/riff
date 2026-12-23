@@ -93,7 +93,7 @@ async def main():
 
         # 6. Akkorde verstehen (v125): Kurs nach dem Pop-Kurs, neue Übungen
         ids = await pg.evaluate("P.KURSE.map((k) => k.id).join('')")
-        ok(ids == 'ghavn', 'Kurs „Akkorde verstehen“ steht nach dem Pop-Kurs', ids)
+        ok(ids.startswith('ghav'), 'Kurs „Akkorde verstehen“ steht nach dem Pop-Kurs', ids)
         await pg.goto(K + '#uebungen'); await pg.wait_for_timeout(400)
         ok(await pg.locator('a[href="#uebung-umkehr"]').count() == 1 and await pg.locator('a[href="#uebung-tonleiter"]').count() == 1, 'Trainieren zeigt Umkehrungen und Tonleiter-Trainer')
         await pg.goto(K + '#uebung-umkehr'); await pg.wait_for_timeout(600)
@@ -148,6 +148,24 @@ async def main():
         tv = await pg.inner_text('.tverlauf') if await pg.locator('.tverlauf').count() else ''
         ok('60 → 80 BPM' in tv, 'Fortschritt zeigt den Tempo-Verlauf je Abschnitt', tv)
         await pg.evaluate("async () => { const db = await import('./js/db.js'); await db.del('songs', 'sdiabr'); }")
+
+        # 10. v129: Begleiten nach Leadsheet (jede Lage zählt), neue Rhythmus-Übungen, Abschnitte ab Stufe 3
+        await waehle('caro', K + '#start')
+        ids = await pg.evaluate("P.KURSE.map((k) => k.id).join('')")
+        ok(ids == 'ghavbn', 'Kurs „Begleiten wie ein Profi“ folgt auf „Akkorde verstehen“', ids)
+        await pg.goto(K + '#lektion-b1'); await pg.wait_for_timeout(700)
+        await pg.evaluate("() => { const n = document.querySelector('[data-next]'); if (n) { n.hidden = false; n.click(); } }"); await pg.wait_for_timeout(500)
+        await pg.evaluate("() => { const g = document.querySelector('[data-x=g]'); if (g) g.click(); }"); await pg.wait_for_timeout(400)
+        st0 = await pg.inner_text('.stat')
+        await pg.evaluate("""async () => { for (let i = 0; i < 4; i++) { const w = P.input.want.slice(); if (!w.length) { await new Promise((r) => setTimeout(r, 300)); continue; } [w[1] + 12, w[2] - 12, w[0] + 12].forEach((m) => { P.input.emit(m, true, 'touch'); P.input.emit(m, false, 'touch'); }); await new Promise((r) => setTimeout(r, 60)); } }""")
+        await pg.wait_for_timeout(900)
+        dots = await pg.inner_text('.stat')
+        ok('Greif C' in st0 and 'Geschafft' in dots, 'Leadsheet-Schritt: Akkord in anderer Lage und Oktave zählt', f'{st0} / {dots}')
+        await pg.goto(K + '#uebungen'); await pg.wait_for_timeout(400)
+        ok(await pg.locator('a[href="#uebung-recho"]').count() == 1 and await pg.locator('a[href="#uebung-rlesen"]').count() == 1, 'Trainieren zeigt Rhythmus-Echo und Rhythmus lesen')
+        await pg.goto(K + '#song-stille'); await pg.wait_for_timeout(600); await pg.click('.loop .lb'); await pg.wait_for_timeout(300)
+        ch = await pg.locator('.sheet-up .chip, .chips .chip').count()
+        ok(ch >= 2, 'Songs ab Stufe 3 bieten Abschnitte zu je vier Takten zum Loopen', str(ch))
 
         await b.close()
     if FEHLER:

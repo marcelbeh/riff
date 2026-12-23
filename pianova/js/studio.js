@@ -1,7 +1,9 @@
 // Lektionsstudio: fallende Töne, Warten, Im Takt, Vorspielen, Hände, Schleife, Tempo, Noten
+// Ab v129: Songs ab Stufe 3 ohne benannte Teile bekommen Abschnitte zu je vier Takten zum Loopen
+const autoTeile = (song) => { if (!song || !(song.st >= 3) || song.parts) return null; const beats = song.beats || 4, start = song.pick || 0, bars = Math.round((song.end - start) / beats); if (bars < 8) return null; const out = []; for (let a = 1; a <= bars; a += 4) { const e = Math.min(bars, a + 3); out.push({ n: `Takt ${a}–${e}`, b: start + (a - 1) * beats, end: start + e * beats }); } return out; };
 P.studio = (root, song, opt = {}) => {
   P.build(song);
-  const lite = !!opt.lite, I = P.ic, avail = P.hands(song), mitBand = !lite && P.band.fits(song), teile = (!lite && song.parts) || [];
+  const lite = !!opt.lite, I = P.ic, avail = P.hands(song), mitBand = !lite && P.band.fits(song), teile = (!lite && (song.parts || autoTeile(song))) || [];
   const st = { hand: avail === 'b' ? opt.hand || 'b' : avail, bpm: opt.bpm || song.bpm, flow: !!opt.flow, sheet: !!opt.sheet, loop: false, la: 1, lb: 4, run: null, pos: 0, gi: 0, hit: new Set(), wrong: null, miss: 0, ok: 0, err: {}, blind: false, total: 0, slip: false, done: false, from: 0, to: song.end };
   const nBars = Math.max(1, Math.round((song.end - song.pick) / song.beats)), barAt = (b) => P.clamp(Math.floor((b - song.pick) / song.beats + 1e-6) + 1, 1, nBars), barPos = (n) => (n <= 1 ? 0 : song.pick + (n - 1) * song.beats);
   st.lb = Math.min(4, nBars);
@@ -90,7 +92,8 @@ P.studio = (root, song, opt = {}) => {
   function status() {
     const e = $('.stat'), L = need(), nm = opt.noNames ? (L.length > 1 ? 'die Noten' : 'die Note') : L.map((n) => P.name(n.m, song.flat) + (opt.kids ? ' ' + P.TIER(n.m)[1] : '')).join(' und ');
     e.classList.toggle('warn', st.wrong != null && !st.run);
-    e.textContent = st.done ? 'Geschafft!' : st.run === 'demo' ? 'Hör zu und schau auf die Tasten' : st.run === 'flow' ? (st.pos < st.from ? 'Gleich geht’s los' : 'Spiel mit') : st.flow ? 'Bereit? Drück auf Start' : st.wrong != null ? 'Das war ' + (opt.kids && !P.isWhite(st.wrong) ? 'eine schwarze Taste' : P.name(st.wrong, song.flat)) + '. Spiel ' + nm + '.' : L.length ? 'Ich warte auf ' + nm : '';
+    const ak = opt.lead && song.chords && song.chords.length && groups[st.gi] ? song.chords.filter((c) => c.b <= groups[st.gi].b + .01).pop() : null;
+    e.textContent = ak && !st.done && !st.run && st.wrong == null ? 'Greif ' + P.chordName(ak.n) + ', in jeder Lage' : st.done ? 'Geschafft!' : st.run === 'demo' ? 'Hör zu und schau auf die Tasten' : st.run === 'flow' ? (st.pos < st.from ? 'Gleich geht’s los' : 'Spiel mit') : st.flow ? 'Bereit? Drück auf Start' : st.wrong != null ? 'Das war ' + (opt.kids && !P.isWhite(st.wrong) ? 'eine schwarze Taste' : P.name(st.wrong, song.flat)) + '. Spiel ' + nm + '.' : L.length ? 'Ich warte auf ' + nm : '';
   }
   function ui() {
     $('.tempo b').textContent = st.bpm;
@@ -166,9 +169,9 @@ P.studio = (root, song, opt = {}) => {
     }
     if (st.flow || st.done) { kb.press(m, true); return; }
     const g = groups[st.gi]; if (!g) return;
-    const n = g.n.find((x) => x.m === m);
-    if (!n) { if (st.hit.has(m)) return; kb.press(m, true, true); st.wrong = m; st.slips = (st.slips || 0) + 1; if (!st.slip) { st.slip = true; st.miss++; fehler(g.b); P.right(false); } ev('incorrect_note', { m, slips: st.slips, want: g.n.filter((x) => !st.hit.has(x.m)).map((x) => x.m) }); status(); marks(); return; }
-    kb.press(m, true); st.hit.add(m); st.wrong = null;
+    const n = g.n.find((x) => (opt.lead ? (x.m - m) % 12 === 0 && !st.hit.has(x.m) : x.m === m));
+    if (!n) { if (st.hit.has(m) || (opt.lead && g.n.some((x) => (x.m - m) % 12 === 0))) { kb.press(m, true); return; } kb.press(m, true, true); st.wrong = m; st.slips = (st.slips || 0) + 1; if (!st.slip) { st.slip = true; st.miss++; fehler(g.b); P.right(false); } ev('incorrect_note', { m, slips: st.slips, want: g.n.filter((x) => !st.hit.has(x.m)).map((x) => x.m) }); status(); marks(); return; }
+    kb.press(m, true); st.hit.add(n.m); st.wrong = null;
     if (g.n.every((x) => st.hit.has(x.m))) {
       g.n.forEach((x) => { x.s = 'ok'; }); if (!st.slip) { st.ok++; P.right(true); } ev('correct_note', { clean: !st.slip });
       if (P.s.other && st.hand !== 'b' && src !== 'mic' && P.input.src !== 'mic') { const nx = groups[st.gi + 1], e = nx ? nx.b : st.to; song.notes.forEach((x) => { if (!mine(x) && x.b >= g.b - .06 && x.b < e - .06) later(() => P.audio.tone(x.m, x.d * 60 / st.bpm, .45), Math.max(0, (x.b - g.b) * 60000 / st.bpm)); }); }
