@@ -25,7 +25,7 @@ import { save, readBackup, restore, lastSave } from './sicherung.js';
 import { punkt } from './instrument.js';
 import { passagenMischen } from './abgleich.js';
 
-export const APP_VERSION = '135';
+export const APP_VERSION = '136';
 const app = document.getElementById('app');
 const engine = new Engine();
 let cleanup = null;
