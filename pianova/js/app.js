@@ -74,7 +74,7 @@
   /* ---------- Kurse ---------- */
   function kurse() {
     const next = P.kursNow().lessons.find((l) => !P.s.lessons[l.id]);
-    shell('kurse', `<div class="hd"><h1>Kurse</h1><p>Kurze Lektionen, eine nach der anderen.</p></div>${P.KURSE.map((k) => `<section class="card kurs"><header>${ring(P.kursPct(k), 72)}<div><h2>${k.title}</h2><p>${k.sub}</p></div></header><ol>${k.lessons.map((l, i) => { const d = P.s.lessons[l.id]; return `<li><a href="#lektion-${l.id}"${l === next ? ' class="nx"' : ''}><span class="no ${d ? 'on' : ''}">${d ? I('haken', 18) : i + 1}</span><span><b>${l.title}</b><small>${l.sub}</small></span>${I('weiter', 20)}</a></li>`; }).join('')}</ol></section>`).join('')}`);
+    shell('kurse', `<div class="hd"><h1>Kurse</h1><p>Kurze Lektionen, eine nach der anderen.</p></div>${P.KURSE.map((k) => `<section class="card kurs"><header>${ring(P.kursPct(k), 72)}<div><h2>${k.title}</h2><p>${k.sub}</p>${k.needs && P.kursPct(P.KURSE.find((x) => x.id === k.needs)) < 100 ? `<p class="needs">Setzt voraus: ${P.KURSE.find((x) => x.id === k.needs).title}</p>` : ''}</div></header><ol>${k.lessons.map((l, i) => { const d = P.s.lessons[l.id]; return `<li><a href="#lektion-${l.id}"${l === next ? ' class="nx"' : ''}><span class="no ${d ? 'on' : ''}">${d ? I('haken', 18) : i + 1}</span><span><b>${l.title}</b><small>${l.sub}</small></span>${I('weiter', 20)}</a></li>`; }).join('')}</ol></section>`).join('')}`);
   }
   function lektion(id) {
     const L = P.lesson(id); if (!L) { location.hash = '#kurse'; return; }
@@ -113,7 +113,7 @@
     function done() {
       fertig = true; stopCur(); const neu = !P.s.lessons[id]; if (!neu && P.s.lessons[id] !== P.day()) { P.s.wdh[id] = (P.s.wdh[id] || 0) + 1; P.heuteOk('wdh', L.l.title); } P.s.lessons[id] = P.day(); if (neu) P.heuteOk('kurs', L.l.title); P.award('lektion'); if (P.kursPct(L.k) === 100) P.award('kurs');
       const n = L.next, kd = P.kursPct(L.k) === 100;
-      root.innerHTML = `<div class="fin"><div class="card res">${ring(P.kursPct(L.k), 128)}<h2>${kd ? 'Kurs geschafft!' : 'Lektion geschafft!'}</h2><p>${L.l.title}${n ? '. Als Nächstes: ' + n.title : ''}</p>${L.l.passt && P.song(L.l.passt) ? `<p class="passt">Jetzt passt dazu: <a href="#song-${L.l.passt}">${P.esc(P.song(L.l.passt).title)}</a></p>` : ''}${P.fuer()}<div class="row"><a class="btn2" href="#kurse">Zur Übersicht</a>${n ? `<a class="btn" href="#lektion-${n.id}">Nächste Lektion</a>` : ''}</div></div></div>`;
+      root.innerHTML = `<div class="fin"><div class="card res">${ring(P.kursPct(L.k), 128)}<h2>${kd ? 'Kurs geschafft!' : 'Lektion geschafft!'}</h2><p>${L.l.title}${n ? '. Als Nächstes: ' + n.title : ''}</p>${L.l.ziel ? `<p class="passt">Das kannst du jetzt: <b>${P.esc(L.l.ziel)}</b></p>` : ''}${L.l.passt && P.song(L.l.passt) ? `<p class="passt">Jetzt passt dazu: <a href="#song-${L.l.passt}">${P.esc(P.song(L.l.passt).title)}</a></p>` : ''}${P.fuer()}<div class="row"><a class="btn2" href="#kurse">Zur Übersicht</a>${n ? `<a class="btn" href="#lektion-${n.id}">Nächste Lektion</a>` : ''}</div></div></div>`;
     }
     step();
   }

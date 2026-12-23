@@ -447,3 +447,5 @@ html:not(.kids) body:has(.m-start) nav{background:rgba(11,9,16,.8);-webkit-backd
 /* v126: Welten ohne Inselbild stehen in der Leiste, auf dem Handy nur diese */
 .wk-leiste{grid-template-columns:repeat(var(--n,5),minmax(0,1fr))}
 @media(max-width:620px){.wk-leiste:has(.wk-extra){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin-top:12px}.wk-leiste button:not(.wk-extra){display:none}}
+.res .tleiter{display:flex;gap:8px;justify-content:center;margin-top:10px}.res .tleiter span{padding:4px 10px;border-radius:999px;font-size:13px;color:var(--schrift-2);box-shadow:inset 0 0 0 1px rgba(245,242,237,.12)}.res .tleiter .ok{color:var(--ink);background:rgba(196,131,79,.18);box-shadow:inset 0 0 0 1px rgba(196,131,79,.5)}
+.kurs .needs{margin-top:4px;font-size:var(--text-s);color:var(--kupfer)}

@@ -151,4 +151,21 @@ P.KURSE = [
 ];
 P.lesson = (id) => { for (const k of P.KURSE) { const i = k.lessons.findIndex((l) => l.id === id); if (i >= 0) return { k, i, l: k.lessons[i], next: k.lessons[i + 1] || null }; } return null; };
 P.kursPct = (k) => Math.round(k.lessons.filter((l) => P.s.lessons[l.id]).length / k.lessons.length * 100);
-P.kursNow = () => P.KURSE.find((k) => P.kursPct(k) < 100) || P.KURSE[P.KURSE.length - 1];
+// Lernziel je Lektion („Das kannst du jetzt“) und Voraussetzung je Kurs (ab v127)
+P.ZIELE = {
+  g1: 'Du findest jedes C auf der Tastatur.', g2: 'Deine rechte Hand spielt fünf Töne mit festem Fingersatz.', g3: 'Du spielst eine ganze Melodie mit der rechten Hand.', g4: 'Du hältst lange und kurze Töne im Takt.',
+  g5: 'Deine linke Hand spielt fünf Töne und die Bässe C und G.', g6: 'Beide Hände spielen zusammen: links hält, rechts läuft.', g7: 'Du greifst C-Dur mit drei Fingern.', g8: 'Du spielst „Ode an die Freude“ mit beiden Händen.',
+  h1: 'Du setzt die Hand in eine neue Lage um.', h2: 'Der Daumen geht ruhig unter der Hand durch.', h3: 'Der Mittelfinger greift abwärts über den Daumen.', h4: 'Du spielst die C-Dur-Tonleiter rechts, auch im Takt.', h5: 'Du spielst die C-Dur-Tonleiter links.', h6: 'Du spielst die C-Dur-Tonleiter mit beiden Händen.',
+  a1: 'Du wechselst zwischen C und G.', a2: 'Du greifst Am und F.', a3: 'Du spielst die vier Akkorde der Popmusik im Takt.', a4: 'Die linke Hand spielt den Bass zu den Akkorden.', a5: 'Du spielst Akkorde im Puls eines Songs.', a6: 'Du spielst Quinten und treibende Achtel.',
+  v1: 'Du baust Dur- und Moll-Akkorde selbst.', v2: 'Du greifst C-Dur in drei Lagen.', v3: 'Du wechselst Akkorde auf dem kürzesten Weg.', v4: 'Du greifst Dm, Em, D und E.', v5: 'Du spielst I, V, vi, IV in zwei Tonarten.', v6: 'Du spielst G7 und löst ihn nach C auf.',
+  n1: 'Du siehst, ob eine Note höher oder tiefer ist.', n2: 'Du erkennst C, E und G in Noten.', n3: 'Du liest D und F zwischen den Linien.', n4: 'Du liest ganze, halbe und Viertelnoten.', n5: 'Du liest die linke Hand im Bassschlüssel.', n6: 'Du spielst ein Lied nur nach Noten.',
+  n7: 'Du liest A, H und das obere C.', n8: 'Du liest Noten unter dem mittleren C.', n9: 'Du liest Kreuz und b.', n10: 'Du liest den Dreiertakt.', n11: 'Du liest beide Systeme zugleich.', n12: 'Du spielst ein Stück mit beiden Händen vom Blatt.'
+};
+P.KURSE.forEach((k) => { k.needs = { h: 'g', a: 'g', v: 'a' }[k.id]; k.lessons.forEach((l) => { if (P.ZIELE[l.id]) l.ziel = P.ZIELE[l.id]; }); });
+// Empfehlung: nach den Grundlagen kommt Noten lesen bis n4 im Wechsel mit dem Hauptkurs, damit Lesen und Spielen zusammen wachsen
+P.kursNow = () => {
+  const haupt = P.KURSE.filter((k) => k.id !== 'n').find((k) => P.kursPct(k) < 100), n = P.KURSE.find((k) => k.id === 'n'), g = P.KURSE[0];
+  const nFrueh = n && n.lessons.slice(0, 4).filter((l) => P.s.lessons[l.id]).length < 4, alle = Object.keys(P.s.lessons).length;
+  if (haupt && haupt !== g && nFrueh && alle % 2 === 1) return n;
+  return haupt || P.KURSE.find((k) => P.kursPct(k) < 100) || P.KURSE[P.KURSE.length - 1];
+};

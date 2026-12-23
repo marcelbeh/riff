@@ -119,6 +119,25 @@ async def main():
         ok(await pg.locator('.tr-muster i').count() >= 2, 'Rhythmus-Trommel zeigt den Rhythmus als lange und kurze Balken')
         await pg.goto(K + '#spiele'); await pg.wait_for_timeout(300)
 
+        # 8. v127: Ziele, Voraussetzungen, Noten lesen im Wechsel, Tempoleiter, Nur Noten
+        await waehle('caro', K + '#start')
+        await pg.evaluate("() => { P.s.lessons = {}; P.KURSE[0].lessons.forEach((l) => { P.s.lessons[l.id] = P.day(); }); P.s.lessons.h1 = P.day(); P.save(); }")
+        ok(await pg.evaluate("P.kursNow().id") == 'n', 'Nach den Grundlagen kommt Noten lesen im Wechsel mit dem Hauptkurs')
+        await pg.evaluate("() => { P.s.lessons.n1 = P.day(); P.save(); }")
+        ok(await pg.evaluate("P.kursNow().id") == 'h', 'Danach geht es im Hauptkurs weiter')
+        ok(await pg.evaluate("P.KURSE.every((k) => k.lessons.every((l) => l.ziel))"), 'Jede Lektion hat ein Lernziel')
+        await pg.goto(K + '#kurse'); await pg.wait_for_timeout(400)
+        ok('Setzt voraus: Akkorde für Pop und Rock' in await pg.inner_text('#app'), 'Kurs „Akkorde verstehen“ nennt seine Voraussetzung')
+        await pg.goto(K + '#song-ode1'); await pg.wait_for_timeout(500)
+        await pg.click('.nt .sw'); await pg.click('.nt .sw'); await pg.wait_for_timeout(200)
+        ok(await pg.inner_text('.nt span') == 'Nur Noten', 'Noten-Schalter bietet „Nur Noten“ an')
+        await pg.click('.nt .sw'); await pg.wait_for_timeout(100)
+        ok(await pg.inner_text('.nt span') == 'Noten', 'Dritter Tipp schaltet Noten wieder aus')
+        await pg.evaluate("() => { P.s.songs.ode1 = { tempo: 80 }; P.save(); }"); await pg.goto(K + '#start'); await pg.goto(K + '#song-ode1'); await pg.wait_for_timeout(500); await pg.click('.mode [data-f="0"]')
+        await pg.evaluate(SPIEL, [80, []]); await pg.wait_for_timeout(900)
+        tl = await pg.inner_text('.res .tleiter') if await pg.locator('.res .tleiter').count() else ''
+        ok('✓ 60 %' in tl and '✓ 80 %' in tl and '✓ 100' not in tl, 'Ergebnis zeigt die Tempoleiter', tl)
+
         await b.close()
     if FEHLER:
         print('\n' + '\n'.join('FEHLER: ' + x for x in FEHLER)); sys.exit(1)
