@@ -111,30 +111,31 @@ P.geo = (lo, hi) => {
 /* ---------- Speicher (nur auf diesem Gerät) ---------- */
 const mem = {};
 const ls = { get(k) { try { return localStorage.getItem(k); } catch (e) { return mem[k] || null; } }, set(k, v) { mem[k] = v; try { localStorage.setItem(k, v); return true; } catch (e) { return false; } }, del(k) { delete mem[k]; try { localStorage.removeItem(k); } catch (e) { /* egal */ } } };
-// Kids-Modus: eigenes Profil mit eigenem Fortschritt, umschalten lädt die Seite neu
-P.kids = ls.get('pianova.modus') === 'kids'; document.documentElement.classList.toggle('kids', P.kids);
-if (P.kids && typeof document !== 'undefined') document.documentElement.classList.add('kidsmode');
-const KEY = P.kids ? 'pianova.kids' : 'pianova.v1';
-P.setKids = (on) => { P.save(); ls.set('pianova.modus', on ? 'kids' : 'normal'); location.hash = '#start'; location.reload(); };
-const fresh = () => ({ name: P.kids ? '' : 'Marcel', names: P.kids ? 'de' : 'int', vorlesen: true, licht: true, kid: { stars: {}, games: {}, neu: {} }, keyNames: true, metro: true, other: true, band: true, bandVol: 1, kopf: false, echo: false, days: {}, sec: 0, lessons: {}, songs: {}, drills: {}, fav: [], ach: {}, own: [], last: null, run10: 0 });
+// Wer spielt, legt js/wer.js vor diesem Skript fest. Jede Person hat ihren eigenen Speicher, er steht bis zum Neuladen fest.
+const WER = window.WER || { id: 'marcel', name: 'Marcel', stand: 'pianova.v1' };
+P.wer = WER.id; P.kids = !!WER.kids; document.documentElement.classList.toggle('kids', P.kids); document.documentElement.classList.toggle('kidsmode', P.kids);
+if (WER.halt) { ls.set = () => true; ls.del = () => {}; } // Seite wird gerade verlassen: nichts mehr schreiben
+const KEY = WER.stand;
+const fresh = () => ({ name: WER.name, names: P.kids ? 'de' : 'int', vorlesen: true, licht: true, kid: { stars: {}, games: {}, neu: {} }, keyNames: true, metro: true, other: true, band: true, bandVol: 1, kopf: false, echo: false, days: {}, sec: 0, lessons: {}, songs: {}, drills: {}, fav: [], ach: {}, own: [], last: null, run10: 0 });
 let saved = null; try { saved = JSON.parse(ls.get(KEY) || 'null'); } catch (e) { /* neu anfangen */ }
-P.s = Object.assign(fresh(), saved || {});
+P.s = Object.assign(fresh(), saved || {}, { name: WER.name });
 P.first = !saved;
-P.save = () => { both.flush(); return ls.set(KEY, JSON.stringify(P.s)); };
+P.save = () => { if (P.zu) return true; both.flush(); return ls.set(KEY, JSON.stringify(P.s)); };
 P.reset = () => { const own = P.s.own; P.s = Object.assign(fresh(), { own, name: P.s.name }); P.save(); };
 P.day = (d = new Date()) => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
-// Im PLAY-01-Ordner teilen sich beide Instrumente Übungszeit und Tage in Folge
+// Bei Marcel zählen Gitarre und Keyboard zusammen (riff.practice). Caro und Emma zählen nur für sich
 P.inRiff = typeof location !== 'undefined' && /\/riff\//.test(location.pathname);
+P.beide = P.inRiff && P.wer === 'marcel';
 const both = { read(k) { try { return JSON.parse(ls.get(k)) || {}; } catch (e) { return {}; } }, wait: 0,
-  flush() { if (P.kids) { both.wait = 0; return; } if (!P.inRiff || both.wait < .5) return; const k = P.day(), t = both.read('riff.practice'), a = both.read('riff.practice.art'); t[k] = (t[k] || 0) + both.wait; a[k] = a[k] || {}; a[k].keyboard = Math.round((a[k].keyboard || 0) + both.wait); both.wait = 0; ls.set('riff.practice', JSON.stringify(t)); ls.set('riff.practice.art', JSON.stringify(a)); } };
+  flush() { if (!P.beide) { both.wait = 0; return; } if (both.wait < .5) return; const k = P.day(), t = both.read('riff.practice'), a = both.read('riff.practice.art'); t[k] = (t[k] || 0) + both.wait; a[k] = a[k] || {}; a[k].keyboard = Math.round((a[k].keyboard || 0) + both.wait); both.wait = 0; ls.set('riff.practice', JSON.stringify(t)); ls.set('riff.practice.art', JSON.stringify(a)); } };
 // Übungszeit der letzten 730 Tage wie auf der Gitarren-Seite: gesamt und je Instrument, in Minuten
 P.zeit = () => {
-  if (!P.inRiff) return { alle: Math.round(P.s.sec / 60), keyboard: Math.round(P.s.sec / 60), gitarre: 0, geteilt: false };
+  if (!P.beide) return { alle: Math.round(P.s.sec / 60), keyboard: Math.round(P.s.sec / 60), gitarre: 0, geteilt: false };
   both.flush(); const t = both.read('riff.practice'), a = both.read('riff.practice.art'), d = new Date(); let all = 0, kb = 0;
   for (let i = 0; i < 730; i++) { const k = P.day(d); all += t[k] || 0; kb += (a[k] && a[k].keyboard) || 0; d.setDate(d.getDate() - 1); }
   return { alle: Math.round(all / 60), keyboard: Math.round(kb / 60), gitarre: Math.round(Math.max(0, all - kb) / 60), geteilt: true };
 };
-P.didDay = (k) => !!P.s.days[k] || (!P.kids && P.inRiff && both.read('riff.practice')[k] >= 60);
+P.didDay = (k) => !!P.s.days[k] || (P.beide && both.read('riff.practice')[k] >= 60);
 P.streak = () => { const d = new Date(); let n = 0; if (!P.didDay(P.day(d))) d.setDate(d.getDate() - 1); while (P.didDay(P.day(d))) { n++; d.setDate(d.getDate() - 1); } return n; };
 let lastHit = 0, dirtySec = 0;
 // Übungszeit: Pausen über 20 Sekunden zählen nicht mit

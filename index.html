@@ -17,25 +17,18 @@
 <link rel="preload" href="vendor/fonts/dm-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/images/play01-logo.webp" as="image">
 <link rel="stylesheet" href="styles.css">
-<style>
-/* Startbild: nur beim Öffnen der App, blendet sich von selbst aus */
-html { background: #0B0B0F; }
-#splash { position: fixed; inset: 0; z-index: 999; display: grid; place-items: center; pointer-events: none; background: radial-gradient(80vmax 50vmax at 104% 96%, rgba(108, 44, 168, .42), transparent 70%), radial-gradient(74vmax 42vmax at 4% -10%, rgba(184, 100, 45, .38), transparent 72%), #0B0B0F; animation: splash-weg .45s ease 1.25s forwards; }
-#splash img { width: min(74vw, 520px); height: auto; animation: splash-auf .7s cubic-bezier(.2, .8, .2, 1) both; }
-.warm #splash { display: none; }
-@keyframes splash-weg { to { opacity: 0; visibility: hidden; } }
-@keyframes splash-auf { from { opacity: 0; transform: scale(.92); } }
-@media (prefers-reduced-motion: reduce) { #splash img { animation: none; } #splash { animation-duration: .01s; } }
-</style>
-<script>try { if (sessionStorage.getItem('play01.auf')) document.documentElement.className = 'warm'; sessionStorage.setItem('play01.auf', '1'); } catch (e) {}</script>
+<link rel="stylesheet" href="wer.css">
+<style>html { background: #0B0B0F; }</style>
+<!-- Legt fest, wer spielt. Muss vor allen anderen Skripten stehen. Ohne aktuelle Auswahl geht es zu wer.html -->
+<script src="js/wer.js" data-ort="gitarre"></script>
 </head>
 <body>
-<div id="splash" aria-hidden="true"><img src="assets/images/play01-logo.webp" width="944" height="567" alt=""></div>
 <div id="app"></div>
 <div id="toast" role="status" aria-live="polite"></div>
 <script>
 // Startet die App nicht (z. B. Update noch nicht ganz verteilt), selbst neu laden statt leer zu bleiben
 setTimeout(function again() {
+  if (WER.halt) return;
   var box = document.getElementById('app');
   if (box.firstChild) { try { sessionStorage.removeItem('start'); } catch (e) {} return; }
   if (document.readyState !== 'complete') { setTimeout(again, 2000); return; }
@@ -45,6 +38,6 @@ setTimeout(function again() {
   box.innerHTML = '<div style="padding:30vh 24px 0;text-align:center;color:#F5F2ED;font:18px/1.5 sans-serif">PLAY 01 konnte nicht starten.<br><button onclick="sessionStorage.removeItem(\'start\');location.reload()" style="margin-top:20px;min-height:48px;padding:0 24px;border:0;border-radius:12px;background:#D8895A;color:#0F0B12;font:600 16px sans-serif">Neu laden</button></div>';
 }, 6000);
 </script>
-<script type="module" src="js/app.js"></script>
+<script type="module">if (!WER.halt) import('./js/app.js');</script>
 </body>
 </html>

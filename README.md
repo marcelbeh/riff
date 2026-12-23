@@ -13,6 +13,7 @@ Web-App, für den Mac optimiert, auch für iPad und iPhone. Design „PLAY 01“
 - **Song-Studio (Üben):** mitlaufendes Tab, Loop von–bis, Passagen, Taktraster, Tempo-Versionen, Einzähler, Metronom, Taktleiste; iPhone mit Bottom Sheet; maximierbar.
 - **Fortschritt:** Übungszeit aus allen Bereichen, Superkräfte, Sterne, Licks, Takte, Meilensteine und Notizen.
 - **Datensicherung:** Fortschritt als Datei sichern und auf anderen Geräten zusammenführen (Einstellungen).
+- **Profile:** Beim Öffnen fragt `wer.html` „Wer spielt?“. Marcel hat Gitarre und Keyboard, Caro das Keyboard, Emma den Kids-Bereich. Jede Person hat einen eigenen Stand: Marcel `riff.*` und `pianova.v1`, Caro `pianova.caro`, Emma `pianova.kids`. Nur bei Marcel zählen beide Instrumente in eine Übungszeit. Rückkehr innerhalb von 10 Minuten geht ohne neue Auswahl. Alles dazu steht in `js/wer.js`, das auf jeder Seite als erstes Skript laufen muss.
 - **Pedal/Tastatur:** Leertaste oder → = Start/Stopp, ← = zurück zum Loop- bzw. Taktanfang, F = maximieren.
 - **Instrumenten-Schalter:** wechselt zum Keyboard, technisch im Ordner `pianova/` (Ordner, Speichernamen `pianova.*` und Sicherungs-Kennung `continuum` nicht umbenennen, daran hängen gespeicherte Daten). Gleicher Look in den Farben von PLAY 01 (Schwarz, Anthrazit, Orange, Kupfer, Violett, Warmweiß), Kupfer = linke Hand, Violett = rechte Hand; eigene Bilder in `pianova/bilder/`. Übungszeit, Tage und Datensicherung sind gemeinsam.
 
@@ -50,6 +51,8 @@ Lokal: `python3 -m http.server 8000` im Projektordner, dann `http://localhost:80
 | `pianova/` | Keyboard-Bereich, eigenständig: Kurse, Songs, Übungen, Studio mit fallenden Tönen. Teilt nur `riff.practice` und die Sicherung mit PLAY 01 |
 | `pianova/js/band.js`, `songs3.js` | Begleitband (Schlagzeug, Bass, Fläche, im Browser erzeugt) und ganze Songs mit Teilen; nur Akkorde und Ablauf, keine Melodien oder Texte |
 | `pianova/js/songs4.js` | Lieder mit Melodie, linker Hand und Band; nur gemeinfreie Melodien und eigene Stücke |
+| `wer.html`, `wer.css`, `js/wer.js` | Profile: Auswahlseite, Profilknopf, Zuordnung der Stände |
+| `tools/profile.py` | Test: Stände getrennt, Sicherung vollständig |
 | `js/instrument.js` | Schalter zwischen Gitarre und Keyboard |
 | `js/db.js` | lokaler Speicher (IndexedDB) |
 | `sw.js` | Service Worker für Offline-Betrieb |

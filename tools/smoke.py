@@ -45,15 +45,22 @@ async def main():
             page.on('pageerror', lambda e: problems.append(f'{where["label"]}: JavaScript-Fehler: {e}'))
             page.on('response', lambda r: r.status >= 400 and r.url.startswith(BASE) and problems.append(
                 f'{where["label"]}: {r.status} für {r.url[len(BASE):]}'))
+            wer = lambda n: page.evaluate(f"localStorage.setItem('play01.profil', '{n}'); localStorage.setItem('play01.aktiv', Date.now())")
+            where['label'] = f'{name} Wer spielt'
+            await visit(page, BASE, problems, where['label'])
+            if not page.url.endswith('wer.html'):
+                problems.append(f'{name}: Beim ersten Öffnen erscheint die Auswahl nicht')
+            await wer('marcel')
             for h in GITARRE:
                 where['label'] = f'{name} Gitarre {h}'
                 await visit(page, BASE + h, problems, where['label'])
-            await page.goto(BASE + 'pianova/')
-            await page.evaluate("localStorage.setItem('pianova.modus', 'normal')")
+            await page.goto(BASE + 'wer.html')
+            await wer('caro')
             for h in KEYBOARD:
                 where['label'] = f'{name} Keyboard {h}'
                 await visit(page, BASE + 'pianova/' + h, problems, where['label'])
-            await page.evaluate("localStorage.setItem('pianova.modus', 'kids')")
+            await wer('emma')
+            await page.goto(BASE + 'wer.html')
             for h in KIDS:
                 where['label'] = f'{name} Kids {h}'
                 await visit(page, BASE + 'pianova/' + h, problems, where['label'])
@@ -61,7 +68,8 @@ async def main():
                 await ctx.close(); continue
             # Mikrofon: in einer Übung an, nach dem Verlassen pausiert es
             where['label'] = f'{name} Mikrofon'
-            await page.evaluate("localStorage.setItem('pianova.modus', 'normal')")
+            await page.goto(BASE + 'wer.html')
+            await wer('marcel')
             await page.goto(BASE + 'pianova/#song-ode1')
             await page.wait_for_timeout(500)
             ok = await page.evaluate("P.input.mic().then((r) => r.ok)")

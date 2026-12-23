@@ -8,7 +8,7 @@ import { LICKS } from './licks.js';
 import { rows as planRows, dayMin, setDay, daySeg, pauseMin } from './plan.js';
 import * as timer from './timer.js';
 import * as stats from './stats.js';
-import { INSTR } from './instrument.js';
+import { INSTR, WERK } from './instrument.js';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const KEY = 'riff.bootcamp';
@@ -139,8 +139,7 @@ const wire = (root, redraw, attr, change) => root.querySelectorAll(`[data-${attr
 const flip = (a, v) => (a.includes(v) ? a.filter((y) => y !== v) : [...a, v]);
 
 // ---------- Startseite ----------
-// Name aus den Einstellungen im Keyboard-Teil, sonst der voreingestellte
-const wer = () => { try { const d = JSON.parse(localStorage.getItem('pianova.v1')); return d && typeof d.name === 'string' ? d.name : 'Marcel'; } catch (e) { return 'Marcel'; } };
+const wer = () => window.WER.name;
 export function renderHeute(main) {
   const s = load();
   const away = urlaub(); const th = away ? theoryCount() : null;
@@ -162,7 +161,7 @@ export function renderHeute(main) {
     </div>
     <div class="bc-pic" aria-hidden="true"></div>
     <a class="round bc-gear" href="#/einstellungen" aria-label="Einstellungen">${gear}</a>
-    <div class="instr-top">${INSTR}</div>
+    <div class="instr-top">${WERK}${INSTR}</div>
   </section>
   <div class="bc-body">
   <div class="bc-grid">

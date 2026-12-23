@@ -3,7 +3,7 @@ import * as db from './db.js';
 import { Engine, wav } from './audio.js';
 import { totalBars, position, formatTime, barToTime } from './grid.js';
 import * as stats from './stats.js';
-import { INSTR } from './instrument.js';
+import { INSTR, WERK } from './instrument.js';
 import { MicPitch, BendTracker, freqToMidi, noteName } from './pitch.js';
 import { createTabPlayer } from './tabplay.js';
 import { Guide } from './guitar.js';
@@ -22,7 +22,7 @@ import { Guitar } from './synth.js';
 import { renderFortschritt } from './fortschritt.js';
 import { save, readBackup, restore, lastSave } from './sicherung.js';
 
-export const APP_VERSION = '101';
+export const APP_VERSION = '102';
 const app = document.getElementById('app');
 const engine = new Engine();
 let cleanup = null;
@@ -182,10 +182,11 @@ async function showShell(page, render) {
     <div class="shell">
       <nav class="sidebar" aria-label="Hauptnavigation">
         <a class="brand" href="#/home" aria-label="${FULL_NAME}">${logo()}</a>
+        ${WERK}
         ${INSTR}
         ${groups.map(([g, items]) => `<div class="nav-group"><span>${g}</span>${items.map(([k, n, ic]) => `<a class="nav" href="#/${k}" ${cur(k)}>${ic}${n}</a>`).join('')}</div>`).join('')}
       </nav>
-      ${page === 'home' ? '' : `<header class="mtop"><a class="brand" href="#/home" aria-label="${FULL_NAME}">${logo()}</a>${INSTR}<a class="round mgear" href="#/einstellungen" aria-label="Einstellungen"${page === 'einstellungen' ? ' aria-current="page"' : ''}>${I.gear}</a></header>`}
+      ${page === 'home' ? '' : `<header class="mtop">${WERK}${INSTR}<a class="round mgear" href="#/einstellungen" aria-label="Einstellungen"${page === 'einstellungen' ? ' aria-current="page"' : ''}>${I.gear}</a></header>`}
       <main class="main ${page === 'home' ? 'main-home' : ''}" id="main"></main>
       <nav class="tabbar" aria-label="Hauptnavigation">${tabs.map(([k, n, ic]) => `<a class="${k === 'studio' ? 'studio-link' : ''}" href="#/${k}" ${k === 'pentatonik' && at === 'tools' ? 'aria-current="page"' : cur(k)}><span>${ic}</span>${n}</a>`).join('')}</nav>
     </div>`;
@@ -506,7 +507,7 @@ async function renderSettings(main, songs) {
     <div class="page-head"><h1>Einstellungen</h1></div>
     <div id="sicherung"><div class="label" style="margin:0 4px 6px">Datensicherung</div>
       <div class="set-group bk">
-        <p>Dein Fortschritt liegt nur auf diesem Gerät. Sichere ihn als Datei, zum Beispiel in iCloud Drive. Auf einem anderen Gerät eingespielt, werden beide Stände zusammengeführt. Es geht nichts verloren.</p>
+        <p>Die Stände von Marcel, Caro und Emma liegen nur auf diesem Gerät. Sichere sie als Datei, zum Beispiel in iCloud Drive. Auf einem anderen Gerät eingespielt, wird jede Person nur mit sich selbst zusammengeführt. Es geht nichts verloren.</p>
         <div class="bk-b"><button class="btn amber" id="bkSave">Jetzt sichern</button><button class="btn" id="bkLoad">Sicherung einspielen</button><input type="file" id="bkFile" accept=".json,application/json" hidden></div>
         <p class="muted" id="bkInfo" role="status">${lastSave() ? `Letzte Sicherung: ${new Date(lastSave()).toLocaleDateString('de-DE', { day: 'numeric', month: 'long', year: 'numeric' })}.` : 'Noch keine Sicherung auf diesem Gerät.'} Tabs, Tracks und dein Freischalt-Code sind nicht enthalten.</p>
       </div></div>

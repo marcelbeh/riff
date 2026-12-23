@@ -43,7 +43,7 @@ def norm(p):
 def referenced():
     """Dateien, die der Code fest nennt (keine zusammengesetzten Pfade)."""
     refs = set()
-    for html in ['index.html', 'pianova/index.html']:
+    for html in ['index.html', 'wer.html', 'pianova/index.html']:
         base = (ROOT / html).parent
         for r in re.findall(r'(?:src|href)="([^"#:]+\.(?:js|css|webp|png|woff2))"', read(ROOT / html)):
             refs.add((base / r).resolve().relative_to(ROOT).as_posix())
@@ -53,7 +53,7 @@ def referenced():
         refs.add(js.relative_to(ROOT).as_posix())
         for r in re.findall(r"""['"`](bilder/[\w-]+\.webp)['"`]""", read(js)):
             refs.add('pianova/' + r)
-    for css in ['styles.css', 'pianova/css/app.css']:
+    for css in ['styles.css', 'wer.css', 'pianova/css/app.css']:
         refs.add(css)
     return refs
 
