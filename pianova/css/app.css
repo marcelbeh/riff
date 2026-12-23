@@ -441,3 +441,4 @@ html:not(.kids) .m-start .nrow.now{background:linear-gradient(180deg,rgba(255,25
 html:not(.kids) body:has(.m-start) nav{background:rgba(11,9,16,.8);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
 @media(min-width:1001px){html:not(.kids) body:has(.m-start) nav{background:rgba(11,9,16,.55)}}
 .res .hart{margin-top:6px;color:var(--schrift-2)}
+.res .passt{margin-top:8px}.res .passt a{color:var(--kupfer);font-weight:600}

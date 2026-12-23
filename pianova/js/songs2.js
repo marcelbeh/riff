@@ -14,6 +14,11 @@
   const add = [
     /* Stufe 1 */
     { id: 'ode1', title: 'Ode an die Freude, nur rechts', by: 'Beethoven', st: 1, cat: 'k', bpm: 70, r: 'E4 E F G|G F E D|C C D E|E:1.5 D:.5 D:2|E E F G|G F E D|C C D E|D:1.5 C:.5 C:2', ch: 'C:4 G:4 C:4 G:4 C:4 G:4 C:4 G:2 C:2' },
+    // Ab v124: vier weitere Lieder für Stufe 1, alle gemeinfrei oder für PLAY 01 geschrieben. neu = zählt erst mit, wenn die Stufe schon einmal berechnet wurde
+    { id: 'auclair', neu: 124, title: 'Au clair de la lune', by: 'Volkslied aus Frankreich', st: 1, cat: 'k', bpm: 80, r: 'C4/1 C/1 C/1 D/2|E:2/3 D:2/2|C/1 E/3 D/2 D/2|C:4/1|C/1 C/1 C/1 D/2|E:2/3 D:2/2|C/1 E/3 D/2 D/2|C:4/1', ch: 'C:6 G:2 C:2 G:2 C:4 C:6 G:2 C:2 G:2 C:4' },
+    { id: 'buns', neu: 124, title: 'Hot Cross Buns', by: 'Kinderlied aus England', st: 1, cat: 'k', bpm: 80, r: 'E4/3 D/2 C:2/1|E/3 D/2 C:2/1|C:.5/1 C:.5/1 C:.5/1 C:.5/1 D:.5/2 D:.5/2 D:.5/2 D:.5/2|E/3 D/2 C:2/1|E/3 D/2 C:2/1|E/3 D/2 C:2/1|C:.5/1 C:.5/1 C:.5/1 C:.5/1 D:.5/2 D:.5/2 D:.5/2 D:.5/2|E/3 D/2 C:2/1', ch: 'C:8 C:2 G:2 C:4 C:8 C:2 G:2 C:4' },
+    { id: 'entchen', neu: 124, title: 'Alle meine Entchen', by: 'Kinderlied', st: 1, cat: 'k', bpm: 90, r: 'C4 D E F|G:2 G:2|A A A A|G:4|A A A A|G:4|F F F F|E:2 E:2|D D D D|C:4', ch: 'C:8 F:4 C:4 F:4 C:4 F:4 C:4 G:4 C:4' },
+    { id: 'walzer1', neu: 124, title: 'Erster Walzer', by: 'PLAY 01', st: 1, cat: 'm', bpm: 90, beats: 3, r: 'C4/1 E/3 G/5|F/4 D:2/2|E/3 G/5 E/3|C:3/1|D/2 F/4 D/2|E/3 C:2/1|D/2 E/3 D/2|C:3/1', ch: 'C:3 G:3 C:6 G:3 C:3 G:3 C:3' },
     { id: 'lamm', title: 'Mary Had a Little Lamb', by: 'Kinderlied', st: 1, cat: 'k', bpm: 80, r: 'E4 D C D|E E E:2|D D D:2|E G G:2|E D C D|E E E E|D D E D|C:4', ch: 'C:8 G:4 C:12 G:4 C:4' },
     { id: 'neon', title: 'Neonlicht', by: 'PLAY 01, Pop', st: 1, cat: 'm', bpm: 80, r: 'E4 G E:2|D E D:2|C D E G|D:4|E G E:2|D E D:2|C E D D|C:4', ch: 'C:4 G:4 Am:4 G:4 C:4 G:4 F:2 G:2 C:4' },
     { id: 'bass4', title: 'Der Bass zu vier Akkorden', by: 'Ein Finger reicht', st: 1, cat: 'm', bpm: 70, l: [...A1.map((c) => pat(BS[c], [4])), ...A1.map((c) => pat(BS[c], [2, 2])), ...A1.map((c) => pat(BS[c], [1, 1, 1, 1])), put(BS.C, 4)].join('|'), ch: [...A1, ...A1, ...A1, 'C'].map((c) => c + ':4').join(' '), fit: [['Let It Be', 'The Beatles', 0], ['Girls Like You', 'Maroon 5', 0], ['Forever Young', 'Alphaville', 0]] },

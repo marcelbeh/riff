@@ -77,6 +77,20 @@ async def main():
         mg = await pg.evaluate("async () => { const s = await import('./js/sicherung.js'); return typeof s === 'object'; }")
         ok(mg, 'Sicherung lädt mit Messwerten')
 
+        # 5. Neue Keyboard-Inhalte (v124): Kurs nach den Grundlagen, Stufe 1 mit acht Songs, jede Übung baut sauber
+        await waehle('caro', K + '#start')
+        ids = await pg.evaluate("P.KURSE.map((k) => k.id).join('')")
+        ok(ids.startswith('gh'), 'Kurs „Die Hand verlässt ihren Platz“ folgt direkt auf die Grundlagen', ids)
+        await pg.evaluate("() => { P.s.lessons = {}; P.KURSE[0].lessons.forEach((l) => { P.s.lessons[l.id] = P.day(); }); P.save(); }")
+        ok(await pg.evaluate("P.kursNow().id") == 'h', 'Nach den Grundlagen empfiehlt die App den neuen Kurs')
+        n1 = await pg.evaluate("P.SONGS.filter((x) => x.st === 1).length")
+        ok(n1 >= 8, 'Stufe 1 hat mindestens acht Songs', str(n1))
+        bau = await pg.evaluate("""() => { const out = []; for (const k of P.KURSE) for (const l of k.lessons) l.steps.forEach((s, i) => { if (s.t !== 'play' || s.song) return; try { P.build({ title: 'x', r: s.r || '', l: s.l || '', bpm: s.bpm || 60, beats: s.beats }); const lr = s.r ? P.line(s.r, 'r').len : null, ll = s.l ? P.line(s.l, 'l').len : null; if ((lr != null && ll != null && Math.abs(lr - ll) > .01) || (lr || ll) % (s.beats || 4)) out.push(l.id + ':' + i); } catch (e) { out.push(l.id + ':' + i + ' ' + e.message); } }); P.SONGS.forEach((x) => { try { if (!P.song(x.id)) out.push(x.id); } catch (e) { out.push(x.id + ' ' + e.message); } }); return out.join(', '); }""")
+        ok(bau == '', 'Alle Lektionsschritte und Songs bauen mit vollen Takten', bau)
+        await pg.evaluate("() => { delete P.s.stufe; P.s.songs = {}; ['ode1', 'lamm', 'neon', 'bass4'].forEach((id) => { P.s.songs[id] = { done: P.day() }; }); P.save(); }")
+        await pg.goto(K + '#songs'); await pg.goto(K + '#start'); await pg.wait_for_timeout(400)
+        ok(await pg.evaluate('P.s.stufe') == 2, 'Wer die alten Stufe-1-Songs kann, bleibt trotz neuer Songs auf Stufe 2', str(await pg.evaluate('P.s.stufe')))
+
         await b.close()
     if FEHLER:
         print('\n' + '\n'.join('FEHLER: ' + x for x in FEHLER)); sys.exit(1)
