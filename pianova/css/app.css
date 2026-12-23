@@ -367,3 +367,9 @@ html.kids .kfuchs img{animation:kbob 4.5s ease-in-out infinite;transform-origin:
 @media (prefers-reduced-motion:reduce){.wk-pico .wk-pbild{animation:none}}
 /* v101 Quick Wins */
 .fo-davon{display:block;margin-top:4px;font-size:13px;color:#A3A7B2}.ver{text-align:center;font-variant-numeric:tabular-nums}
+
+/* v103 Pico in ganzer Figur: neben Text und im kleinen Coach zeigt der Ausschnitt Gesicht und Hände */
+.kpico img{width:144px;height:108px;object-fit:cover;object-position:50% 0}
+.pw-pico{position:relative;overflow:hidden}
+.pw-pico img{position:absolute;left:50%;top:0;width:86px;height:86px;max-width:none;margin-left:-45px;object-fit:contain}
+@media(max-width:620px){.kpico img{width:112px;height:84px}}
