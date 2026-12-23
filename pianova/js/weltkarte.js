@@ -6,8 +6,8 @@
   const A = 'assets/worldmap/';
   const ASSETS = {
     hintergrund: A + 'worldmap-background.webp',
-    insel: { schwarzeinseln: A + 'schwarzeinseln.webp', toninsel: A + 'toninsel.webp', rhythmuswald: A + 'rhythmuswald.webp', melodieberge: A + 'melodieberge.webp', akkordstadt: A + 'akkordstadt.webp', songuniversum: A + 'songuniversum.webp' },
-    icon: { schwarzeinseln: A + 'icons/schwarzeinseln.webp', toninsel: A + 'icons/toninsel.webp', rhythmuswald: A + 'icons/rhythmuswald.webp', melodieberge: A + 'icons/melodieberge.webp', akkordstadt: A + 'icons/akkordstadt.webp', songuniversum: A + 'icons/songuniversum.webp' },
+    insel: { bandbuehne: A + 'bandbuehne.webp', schwarzeinseln: A + 'schwarzeinseln.webp', toninsel: A + 'toninsel.webp', rhythmuswald: A + 'rhythmuswald.webp', melodieberge: A + 'melodieberge.webp', akkordstadt: A + 'akkordstadt.webp', songuniversum: A + 'songuniversum.webp' },
+    icon: { bandbuehne: A + 'icons/bandbuehne.webp', schwarzeinseln: A + 'icons/schwarzeinseln.webp', toninsel: A + 'icons/toninsel.webp', rhythmuswald: A + 'icons/rhythmuswald.webp', melodieberge: A + 'icons/melodieberge.webp', akkordstadt: A + 'icons/akkordstadt.webp', songuniversum: A + 'icons/songuniversum.webp' },
     pico: A + 'pico/pico-weltkarte.webp'
   };
   const DA = new Set([A + 'worldmap-background.webp', A + 'toninsel.webp', A + 'rhythmuswald.webp', A + 'melodieberge.webp', A + 'akkordstadt.webp', A + 'songuniversum.webp', ...['toninsel', 'rhythmuswald', 'melodieberge', 'akkordstadt', 'songuniversum'].map((n) => A + 'icons/' + n + '.webp'), A + 'pico/pico-weltkarte.webp']);
@@ -23,7 +23,8 @@
     { id: 'akkordstadt', In: 'In der Akkordstadt', Akk: 'Die Akkordstadt', akk: 'die Akkordstadt', name: 'Akkordstadt', kurz: 'Erste Akkorde', text: 'Hier spielst du drei Tasten auf einmal und die linke Hand dazu. Zum Schluss: Hänschen klein mit zwei Händen.', quer: [71, 25, 21], hoch: [32, 38, 38] },
     { id: 'songuniversum', In: 'Im Songuniversum', Akk: 'Das Songuniversum', akk: 'das Songuniversum', name: 'Songuniversum', kurz: 'Ganze Songs', text: 'Hier lernst du einen ganzen Song Stück für Stück. Zum Schluss spielst du Happy Birthday komplett.', quer: [87, 52, 20], hoch: [66, 25, 38] },
     // Ab v126: weitere Welten. Auf der Karte erscheinen sie erst, wenn ihr Inselbild geliefert ist; bis dahin über die Leiste darunter
-    { id: 'schwarzeinseln', In: 'Auf den schwarzen Inseln', Akk: 'Die schwarzen Inseln', akk: 'die schwarzen Inseln', name: 'Schwarze Inseln', kurz: 'Schwarze Tasten', text: 'Hier entdeckst du die schwarzen Tasten: Fis, B und ihre Freunde. Zum Schluss spielst du ein Lied nur auf schwarzen Tasten.', quer: [62, 84, 16], hoch: [32, 10, 34] }
+    { id: 'schwarzeinseln', In: 'Auf den schwarzen Inseln', Akk: 'Die schwarzen Inseln', akk: 'die schwarzen Inseln', name: 'Schwarze Inseln', kurz: 'Schwarze Tasten', text: 'Hier entdeckst du die schwarzen Tasten: Fis, B und ihre Freunde. Zum Schluss spielst du ein Lied nur auf schwarzen Tasten.', quer: [62, 84, 16], hoch: [32, 10, 34] },
+    { id: 'bandbuehne', In: 'Auf der Band-Bühne', Akk: 'Die Band-Bühne', akk: 'die Band-Bühne', name: 'Band-Bühne', kurz: 'Spielen mit Band', text: 'Hier spielst du mit einer echten Begleitband: Bass, Melodie und zum Schluss dein großer Auftritt.', quer: [84, 86, 16], hoch: [66, 8, 34] }
   ];
 
   // Zustand einer Welt aus den Stationen: offen, geschafft, aktiv, Fortschritt und Sterne

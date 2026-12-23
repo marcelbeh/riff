@@ -52,6 +52,10 @@
     { id: 'schwarz-lauf', t: 'Drei schwarze Stufen', s: 'Nur schwarze Tasten, die Dreiergruppe', st: '🪨', welt: 5, art: 'aufgabe', song: { r: 'F#4 G#4 A#4:2|A#4 G#4 F#4:2|F#4 G#4 A#4 G#4|F#4:4', bpm: 75 } },
     { id: 'schwarz-echo', t: 'Schwarzes Echo', s: 'Hör zu und spiel es auf den schwarzen Tasten nach', st: '🌑', welt: 5, art: 'aufgabe', typ: 'echo', pool: [66, 68, 70, 73], N: 6 },
     { id: 'schwarz-lied', t: 'Das Lied der schwarzen Inseln', s: 'Ein ganzes Lied nur auf schwarzen Tasten', st: '🏝️', welt: 5, art: 'lied', song: { r: 'C#5 A#4 G#4 A#4|C#5:2 C#5:2|D#5 C#5 A#4 C#5|G#4:4|F#4 G#4 A#4 C#5|D#5:2 C#5:2|A#4 G#4 F#4 G#4|F#4:4', bpm: 80 } },
+    // Welt 7 (ab v130): die Band-Bühne. Im Takt mit der Begleitband, ebenfalls hinten angehängt
+    { id: 'band-bass', t: 'Der Band-Bass', s: 'Links C und G, die Band spielt mit', st: '🎸', welt: 6, art: 'aufgabe', takt: true, hand: 'l', song: { l: 'C3:4|C3:4|G2:4|G2:4|C3:4|C3:4|G2:4|C3:4', ch: 'C:8 G:8 C:8 G:4 C:4', bpm: 80, band: 'pop' } },
+    { id: 'band-melodie', t: 'Melodie mit Band', s: 'Alle meine Entchen mit Schlagzeug und Bass', st: '🎤', welt: 6, art: 'aufgabe', takt: true, song: { r: 'C4 D E F|G:2 G:2|A A A A|G:4|A A A A|G:4|F F F F|E:2 E:2|D D D D|C:4', ch: 'C:8 F:4 C:4 F:4 C:4 F:4 C:4 G:4 C:4', bpm: 90, band: 'pop' } },
+    { id: 'band-auftritt', t: 'Dein Auftritt', s: 'Ode an die Freude mit zwei Händen und Band', st: '🌟', welt: 6, art: 'lied', takt: true, hand: 'b', song: { ...von('ode'), ch: (P.SONGS.find((x) => x.id === 'ode') || {}).ch, band: 'pop' } },
     // Freie Lieder zum Spielen
     { id: 'daumen', frei: true, ab: 0, t: 'Daumen sagt Hallo', s: 'Zwei Tasten: C und D', st: '👍', song: { r: 'C4 C C C|D D D D|C D C D|C:4', bpm: 70 } },
     { id: 'lamm', frei: true, ab: 2, t: 'Mary hat ein kleines Lamm', s: 'Drei Tasten reichen fast', st: '🐑', song: von('lamm') },
@@ -71,6 +75,9 @@
     'schwarz-lauf': ['Drei schwarze Tasten nebeneinander: Fis, Gis und Ais. Die Hand liegt ganz oben auf der Tastatur.', 'auf schwarzen Tasten spielen'],
     'schwarz-echo': ['Pico spielt nur schwarze Tasten. Hör genau hin und spiel nach.', 'schwarze Töne nachspielen'],
     'schwarz-lied': ['Ein ganzes Lied ohne eine einzige weiße Taste. Es klingt trotzdem schön.', 'ein Lied auf schwarzen Tasten spielen'],
+    'band-bass': ['Heute spielst du mit einer Band. Deine linke Hand ist der Bass: C und G, immer auf die Eins.', 'mit der Band den Bass spielen'],
+    'band-melodie': ['Die Band spielt Schlagzeug und Bass, du spielst die Melodie. Bleib im Takt, die Band wartet nicht.', 'eine Melodie mit Band spielen'],
+    'band-auftritt': ['Dein großer Auftritt: zwei Hände und eine ganze Band.', 'ein Lied mit Band vorspielen'],
     'finde-cde': ['Heute lernst du drei Töne: C, D und E. Das C wohnt direkt links neben den zwei schwarzen Tasten.', 'C, D und E finden'],
     'finde-fuenf': ['Zu C, D und E kommen F und G dazu. Zusammen sind das die fünf Freunde unter deiner Hand.', 'alle fünf Töne von C bis G finden'],
     treppe: ['Jetzt spielst du die fünf Töne nacheinander, wie eine Treppe: rauf und wieder runter.', 'fünf Töne nacheinander spielen'],

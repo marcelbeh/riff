@@ -104,7 +104,7 @@ async def main():
         await waehle('emma', K + '#start')
         await pg.evaluate("() => { P.s.kid.stars = {}; ['finde-cde','finde-fuenf','treppe','haenschen1','takt1','takt2','takt3','jakob','melodie-echo','frosch','neues-a','entchen','akkord1','akkord2','links','haenschen2','hohe-toene','hb1','hb2','noten-detektiv','geburtstag'].forEach((id, i) => { P.s.kid.stars[id] = i % 2 ? 3 : 1; }); P.save(); }")
         await pg.goto(K + '#weltkarte'); await pg.wait_for_timeout(800)
-        ok(await pg.locator('.wk-leiste button').count() == 6 and await pg.locator('.wk-insel').count() == 5, 'Sechste Welt steht in der Leiste, die Karte bleibt ohne Bild bei fünf Inseln')
+        ok(await pg.locator('.wk-leiste button').count() >= 6 and await pg.locator('.wk-insel').count() == 5, 'Sechste Welt steht in der Leiste, die Karte bleibt ohne Bild bei fünf Inseln')
         await pg.goto(K + '#weltkarte'); await pg.goto(K + '#start'); await pg.wait_for_timeout(600)
         g = await pg.inner_text('.kgo')
         ok('Fis und B' in g, 'Nach Welt 5 geht es mit den schwarzen Inseln weiter', g[:80])
@@ -166,6 +166,17 @@ async def main():
         await pg.goto(K + '#song-stille'); await pg.wait_for_timeout(600); await pg.click('.loop .lb'); await pg.wait_for_timeout(300)
         ch = await pg.locator('.sheet-up .chip, .chips .chip').count()
         ok(ch >= 2, 'Songs ab Stufe 3 bieten Abschnitte zu je vier Takten zum Loopen', str(ch))
+
+        # 11. v130 Kids: Welt 7 Band-Bühne mit Begleitband im Kids-Studio
+        await waehle('emma', K + '#start')
+        await pg.evaluate("() => { ['schwarz-finden','schwarz-lauf','schwarz-echo','schwarz-lied'].forEach((id) => { P.s.kid.stars[id] = 2; }); P.save(); }")
+        await pg.goto(K + '#weltkarte'); await pg.goto(K + '#start'); await pg.wait_for_timeout(600)
+        g = await pg.inner_text('.kgo')
+        ok('Band-Bass' in g, 'Nach den schwarzen Inseln geht es auf die Band-Bühne', g[:80])
+        ok(await pg.evaluate("P.WELTEN.length") == 7, 'Die Weltkarte kennt sieben Welten')
+        await pg.goto(K + '#k-lied-band-bass'); await pg.wait_for_timeout(900)
+        await pg.evaluate("() => { const x = document.querySelector('[data-i=los]'); if (x) x.click(); }"); await pg.wait_for_timeout(300)
+        ok(await pg.locator('.box.band').count() == 1, 'Im Kids-Studio spielt die Begleitband mit')
 
         await b.close()
     if FEHLER:
