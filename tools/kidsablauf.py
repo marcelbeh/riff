@@ -1,0 +1,213 @@
+#!/usr/bin/env python3
+"""PLAY 01: Test des Ablaufs im Kinderbereich: Knöpfe auf jedem Bildschirm sichtbar, Frage nach dem Keyboard,
+„Nächste Aufgabe“, vorgelesene Hilfe und lesbare Knopfschrift.
+
+  python3 tools/kidsablauf.py [Basis-URL] [Ordner für Bilder]      Standard: http://localhost:8123/riff/
+"""
+import asyncio
+import os
+import sys
+
+from playwright.async_api import async_playwright
+
+BASE = (sys.argv[1] if len(sys.argv) > 1 else 'http://localhost:8123/riff/').rstrip('/') + '/'
+BILDER = sys.argv[2] if len(sys.argv) > 2 else ''
+GROESSEN = [(1180, 820), (1024, 768), (1024, 690), (820, 1180), (390, 844), (393, 700), (375, 667), (844, 390)]
+ALLE = ['#k-lied-' + x for x in 'finde-cde finde-fuenf treppe haenschen1 takt1 takt2 jakob melodie-echo neues-a entchen akkord1 links hohe-toene hb1 noten-detektiv schwarz-finden schwarz-echo band-bass'.split()] + ['#k-spiel-' + x for x in ('finden', 'echo', 'noten', 'mini', 'trommel')]
+FEHLER = []
+MIDI = """(() => { const M = window.__M = { inputs: new Map(), outputs: new Map(), onstatechange: null };
+window.__n = (m) => M.inputs.get('a').onmidimessage({ data: [0x90, m, 80] }); window.__f = (m) => M.inputs.get('a').onmidimessage({ data: [0x80, m, 0] });
+if (!window.__leer) M.inputs.set('a', { id: 'a', name: 'Digital Keyboard', state: 'connected', onmidimessage: null }); navigator.requestMIDIAccess = async () => M; })()"""
+MIKRO = """navigator.mediaDevices.getUserMedia = async () => { window.__mikro = 1; if (window.__nein) throw new Error('nein'); return new AudioContext().createMediaStreamDestination().stream; };"""
+SPRACHE = """(() => { window.__sag = []; const s = { speak: (u) => { window.__sag.push(u.text); setTimeout(() => u.onend && u.onend(), 30); }, cancel() {}, getVoices: () => [], paused: false };
+Object.defineProperty(window, 'speechSynthesis', { value: s, configurable: true }); window.SpeechSynthesisUtterance = function (t) { this.text = t; }; })()"""
+# Jeder Knopf der Karte muss ganz im Bild liegen und sich an Mitte, Ober- und Unterkante treffen lassen
+SICHTBAR = """(sel) => { const l = [...document.querySelectorAll(sel)].filter((b) => b.offsetParent); if (!l.length) return ['keine Knöpfe'];
+return l.map((b) => { const r = b.getBoundingClientRect(), x = r.left + r.width / 2; const ok = [r.top + 4, r.top + r.height / 2, r.bottom - 4].every((y) => { const e = document.elementFromPoint(x, y); return e && b.contains(e); }) && r.left >= 0 && r.right <= innerWidth && r.height >= 44;
+return ok ? '' : b.innerText + ' ' + [r.left, r.top, r.right, r.bottom].map(Math.round).join(','); }).filter(Boolean); }"""
+
+
+def ok(bed, text, info=''):
+    print(('OK   ' if bed else 'FEHL ') + text + ('' if bed else f'   {str(info)[:500]}'))
+    if not bed:
+        FEHLER.append(text)
+
+
+async def neu(b, wer='emma', eingabe=None, skripte=(MIDI, MIKRO, SPRACHE), groesse=(1180, 820)):
+    c = await b.new_context(viewport={'width': groesse[0], 'height': groesse[1]})
+    if eingabe:
+        await c.add_init_script(f"localStorage.getItem('play01.eingabe') || localStorage.setItem('play01.eingabe', '{eingabe}')")
+    for s in skripte:
+        await c.add_init_script(s)
+    pg = await c.new_page()
+    pg.on('pageerror', lambda e: ok(False, f'JavaScript-Fehler: {e}'))
+    await pg.goto(BASE + 'wer.html')
+    await pg.click(f'[data-wer={wer}]')
+    await pg.wait_for_timeout(500)
+    return pg
+
+
+async def bild(pg, name):
+    if BILDER:
+        os.makedirs(BILDER, exist_ok=True)
+        await pg.wait_for_timeout(900)
+        await pg.screenshot(path=f'{BILDER}/{name}.png')
+
+
+async def geh(pg, h, warte=450):
+    await pg.evaluate(f"location.hash = '{h}'")
+    await pg.wait_for_timeout(warte)
+
+
+async def spiel_durch(pg, taste='midi', fehler=0):
+    """Spielt eine Taste-finden-Aufgabe über die echte Eingabe zu Ende."""
+    await pg.click('[data-go]')
+    for _ in range(40):
+        if await pg.evaluate("!!document.querySelector('.ask [data-a]')"):
+            return
+        m = await pg.evaluate("P.input.want[1] || 0")
+        if m and await pg.evaluate("!!P.input.want.length"):
+            await pg.evaluate("([m, t]) => { if (t === 'midi') { __n(m); __f(m); } else { P.input.emit(m, true, 'touch'); P.input.emit(m, false, 'touch'); } }", [m, taste])
+        await pg.wait_for_timeout(1080)
+
+
+async def main():
+    async with async_playwright() as p:
+        b = await p.chromium.launch(executable_path=os.environ.get('CHROME') or None, args=['--autoplay-policy=no-user-gesture-required'])
+        # 1. Frage nach dem Keyboard
+        pg = await neu(b)
+        await geh(pg, '#k-lied-finde-cde')
+        ok(await pg.evaluate("document.querySelector('dialog').open && document.querySelectorAll('.kwo button').length") == 2, 'Erste Aufgabe: Frage „Worauf spielst du?“ mit zwei Knöpfen')
+        ok('Worauf spielst du? Auf dem Keyboard oder auf dem Bildschirm?' in await pg.evaluate('__sag'), 'Die Frage wird vorgelesen')
+        await bild(pg, 'frage-ipad')
+        await pg.click('[data-wo=keys]')
+        await pg.wait_for_timeout(500)
+        ok(await pg.evaluate("P.input.src + P.input.ok + localStorage.getItem('play01.eingabe') + document.querySelector('dialog').open + !!document.querySelector('[data-go]')") == 'miditruemidifalsetrue', 'Keyboard am Kabel: verbunden, gemerkt, Aufgabe ist da')
+        await geh(pg, '#k-frei')
+        ok(not await pg.evaluate("document.querySelector('dialog').open"), 'Danach keine weitere Frage')
+        await pg.context.close()
+        pg = await neu(b, skripte=('window.__leer = 1', MIDI, MIKRO, SPRACHE))
+        await geh(pg, '#k-lied-finde-cde')
+        await pg.click('[data-wo=keys]')
+        await pg.wait_for_timeout(600)
+        ok(await pg.evaluate("P.input.src + localStorage.getItem('play01.eingabe')") == 'micmic', 'Kein Keyboard am Kabel: Mikrofon')
+        await pg.context.close()
+        pg = await neu(b, skripte=('window.__leer = 1; window.__nein = 1', MIDI, MIKRO, SPRACHE))
+        await geh(pg, '#k-spiel-finden')
+        await pg.click('[data-wo=keys]')
+        await pg.wait_for_timeout(600)
+        ok(await pg.evaluate("P.input.src + localStorage.getItem('play01.eingabe') + document.querySelector('dialog').open + document.querySelector('.kwo button').disabled") == 'touchnulltruefalse', 'Mikrofon verboten: Hinweis, Frage bleibt offen, nichts gemerkt')
+        await pg.click('[data-wo=touch]')
+        await pg.wait_for_timeout(400)
+        ok(await pg.evaluate("localStorage.getItem('play01.eingabe') + document.querySelector('dialog').open + !!document.querySelector('[data-go]')") == 'touchfalsetrue', 'Bildschirm gewählt: gemerkt, Aufgabe ist da')
+        await pg.context.close()
+        pg = await neu(b)
+        await geh(pg, '#k-lied-finde-cde')
+        await pg.click('dialog .x')
+        await pg.wait_for_timeout(400)
+        ok(await pg.evaluate("String(localStorage.getItem('play01.eingabe')) + !!document.querySelector('[data-go]')") == 'nulltrue', 'Frage geschlossen: Aufgabe startet, nichts gemerkt')
+        await geh(pg, '#start')
+        await geh(pg, '#k-lied-finde-cde')
+        ok(not await pg.evaluate("document.querySelector('dialog').open"), 'Nach dem Schließen nicht noch einmal gefragt')
+        await pg.reload()
+        await pg.wait_for_timeout(600)
+        ok(await pg.evaluate("document.querySelector('dialog').open"), 'Beim nächsten Öffnen der App fragt sie wieder, auch direkt in einer Aufgabe')
+        await geh(pg, '#start')
+        ok(await pg.evaluate("!document.querySelector('dialog').open && !document.querySelector('[data-go]')"), 'Zurück während der Frage: Startseite bleibt')
+        await pg.context.close()
+        pg = await neu(b, 'caro')
+        await geh(pg, '#song-ode1')
+        ok(not await pg.evaluate("document.querySelector('dialog').open"), 'Caro wird nicht gefragt')
+        await pg.context.close()
+
+        # 2. Nächste Aufgabe, vorgelesene Hilfe, Sprechblase
+        pg = await neu(b, eingabe='midi')
+        await pg.evaluate('P.input.midi()')
+        await geh(pg, '#k-lied-finde-cde')
+        await pg.click('[data-go]')
+        await pg.wait_for_timeout(300)
+        await pg.evaluate("__sag.length = 0; const f = P.input.want[1] === 60 ? 62 : 60; __n(f); __f(f);")
+        await pg.wait_for_timeout(200)
+        ok(await pg.evaluate('__sag.length') == 0, 'Erster Fehler: nur Text, kein Vorlesen')
+        await pg.evaluate("const f = P.input.want[1] === 60 ? 62 : 60; __n(f); __f(f);")
+        await pg.wait_for_timeout(200)
+        ok(await pg.evaluate("__sag.length === 1 && __sag[0] === document.querySelector('.pw-blase p').textContent"), 'Zweiter Fehler: Pico liest seine Hilfe vor', await pg.evaluate('__sag'))
+        await pg.evaluate("__sag.length = 0; document.querySelector('.pw-zu').click()")
+        await pg.click('.pw-pico')
+        ok(await pg.evaluate('__sag.length') == 1, 'Hilfe-Knopf: Pico liest vor')
+        await geh(pg, '#start')
+        await geh(pg, '#k-lied-finde-cde')
+        await spiel_durch(pg)
+        ok(await pg.evaluate("[...document.querySelectorAll('.ask .row button')].map((x) => x.innerText).join('|')") == 'Noch mal|Nächste Aufgabe', 'Spiel geschafft: „Noch mal“ und „Nächste Aufgabe“', await pg.evaluate("document.querySelector('.ask').innerText"))
+        ok(not await pg.evaluate("document.querySelector('.pw-blase').classList.contains('an')"), 'Picos Sprechblase verdeckt die Sterne nicht')
+        await bild(pg, 'ende-spiel-ipad')
+        await pg.click('.ask [data-w]')
+        await pg.wait_for_timeout(500)
+        ziel = await pg.evaluate('location.hash')
+        ok(ziel.startswith('#k-lied-') and ziel != '#k-lied-finde-cde' and await pg.evaluate("!!document.querySelector('.studio.kids')"), 'Nächste Aufgabe öffnet sich', ziel)
+        await pg.context.close()
+        pg = await neu(b, eingabe='touch')
+        await geh(pg, '#k-lied-finde-cde')
+        await spiel_durch(pg, 'touch')
+        ok(await pg.evaluate("[...document.querySelectorAll('.ask .row button')].map((x) => x.innerText).join('|')") == 'Fertig|Noch mal|Keyboard verbinden', 'Getippt: „Keyboard verbinden“ statt nächster Aufgabe')
+        await pg.click('.ask [data-ein]')
+        ok(await pg.evaluate("document.querySelector('dialog').open"), '„Keyboard verbinden“ öffnet die Auswahl')
+        await pg.context.close()
+
+        # 3. Knöpfe auf jedem Bildschirm sichtbar: Start und Ende, jede Aufgabe des Wegs
+        for g in GROESSEN:
+            n = f'{g[0]}×{g[1]}'
+            pg = await neu(b, 'leni', eingabe='touch', groesse=g)
+            await pg.evaluate("P.s.kid.offen = 1; P.save()")
+            schlecht, anzahl = [], 0
+            for h in ALLE:
+                await geh(pg, h, 160)
+                sel = '.kres .row button' if await pg.evaluate("!!document.querySelector('.kres .row')") else '.ask .row button'
+                if not await pg.evaluate("(s) => !!document.querySelector(s)", sel):
+                    continue
+                anzahl += 1
+                r = await pg.evaluate(SICHTBAR, sel)
+                if r:
+                    schlecht.append((h, r))
+            ok(anzahl > 8 and not schlecht, f'{n}: „Los geht’s“ in {anzahl} Aufgaben ganz sichtbar', schlecht)
+            await geh(pg, '#k-lied-finde-cde')
+            await bild(pg, f'start-{g[0]}x{g[1]}')
+            await pg.evaluate('P.input.midi()')
+            await spiel_durch(pg)
+            await bild(pg, f'endespiel-{g[0]}x{g[1]}')
+            r = await pg.evaluate(SICHTBAR, '.ask .row button')
+            ok(not r, f'{n}: Knöpfe am Ende eines Spiels ganz sichtbar', r)
+            await pg.context.close()
+        # Ende eines Lieds mit drei Sternen, neuem Sticker und langem Text
+        for g in GROESSEN:
+            n = f'{g[0]}×{g[1]}'
+            pg = await neu(b, 'leni', eingabe='midi', groesse=g)
+            await pg.evaluate('P.s.kid.offen = 1; P.save(); P.input.midi()')
+            await geh(pg, '#k-lied-treppe')
+            await pg.evaluate("(() => { const b = document.querySelector('[data-i=los]'); if (b) b.click(); })()")
+            for _ in range(160):
+                if await pg.evaluate("!!document.querySelector('.kres .ksterne')"):
+                    break
+                await pg.evaluate("P.input.want.slice().forEach((m) => { __n(m); __f(m); })")
+                await pg.wait_for_timeout(120)
+            r = await pg.evaluate(SICHTBAR, '.kres .row button')
+            ok(not r and await pg.evaluate("!!document.querySelector('.kres [data-x=weiter]')"), f'{n}: Lied geschafft, alle Knöpfe sichtbar, mit „Nächste Aufgabe“', r)
+            await bild(pg, f'ende-{g[0]}x{g[1]}')
+            await pg.context.close()
+
+        # 4. Knopfschrift: Kontrast mindestens 4,5 : 1 auf Kupfer
+        KONTRAST = """(sel) => { const L = (c) => { const a = c.match(/[\\d.]+/g).slice(0, 3).map((v) => { v /= 255; return v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; }); return .2126 * a[0] + .7152 * a[1] + .0722 * a[2]; };
+        const e = [...document.querySelectorAll(sel)].find((x) => x.offsetParent); if (!e) return 0; const s = getComputedStyle(e), a = L(s.backgroundColor), b = L(s.color); return (Math.max(a, b) + .05) / (Math.min(a, b) + .05); }"""
+        for wer, seite, sel in (('caro', 'pianova/#song-ode1', '.demo'), ('caro', 'pianova/#lektion-n1', '.btn'), ('caro', 'pianova/#songs', '.pl'), ('marcel', '#/einstellungen', '.btn.amber'), ('marcel', '#/pentatonik', '.ph-play')):
+            pg = await neu(b, wer)
+            await pg.goto(BASE + seite)
+            await pg.wait_for_timeout(500)
+            k = await pg.evaluate(KONTRAST, sel)
+            ok(k >= 4.5, f'Knopfschrift {seite} {sel}: Kontrast {k:.1f} : 1', k)
+            await pg.context.close()
+        await b.close()
+    print('\n' + (f'{len(FEHLER)} Fehler' if FEHLER else 'Alles in Ordnung'))
+    sys.exit(1 if FEHLER else 0)
+
+
+asyncio.run(main())

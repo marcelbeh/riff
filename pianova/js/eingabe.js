@@ -95,6 +95,26 @@ P.input = (() => {
     frage.onclick = async (e) => { const b = e.target.closest('button'); if (!b) return; if ('nein' in b.dataset) { weg(); return; } weg(); const r = await I.waehle(k); if (r.msg) P.toast(r.msg); if (I.changed) I.changed(); };
     document.body.append(frage);
   };
+  // Kinder: Beim allerersten Mal auf diesem Gerät vor der Aufgabe fragen, worauf gespielt wird. Danach merkt es sich die App
+  let gefragtKind = false;
+  I.frageNoetig = () => P.kids && !gefragtKind && I.src === 'touch' && !lager.get();
+  I.fragen = () => new Promise((ja) => {
+    gefragtKind = true;
+    const c = P.sheetUp('Worauf spielst du?', `<div class="kwo"><button type="button" data-wo="keys" autofocus><span aria-hidden="true">🎹</span><b>Auf dem Keyboard</b><small>Hier sammelst du Sterne</small></button><button type="button" data-wo="touch"><span aria-hidden="true">👆</span><b>Auf dem Bildschirm</b><small>Zum Ausprobieren, ohne Sterne</small></button></div><p class="msg" role="status" hidden></p>`);
+    const d = c.closest('dialog'), aus = () => { d.removeEventListener('close', aus); if (typeof speechSynthesis !== 'undefined') speechSynthesis.cancel(); I.deaf = false; ja(); };
+    d.addEventListener('close', aus); if (P.sag) P.sag('Worauf spielst du? Auf dem Keyboard oder auf dem Bildschirm?');
+    const msg = c.querySelector('.msg'), sage = (t) => { msg.hidden = !t; msg.textContent = t; };
+    c.onclick = async (e) => {
+      const b = e.target.closest('[data-wo]'); if (!b) return;
+      if (b.dataset.wo === 'touch') { await I.waehle('touch'); P.sheetDown(); return; }
+      c.querySelectorAll('button').forEach((x) => { x.disabled = true; }); sage('Einen Moment …');
+      // Kabel zuerst, wenn der Browser es kann und ein Keyboard angesteckt ist, sonst Mikrofon
+      let r = null; if (navigator.requestMIDIAccess) { r = await I.midi(); if (r.ok && I.ok) lager.set('midi'); }
+      if (!(r && r.ok && I.ok)) { r = await I.mic(); if (r.ok) lager.set('mic'); }
+      if (r.ok) { P.sheetDown(); return; }
+      await I.touch(); c.querySelectorAll('button').forEach((x) => { x.disabled = false; }); sage('Das hat nicht geklappt. Hol dir kurz Hilfe von einem Erwachsenen. ' + r.msg);
+    };
+  });
   /* Computertastatur: A bis K = C4 bis C5 */
   const KM = { a: 60, w: 61, s: 62, e: 63, d: 64, f: 65, t: 66, g: 67, z: 68, y: 68, h: 69, u: 70, j: 71, k: 72 };
   const typing = (e) => /INPUT|SELECT|TEXTAREA/.test(e.target.tagName) || e.metaKey || e.ctrlKey || e.altKey;

@@ -55,12 +55,13 @@
           const t = Date.now(); if (tot) return;
           if (hilfe) { if (ev === 'correct_note' || ev === 'success_streak') zu(); return; }
           if (!o.force && t - zuletztZeit < 4000) return; zuletztZeit = t;
-          const r = P.pico.sag(ev, c); zeig(r, o.ms || (ev === 'lesson_started' ? 4200 : 2800));
+          const r = P.pico.sag(ev, c); if (ev === 'repeated_trouble' && P.sag) P.sag(r.text); zeig(r, o.ms || (ev === 'lesson_started' ? 4200 : 2800));
           if (ev === 'success_streak' || ev === 'correct_note') { btn.classList.remove('hops'); void btn.offsetWidth; btn.classList.add('hops'); }
         },
         show(r, ms) { zuletztZeit = Date.now(); zeig(r, ms); },
-        help(c = {}) { if (hilfe) { zu(); return; } hilfe = true; btn.setAttribute('aria-expanded', 'true'); zeig(P.pico.sag('help_requested', c), 0); },
+        help(c = {}) { if (hilfe) { zu(); return; } hilfe = true; btn.setAttribute('aria-expanded', 'true'); const r = P.pico.sag('help_requested', c); if (P.sag) P.sag(r.text); zeig(r, 0); },
         ruhe() { zu(); zuletztZeit = Date.now() + 1e9; },
+        wach() { zuletztZeit = 0; },
         stop() { tot = true; clearTimeout(timer); }
       };
     }

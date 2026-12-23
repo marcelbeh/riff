@@ -37,6 +37,7 @@ def ok(bed, text, info=''):
 
 async def neu(b, wer='caro', noten=None, opt='{}', skripte=(MIDI,), quelle='midi', seite='pianova/#song-ode1'):
     c = await b.new_context(viewport={'width': 1180, 'height': 820})
+    await c.add_init_script("localStorage.getItem('play01.eingabe') || localStorage.setItem('play01.eingabe', 'touch')")  # Frage „Worauf spielst du?“ prüft kidsablauf.py
     for s in skripte:
         await c.add_init_script(s)
     pg = await c.new_page()

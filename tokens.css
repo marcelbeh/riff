@@ -110,6 +110,7 @@
   /* Bisherige Namen, die in Gitarre und Keyboard dasselbe bedeuten. Kids überschreibt die Verläufe in app.css */
   --bg: var(--grund);
   --brand: var(--kupfer);
+  --auf-brand: var(--schrift-dunkel); /* Schrift und Symbole auf Kupfer */
   --brand-bar: var(--kupfer);
   --aktiv: var(--flaeche-3);
   --glow: var(--schatten-knopf);

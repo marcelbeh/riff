@@ -40,6 +40,7 @@ async def main():
         browser = await p.chromium.launch(**kw)
         for name, viewport in [('iPhone', {'width': 390, 'height': 844}), ('iPad', {'width': 1180, 'height': 820})]:
             ctx = await browser.new_context(viewport=viewport)
+            await ctx.add_init_script("localStorage.getItem('play01.eingabe') || localStorage.setItem('play01.eingabe', 'touch')")  # Frage „Worauf spielst du?“ prüft kidsablauf.py
             page = await ctx.new_page()
             where = {'label': ''}
             page.on('pageerror', lambda e: problems.append(f'{where["label"]}: JavaScript-Fehler: {e}'))

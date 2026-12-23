@@ -143,10 +143,10 @@ h1{font-size:var(--titel-l)}.g2.eq,.g2e,.kurs ol{grid-template-columns:minmax(0,
 @media(max-width:480px){.dl .opt:has(.seg){flex-wrap:wrap}}
 @media(min-width:1001px) and (max-width:1120px){.tools .tempo>span{display:none}.tools{gap:5px;padding-left:10px;padding-right:10px}.tools .box{padding:0 6px;font-size:var(--text-s)}.tools .seg button{padding:0 8px}}
 /* PLAY 01, Visual Identity (Version 79): Verlauf Kupfer über Magenta nach Violett = aktiv und Aktion. Kupfer = linke Hand, Violett = rechte Hand */
-html.kids{--brand:linear-gradient(100deg,#D7611D 0%,#A83E3C 42%,#7A2560 72%,#5E1F86 100%);--brand-bar:linear-gradient(90deg,var(--kupfer-hell),var(--magenta) 58%,var(--violett));--aktiv:linear-gradient(100deg,#B4551F,#7E3040 55%,#4F2063);--glow:0 6px 24px rgba(139,60,160,.26),0 0 0 1px rgba(214,140,190,.28) inset,0 1px 0 rgba(255,214,184,.38) inset;--kante:0 0 0 1px rgba(196,140,190,.15) inset,0 1px 0 rgba(237,180,143,.12) inset;--flaeche:linear-gradient(150deg,rgba(74,34,84,.30),rgba(40,22,40,.14) 60%,rgba(21,21,25,0)),var(--flaeche-1)}
+html.kids{--auf-brand:var(--schrift);--brand:linear-gradient(100deg,#D7611D 0%,#A83E3C 42%,#7A2560 72%,#5E1F86 100%);--brand-bar:linear-gradient(90deg,var(--kupfer-hell),var(--magenta) 58%,var(--violett));--aktiv:linear-gradient(100deg,#B4551F,#7E3040 55%,#4F2063);--glow:0 6px 24px rgba(139,60,160,.26),0 0 0 1px rgba(214,140,190,.28) inset,0 1px 0 rgba(255,214,184,.38) inset;--kante:0 0 0 1px rgba(196,140,190,.15) inset,0 1px 0 rgba(237,180,143,.12) inset;--flaeche:linear-gradient(150deg,rgba(74,34,84,.30),rgba(40,22,40,.14) 60%,rgba(21,21,25,0)),var(--flaeche-1)}
 html{background:var(--grund)}body{background:transparent}body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(64vw 58vh at 102% 78%,rgba(108,44,168,.17),transparent 72%),radial-gradient(54vw 44vh at 18% -6%,rgba(184,115,51,.13),transparent 72%),var(--bg)}
 h2{font-size:23px}
-.btn,.pl,.play,.demo:not(.zwei){background:var(--brand);color:var(--schrift);box-shadow:var(--glow)}.btn:hover,.demo:not(.zwei):hover{background:var(--brand);filter:brightness(1.12)}
+.btn,.pl,.play,.demo:not(.zwei){background:var(--brand);color:var(--auf-brand);box-shadow:var(--glow)}.btn:hover,.demo:not(.zwei):hover{background:var(--brand);filter:brightness(1.12)}
 .seg [aria-pressed=true],.chip[aria-pressed=true],.instr [aria-current]{background:var(--aktiv);border-color:rgba(214,140,190,.5);color:var(--schrift);box-shadow:0 0 0 1px rgba(214,140,190,.3) inset,0 1px 0 rgba(255,214,184,.3) inset}
 .hand [data-h=l][aria-pressed=true]{background:var(--l);color:var(--schrift-dunkel)}.hand [data-h=r][aria-pressed=true]{background:#7C4DE0;color:var(--schrift)}
 .sw[aria-checked=true],.prog i,.segs .on,.glow,.wk .today i{background:var(--brand-bar)}.wk .on:not(.today) i{background:linear-gradient(0deg,#6D3FD0,var(--magenta) 60%,var(--kupfer-hell))}
@@ -165,7 +165,7 @@ nav [aria-current=page]{color:var(--schrift);background:linear-gradient(100deg,#
 .wk .today i{background:linear-gradient(0deg,var(--violett),var(--magenta) 50%,var(--kupfer-hell))}
 /* Studio in der Leiste wie bei der Gitarre: Knopf mit Play-Zeichen */
 nav .pill{display:contents}
-@media(max-width:760px){nav a.n-songs .pill{display:grid;place-items:center;width:64px;height:44px;margin-top:-6px;border-radius:22px;background:var(--brand);color:var(--schrift);box-shadow:var(--glow)}nav a.n-songs .pill svg{color:var(--schrift);fill:var(--schrift);stroke:none}nav a.n-songs[aria-current=page]{color:var(--kupfer-schrift-2)}}
+@media(max-width:760px){nav a.n-songs .pill{display:grid;place-items:center;width:64px;height:44px;margin-top:-6px;border-radius:22px;background:var(--brand);color:var(--auf-brand);box-shadow:var(--glow)}nav a.n-songs .pill svg{color:var(--schrift);fill:var(--schrift);stroke:none}nav a.n-songs[aria-current=page]{color:var(--kupfer-schrift-2)}}
 @media(hover:none){nav a:hover{background:none}}
 /* ---------- Kids-Modus ---------- */
 .modus button{flex:1;min-height:44px;border-radius:var(--radius);font-size:var(--text-m);font-weight:600;color:var(--schrift-2)}
@@ -353,7 +353,7 @@ html.kids .card,html.kids .btn,html.kids .btn2,html.kids .kb,html.kids .wk-minis
 html.kids a.card:active,html.kids .btn:active,html.kids .btn2:active,html.kids .kb:active,html.kids .wk-minis a:active{transform:scale(.97);filter:brightness(1.1)}
 html.kids .kfuchs img{animation:kbob 4.5s ease-in-out infinite;transform-origin:50% 90%}
 @keyframes kbob{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-4px) rotate(-1.5deg)}}
-.kres.k3,.ask.k3{position:relative;overflow:visible}
+.kres.k3,.ask.k3{position:relative}
 .kres.k3::before,.ask.k3::before{content:"";position:absolute;left:50%;top:44px;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;pointer-events:none;box-shadow:0 -70px 0 var(--kids-gold),50px -50px 0 var(--kids-orange),70px 0 0 var(--erfolg),50px 50px 0 #4FB0BC,0 70px 0 var(--profil-caro),-50px 50px 0 #D46BB0,-70px 0 0 #E0574F,-50px -50px 0 var(--kids-gold);animation:kfunk 1s .55s ease-out both}
 @keyframes kfunk{0%{transform:scale(.2);opacity:0}30%{opacity:1}100%{transform:scale(1.5);opacity:0}}
 .kfort{height:10px;border-radius:6px;background:rgba(245,242,237,.08);margin:0 0 18px;overflow:hidden}.kfort i{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,var(--kids-gold),var(--kids-orange))}
@@ -469,3 +469,25 @@ html.kids body:has(.full)::before,html.kids body:has(.full)::after{filter:bright
 /* Frage nach der zuletzt benutzten Eingabe (Mikrofon oder Keyboard am Kabel) */
 .einfrage { position: fixed; z-index: 60; left: 50%; top: calc(env(safe-area-inset-top, 0px) + 76px); transform: translateX(-50%); width: max-content; max-width: calc(100vw - 24px); display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px 12px; padding: 12px 14px 12px 18px; border-radius: 18px; background: #1B1A22; color: #F5F2ED; border: 1px solid rgba(245, 242, 237, .16); box-shadow: 0 16px 40px rgba(0, 0, 0, .5); font-size: 17px; }
 .einfrage button { min-height: 44px; }
+
+/* Kinder: Knöpfe einer Karte bleiben immer sichtbar, auch wenn der Text darüber länger ist als der Bildschirm */
+.kres,.kspiel .ask{overflow:hidden auto}
+.kres>.row,.kspiel .ask>.row{position:sticky;bottom:-22px;z-index:1;margin:8px -26px -22px;padding:14px 26px 22px;background:linear-gradient(transparent,#18141C 12px)}
+/* Am Ende eines Lieds gehört der Platz dem Ergebnis: Werkzeuge und Fußzeile gelten nur beim Spielen */
+.studio.kids:has(.over.on .ksterne) :is(.tools,.sfoot){display:none}
+.kres .row button,.kspiel .ask .row button{white-space:nowrap}
+.kwo{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.kwo button{display:flex;flex-direction:column;align-items:center;gap:6px;min-height:170px;padding:18px 12px;border-radius:var(--radius-karte);background:var(--ton-1);border:2px solid var(--line);text-align:center}
+.kwo button:first-child{border-color:var(--kids-gold)}.kwo button:disabled{opacity:.5}
+.kwo span{font-size:56px;line-height:1.1}.kwo b{font-size:21px;line-height:1.2}.kwo small{font-size:var(--text-m);color:var(--schrift-2)}
+@media(max-height:900px),(max-width:620px){
+.kspiel .ask,.kres{padding:14px 20px}.kres>.row,.kspiel .ask>.row{bottom:-14px;margin:4px -20px -14px;padding:8px 20px 14px}
+.kspiel .ask .kn{width:96px;height:96px}.kspiel .ask .kn em{font-size:38px}.kspiel .ask .kn b{font-size:30px}
+.kspiel .ask p{font-size:18px;margin-top:4px}.kspiel .ask h2,.kres h2{font-size:24px}
+.kspiel .ask .kpico,.kres .kpico{margin:8px auto 2px}.kspiel .ask .kpico img,.kres .kpico img{width:88px;height:64px}.kspiel .ask .kpico p,.kres .kpico p{font-size:var(--text-m);padding:8px 12px}
+.kres .ksterne,.kspiel .ask .ksterne{margin-bottom:4px}.kneu{margin:6px auto 0;padding:4px 14px}.kneu span{font-size:22px}}
+@media(max-width:620px){.kres .row button{padding:0 10px}.kspiel .ask{padding:10px 14px}.kspiel .ask>.row{bottom:-10px;margin:4px -14px -10px;padding:8px 14px 10px;gap:var(--abstand-2);flex-wrap:nowrap}.kspiel .ask>.row button{padding:0 12px;font-size:var(--text-m)}
+.kspiel .ask .kn{width:72px;height:72px}.kspiel .ask .kn em{font-size:28px}.kspiel .ask .kn b{font-size:24px}.kspiel .stage{padding:8px 12px}}
+@media(max-height:520px){.kspiel .stage{padding:4px 12px}.kspiel .over,.studio.kids .over{padding:4px 12px}.kspiel .ask,.kres{padding:8px 16px;max-width:760px}.kres>.row,.kspiel .ask>.row{bottom:-8px;margin:2px -16px -8px;padding:4px 16px 8px;flex-wrap:nowrap}.kres .row button,.kspiel .ask .row button{min-height:44px}
+.kspiel .ask .kn{width:52px;height:52px}.kspiel .ask .kn em{font-size:22px}.kspiel .ask .kn b{font-size:18px}.kwo button{min-height:120px;padding:10px}.kwo span{font-size:38px}
+.kspiel .ask .kpico img,.kres .kpico img{width:60px;height:44px}.kspiel .ask .kn:has(+ p + .kpico){display:none}.kspiel .ask .kpico{margin:4px auto 0;max-width:none}.kspiel .ask .kpico p{padding:4px 10px;margin:0}}

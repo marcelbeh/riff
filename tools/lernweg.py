@@ -26,7 +26,9 @@ async def main():
     async with async_playwright() as p:
         kw = {'executable_path': os.environ['CHROME']} if os.environ.get('CHROME') else {}
         b = await p.chromium.launch(**kw)
-        ctx = await b.new_context(viewport={'width': 1180, 'height': 820}); pg = await ctx.new_page()
+        ctx = await b.new_context(viewport={'width': 1180, 'height': 820})
+        await ctx.add_init_script("localStorage.getItem('play01.eingabe') || localStorage.setItem('play01.eingabe', 'touch')")  # Frage „Worauf spielst du?“ prüft kidsablauf.py
+        pg = await ctx.new_page()
         pg.on('pageerror', lambda e: FEHLER.append(f'JavaScript-Fehler: {e}'))
         await ctx.add_init_script('window.__leer = 0')
 

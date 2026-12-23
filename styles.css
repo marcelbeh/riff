@@ -1339,7 +1339,7 @@ html { background: var(--grund); } body { background: transparent; }
 body::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none; background: radial-gradient(64vw 58vh at 102% 78%,rgba(108,44,168,.17),transparent 72%),radial-gradient(54vw 44vh at 18% -6%,rgba(184,115,51,.13),transparent 72%),var(--bg); }
 .page-head h1, .detail-title, .resume-card h2, .set-hd h2, .school-next h2, .lesson-title, .finish h2, .s-title .t, .studio.stage .s-title .t { font-weight: 650; letter-spacing: -.015em; }
 .resume-card h2 { font-size: var(--titel-m); } .s-title .t { font-size: 23px; } h1, h2, h3 { overflow-wrap: break-word; } .bc h2 { font-size: var(--titel-s); font-weight: 650; white-space: nowrap; }
-.btn.amber, .play, .ph-play, .tabbar a.studio-link span { background: var(--brand); border: 0; color: var(--schrift); }
+.btn.amber, .play, .ph-play, .tabbar a.studio-link span { background: var(--brand); border: 0; color: var(--auf-brand); }
 .btn.amber:hover:not(:disabled), .btn.amber:active, .play:active { background: var(--brand); filter: brightness(1.12); }
 .btn.amber:not(:disabled), .play, .ph-play { box-shadow: var(--glow); }
 .play svg *, .ph-play svg * { fill: var(--schrift); }

@@ -30,6 +30,7 @@ def srv(pfad, text=None):
 
 async def geraet(b, daten=None, an=True, wer='familie@test.de'):
     c = await b.new_context(viewport={'width': 390, 'height': 844})
+    await c.add_init_script("localStorage.getItem('play01.eingabe') || localStorage.setItem('play01.eingabe', 'touch')")  # Frage „Worauf spielst du?“ prüft kidsablauf.py
     pg = await c.new_page()
     pg.on('pageerror', lambda e: FEHLER.append(f'JavaScript-Fehler: {e}') or print('FEHL', e))
     await pg.goto(BASE + 'wer.html')

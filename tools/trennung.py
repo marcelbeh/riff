@@ -36,6 +36,7 @@ def ok(bed, text, info=''):
 
 async def geraet(b, daten=None, skript=None):
     c = await b.new_context(viewport={'width': 1180, 'height': 820})
+    await c.add_init_script("localStorage.getItem('play01.eingabe') || localStorage.setItem('play01.eingabe', 'touch')")  # Frage „Worauf spielst du?“ prüft kidsablauf.py
     if skript:
         await c.add_init_script(skript)
     pg = await fenster(c)
@@ -75,6 +76,7 @@ async def spur(b):
     random.seed(4)
     log = defaultdict(set)
     c = await b.new_context(viewport={'width': 1180, 'height': 820})
+    await c.add_init_script("localStorage.getItem('play01.eingabe') || localStorage.setItem('play01.eingabe', 'touch')")  # Frage „Worauf spielst du?“ prüft kidsablauf.py
     await c.expose_function('__spur', lambda s: log[s.split('|')[0]].add(s.split('|', 1)[1]))
     await c.add_init_script(SPUR)
     pg = await fenster(c)
