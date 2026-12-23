@@ -59,9 +59,14 @@
       host.querySelectorAll('[data-w]').forEach((b) => b.setAttribute('aria-pressed', +b.dataset.w === i));
       info.innerHTML = `${icon(st.w.id, 'wk-icon gross')}<div class="wk-it"><h2>${st.w.name}</h2><p>${st.w.text}</p><div class="wk-fs"><span>Fortschritt</span><i style="--p:${st.n ? st.done / st.n * 100 : 0}%"></i><small>${st.done} / ${st.n} geschafft</small></div></div>${st.offen ? `<a class="btn wk-los" href="#k-welt-${st.w.id}">${P.ic('start', 22)}Welt betreten</a>` : `<span class="wk-zu">${P.ic('schloss', 18)}Erst ${vor ? vor.w.name : ''} schaffen</span>`}`;
       if (mitPico !== false) { const r = P.pico.sag('world_selected', { In: st.w.In, Akk: st.w.Akk, vorAkk: vor ? vor.w.akk : '', offen: st.offen, geschafft: st.geschafft, aktiv: i === h.aktiv }); sag.textContent = r.text; if (!DA.has(ASSETS.pico)) host.querySelector('.wk-pico img').src = 'bilder/' + P.pico.POSE[r.pose]; }
+      sag.classList.toggle('geht', !!st.offen); sag.setAttribute('aria-label', sag.textContent + (st.offen ? ' Antippen, um in ' + st.w.akk + ' zu reisen.' : ''));
       if (h.onWahl) h.onWahl(i);
     };
     host.querySelectorAll('[data-w]').forEach((b) => { b.onclick = () => zeig(+b.dataset.w); });
+    // Picos Sprechblase ist antippbar: sie führt in die Welt, von der Pico gerade spricht (wenn sie offen ist)
+    sag.setAttribute('tabindex', '0'); sag.setAttribute('role', 'link');
+    const hin = () => { const st = stand[wahl]; if (st && st.offen) location.hash = '#k-welt-' + st.w.id; };
+    sag.onclick = hin; sag.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); hin(); } };
     lage(); const ro = new ResizeObserver(lage); ro.observe(host);
     // Neu freigeschaltete Welt: kurz feiern und merken
     const neu = stand.find((st) => st.offen && st.i > 0 && !gesehen[st.w.id]);

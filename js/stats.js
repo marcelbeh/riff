@@ -96,3 +96,27 @@ export function byInstrument(n = 730) {
   for (let i = 0; i < n; i++) { const d = new Date(now); d.setDate(now.getDate() - i); const k = dayKey(d); all += data[k] || 0; kb += (art[k] && art[k].keyboard) || 0; }
   return { gitarre: Math.round(Math.max(0, all - kb) / 60), keyboard: Math.round(kb / 60) };
 }
+
+// Begrüßung aus der Übungszeit (Gitarre zählt beide Instrumente): heute, gestern, Tage in Folge, wann zuletzt
+export function verlauf() {
+  const d = days(60), n = d.length, heute = d[n - 1].minutes, gestern = d[n - 2].minutes;
+  let serie = 0; for (let i = n - (heute ? 1 : 2); i >= 0 && d[i].minutes; i--) serie++;
+  let zuletzt = null; for (let i = n - 1; i >= 0; i--) if (d[i].minutes) { zuletzt = n - 1 - i; break; }
+  return { heute, gestern, serie, zuletzt };
+}
+export const grussSatz = (v) => (v.heute ? `Heute schon ${v.heute} ${v.heute === 1 ? 'Minute' : 'Minuten'} geübt.` : v.serie >= 2 ? `${v.serie} Tage in Folge geübt. Weiter so!` : v.gestern ? `Gestern ${v.gestern} ${v.gestern === 1 ? 'Minute' : 'Minuten'} geübt. Schön, dass du da bist.` : v.zuletzt != null ? 'Schön, dass du wieder da bist.' : 'Bereit für die nächste Session?');
+
+// Gemeinsame Meilensteine aus der Übungszeit (gleiche Regel wie im Keyboard: P.meilen). Nur gelesen, nichts gespeichert.
+export const meilenRegel = (m, beide) => {
+  const tage = Object.keys(m).filter((k) => m[k] >= 1).sort(), sum = Object.values(m).reduce((n, x) => n + x, 0);
+  let best = 0, lauf = 0, vor = null; tage.forEach((k) => { const d = new Date(k + 'T12:00'); lauf = vor && Math.round((d - vor) / 864e5) === 1 ? lauf + 1 : 1; best = Math.max(best, lauf); vor = d; });
+  const L = [['Erster Übungstag', tage.length >= 1, ''], ['7 Tage in Folge', best >= 7, `Bestwert ${best} ${best === 1 ? 'Tag' : 'Tage'}`], ['10 Stunden geübt', sum >= 600, `${Math.floor(sum / 60)} von 10 Std.`], ['30 Übungstage', tage.length >= 30, `${tage.length} von 30`]];
+  if (beide) L.push(['Beide Instrumente gespielt', beide.g > 0 && beide.k > 0, beide.g > 0 ? 'Keyboard fehlt noch' : 'Gitarre fehlt noch']);
+  return L;
+};
+export const meilenHtml = (L, sub) => `<section class="card meilen"><div class="meilen-h"><h2>Meilensteine</h2><span>${L.filter((x) => x[1]).length} von ${L.length}</span></div><p class="meilen-s">${sub}</p><ul>${L.map(([t, on, w]) => `<li class="${on ? 'on' : ''}"><i aria-hidden="true">${on ? '✓' : ''}</i><span><b>${t}</b>${on || !w ? '' : `<small>${w}</small>`}</span><span class="sr-only">${on ? 'erreicht' : 'noch offen'}</span></li>`).join('')}</ul></section>`;
+export function meilen() {
+  flush(); const data = load(), art = loadArt(), m = {}; let g = 0, k = 0;
+  Object.keys(data).forEach((d) => { m[d] = Math.round(data[d] / 60); const kb = (art[d] && art[d].keyboard) || 0; k += kb; g += Math.max(0, data[d] - kb); });
+  return meilenRegel(m, { g, k });
+}

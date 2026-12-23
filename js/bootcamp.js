@@ -156,7 +156,7 @@ export function renderHeute(main) {
     <div class="bc-hero-in">
       <div class="bc-logo" aria-hidden="true">${logo()}</div>
       <h1 class="bc-hallo">Hallo${wer() ? ` <b>${esc(wer())}!</b>` : '!'}</h1>
-      <p class="bc-focus">${next ? 'Bereit für die nächste Session?' : 'Für heute ist alles geschafft. Stark.'}</p>
+      <p class="bc-focus">${next ? stats.grussSatz(stats.verlauf()) : 'Für heute ist alles geschafft. Stark.'}</p>
       <div class="bc-actions">${next ? `<a class="go" id="goOn" href="${next.href}"><i>${play}</i><span><b>${rows.some((x) => x.done) ? 'Weiter üben' : away ? 'Loslegen' : 'Üben starten'}</b><small>${esc(next.t)}</small></span>${chev}</a>` : '<a class="btn" href="#/schule">Noch mehr üben</a>'}${punkt() ? `<a class="btn bc-weiter" href="#/song/${encodeURIComponent(punkt().id)}/ueben">Weiter im Studio, ab Takt ${Number(punkt().bar)}</a>` : ''}</div>
     </div>
     <div class="bc-pic" aria-hidden="true"></div>

@@ -148,6 +148,28 @@ P.zeit = () => {
   return { alle: Math.round(all / 60), keyboard: Math.round(kb / 60), gitarre: Math.round(Math.max(0, all - kb) / 60), geteilt: true };
 };
 P.didDay = (k) => !!P.s.days[k] || (P.beide && both.read('riff.practice')[k] >= 60);
+P.verlauf = () => {
+  const t = P.beide ? both.read('riff.practice') : P.s.days, d = new Date(), m = (k) => Math.round((t[k] || 0) / 60), tag = (i) => { const x = new Date(d); x.setDate(d.getDate() - i); return P.day(x); };
+  const heute = m(tag(0)), gestern = m(tag(1)); let serie = 0; for (let i = heute ? 0 : 1; i < 60 && m(tag(i)); i++) serie++;
+  let zuletzt = null; for (let i = 0; i < 60; i++) if (m(tag(i))) { zuletzt = i; break; }
+  return { heute, gestern, serie, zuletzt };
+};
+// Gemeinsame Meilensteine wie bei der Gitarre (stats.meilen): Marcel über beide Instrumente, Caro über ihr Keyboard
+P.meilenRegel = (m, beide) => {
+  const tage = Object.keys(m).filter((k) => m[k] >= 1).sort(), sum = Object.values(m).reduce((n, x) => n + x, 0);
+  let best = 0, lauf = 0, vor = null; tage.forEach((k) => { const d = new Date(k + 'T12:00'); lauf = vor && Math.round((d - vor) / 864e5) === 1 ? lauf + 1 : 1; best = Math.max(best, lauf); vor = d; });
+  const L = [['Erster Übungstag', tage.length >= 1, ''], ['7 Tage in Folge', best >= 7, `Bestwert ${best} ${best === 1 ? 'Tag' : 'Tage'}`], ['10 Stunden geübt', sum >= 600, `${Math.floor(sum / 60)} von 10 Std.`], ['30 Übungstage', tage.length >= 30, `${tage.length} von 30`]];
+  if (beide) L.push(['Beide Instrumente gespielt', beide.g > 0 && beide.k > 0, beide.g > 0 ? 'Keyboard fehlt noch' : 'Gitarre fehlt noch']);
+  return L;
+};
+P.meilenHtml = (L, sub) => `<section class="card meilen"><div class="meilen-h"><h2>Meilensteine</h2><span>${L.filter((x) => x[1]).length} von ${L.length}</span></div><p class="meilen-s">${sub}</p><ul>${L.map(([t, on, w]) => `<li class="${on ? 'on' : ''}"><i aria-hidden="true">${on ? '✓' : ''}</i><span><b>${t}</b>${on || !w ? '' : `<small>${w}</small>`}</span><span class="sr-only">${on ? 'erreicht' : 'noch offen'}</span></li>`).join('')}</ul></section>`;
+P.meilen = () => {
+  if (!P.beide) { const m = {}; Object.keys(P.s.days).forEach((d) => { m[d] = Math.round(P.s.days[d] / 60); }); return P.meilenRegel(m); }
+  both.flush(); const t = both.read('riff.practice'), a = both.read('riff.practice.art'), m = {}; let g = 0, k = 0;
+  Object.keys(t).forEach((d) => { m[d] = Math.round(t[d] / 60); const kb = (a[d] && a[d].keyboard) || 0; k += kb; g += Math.max(0, t[d] - kb); });
+  return P.meilenRegel(m, { g, k });
+};
+P.grussSatz = (v) => (v.heute ? `Heute schon ${v.heute} ${v.heute === 1 ? 'Minute' : 'Minuten'} geübt.` : v.serie >= 2 ? `${v.serie} Tage in Folge geübt. Weiter so!` : v.gestern ? `Gestern ${v.gestern} ${v.gestern === 1 ? 'Minute' : 'Minuten'} geübt. Schön, dass du da bist.` : v.zuletzt != null ? 'Schön, dass du wieder da bist.' : 'Bereit für die nächste Session?');
 P.streak = () => { const d = new Date(); let n = 0; if (!P.didDay(P.day(d))) d.setDate(d.getDate() - 1); while (P.didDay(P.day(d))) { n++; d.setDate(d.getDate() - 1); } return n; };
 let lastHit = 0, dirtySec = 0;
 // Übungszeit: Pausen über 20 Sekunden zählen nicht mit
