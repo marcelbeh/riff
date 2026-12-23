@@ -140,7 +140,13 @@ const flip = (a, v) => (a.includes(v) ? a.filter((y) => y !== v) : [...a, v]);
 
 // ---------- Startseite ----------
 const wer = () => window.WER.name;
-export function renderHeute(main) {
+// Repertoire: Abschnitte, die im Originaltempo sitzen und seit einer Woche nicht gespielt wurden, kommen zum Auffrischen
+function repertoire(songs) {
+  const out = [];
+  (songs || []).forEach((s) => { const ziel = s.tracks && s.tracks.length ? Math.max(...s.tracks.map((t) => t.bpm)) : null; (s.passages || []).forEach((p) => { if (ziel && p.safe >= ziel && Date.now() - (p.lastAt || 0) >= 7 * 864e5) out.push({ s, p }); }); });
+  return out.sort((a, b) => (a.p.lastAt || 0) - (b.p.lastAt || 0))[0] || null;
+}
+export function renderHeute(main, songs) {
   const s = load();
   const away = urlaub(); const th = away ? theoryCount() : null;
   const rows = steps(s);
@@ -176,6 +182,7 @@ export function renderHeute(main) {
       ${away ? '' : `<div class="ur-foot"><a class="bc-tune" href="#/tools">Vorher kurz stimmen ${chev}</a><button class="bc-tune" data-ur="1">Ohne Gitarre unterwegs? ${chev}</button></div>`}
     </section>
     <div class="bc-side">
+      ${(() => { const r = !away && repertoire(songs); if (!r) return ''; const tage = Math.floor((Date.now() - (r.p.lastAt || 0)) / 864e5); return `<a class="bc-card bc-rep" href="#/song/${encodeURIComponent(r.s.id)}/ueben?p=${encodeURIComponent(r.p.id)}"><div class="bc-h"><h2>Repertoire auffrischen</h2><span>vor ${tage} Tagen</span></div><p><b>${esc(r.p.name)}</b> sitzt im Originaltempo. Einmal durchspielen, damit es so bleibt.</p></a>`; })()}
       ${away ? `<a class="bc-card" href="#/schule"><div class="bc-h"><h2>Deine Theorie</h2><span>${th.n} von ${th.all}</span></div><div class="bc-meter" style="margin:0" aria-hidden="true"><i style="width:${(th.n / th.all) * 100}%"></i></div><p>${th.wait ? `${th.wait === 1 ? 'Eine Mission wartet' : `${th.wait} Missionen warten`} zu Hause` : 'Zur Gitarrenschule'} ${chev}</p></a>` : `<a class="bc-card" href="#/abschnitte"><div class="bc-h"><h2>Dein Song</h2><span>${known} von ${BARS} Takten</span></div>${strip(s)}<p>Dran: ${esc(focus(s).name)} ${chev}</p></a>`}
       <a class="bc-card" href="#/fortschritt"><div class="bc-h"><h2>Deine Woche</h2><span>${stats.formatMinutes(wk.reduce((n, d) => n + d.minutes, 0))}</span></div>
         <div class="week">${wk.map((d) => `<div class="col"><div class="b ${d.today ? 'is-today' : d.minutes ? '' : 'zero'}" style="height:${d.minutes ? Math.max(8, (d.minutes / max) * 100) : 5}%"></div><span class="${d.today ? 'is-today' : ''}">${d.label}</span></div>`).join('')}</div></a>

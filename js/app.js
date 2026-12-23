@@ -24,7 +24,7 @@ import { renderFortschritt } from './fortschritt.js';
 import { save, readBackup, restore, lastSave } from './sicherung.js';
 import { punkt } from './instrument.js';
 
-export const APP_VERSION = '127';
+export const APP_VERSION = '128';
 const app = document.getElementById('app');
 const engine = new Engine();
 let cleanup = null;
@@ -200,7 +200,7 @@ async function showShell(page, render) {
 // ---------- Fortschritt ----------
 function renderProgress(main, songs) {
   const rows = songs.flatMap((s) => (s.passages || []).map((q) => ({ s, q }))).sort((a, b) => (b.q.lastAt || 0) - (a.q.lastAt || 0)).map(({ s, q }) => ({
-    href: `#/song/${encodeURIComponent(s.id)}/ueben?p=${encodeURIComponent(q.id)}`, name: q.name, sub: `${versionOf(s.id)} · ${span(q)} · ${ago(q.lastAt)}`, safe: q.safe, target: targetOf(s), pct: passagePct(s, q)
+    href: `#/song/${encodeURIComponent(s.id)}/ueben?p=${encodeURIComponent(q.id)}`, name: q.name, sub: `${versionOf(s.id)} · ${span(q)} · ${ago(q.lastAt)}`, hist: q.hist || [], safe: q.safe, target: targetOf(s), pct: passagePct(s, q)
   }));
   renderFortschritt(main, rows, lastSave(), erfolge(songs));
 }

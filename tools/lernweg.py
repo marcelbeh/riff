@@ -138,6 +138,17 @@ async def main():
         tl = await pg.inner_text('.res .tleiter') if await pg.locator('.res .tleiter').count() else ''
         ok('✓ 60 %' in tl and '✓ 80 %' in tl and '✓ 100' not in tl, 'Ergebnis zeigt die Tempoleiter', tl)
 
+        # 9. v128 Gitarre: Repertoire auffrischen und Tempo-Verlauf je Abschnitt
+        await waehle('marcel', BASE + '#/home')
+        await pg.evaluate("""async () => { const db = await import('./js/db.js'); const alt = Date.now() - 10 * 864e5; await db.put('songs', { id: 'sdiabr', title: 'Test', tracks: [{ bpm: 60 }, { bpm: 80 }], passages: [{ id: 'p1', name: 'Intro-Test', from: 1, to: 4, safe: 80, lastAt: alt, hist: [{ d: '2026-11-01', bpm: 60 }, { d: '2026-12-01', bpm: 80 }] }] }); }""")
+        await pg.goto(BASE + '#/fortschritt'); await pg.goto(BASE + '#/home'); await pg.wait_for_timeout(900)
+        rp = await pg.inner_text('.bc-rep') if await pg.locator('.bc-rep').count() else ''
+        ok('Intro-Test' in rp and 'vor 10 Tagen' in rp, 'Start schlägt einen sitzenden Abschnitt zum Auffrischen vor', rp)
+        await pg.goto(BASE + '#/fortschritt'); await pg.wait_for_timeout(900)
+        tv = await pg.inner_text('.tverlauf') if await pg.locator('.tverlauf').count() else ''
+        ok('60 → 80 BPM' in tv, 'Fortschritt zeigt den Tempo-Verlauf je Abschnitt', tv)
+        await pg.evaluate("async () => { const db = await import('./js/db.js'); await db.del('songs', 'sdiabr'); }")
+
         await b.close()
     if FEHLER:
         print('\n' + '\n'.join('FEHLER: ' + x for x in FEHLER)); sys.exit(1)
