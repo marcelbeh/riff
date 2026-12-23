@@ -5,6 +5,7 @@ import { totalBars, position, formatTime, barToTime } from './grid.js';
 import * as stats from './stats.js';
 import { INSTR, WERK } from './instrument.js';
 import { MicPitch, BendTracker, freqToMidi, noteName } from './pitch.js';
+import * as mess from './messung.js';
 import { createTabPlayer } from './tabplay.js';
 import { Guide } from './guitar.js';
 import { renderSchool, renderLesson, board, confetti } from './school.js';
@@ -23,7 +24,7 @@ import { renderFortschritt } from './fortschritt.js';
 import { save, readBackup, restore, lastSave } from './sicherung.js';
 import { punkt } from './instrument.js';
 
-export const APP_VERSION = '105';
+export const APP_VERSION = '131';
 const app = document.getElementById('app');
 const engine = new Engine();
 let cleanup = null;
@@ -187,7 +188,7 @@ async function showShell(page, render) {
         ${INSTR}
         ${groups.map(([g, items]) => `<div class="nav-group"><span>${g}</span>${items.map(([k, n, ic]) => `<a class="nav" href="#/${k}" ${cur(k)}>${ic}${n}</a>`).join('')}</div>`).join('')}
       </nav>
-      ${page === 'home' ? '' : `<header class="mtop">${WERK}${INSTR}<a class="round mgear" href="#/einstellungen" aria-label="Einstellungen"${page === 'einstellungen' ? ' aria-current="page"' : ''}>${I.gear}</a></header>`}
+      ${`<header class="mtop">${WERK}${INSTR}<a class="round mgear" href="#/einstellungen" aria-label="Einstellungen"${page === 'einstellungen' ? ' aria-current="page"' : ''}>${I.gear}</a></header>`}
       <main class="main ${page === 'home' ? 'main-home' : ''}" id="main"></main>
       <nav class="tabbar" aria-label="Hauptnavigation">${tabs.map(([k, n, ic]) => `<a class="${k === 'studio' ? 'studio-link' : ''}" href="#/${k}" ${k === 'pentatonik' && at === 'tools' ? 'aria-current="page"' : cur(k)}><span>${ic}</span>${n}</a>`).join('')}</nav>
     </div>`;
@@ -199,7 +200,7 @@ async function showShell(page, render) {
 // ---------- Fortschritt ----------
 function renderProgress(main, songs) {
   const rows = songs.flatMap((s) => (s.passages || []).map((q) => ({ s, q }))).sort((a, b) => (b.q.lastAt || 0) - (a.q.lastAt || 0)).map(({ s, q }) => ({
-    href: `#/song/${encodeURIComponent(s.id)}/ueben?p=${encodeURIComponent(q.id)}`, name: q.name, sub: `${versionOf(s.id)} · ${span(q)} · ${ago(q.lastAt)}`, safe: q.safe, target: targetOf(s), pct: passagePct(s, q)
+    href: `#/song/${encodeURIComponent(s.id)}/ueben?p=${encodeURIComponent(q.id)}`, name: q.name, sub: `${versionOf(s.id)} · ${span(q)} · ${ago(q.lastAt)}`, hist: q.hist || [], safe: q.safe, target: targetOf(s), pct: passagePct(s, q)
   }));
   renderFortschritt(main, rows, lastSave(), erfolge(songs));
 }
@@ -355,6 +356,7 @@ function renderTools(main) {
   const results = [];
   const bend = new BendTracker({
     onResult(r) {
+      mess.bending(r.dev);
       results.unshift(r);
       if (results.length > 6) results.pop();
       drawResults();
@@ -506,17 +508,15 @@ async function renderSettings(main, songs) {
   } catch (e) { /* nicht verfügbar */ }
   main.innerHTML = `<div class="wrap" style="max-width:640px">
     <div class="page-head"><h1>Einstellungen</h1></div>
-    <div><div class="label" style="margin:0 4px 6px">Online-Speicher</div><div class="set-group bk">${WER.onlineHtml('btn')}</div></div>
-    <div id="sicherung"><div class="label" style="margin:0 4px 6px">Datensicherung</div>
-      <div class="set-group bk">
-        <p>Sichere die Stände von Marcel, Caro und Emma als Datei, zum Beispiel in iCloud Drive. Auf einem anderen Gerät eingespielt, wird jede Person nur mit sich selbst zusammengeführt. Es geht nichts verloren.</p>
-        <div class="bk-b"><button class="btn amber" id="bkSave">Jetzt sichern</button><button class="btn" id="bkLoad">Sicherung einspielen</button><input type="file" id="bkFile" accept=".json,application/json" hidden></div>
-        <p class="muted" id="bkInfo" role="status">${lastSave() ? `Letzte Sicherung: ${new Date(lastSave()).toLocaleDateString('de-DE', { day: 'numeric', month: 'long', year: 'numeric' })}.` : 'Noch keine Sicherung auf diesem Gerät.'} Tabs, Tracks und dein Freischalt-Code sind nicht enthalten.</p>
-        <div class="bk-s" id="bkSchutz"></div>
-      </div></div>
-    <div><div class="label" style="margin:0 4px 6px">Üben</div>
+    <div><div class="label" style="margin:0 4px 6px">Tontest</div>
       <div class="set-group">
-        <div class="set-row"><span class="nm">Einzähler (Standard)</span><button class="switch" role="switch" id="ci" aria-checked="${pref.countIn}" aria-label="Einzähler"></button></div>
+        <div class="set-row"><span class="nm">Test A · wie im Studio</span><button class="btn soft" data-ton="a">Vier Töne</button></div>
+        <div class="set-row"><span class="nm">Test B · normale Tondatei</span><button class="btn soft" data-ton="b">Vier Töne</button></div>
+        <p class="muted" id="tonInfo" role="status" style="margin:0;padding:12px 16px;font-size:14px">Beide Tests müssen gleich klingen.</p>
+      </div></div>
+    <div><div class="label" style="margin:0 4px 6px">Fußpedal</div>
+      <div class="set-group">
+        <div class="set-row"><span class="nm">Bild ab / Bild auf</span><span class="v">Play-Pause / zum Loop-Anfang</span></div>
       </div></div>
     <div><div class="label" style="margin:0 4px 6px">Tastatur am Mac (Üben)</div>
       <div class="set-group">
@@ -528,19 +528,21 @@ async function renderSettings(main, songs) {
         <div class="set-row"><span class="nm">1 · 2 · 3</span><span class="v">Sauber · Fast · Wackelig</span></div>
         <div class="set-row"><span class="nm">F</span><span class="v">Vollbild</span></div>
       </div></div>
-    <div><div class="label" style="margin:0 4px 6px">Tontest</div>
+    <div><div class="label" style="margin:0 4px 6px">Üben</div>
       <div class="set-group">
-        <div class="set-row"><span class="nm">Test A · wie im Studio</span><button class="btn soft" data-ton="a">Vier Töne</button></div>
-        <div class="set-row"><span class="nm">Test B · normale Tondatei</span><button class="btn soft" data-ton="b">Vier Töne</button></div>
-        <p class="muted" id="tonInfo" role="status" style="margin:0;padding:12px 16px;font-size:14px">Beide Tests müssen gleich klingen.</p>
+        <div class="set-row"><span class="nm">Einzähler (Standard)</span><button class="switch" role="switch" id="ci" aria-checked="${pref.countIn}" aria-label="Einzähler"></button></div>
       </div></div>
-    <div><div class="label" style="margin:0 4px 6px">Fußpedal</div>
-      <div class="set-group">
-        <div class="set-row"><span class="nm">Bild ab / Bild auf</span><span class="v">Play-Pause / zum Loop-Anfang</span></div>
-      </div></div>
-    <div><div class="label" style="margin:0 4px 6px">Geschützte Tabs und Tracks</div>
+    <div><div class="label" style="margin:0 4px 6px">Freischalten: geschützte Tabs und Tracks</div>
       <div class="set-group" id="ulBox">${packKey() ? '<div class="set-row"><span class="nm">Link für deine anderen Geräte</span><button class="btn soft" id="copyKey">Kopieren</button></div>' : ''}</div>${packKey() && !extraKey() ? '<div class="set-group" id="ulBox2" style="margin-top:8px"></div>' : ''}</div>
-    <div><div class="label" style="margin:0 4px 6px">Daten</div>
+    <div><div class="label" style="margin:0 4px 6px">Online-Speicher</div><div class="set-group bk">${WER.onlineHtml('btn')}</div></div>
+    <div id="sicherung"><div class="label" style="margin:0 4px 6px">Datensicherung</div>
+      <div class="set-group bk">
+        <p>Sichere die Stände von Marcel, Caro und Emma als Datei, zum Beispiel in iCloud Drive. Auf einem anderen Gerät eingespielt, wird jede Person nur mit sich selbst zusammengeführt. Es geht nichts verloren.</p>
+        <div class="bk-b"><button class="btn amber" id="bkSave">Jetzt sichern</button><button class="btn" id="bkLoad">Sicherung einspielen</button><input type="file" id="bkFile" accept=".json,application/json" hidden></div>
+        <p class="muted" id="bkInfo" role="status">${lastSave() ? `Letzte Sicherung: ${new Date(lastSave()).toLocaleDateString('de-DE', { day: 'numeric', month: 'long', year: 'numeric' })}.` : 'Noch keine Sicherung auf diesem Gerät.'} Tabs, Tracks und dein Freischalt-Code sind nicht enthalten.</p>
+        <div class="bk-s" id="bkSchutz"></div>
+      </div></div>
+    <div><div class="label" style="margin:0 4px 6px">Speicher und Version</div>
       <div class="set-group">
         <div class="set-row"><span class="nm">Belegter Speicher</span><span class="v">${usage}</span></div>
         <div class="set-row"><span class="nm">Dauerhaft gespeichert</span><span class="v ${persisted ? 'olive' : ''}">${persisted ? 'ja' : 'nein – App vom Home-Bildschirm starten'}</span></div>
@@ -586,6 +588,14 @@ async function renderSettings(main, songs) {
 }
 
 // ---------- Versionen freischalten ----------
+// Übersicht der Tastenkürzel, geöffnet mit ? (gleich aufgebaut wie im Keyboard-Studio)
+function kuerzel(liste) {
+  const d = document.createElement('dialog'); d.className = 'kbd-dlg'; d.setAttribute('aria-label', 'Tastenkürzel');
+  d.innerHTML = `<h2>Tastenkürzel</h2><dl>${liste.map(([t, w]) => `<dt>${t.split(' ').map((x) => `<kbd>${esc(x)}</kbd>`).join('')}</dt><dd>${esc(w)}</dd>`).join('')}</dl><form method="dialog"><button class="btn">Fertig</button></form>`;
+  d.addEventListener('close', () => d.remove()); d.addEventListener('click', (e) => { if (e.target === d) d.close(); });
+  document.body.appendChild(d); d.showModal();
+}
+
 function unlockForm(box, done, label = 'Freischalt-Link oder Code', note = 'Einmal pro Gerät. Danach laufen alle sechs Tabs auch offline.') {
   box.innerHTML = `<form class="unlock"><label class="label" for="ulCode">${label}</label><div class="ul-row"><input id="ulCode" name="code" autocomplete="off" autocapitalize="off" spellcheck="false" required><button class="btn amber">Freischalten</button></div><p class="muted" role="status">${note}</p></form>`;
   const f = box.querySelector('form');
@@ -621,7 +631,9 @@ async function showLocked(id) {
     return;
   }
   await showShell('studio', (main) => {
-    main.innerHTML = `<div class="wrap" style="max-width:640px"><div class="page-head"><h1>${esc(v.name)}</h1></div><div id="ul"></div></div>`;
+    // Ohne Code: erklären, was freigeschaltet wird, und wohin es ohne Code weitergeht
+    main.innerHTML = `<div class="wrap" style="max-width:640px"><div class="page-head"><div><h1>${esc(v.name)}</h1><div class="sub">Diese Song-Fassung mit Tab und Backing-Tracks schaltest du einmal pro Gerät mit deinem Code frei. Danach läuft sie auch offline.</div></div></div><div id="ul"></div>
+      <section class="ul-frei"><h2>Ohne Code weiterüben</h2><div class="ul-links"><a class="card" href="#/schule"><b>Kurse</b><span>Gitarrenschule Schritt für Schritt</span></a><a class="card" href="#/pentatonik"><b>Trainieren</b><span>Licks, Hals-Trainer, Gehör</span></a><a class="card" href="#/abschnitte"><b>Songabschnitte</b><span>Den Song Takt für Takt kennenlernen</span></a></div></section></div>`;
     unlockForm(main.querySelector('#ul'), route);
   });
 }
@@ -718,7 +730,7 @@ async function showStudio(id, passageId, params = new URLSearchParams()) {
           <div style="display:flex;gap:8px;margin-top:8px"><button class="btn soft mono" style="flex:1;min-height:44px" data-act="off-">−0,02 s</button><button class="btn soft mono" style="flex:1;min-height:44px" data-act="off+">+0,02 s</button></div>
           <div class="grid-info" id="gridInfo">Noch kein Track geladen.</div>${canOwn && ownReady ? '<button class="btn soft" style="width:100%;min-height:44px;margin-top:8px" data-act="own-new">Anderen Track vom Gerät laden</button>' : ''}${ownTab && song.before ? '<button class="btn soft" style="width:100%;min-height:44px;margin-top:8px" data-act="own-back">Ursprüngliches Solo zurückholen</button>' : ''}</div>
       </section>
-        <div class="keys">Note antippen: hinspringen · Über Takte ziehen: Loop · <kbd>Leertaste</kbd> Play · <kbd>←</kbd><kbd>→</kbd> Takt · <kbd>A</kbd><kbd>B</kbd> Loop setzen · <kbd>L</kbd> Loop an/aus · <kbd>R</kbd> Loop-Anfang · <kbd>+</kbd><kbd>−</kbd> Tempo · <kbd>1</kbd><kbd>2</kbd><kbd>3</kbd> Bewerten · <kbd>F</kbd> Vollbild</div>
+        <div class="keys">Note antippen: hinspringen · Über Takte ziehen: Loop · <kbd>Leertaste</kbd> Play · <kbd>←</kbd><kbd>→</kbd> Takt · <kbd>A</kbd><kbd>B</kbd> Loop setzen · <kbd>L</kbd> Loop an/aus · <kbd>R</kbd> Loop-Anfang · <kbd>+</kbd><kbd>−</kbd> Tempo · <kbd>1</kbd><kbd>2</kbd><kbd>3</kbd> Bewerten · <kbd>F</kbd> Vollbild · <kbd>?</kbd> Alle Kürzel</div>
       </aside>
       <div class="sheet-bg" id="sheetBg" data-act="sheet-close" hidden></div>
       <div class="mini" aria-label="Spielleiste">
@@ -1060,6 +1072,7 @@ async function showStudio(id, passageId, params = new URLSearchParams()) {
     if (k === 'f' || k === 'F') { song.view.max = !song.view.max; save(); syncUI(); return; }
     if (k === 'Escape') { if (sheetOpen) { sheetOpen = false; syncUI(); } else if (song.view.max) { song.view.max = false; save(); syncUI(); } return; }
     if (['1', '2', '3'].includes(k)) { rate({ 1: 'clean', 2: 'almost', 3: 'shaky' }[k]); return; }
+    if (k === '?') { e.preventDefault(); kuerzel([['Leertaste', 'Abspielen und anhalten'], ['← →', 'Einen Takt zurück oder vor'], ['A', 'Loop-Start auf diesen Takt'], ['B', 'Loop-Ende auf diesen Takt'], ['L', 'Loop an oder aus'], ['R', 'Zum Loop-Anfang, sonst zum Taktanfang'], ['+ −', 'Tempo schneller oder langsamer'], ['1 2 3', 'Durchgang bewerten: sauber, fast, wackelig'], ['F', 'Vollansicht der Tab'], ['Esc', 'Vollansicht oder Fenster schließen']]); return; }
     if (!engine.track) return;
     const restart = () => {
       const tgt = engine.loop ? engine.loop.from : curBar();

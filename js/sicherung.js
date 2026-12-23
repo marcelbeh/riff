@@ -22,6 +22,17 @@ const protokoll = (a, b) => {
     return [k, { n: Math.max(n(p[k]), n(q[k])), gut: Math.max(num(obj(p[k]).gut, 0, 1e5), num(obj(q[k]).gut, 0, 1e5)), gutT: Math.max(num(obj(p[k]).gutT, 0, 1e5), num(obj(q[k]).gutT, 0, 1e5)), last: l == null ? null : num(l, 0, 100) }];
   }));
 };
+// Lektionen: Das Datum gehört zur letzten Wiederholung (wdh zählt sie). Weiter ist, wer öfter wiederholt hat, sonst zählt das spätere Datum
+const lektionen = (p, q) => {
+  const n = (s, k) => num(obj(s.wdh)[k], 0, 1e4), lessons = mapKeys(p.lessons, q.lessons, (x, y) => [x, y]);
+  const wdh = {}; Object.keys(lessons).forEach((k) => { const [x, y] = lessons[k].map((d) => (tagText(d) ? d : '')), i = n(p, k), j = n(q, k); lessons[k] = (!x || !y || i === j ? [x, y].sort()[1] : i > j ? x : y) || undefined; if (i || j) wdh[k] = Math.max(i, j); });
+  return { lessons, wdh };
+};
+// Schwierige Takte eines Songs: [von, bis, Tag], die neuere Angabe zählt
+const hart = (x, y) => { const o = (h) => (Array.isArray(h) && h.length === 3 && tagText(h[2]) ? [num(h[0], 1, 999), num(h[1], 1, 999), h[2]] : null), a = o(x), b = o(y); return !a ? b : !b ? a : b[2] > a[2] ? b : a; };
+const liedStand = (x, y, date) => { const r = {}; keys(x, y).forEach((k) => { const m = obj(x)[k], n = obj(y)[k]; if (k === 'hart') { const h = hart(m, n); if (h) r.hart = h; } else r[k] = typeof (m ?? n) === 'string' ? date(m, n) : Math.max(num(m, 0, k === 'tempo' ? 300 : 100), num(n, 0, k === 'tempo' ? 300 : 100)); }); return r; };
+// Heute schon Geschafftes: am selben Tag zusammen, sonst der spätere Tag
+const heute = (x, y) => { const o = (h) => (tagText(obj(h).d) ? { d: h.d, ok: Object.fromEntries(keys(h.ok).map((k) => [k, typeof h.ok[k] === 'string' ? h.ok[k].slice(0, 80) : 1])) } : null), a = o(x), b = o(y); return !a ? b : !b ? a : a.d === b.d ? { d: a.d, ok: { ...b.ok, ...a.ok } } : a.d > b.d ? a : b; };
 export const MERGE = {
   // Marcel am Keyboard: Lektionen, Bestwerte und Erfolge zusammenführen, Einstellungen vom eigenen Gerät behalten
   'pianova.v1': (a, b) => {
@@ -29,9 +40,9 @@ export const MERGE = {
     const days = mapKeys(p.days, q.days, (x, y) => Math.max(num(x, 0, 86400), num(y, 0, 86400)));
     const own = new Map(); [...list(p.own), ...list(q.own)].forEach((o) => { const id = String(obj(o).id); if (EIGEN.test(id) && !own.has(id)) own.set(id, { id, title: String(o.title || 'Eigener Song').slice(0, 120), by: String(o.by || '').slice(0, 120) }); });
     return { ...p, days, sec: Object.values(days).reduce((n, x) => n + x, 0), own: [...own.values()],
-      lessons: mapKeys(p.lessons, q.lessons, date), ach: mapKeys(p.ach, q.ach, date),
+      ...lektionen(p, q), ...(p.stufe || q.stufe ? { stufe: Math.max(num(p.stufe, 0, 5), num(q.stufe, 0, 5)) } : {}), heute: heute(p.heute, q.heute), ach: mapKeys(p.ach, q.ach, date),
       drills: mapKeys(p.drills, q.drills, (x, y) => Math.max(num(x, 0, 100), num(y, 0, 100))),
-      songs: mapKeys(p.songs, q.songs, (x, y) => mapKeys(x, y, (m, n) => (typeof (m ?? n) === 'string' ? date(m, n) : Math.max(num(m, 0, 100), num(n, 0, 100))))),
+      songs: mapKeys(p.songs, q.songs, (x, y) => liedStand(x, y, date)),
       fav: [...new Set([...list(p.fav), ...list(q.fav)].map(String))].filter(okKey) };
   },
   // Caro am Keyboard: gleiche Regeln, eigener Stand
@@ -42,9 +53,11 @@ export const MERGE = {
     const kid = { ...p, stars: mapKeys(p.stars, q.stars, st), games: mapKeys(p.games, q.games, st), offen: !!p.offen, log: protokoll(p.log, q.log), welten: mapKeys(p.welten, q.welten, () => 1) };
     ['entdeckt', 'besser', 'zaeh'].forEach((k) => { if (p[k] || q[k]) kid[k] = 1; });
     const seit = [p.besucht, q.besucht].filter(tagText).sort()[0]; if (seit) kid.besucht = seit;
+    if (p.stufe || q.stufe) kid.stufe = mapKeys(p.stufe, q.stufe, (x, y) => Math.max(num(x, 0, 3), num(y, 0, 3)));
     r.kid = kid; return r;
   },
-  'riff.school': (a, b) => mapKeys(a, b, (x, y) => { const p = obj(x), q = obj(y); const r = { step: Math.max(num(p.step, 0, 3), num(q.step, 0, 3)) }; ['learn', 'drill', 'quiz', 'exam'].forEach((f) => { if (p[f] || q[f]) r[f] = true; }); const at = maxNum(p.at, q.at); if (at) r.at = at; return r; }),
+  'riff.school': (a, b) => mapKeys(a, b, (x, y) => { const p = obj(x), q = obj(y); const r = { step: Math.max(num(p.step, 0, 3), num(q.step, 0, 3)) }; ['learn', 'drill', 'quiz', 'exam'].forEach((f) => { if (p[f] || q[f]) r[f] = true; }); const at = maxNum(p.at, q.at); if (at) r.at = at; const qa = maxNum(p.qAt, q.qAt); if (qa) r.qAt = qa; const qs = q.qs == null || (p.qs != null && Math.max(num(p.qAt), num(p.at)) >= Math.max(num(q.qAt), num(q.at))) ? p.qs : q.qs; if (qs != null) r.qs = num(qs, 0, 100); return r; }),
+  'riff.mess': (a, b) => { const p = obj(a), q = obj(b), drei = (x) => (Array.isArray(x) && x.length === 3 ? x.map((n) => num(n, 0, 1e6)) : null); return { bend: mapKeys(p.bend, q.bend, (x, y) => { const m = drei(x), n = drei(y); return !m ? n : !n ? m : m[1] >= n[1] ? m : n; }), ex: mapKeys(p.ex, q.ex, (x, y) => ({ ok: Math.max(num(obj(x).ok, 0, 999), num(obj(y).ok, 0, 999)), fail: Math.max(num(obj(x).fail, 0, 999), num(obj(y).fail, 0, 999)) })) }; },
   'riff.hals': (a, b) => mapKeys(a, b, (x, y) => [0, 1, 2, 3, 4].map((i) => Math.max(num((x || [])[i], 0, 3), num((y || [])[i], 0, 3)))),
   'riff.ohr': (a, b) => ({ level: [0, 1, 2, 3, 4].map((i) => Math.max(num((obj(a).level || [])[i], 0, 3), num((obj(b).level || [])[i], 0, 3))) }),
   'riff.licks': (a, b) => mapKeys(a, b, (x, y) => !!(x || y)),

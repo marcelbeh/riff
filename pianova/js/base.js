@@ -116,11 +116,17 @@ const WER = window.WER || { id: 'marcel', name: 'Marcel', stand: 'pianova.v1' };
 P.wer = WER.id; P.kids = !!WER.kids; document.documentElement.classList.toggle('kids', P.kids); document.documentElement.classList.toggle('kidsmode', P.kids);
 if (WER.halt) { ls.set = () => true; ls.del = () => {}; } // Seite wird gerade verlassen: nichts mehr schreiben
 const KEY = WER.stand;
-const fresh = () => ({ name: WER.name, names: P.kids ? 'de' : 'int', vorlesen: true, licht: true, kid: { stars: {}, games: {}, neu: {} }, keyNames: true, metro: true, other: true, band: true, bandVol: 1, kopf: false, echo: false, days: {}, sec: 0, lessons: {}, songs: {}, drills: {}, fav: [], ach: {}, own: [], last: null, punkt: null, run10: 0 });
+const fresh = () => ({ name: WER.name, names: P.kids ? 'de' : 'int', vorlesen: true, licht: true, kid: { stars: {}, games: {}, neu: {} }, keyNames: true, metro: true, other: true, band: true, bandVol: 1, kopf: false, echo: false, days: {}, sec: 0, lessons: {}, songs: {}, drills: {}, fav: [], ach: {}, own: [], last: null, punkt: null, run10: 0, plan: 20, heute: null, wdh: {} });
 let saved = null; try { saved = JSON.parse(ls.get(KEY) || 'null'); } catch (e) { /* neu anfangen */ }
 P.s = Object.assign(fresh(), saved || {}, { name: WER.name });
 P.first = !saved;
 P.save = () => { if (P.zu) return true; both.flush(); return ls.set(KEY, JSON.stringify(P.s)); };
+// Tagesplan: was heute schon geschafft ist (kurs, song, uebung). Gilt nur für heute, am nächsten Tag ist alles wieder offen.
+P.heuteOk = (art, was) => { const d = P.day(); if (!P.s.heute || P.s.heute.d !== d) P.s.heute = { d, ok: {} }; P.s.heute.ok[art] = was ? String(was).slice(0, 80) : 1; P.save(); };
+P.heuteWas = (art) => (P.heuteHat(art) && typeof P.s.heute.ok[art] === 'string' ? P.s.heute.ok[art] : '');
+// Wiederholung: geschaffte Lektion, deren Abstand abgelaufen ist. Abstand wächst mit jeder Wiederholung: 4, 10, 30 Tage.
+P.faellig = () => { const heute = Date.parse(P.day()), out = []; P.KURSE.forEach((k) => k.lessons.forEach((l) => { const d = P.s.lessons[l.id]; if (!d || d === true) return; const n = (P.s.wdh || {})[l.id] || 0, tage = (heute - Date.parse(d)) / 864e5; if (tage >= [4, 10, 30][Math.min(n, 2)]) out.push({ k, l, tage }); })); return out.sort((a, b) => b.tage - a.tage)[0] || null; };
+P.heuteHat = (art) => !!(P.s.heute && P.s.heute.d === P.day() && P.s.heute.ok && P.s.heute.ok[art]);
 P.reset = () => {
   // Kennzeichen für den Online-Speicher: Ab hier gilt der neue Anfang, auch auf den anderen Geräten
   let neu = {}; try { neu = JSON.parse(ls.get('play01.neu')) || {}; } catch (e) { /* erster Neubeginn */ } ls.set('play01.neu', JSON.stringify({ ...neu, [KEY]: Date.now() }));
@@ -148,6 +154,28 @@ P.zeit = () => {
   return { alle: Math.round(all / 60), keyboard: Math.round(kb / 60), gitarre: Math.round(Math.max(0, all - kb) / 60), geteilt: true };
 };
 P.didDay = (k) => !!P.s.days[k] || (P.beide && both.read('riff.practice')[k] >= 60);
+P.verlauf = () => {
+  const t = P.beide ? both.read('riff.practice') : P.s.days, d = new Date(), m = (k) => Math.round((t[k] || 0) / 60), tag = (i) => { const x = new Date(d); x.setDate(d.getDate() - i); return P.day(x); };
+  const heute = m(tag(0)), gestern = m(tag(1)); let serie = 0; for (let i = heute ? 0 : 1; i < 60 && m(tag(i)); i++) serie++;
+  let zuletzt = null; for (let i = 0; i < 60; i++) if (m(tag(i))) { zuletzt = i; break; }
+  return { heute, gestern, serie, zuletzt };
+};
+// Gemeinsame Meilensteine wie bei der Gitarre (stats.meilen): Marcel über beide Instrumente, Caro über ihr Keyboard
+P.meilenRegel = (m, beide) => {
+  const tage = Object.keys(m).filter((k) => m[k] >= 1).sort(), sum = Object.values(m).reduce((n, x) => n + x, 0);
+  let best = 0, lauf = 0, vor = null; tage.forEach((k) => { const d = new Date(k + 'T12:00'); lauf = vor && Math.round((d - vor) / 864e5) === 1 ? lauf + 1 : 1; best = Math.max(best, lauf); vor = d; });
+  const L = [['Erster Übungstag', tage.length >= 1, ''], ['7 Tage in Folge', best >= 7, `Bestwert ${best} ${best === 1 ? 'Tag' : 'Tage'}`], ['10 Stunden geübt', sum >= 600, `${Math.floor(sum / 60)} von 10 Std.`], ['30 Übungstage', tage.length >= 30, `${tage.length} von 30`]];
+  if (beide) L.push(['Beide Instrumente gespielt', beide.g > 0 && beide.k > 0, beide.g > 0 ? 'Keyboard fehlt noch' : 'Gitarre fehlt noch']);
+  return L;
+};
+P.meilenHtml = (L, sub) => `<section class="card meilen"><div class="meilen-h"><h2>Meilensteine</h2><span>${L.filter((x) => x[1]).length} von ${L.length}</span></div><p class="meilen-s">${sub}</p><ul>${L.map(([t, on, w]) => `<li class="${on ? 'on' : ''}"><i aria-hidden="true">${on ? '✓' : ''}</i><span><b>${t}</b>${on || !w ? '' : `<small>${w}</small>`}</span><span class="sr-only">${on ? 'erreicht' : 'noch offen'}</span></li>`).join('')}</ul></section>`;
+P.meilen = () => {
+  if (!P.beide) { const m = {}; Object.keys(P.s.days).forEach((d) => { m[d] = Math.round(P.s.days[d] / 60); }); return P.meilenRegel(m); }
+  both.flush(); const t = both.read('riff.practice'), a = both.read('riff.practice.art'), m = {}; let g = 0, k = 0;
+  Object.keys(t).forEach((d) => { m[d] = Math.round(t[d] / 60); const kb = (a[d] && a[d].keyboard) || 0; k += kb; g += Math.max(0, t[d] - kb); });
+  return P.meilenRegel(m, { g, k });
+};
+P.grussSatz = (v) => (v.heute ? `Heute schon ${v.heute} ${v.heute === 1 ? 'Minute' : 'Minuten'} geübt.` : v.serie >= 2 ? `${v.serie} Tage in Folge geübt. Weiter so!` : v.gestern ? `Gestern ${v.gestern} ${v.gestern === 1 ? 'Minute' : 'Minuten'} geübt. Schön, dass du da bist.` : v.zuletzt != null ? 'Schön, dass du wieder da bist.' : 'Bereit für die nächste Session?');
 P.streak = () => { const d = new Date(); let n = 0; if (!P.didDay(P.day(d))) d.setDate(d.getDate() - 1); while (P.didDay(P.day(d))) { n++; d.setDate(d.getDate() - 1); } return n; };
 let lastHit = 0, dirtySec = 0;
 // Übungszeit: Pausen über 20 Sekunden zählen nicht mit

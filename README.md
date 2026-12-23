@@ -31,6 +31,7 @@ Lokal: `python3 -m http.server 8000` im Projektordner, dann `http://localhost:80
 
 | Datei | Aufgabe |
 | --- | --- |
+| `tokens.css` | gemeinsame Gestaltungswerte (Farben, Radien, Schriftgrößen, Abstände, Schatten), auf jeder Seite zuerst geladen |
 | `js/app.js` | Ansichten: Übersicht, Practice Studio, Song-Dialog, Einstellungen |
 | `js/audio.js` | Audio-Engine (Web Audio): Wiedergabe, Loop, Einzähler, Metronom, Tempo-Wechsel |
 | `js/grid.js` | Taktraster: Umrechnung Takt ↔ Sekunden |

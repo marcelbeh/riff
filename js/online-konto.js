@@ -31,4 +31,6 @@ d.addEventListener('submit', async (e) => {
   zeichne();
 });
 addEventListener('play01-online', zeichne); zeichne();
+// Nach dem Holen steht auf den Karten der neue letzte Stand
+addEventListener('play01-online', () => { const w = document.getElementById('wahl'), h = document.createElement('div'); h.innerHTML = W.karten(); if (h.textContent !== w.textContent && !w.querySelector('.wer-laedt')) { w.classList.add('ruhig'); w.innerHTML = h.innerHTML; } });
 if (location.hash === '#konto') auf();

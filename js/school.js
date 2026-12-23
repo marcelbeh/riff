@@ -5,6 +5,7 @@ import { noteName } from './pitch.js';
 import { Guitar } from './synth.js';
 import { mountPhrase } from './phrase.js';
 import { runExam } from './exam.js';
+import * as mess from './messung.js';
 import { halsCard, halsLink } from './hals.js';
 import { ohrLink } from './ohr.js';
 import { urlaub, setUrlaub } from './urlaub.js';
@@ -66,9 +67,10 @@ export function theoryOpen() { const all = progress.all(); return order.filter((
 export function theoryCount() { const all = progress.all(); return { n: order.filter((x) => all[x] && all[x].quiz).length, all: order.length, wait: order.filter((x) => all[x] && all[x].quiz && !all[x].exam).length }; }
 export function reviewLesson() { const id = refresh(progress.all()); return id ? { id, ...LESSONS[id] } : null; }
 export function schoolCount() { const all = progress.all(); return { n: core.filter((id) => passed(all[id])).length, all: core.length, powers: order.filter((id) => passed(all[id])).map((id) => LESSONS[id].power) }; }
-// Wiederholen: die bestandene Einheit, die am längsten liegt (ab vier Tagen)
+// Wiederholen: bestandene Einheiten ab vier Tagen. Zuerst die schwachen (Fehlversuche in der Prüfung, Quiz nicht voll), dann die älteste
+const schwach = (id, p) => mess.schwaeche(id) + (p.qs != null && p.qs < 100 ? 1 : 0);
 function refresh(all) {
-  return order.filter((id) => passed(all[id]) && Date.now() - (all[id].at || 0) > 4 * DAY).sort((a, b) => (all[a].at || 0) - (all[b].at || 0))[0];
+  return order.filter((id) => passed(all[id]) && Date.now() - (all[id].at || 0) > 4 * DAY).sort((a, b) => schwach(b, all[b]) - schwach(a, all[a]) || (all[a].at || 0) - (all[b].at || 0))[0];
 }
 
 // ---------- Griffbrett ----------
@@ -199,8 +201,7 @@ export function renderSchool(main, _songs, toHals) {
     ${nx ? `<a class="sc-next" href="#/schule/${nx.id}"><div><span>${started ? 'Hier geht es weiter' : n || (away && theoryCount().n) ? 'Deine nächste Einheit' : 'Hier fängst du an'}</span><h2>${esc(nx.title)}</h2><p>${esc(nx.goal)}</p><small>${away ? `Etwa ${timeOf(nx.id).theorie} Minuten Theorie, ohne Gitarre` : `Etwa ${timeOf(nx.id).all} Minuten: ${timeOf(nx.id).theorie} Theorie, ${timeOf(nx.id).praxis} Praxis`}</small></div><b class="btn amber">${started ? 'Weiter' : 'Starten'}</b></a>` : away ? '<div class="sc-next"><div><span>Theorie komplett</span><h2>Alles gelesen und geprüft</h2><p>Zu Hause warten nur noch die Missionen. Bis dahin: Hals-Trainer und Hör-Training.</p></div></div>' : '<div class="sc-next"><div><span>Geschafft</span><h2>Alle Superkräfte gesammelt</h2><p>Du kannst den Song und verstehst, warum er so klingt. Ab jetzt zählt nur noch dein Ausdruck.</p></div></div>'}
     <div class="sc-sum"><div class="sc-meter" role="img" aria-label="${n} von ${core.length} Einheiten geschafft">${core.map((id) => `<i class="${passed(all[id]) ? 'ok' : nx && nx.id === id ? 'now' : ''}"></i>`).join('')}</div><span><b>${n} von ${core.length}</b> geschafft</span></div>
     ${away ? `<div class="ur-bar"><span><b>Urlaubsmodus</b>${theoryCount().n} von ${order.length} Einheiten in der Theorie geschafft</span><button class="btn" id="urOff">Wieder zu Hause</button></div>` : `<section class="sc-plan" aria-label="Zeitplan"><div><h2>Dein Zeitplan</h2><span>Noch etwa ${dur(r5(rest))}</span></div>
-      <p>Wie lange übst du pro Tag?</p>
-      ${daySeg()}
+      <p class="sc-tag">Du übst ${dayMin() < 60 ? dayMin() + ' Minuten' : String(dayMin() / 60).replace('.', ',') + ' Std.'} am Tag. <a href="#/home">Auf der Startseite ändern</a></p>
       <p id="plan" aria-live="polite">${planText(rest, dayMin())}</p><small>Gerechnet ist ein Durchgang pro Einheit. Für schwere Stellen darfst du ruhig mehrere Tage einplanen.</small></section>`}
     ${re ? `<a class="sc-re" href="#/schule/${re}"><span><b>Zum Aufwärmen wiederholen:</b> ${esc(LESSONS[re].title)}</span><span>Öffnen</span></a>` : ''}
     ${halsCard()}
@@ -358,7 +359,7 @@ export function renderLesson(main, id, { getCtx }) {
     function finish() {
       const ok = score >= need;
       const before = passed(progress.get(id));
-      if (ok) progress.set(id, { quiz: true, qAt: Date.now(), ...(before ? { at: Date.now() } : {}) });
+      progress.set(id, { qs: Math.round((score / L.quiz.length) * 100) }); if (ok) progress.set(id, { quiz: true, qAt: Date.now(), ...(before ? { at: Date.now() } : {}) });
       if (ok && away) {
         const nt = theoryOpen()[0];
         result(box, { ok, title: 'Theorie geschafft', lines: [[`${score} von ${L.quiz.length} richtig`, true], ...(before ? [] : [['Die Mission wartet zu Hause auf dich', false]])] }, { again: () => { k = 0; score = 0; show(); }, next: nt ? [`Weiter: ${nt.title}`, () => { location.hash = `#/schule/${nt.id}`; }] : ['Zur Übersicht', () => { location.hash = '#/schule'; }], back: ['', null], tip: '' });
@@ -385,6 +386,7 @@ export function renderLesson(main, id, { getCtx }) {
     };
     function finish(res) {
       clear();
+      if (!res.leak) mess.pruefung(id, !!res.ok);
       if (res.ok) progress.set(id, { exam: true, learn: true, drill: true, at: Date.now() });
       const p = progress.get(id);
       const all = passed(p);

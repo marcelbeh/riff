@@ -49,7 +49,14 @@ export function mische(k, b, l, r) {
     });
   }
   const B = b == null ? null : b;
-  if (KEYBOARD.includes(k)) { const m = auszug(k, MERGE[k](l, r)); m.days = tage(B && obj(B.days), l.days, r.days); m.fav = menge(B && B.fav, l.fav, r.fav); return m; }
+  if (KEYBOARD.includes(k)) {
+    const m = auszug(k, MERGE[k](l, r)); m.days = tage(B && obj(B.days), l.days, r.days); m.fav = menge(B && B.fav, l.fav, r.fav);
+    // Schwierige Takte verschwinden, sobald der Song auf einem Gerät gelungen ist
+    Object.keys(m.songs).forEach((s) => { const h = drei(obj(obj(B && B.songs)[s]).hart || null, obj(l.songs[s]).hart || null, obj(r.songs[s]).hart || null, () => m.songs[s].hart || null); if (h) m.songs[s].hart = h; else delete m.songs[s].hart; });
+    return m;
+  }
+  // Messwerte: Summen und Anzahlen beider Geräte zählen zusammen
+  if (k === 'riff.mess') { const plus = (x, y, z) => { const a = Number(x) || 0, p = Number(y) || 0, q = Number(z) || 0; return B && p >= a && q >= a ? p + q - a : Math.max(p, q); }; return { bend: jeKey(obj(B).bend, l.bend, r.bend, (x, y, z) => (!y ? z : !z ? y : B ? [0, 1, 2].map((i) => plus((x || [])[i], y[i], z[i])) : z[1] > y[1] ? z : y)), ex: jeKey(obj(B).ex, l.ex, r.ex, (x, y, z) => ({ ok: plus(obj(x).ok, obj(y).ok, obj(z).ok), fail: plus(obj(x).fail, obj(y).fail, obj(z).fail) })) }; }
   if (k === 'riff.practice') return tage(B, l, r);
   if (k === 'riff.practice.art') return jeKey(B, l, r, (x, y, z) => tage(B && obj(x), y, z));
   if (k === 'riff.licks') return jeKey(B, l, r, (x, y, z) => drei(!!x, !!y, !!z, () => true));

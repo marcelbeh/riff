@@ -80,13 +80,28 @@
   addEventListener('play01-online', () => document.querySelectorAll('.wer-online-text').forEach((e) => { e.textContent = W.onlineText(); }));
 
   /* ---------- Auswahl und Profilknopf ---------- */
-  const karte = (id, klein) => { const p = LEUTE[id]; return `<button type="button" class="wer-karte w-${id}" data-wer="${id}"${klein && id === W.id ? ' aria-current="true"' : ''}><span class="wer-bild" aria-hidden="true"><img src="${ROOT + p.bild}" alt="" decoding="async"></span><span class="wer-text"><b>${p.name}</b><small>${p.sub}</small></span>${klein && id === W.id ? '<svg class="wer-da" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>' : ''}</button>`; };
+  // Letzter Stand auf der Karte, nur gelesen: wann zuletzt geübt und wo es weitergeht. Nie ein Vorwurf.
+  const json = (k) => { try { return JSON.parse(get(k)) || {}; } catch (e) { return {}; } };
+  const tagKey = (d) => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  const zuletzt = (id) => {
+    const p = LEUTE[id], st = json(p.stand), tage = Object.keys(st.days || {}).filter((k) => st.days[k] > 0);
+    if (id === 'marcel') { const r = json('riff.practice'); tage.push(...Object.keys(r).filter((k) => r[k] >= 60)); }
+    const letzt = tage.filter((k) => /^\d{4}-\d\d-\d\d$/.test(k)).sort().pop(); if (!letzt) return '';
+    const diff = Math.round((new Date(tagKey(new Date()) + 'T12:00') - new Date(letzt + 'T12:00')) / 864e5);
+    const wann = diff <= 0 ? 'Heute' : diff === 1 ? 'Gestern' : diff < 7 ? `Vor ${diff} Tagen` : 'Zuletzt am ' + new Date(letzt + 'T12:00').toLocaleDateString('de-DE', { day: 'numeric', month: 'long' });
+    const verb = p.kids ? 'gespielt' : 'geübt', sterne = p.kids ? Object.values((st.kid || {}).stars || {}).reduce((n, x) => n + (+x || 0), 0) : 0;
+    const wo = st.punkt && st.punkt.t ? `, weiter bei „${String(st.punkt.t).slice(0, 40)}“` : sterne ? `, ${sterne} ${sterne === 1 ? 'Stern' : 'Sterne'}` : '';
+    return (diff >= 7 ? wann : wann + ' ' + verb) + wo;
+  };
+  const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const karte = (id, klein) => { const p = LEUTE[id]; return `<button type="button" class="wer-karte w-${id}" data-wer="${id}"${klein && id === W.id ? ' aria-current="true"' : ''}><span class="wer-bild" aria-hidden="true"><img src="${ROOT + p.bild}" alt="" decoding="async"></span><span class="wer-text"><b>${p.name}</b><small>${p.sub}</small>${klein ? '' : (() => { const z = zuletzt(id); return z ? `<small class="wer-zuletzt">${esc(z)}</small>` : ''; })()}</span>${klein && id === W.id ? '<svg class="wer-da" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>' : ''}</button>`; };
   W.karten = (klein) => Object.keys(LEUTE).map((id) => karte(id, klein)).join('');
   W.knopf = () => (W.kids
     ? `<a class="wer-knopf wer-tuer" href="${ROOT}wer.html" aria-label="Wechseln: Wer spielt?"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4H6v16h8M10 12h11M17 8l4 4-4 4"/></svg><b>Wechseln</b></a>`
     : `<button type="button" class="wer-knopf" data-werauf aria-haspopup="dialog" aria-label="Profil ${W.name}, wechseln"><span class="wer-bild w-${W.id}" aria-hidden="true"><img src="${ROOT + W.bild}" alt=""></span><b>${W.name}</b><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>`);
   // Klein im Kopf einer Übung: nur das Bild
-  W.mini = () => `<button type="button" class="wer-mini" data-werauf aria-haspopup="dialog" aria-label="${W.name}, Profil wechseln"><span class="wer-bild w-${W.id}" aria-hidden="true"><img src="${ROOT + W.bild}" alt=""></span></button>`;
+  // Im Kids-Bereich ohne Bild: Emmas Bild ist Pico, und Pico steht dort schon als Hilfe-Knopf
+  W.mini = () => `<button type="button" class="wer-mini${W.kids ? ' wer-mini-tuer' : ''}" data-werauf aria-haspopup="dialog" aria-label="${W.name}, Profil wechseln">${W.kids ? '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4H6v16h8M10 12h11M17 8l4 4-4 4"/></svg>' : `<span class="wer-bild w-${W.id}" aria-hidden="true"><img src="${ROOT + W.bild}" alt=""></span>`}</button>`;
   // Die App kann hier eintragen, wie sie eine laufende Übung anhält (sagt, ob eine Stelle gespeichert wurde) und fortsetzt
   W.halte = null; W.weiter = null;
   let dlg = null;

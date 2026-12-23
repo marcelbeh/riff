@@ -4,6 +4,7 @@ import { schoolCount } from './school.js';
 import { starCount } from './hals.js';
 import { LICKS } from './licks.js';
 import { knownBars } from './bootcamp.js';
+import * as mess from './messung.js';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const NAME = { song: 'Song im Studio', schule: 'Kurse', hals: 'Hals-Trainer', ohr: 'Hör-Training', licks: 'Licks', werkzeug: 'Stimmen und Bending', keyboard: 'Keyboard' };
@@ -18,7 +19,16 @@ const sv = (d, s = 30, fill) => `<svg width="${s}" height="${s}" viewBox="0 0 24
 const IC = { uhr: sv('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'), feuer: sv('<path d="M12 2c1 4 6 6 6 12a6 6 0 01-12 0c0-3 2-4 2.500-7 1.500 1 2 2 2 3.500C12 8 12.500 5 12 2z"/>', 30, 1), bars: sv('<path d="M5 20v-7M10 20V9M15 20V4M20 20v-9"/>') };
 const ZEI = { play: '<path d="M8 5v14l11-7z"/>', welle: '<path d="M2 12c2.5-5 4.500-5 6.500 0s4 5 6.500 0 4.500-5 6.500 0"/>', bend: '<path d="M5 20c7 0 9-6 9-15"/><path d="M10 8.500l4-4 4 4"/>', note: '<path d="M9 18V6l11-2v12"/><circle cx="6.500" cy="18" r="2.500"/><circle cx="17.500" cy="16" r="2.500"/>', blitz: '<path d="M13 2L4 14h7l-1 8 9-12h-7z"/>', stern: '<path d="M12 3l2.800 6 6.500.700-4.900 4.400 1.400 6.500L12 17.200 6.200 20.600l1.400-6.500L2.700 9.700 9.200 9z"/>' };
 const CHEV = sv('<path d="M9 6l6 6-6 6"/>', 22);
+const tagKurz = (d) => { const [y, m, t] = String(d).split('-'); return t ? `${+t}.${+m}.` : d; };
 const day = (t) => new Date(t).toLocaleDateString('de-DE', { day: 'numeric', month: 'long' });
+
+// Verlauf: Bending-Treffer je Woche und Prüfungen im ersten Versuch
+function verlauf() {
+  const w = mess.bendWochen(8), mit = w.filter((x) => x.n), ev = mess.ersterVersuch(), last = mit[mit.length - 1];
+  const kw = (d) => d.toLocaleDateString('de-DE', { day: 'numeric', month: 'numeric' });
+  const bars = `<div class="vl-bars" role="img" aria-label="Bending-Treffer der letzten acht Wochen">${w.map((x) => `<div><i class="${x.n ? '' : 'leer'}" style="height:${x.n ? Math.max(6, x.treffer) : 3}%"></i><b>${x.n ? x.treffer + ' %' : ''}</b><span>${kw(x.von)}</span></div>`).join('')}</div>`;
+  return `<section class="card fo-verlauf"><div class="erf-h"><h2>Dein Verlauf</h2><span>letzte 8 Wochen</span></div><p class="erf-s">Bendings, die auf ±15 Cent genau landen, je Woche</p>${mit.length ? bars + `<p class="vl-satz">${last === w[w.length - 1] ? 'Diese Woche' : 'Zuletzt'} im Schnitt ${last.cent} Cent daneben, ${last.n} ${last.n === 1 ? 'Versuch' : 'Versuche'}.</p>` : '<p class="vl-satz">Noch keine Messung. Der Bending-Check unter Werkzeuge und die Prüfungen mit Bending füllen diese Kurve.</p>'}${ev.alle ? `<p class="vl-satz">Prüfungen im ersten Versuch bestanden: ${ev.n} von ${ev.alle}.</p>` : ''}</section>`;
+}
 
 export function renderFortschritt(main, passages, saved, erf = []) {
   const wk = stats.week();
@@ -42,7 +52,9 @@ export function renderFortschritt(main, passages, saved, erf = []) {
     <div class="fo-hd"><h1>Dein Fortschritt</h1><p>Sieh, wie du dich entwickelst.</p></div>
     <div class="fo-g2"><a class="card fo-big" href="#/schule">${ring(pct(sc.n, sc.all), 112)}<span><b>Kurse</b><p>${sc.n} von ${sc.all} Lektionen</p></span>${CHEV}</a><a class="card fo-big" href="#/abschnitte">${ring(pct(bars.known, bars.all), 112)}<span><b>Song</b><p>${bars.known} von ${bars.all} Takten sicher</p></span>${CHEV}</a></div>
     <div class="fo-g3 fo-st"><div class="card"><span class="or">${IC.uhr}</span><div><b>${total}</b><p>${total === 1 ? 'Minute' : 'Minuten'} geübt, beide Instrumente</p>${inst.keyboard ? `<small class="fo-davon">davon Gitarre ${inst.gitarre}, Keyboard ${inst.keyboard}</small>` : ''}</div></div><div class="card"><span class="or">${IC.feuer}</span><div><b>${streak === 1 ? '1 Tag' : streak + ' Tage'}</b><p>in Folge</p></div></div><div class="card"><span class="or">${IC.bars}</span><div><b>${sc.n}</b><p>${sc.n === 1 ? 'Lektion' : 'Lektionen'} geschafft</p></div></div></div>
+    ${stats.meilenHtml(stats.meilen(), 'Über Gitarre und Keyboard zusammen')}
     <section class="card erf"><div class="erf-h"><h2>Erfolge</h2><span>${erf.filter((x) => x[3]).length} von ${erf.length}</span></div><p class="erf-s">Deine Meilensteine mit Andy Hillier und dem Solo</p><ul>${erf.map(([a, b, ic, on, t]) => `<li class="${on ? 'on' : ''}" title="${esc(t)}"><svg width="92" height="100" viewBox="0 0 92 100" role="img" aria-label="${on ? 'Erreicht' : 'Noch offen'}: ${esc(t)}"><path d="M46 4l38 22v48L46 96 8 74V26z" fill="${on ? '#2A1A20' : '#0F0E14'}" stroke="${on ? '#D8895A' : '#473D53'}" stroke-width="3" stroke-linejoin="round"/><g transform="translate(26 30) scale(1.67)" fill="none" stroke="${on ? '#E8A077' : '#9095A1'}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ZEI[ic]}</g></svg><span>${a}<br>${b}</span></li>`).join('')}</ul><p class="erf-n">Ein Abschnitt sitzt, wenn du ihn im Studio fünfmal hintereinander sauber gespielt hast.</p></section>
+    ${verlauf()}
     <section class="card"><div class="label">Diese Woche</div>
       <div class="fo-week"><div><b>${stats.formatMinutes(min)}</b><span>geübt</span></div><div><b>${days} von 7</b><span>Tagen</span></div></div>
       ${by.length ? `<div class="fo-by">${by.map((x) => `<div><span>${NAME[x.k] || esc(x.k)}</span><i><b style="width:${(x.min / top) * 100}%"></b></i><em>${stats.formatMinutes(x.min)}</em></div>`).join('')}</div>` : '<p class="muted">Ab jetzt zählt jede Minute: in der Schule, im Hals-Trainer, bei den Licks und im Studio.</p>'}</section>
@@ -50,7 +62,7 @@ export function renderFortschritt(main, passages, saved, erf = []) {
     <div class="two-col">
       <div class="fo-col">
         <section class="card"><div class="label">Sicheres Tempo je Passage</div>
-          ${passages.length ? passages.map((q) => `<a class="prow" href="${q.href}"><div style="min-width:0"><div class="nm">${esc(q.name)}</div><div class="sg">${esc(q.sub)}</div></div><div class="v">${q.safe ? `${q.safe} von ${q.target}` : 'offen'}</div><div class="bar"><i style="width:${q.pct * 100}%"></i></div></a>`).join('') : '<p class="muted">Noch keine Passagen. Im Practice Studio einen Loop wählen, als Passage speichern und jeden Durchgang bewerten. Nach fünf sauberen Durchgängen in Folge zählt das Tempo als sicher.</p>'}</section>
+          ${passages.length ? passages.map((q) => `<a class="prow" href="${q.href}"><div style="min-width:0"><div class="nm">${esc(q.name)}</div><div class="sg">${esc(q.sub)}</div>${q.hist && q.hist.length > 1 ? `<div class="sg tverlauf">Tempo seit ${tagKurz(q.hist[0].d)}: ${q.hist[0].bpm} → ${q.hist[q.hist.length - 1].bpm} BPM</div>` : ''}</div><div class="v">${q.safe ? `${q.safe} von ${q.target}` : 'offen'}</div><div class="bar"><i style="width:${q.pct * 100}%"></i></div></a>`).join('') : '<p class="muted">Noch keine Passagen. Im Practice Studio einen Loop wählen, als Passage speichern und jeden Durchgang bewerten. Nach fünf sauberen Durchgängen in Folge zählt das Tempo als sicher.</p>'}</section>
       </div>
       <div class="fo-col">
         ${sc.powers.length ? `<section class="card"><div class="label">Deine Superkräfte</div><ul class="fo-pow">${sc.powers.map((x) => { const [a, b] = x.split(': '); return `<li><b>${esc(a)}</b><span>${esc(b)}</span></li>`; }).join('')}</ul></section>` : ''}

@@ -1,8 +1,10 @@
 // Lektionsstudio: fallende Töne, Warten, Im Takt, Vorspielen, Hände, Schleife, Tempo, Noten
+// Ab v129: Songs ab Stufe 3 ohne benannte Teile bekommen Abschnitte zu je vier Takten zum Loopen
+const autoTeile = (song) => { if (!song || !(song.st >= 3) || song.parts) return null; const beats = song.beats || 4, start = song.pick || 0, bars = Math.round((song.end - start) / beats); if (bars < 8) return null; const out = []; for (let a = 1; a <= bars; a += 4) { const e = Math.min(bars, a + 3); out.push({ n: `Takt ${a}–${e}`, b: start + (a - 1) * beats, end: start + e * beats }); } return out; };
 P.studio = (root, song, opt = {}) => {
   P.build(song);
-  const lite = !!opt.lite, I = P.ic, avail = P.hands(song), mitBand = !lite && P.band.fits(song), teile = (!lite && song.parts) || [];
-  const st = { hand: avail === 'b' ? opt.hand || 'b' : avail, bpm: opt.bpm || song.bpm, flow: !!opt.flow, sheet: !!opt.sheet, loop: false, la: 1, lb: 4, run: null, pos: 0, gi: 0, hit: new Set(), wrong: null, miss: 0, ok: 0, total: 0, slip: false, done: false, from: 0, to: song.end };
+  const lite = !!opt.lite, I = P.ic, avail = P.hands(song), mitBand = !lite && P.band.fits(song), teile = (!lite && (song.parts || autoTeile(song))) || [];
+  const st = { hand: avail === 'b' ? opt.hand || 'b' : avail, bpm: opt.bpm || song.bpm, flow: !!opt.flow, sheet: !!opt.sheet, loop: false, la: 1, lb: 4, run: null, pos: 0, gi: 0, hit: new Set(), wrong: null, miss: 0, ok: 0, err: {}, blind: false, total: 0, slip: false, done: false, from: 0, to: song.end };
   const nBars = Math.max(1, Math.round((song.end - song.pick) / song.beats)), barAt = (b) => P.clamp(Math.floor((b - song.pick) / song.beats + 1e-6) + 1, 1, nBars), barPos = (n) => (n <= 1 ? 0 : song.pick + (n - 1) * song.beats);
   st.lb = Math.min(4, nBars);
   // Angefangene Runde: Einstellungen übernehmen, die Stelle folgt nach dem Aufbau
@@ -12,7 +14,7 @@ P.studio = (root, song, opt = {}) => {
     <header class="shead"><button class="back" aria-label="Zurück">${I('zurueck', 22)}</button><div class="ttl"><h1>${P.esc(opt.title || song.title)}</h1><p>${P.esc(opt.sub || [song.by, song.lv].filter(Boolean).join(', '))}</p></div><div class="stat" role="status"></div>${song.fit && !lite ? `<button class="inp fitb" aria-label="Passt zu diesen Songs">${I('songs', 22)}</button>` : ''}<button class="inp ein" aria-label="Eingabe wählen"></button>${window.WER ? WER.mini() : ''}</header>
     <div class="tools">
       <div class="box tempo" role="group" aria-label="Tempo"><span>Tempo</span><button data-t="-5" aria-label="Langsamer">−</button><b></b><button data-t="5" aria-label="Schneller">+</button></div>
-      ${lite ? '' : `<div class="box loop"><button class="lb" aria-label="Takte für die Wiederholung wählen"></button><button class="sw" role="switch" aria-label="Wiederholen"></button></div>`}
+      ${lite ? '' : `<div class="box loop"><button class="lb" aria-label="Takte für die Wiederholung wählen"></button><button class="sw" role="switch" aria-label="Loop an"></button></div>`}
       ${mitBand ? `<div class="box band"><button class="bb" aria-label="Band einstellen">Band</button><button class="sw" role="switch" aria-label="Band"></button></div>` : ''}
       <i class="gap"></i>
       <div class="box seg mode" role="group" aria-label="Spielweise"><button data-f="0">Warten</button><button data-f="1">Im Takt</button></div>
@@ -21,9 +23,9 @@ P.studio = (root, song, opt = {}) => {
     </div>
     <canvas class="sheet" aria-label="Noten, rechte Hand violett, linke Hand kupfer" role="img"></canvas>
     <div class="fall"><canvas aria-hidden="true"></canvas><div class="over"></div></div><div class="glow"></div><div class="keys"></div>
-    <footer class="sfoot"><span class="bar"></span><div class="prog"><i></i>${teile.slice(1).map((p) => `<u style="left:${p.b / song.end * 100}%"></u>`).join('')}<input type="range" min="0" max="1000" value="0" aria-label="Stelle im Stück"></div><button class="rnd" data-a="back" aria-label="Zurück">${I('rueck', 28)}</button><button class="demo"></button><button class="play"></button><button class="rnd" data-a="fwd" aria-label="Weiter">${I('vor', 28)}</button><button class="box again">Von vorn</button></footer></div>`;
+    <footer class="sfoot"><span class="bar"></span><div class="prog"><i></i>${teile.slice(1).map((p) => `<u style="left:${p.b / song.end * 100}%"></u>`).join('')}<input type="range" min="0" max="1000" value="0" aria-label="Stelle im Stück"></div><button class="rnd" data-a="back" aria-label="Zurück">${I('rueck', 28)}</button><button class="demo"></button><button class="play"></button><button class="rnd" data-a="fwd" aria-label="Weiter">${I('vor', 28)}</button><button class="box again">Von vorn</button>${lite ? '' : '<p class="tasten" aria-hidden="true"><kbd>Leertaste</kbd> Play · <kbd>←</kbd><kbd>→</kbd> Takt · <kbd>A</kbd><kbd>B</kbd> Loop setzen · <kbd>L</kbd> Loop · <kbd>R</kbd> Loop-Anfang · <kbd>+</kbd><kbd>−</kbd> Tempo · <kbd>?</kbd> Alle</p>'}</footer></div>`;
   const $ = (q) => root.querySelector(q), cvF = $('.fall canvas'), cvS = $('.sheet'), over = $('.over');
-  // Tastenkürzel wie im Gitarren-Studio: Leertaste Play, Pfeile Takt zurück und vor, L Wiederholen, Plus und Minus Tempo, R von vorn
+  // Tastenkürzel wie im Gitarren-Studio: Leertaste Play, Pfeile Takt zurück und vor, A und B Loop setzen, L Loop an oder aus, Plus und Minus Tempo, R Loop-Anfang (ohne Loop: von vorn)
   const taste = (e) => {
     if (!document.contains(root)) { document.removeEventListener('keydown', taste); return; }
     if (document.querySelector('dialog[open]')) return;
@@ -31,12 +33,15 @@ P.studio = (root, song, opt = {}) => {
     const klick = (q) => { const b = $(q); if (b && b.offsetParent !== null) { e.preventDefault(); b.click(); } };
     switch (e.key) {
       case ' ': klick('.play'); break;
-      case 'ArrowLeft': klick('[data-a="back"]'); break;
-      case 'ArrowRight': klick('[data-a="fwd"]'); break;
+      case 'ArrowLeft': e.preventDefault(); seek(barPos(Math.max(1, barAt(st.pos + .01) - 1))); break;
+      case 'ArrowRight': e.preventDefault(); seek(barPos(Math.min(nBars, barAt(st.pos + .01) + 1))); break;
       case 'l': case 'L': klick('.loop .sw'); break;
       case '+': case '=': klick('.tempo [data-t="5"]'); break;
       case '-': case '_': klick('.tempo [data-t="-5"]'); break;
-      case 'r': case 'R': klick('.again'); break;
+      case 'r': case 'R': if (st.loop && !lite) { e.preventDefault(); seek(barPos(st.la)); } else klick('.again'); break;
+      case 'a': case 'A': if (!lite) { e.preventDefault(); st.la = barAt(st.pos + .01); st.lb = Math.max(st.la, st.lb); reset(true); } break;
+      case '?': e.preventDefault(); { const L = [['Leertaste', 'Mitspielen und anhalten (Im Takt)'], ['← →', 'Einen Takt zurück oder vor'], ...(lite ? [] : [['A', 'Loop-Start auf diesen Takt'], ['B', 'Loop-Ende auf diesen Takt, Loop an'], ['L', 'Loop an oder aus']]), ['R', lite ? 'Von vorn' : 'Zum Loop-Anfang, ohne Loop von vorn'], ['+ −', 'Tempo schneller oder langsamer']]; P.sheetUp('Tastenkürzel', `<dl class="kbd-liste">${L.map(([t, w]) => `<dt>${t.split(' ').map((x) => `<kbd>${x}</kbd>`).join('')}</dt><dd>${w}</dd>`).join('')}</dl>`); } break;
+      case 'b': case 'B': if (!lite) { e.preventDefault(); st.lb = barAt(st.pos + .01); st.la = Math.min(st.la, st.lb); st.loop = true; reset(true); } break;
       default:
     }
   };
@@ -57,8 +62,15 @@ P.studio = (root, song, opt = {}) => {
     act = song.notes.filter((n) => mine(n) && n.b >= st.from - .01 && n.b < st.to - .01);
     groups = []; act.forEach((n) => { const g = groups[groups.length - 1]; if (g && n.b - g.b < .07) { if (!g.n.some((x) => x.m === n.m)) g.n.push(n); } else groups.push({ b: n.b, n: [n] }); });
   }
+  // Problemtakte: Fehler je Takt zählen, die zwei schwierigsten Takte nebeneinander merken
+  // Nur Noten: im Songstudio wählbar (Noten → Nur Noten → aus), im Notenkurs fest
+  const blind = () => !!opt.blind || st.blind;
+  const fehler = (b) => { const t = barAt(b); st.err[t] = (st.err[t] || 0) + 1; };
+  // Tempoleiter: 60, 80 und 100 % des Originaltempos, im Takt und ohne Loop geschafft
+  const leiter = () => { if (lite || P.kids || !song.id) return ''; const t = ((P.s.songs[song.id] || {}).tempo) || 0; return `<p class="tleiter" aria-label="Tempoleiter">${[60, 80, 100].map((p) => `<span class="${t >= p ? 'ok' : ''}">${t >= p ? '✓ ' : ''}${p} %</span>`).join('')}</p>`; };
+  const hartTakte = () => { if (nBars < 3) return null; let best = null; for (let t = 1; t < nBars; t++) { const n = (st.err[t] || 0) + (st.err[t + 1] || 0); if (n >= 2 && (!best || n > best.n)) best = { a: t, b: t + 1, n }; } return best; };
   function reset(keepPos) {
-    P.band.stop();    timers.forEach(clearTimeout); timers = []; prepare(); st.run = null; st.hit = new Set(); st.wrong = null; st.miss = st.ok = 0; st.slip = false; st.done = false; song.notes.forEach((n) => { delete n.s; });
+    P.band.stop();    timers.forEach(clearTimeout); timers = []; prepare(); st.run = null; st.hit = new Set(); st.wrong = null; st.miss = st.ok = 0; st.err = {}; st.slip = false; st.done = false; song.notes.forEach((n) => { delete n.s; });
     st.gi = keepPos ? Math.max(0, groups.findIndex((g) => g.b >= st.pos - .01)) : 0; st.pos = groups[st.gi] ? groups[st.gi].b : st.from; if (!keepPos) drawPos = st.pos;
     over.className = 'over'; over.innerHTML = ''; ui(); kick();
   }
@@ -72,7 +84,7 @@ P.studio = (root, song, opt = {}) => {
   function marks() {
     const m = {}; if (st.done) { kb.mark(m); return; }
     if (st.run) song.notes.forEach((n) => { if (vis(n) && n.b >= st.from - .01 && st.pos >= n.b - .02 && st.pos < n.b + n.d - .06) m[n.m] = { h: n.h, f: opt.noNames ? 0 : n.f, done: n.s === 'ok', c: kc(n) }; });
-    else if (groups[st.gi] && !opt.blind) groups[st.gi].n.forEach((n) => { m[n.m] = { h: n.h, f: n.f, done: st.hit.has(n.m), c: kc(n) }; });
+    else if (groups[st.gi] && !blind()) groups[st.gi].n.forEach((n) => { m[n.m] = { h: n.h, f: n.f, done: st.hit.has(n.m), c: kc(n) }; });
     else if (groups[st.gi] && st.slips >= 2) groups[st.gi].n.forEach((n) => { m[n.m] = { h: n.h, f: n.f, done: st.hit.has(n.m) }; });
     kb.mark(m);
   }
@@ -80,14 +92,15 @@ P.studio = (root, song, opt = {}) => {
   function status() {
     const e = $('.stat'), L = need(), nm = opt.noNames ? (L.length > 1 ? 'die Noten' : 'die Note') : L.map((n) => P.name(n.m, song.flat) + (opt.kids ? ' ' + P.TIER(n.m)[1] : '')).join(' und ');
     e.classList.toggle('warn', st.wrong != null && !st.run);
-    e.textContent = st.done ? 'Geschafft!' : st.run === 'demo' ? 'Hör zu und schau auf die Tasten' : st.run === 'flow' ? (st.pos < st.from ? 'Gleich geht’s los' : 'Spiel mit') : st.flow ? 'Bereit? Drück auf Start' : st.wrong != null ? 'Das war ' + (opt.kids && !P.isWhite(st.wrong) ? 'eine schwarze Taste' : P.name(st.wrong, song.flat)) + '. Spiel ' + nm + '.' : L.length ? 'Ich warte auf ' + nm : '';
+    const ak = opt.lead && song.chords && song.chords.length && groups[st.gi] ? song.chords.filter((c) => c.b <= groups[st.gi].b + .01).pop() : null;
+    e.textContent = ak && !st.done && !st.run && st.wrong == null ? 'Greif ' + P.chordName(ak.n) + ', in jeder Lage' : st.done ? 'Geschafft!' : st.run === 'demo' ? 'Hör zu und schau auf die Tasten' : st.run === 'flow' ? (st.pos < st.from ? 'Gleich geht’s los' : 'Spiel mit') : st.flow ? 'Bereit? Drück auf Start' : st.wrong != null ? 'Das war ' + (opt.kids && !P.isWhite(st.wrong) ? 'eine schwarze Taste' : P.name(st.wrong, song.flat)) + '. Spiel ' + nm + '.' : L.length ? 'Ich warte auf ' + nm : '';
   }
   function ui() {
     $('.tempo b').textContent = st.bpm;
     root.querySelectorAll('.mode button').forEach((b) => b.setAttribute('aria-pressed', (b.dataset.f === '1') === st.flow));
     root.querySelectorAll('.hand button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.h === st.hand));
-    $('.nt .sw').setAttribute('aria-checked', st.sheet); $('.studio').classList.toggle('withsheet', st.sheet);
-    if (!lite) { const tl = teile.find((p) => barAt(p.b) === st.la && barAt(p.end - 1) === st.lb); $('.lb').textContent = tl ? tl.n + ' wiederholen' : st.la === st.lb ? 'Takt ' + st.la + ' wiederholen' : 'Takt ' + st.la + '–' + st.lb + ' wiederholen'; $('.loop .sw').setAttribute('aria-checked', st.loop); }
+    $('.nt .sw').setAttribute('aria-checked', st.sheet); if (!lite) $('.nt span').textContent = st.blind ? 'Nur Noten' : 'Noten'; $('.studio').classList.toggle('withsheet', st.sheet);
+    if (!lite) { const tl = teile.find((p) => barAt(p.b) === st.la && barAt(p.end - 1) === st.lb); $('.lb').innerHTML = '<span class="lang">Loop: </span>' + P.esc(tl ? tl.n : st.la === st.lb ? 'Takt ' + st.la : 'Takt ' + st.la + '–' + st.lb); $('.loop .sw').setAttribute('aria-checked', st.loop); }
     if (mitBand) $('.band .sw').setAttribute('aria-checked', P.s.band);
     const p = $('.play'); p.hidden = !st.flow; p.innerHTML = I(st.run === 'flow' ? 'pause' : 'start', 32); p.setAttribute('aria-label', st.run === 'flow' ? 'Anhalten' : 'Mitspielen');
     const dm = $('.demo'); dm.innerHTML = st.run === 'demo' ? I('pause', 22) + 'Stopp' : I('start', 22) + 'Vorspielen'; dm.classList.toggle('zwei', st.flow); $('.studio').classList.toggle('imtakt', st.flow);
@@ -102,7 +115,7 @@ P.studio = (root, song, opt = {}) => {
     for (let m = lo; m <= hi; m++) { const k = g.k[m]; if (!k.white) continue; c.fillStyle = k.i % 7 ? '#121118' : '#2C2534'; c.fillRect(Math.round(k.x * w), 0, 1, h); }
     const top = pos + h / pb; c.textAlign = 'center'; c.textBaseline = 'alphabetic';
     c.strokeStyle = '#1B1722'; c.lineWidth = 1; for (let i = 0; i <= nBars; i++) { const b = barPos(i + 1); if (b > top || b < pos - 1) continue; const y = Math.round(h - (b - pos) * pb) + .5; c.beginPath(); c.moveTo(0, y); c.lineTo(w, y); c.stroke(); }
-    if (!opt.blind) for (const n of song.notes) {
+    if (!blind()) for (const n of song.notes) {
       if (n.b > top) break; if (n.b + n.d < pos || !vis(n) && !(st.run === 'flow' && P.s.other)) continue; if (st.loop && (n.b < st.from - .01 || n.b >= st.to - .01)) continue;
       const own = vis(n); if (!st.run && own && n.b < pos - .06 && groups[st.gi]) continue;
       const k = g.k[n.m]; if (!k) continue; const pad = k.white ? k.w * w * .1 : 1, x = k.x * w + pad, bw = k.w * w - 2 * pad, y1 = h - (n.b - pos) * pb, y0 = y1 - Math.max(12, n.d * pb - 5), col = kc(n) || P.COL[n.h];
@@ -114,7 +127,7 @@ P.studio = (root, song, opt = {}) => {
     }
     if (song.chords && song.chords.length) { c.textAlign = 'right'; song.chords.forEach((e) => { if (e.b > top || e.b < pos - .05) return; const y = Math.max(20, h - (e.b - pos) * pb - 8), t = P.chordName(e.n); c.font = '700 17px "DM Sans", sans-serif'; const tw = c.measureText(t).width; c.fillStyle = '#231D2AE6'; c.beginPath(); c.roundRect(w - tw - 26, y - 18, tw + 18, 26, 8); c.fill(); c.fillStyle = '#F5F2ED'; c.fillText(t, w - 17, y); }); }
     if (teile.length) { c.textAlign = 'left'; c.font = '700 15px "DM Sans", sans-serif'; teile.forEach((e) => { if (e.b > top || e.b < pos - .05) return; const y = Math.max(20, h - (e.b - pos) * pb - 8), tw = c.measureText(e.n).width; c.fillStyle = '#D8895A'; c.beginPath(); c.roundRect(8, y - 18, tw + 18, 26, 8); c.fill(); c.fillStyle = '#0F0B12'; c.fillText(e.n, 17, y); }); }
-    if (opt.blind && !st.done && !over.firstChild) { c.textAlign = 'center'; c.fillStyle = '#A3A7B2'; c.font = '600 18px "DM Sans", sans-serif'; c.fillText('Lies die Noten oben', w / 2, h / 2); }
+    if (blind() && !st.done && !over.firstChild) { c.textAlign = 'center'; c.fillStyle = '#A3A7B2'; c.font = '600 18px "DM Sans", sans-serif'; c.fillText('Lies die Noten oben', w / 2, h / 2); }
     if (st.sheet) P.sheet.draw(cvS, song, drawPos, { hand: st.run === 'demo' && !lite ? 'b' : st.hand, fingers: !opt.noNames, names: !opt.noNames });
   }
   function kick() { if (!raf && !dead) { last = performance.now(); raf = requestAnimationFrame(tick); } }
@@ -133,7 +146,7 @@ P.studio = (root, song, opt = {}) => {
       if (n.b >= b) break; if (n.b < a || n.b < st.from - .01 || n.b >= st.to - .01) continue;
       if (st.run === 'demo' ? vis(n) : !mine(n) && P.s.other && P.input.src !== 'mic') P.audio.tone(n.m, n.d * 60 / st.bpm, st.run === 'demo' ? .8 : .45);
     }
-    if (st.run === 'flow') { const e = evalPos(P.input.src), w = win(); act.forEach((n) => { if (!n.s && n.b < e - w) { n.s = 'miss'; st.miss++; P.right(false); ev('missed_note', { m: n.m }); } }); }
+    if (st.run === 'flow') { const e = evalPos(P.input.src), w = win(); act.forEach((n) => { if (!n.s && n.b < e - w) { n.s = 'miss'; st.miss++; fehler(n.b); P.right(false); ev('missed_note', { m: n.m }); } }); }
     const key = (st.run === 'demo' ? song.notes.filter(vis) : act).filter((n) => b >= n.b - .02 && b < n.b + n.d - .06).map((n) => n.m + (n.s || '')).join(); if (key !== mk) { mk = key; marks(); } expect();
     if ((b >= 0 && a < 0) || Math.floor(a) !== Math.floor(b)) status();
     if (b >= st.to + (st.run === 'flow' && !st.loop ? .4 : 0)) {
@@ -156,9 +169,9 @@ P.studio = (root, song, opt = {}) => {
     }
     if (st.flow || st.done) { kb.press(m, true); return; }
     const g = groups[st.gi]; if (!g) return;
-    const n = g.n.find((x) => x.m === m);
-    if (!n) { if (st.hit.has(m)) return; kb.press(m, true, true); st.wrong = m; st.slips = (st.slips || 0) + 1; if (!st.slip) { st.slip = true; st.miss++; P.right(false); } ev('incorrect_note', { m, slips: st.slips, want: g.n.filter((x) => !st.hit.has(x.m)).map((x) => x.m) }); status(); marks(); return; }
-    kb.press(m, true); st.hit.add(m); st.wrong = null;
+    const n = g.n.find((x) => (opt.lead ? (x.m - m) % 12 === 0 && !st.hit.has(x.m) : x.m === m));
+    if (!n) { if (st.hit.has(m) || (opt.lead && g.n.some((x) => (x.m - m) % 12 === 0))) { kb.press(m, true); return; } kb.press(m, true, true); st.wrong = m; st.slips = (st.slips || 0) + 1; if (!st.slip) { st.slip = true; st.miss++; fehler(g.b); P.right(false); } ev('incorrect_note', { m, slips: st.slips, want: g.n.filter((x) => !st.hit.has(x.m)).map((x) => x.m) }); status(); marks(); return; }
+    kb.press(m, true); st.hit.add(n.m); st.wrong = null;
     if (g.n.every((x) => st.hit.has(x.m))) {
       g.n.forEach((x) => { x.s = 'ok'; }); if (!st.slip) { st.ok++; P.right(true); } ev('correct_note', { clean: !st.slip });
       if (P.s.other && st.hand !== 'b' && src !== 'mic' && P.input.src !== 'mic') { const nx = groups[st.gi + 1], e = nx ? nx.b : st.to; song.notes.forEach((x) => { if (!mine(x) && x.b >= g.b - .06 && x.b < e - .06) later(() => P.audio.tone(x.m, x.d * 60 / st.bpm, .45), Math.max(0, (x.b - g.b) * 60000 / st.bpm)); }); }
@@ -171,16 +184,17 @@ P.studio = (root, song, opt = {}) => {
   function remember() { P.s.last = { t: 'song', id: song.id, pct: Math.round(st.pos / song.end * 100), hand: st.hand }; }
   function finish(q) {
     P.band.stop(true); st.run = null; st.done = true; const pct = Math.round(q * 100), good = pct >= 80; P.save();
-    if (!lite && song.id) { remember(); P.s.last.pct = 100; const r = P.s.songs[song.id] = P.s.songs[song.id] || {}; const k = st.hand + (st.flow ? 't' : ''); r[k] = Math.max(r[k] || 0, pct); if (st.hand === avail && good) { if (!r.done) r.done = P.day(); P.award('song'); } P.save(); }
+    if (!lite && song.id) { if (!P.kids) P.heuteOk('song', song.title); remember(); P.s.last.pct = 100; const r = P.s.songs[song.id] = P.s.songs[song.id] || {}; const k = st.hand + (st.flow ? 't' : ''); r[k] = Math.max(r[k] || 0, pct); { const h = hartTakte(); if (h) r.hart = [h.a, h.b, P.day()]; else if (good && !st.loop) delete r.hart; } if (good && st.flow && !st.loop) r.tempo = Math.max(r.tempo || 0, Math.round(st.bpm / song.bpm * 100)); if (st.hand === avail && good) { if (!r.done) r.done = P.day(); P.award('song'); } P.save(); }
     ui(); kick();
     if (opt.onDone) { later(() => opt.onDone(pct), 500); return; }
     const next = st.hand === 'r' && avail === 'b' ? ['Jetzt die linke Hand', { hand: 'l' }] : st.hand === 'l' && avail === 'b' ? ['Jetzt beide Hände', { hand: 'b' }] : !st.flow && good ? ['Jetzt im Takt', { flow: true }] : st.flow && good && st.bpm < song.bpm + 20 ? ['Etwas schneller', { bpm: st.bpm + 10 }] : null;
-    over.className = 'over on'; over.innerHTML = `<div class="card res"><div class="stars" role="img" aria-label="${good ? (pct >= 95 ? 3 : 2) : 1} von 3 Sternen">${[1, 2, 3].map((i) => `<span class="${(i === 1 || (i === 2 && good) || pct >= 95) ? 'on' : ''}">${I('stern', 34)}</span>`).join('')}</div><h2>${pct >= 95 ? 'Stark gespielt!' : good ? 'Gut gemacht!' : 'Durchgespielt!'}</h2><p>${pct} % ${st.flow ? 'im Takt getroffen' : 'auf Anhieb richtig'}${good ? '' : '. Nimm das Tempo runter oder übe die Hände einzeln.'}</p>${P.fuer()}<div class="row"><button class="btn2" data-x="again">Noch mal</button>${next ? `<button class="btn" data-x="next">${next[0]}</button>` : `<button class="btn" data-x="back">Zurück</button>`}</div></div>`;
-    over.onclick = (e) => { const x = e.target.closest('[data-x]'); if (!x) return; if (x.dataset.x === 'back') { leave(); return; } if (x.dataset.x === 'next') Object.assign(st, next[1]); reset(); };
+    const hart = !lite && !P.kids && !(st.loop && st.lb - st.la <= 1) ? hartTakte() : null;
+    over.className = 'over on'; over.innerHTML = `<div class="card res"><div class="stars" role="img" aria-label="${good ? (pct >= 95 ? 3 : 2) : 1} von 3 Sternen">${[1, 2, 3].map((i) => `<span class="${(i === 1 || (i === 2 && good) || pct >= 95) ? 'on' : ''}">${I('stern', 34)}</span>`).join('')}</div><h2>${pct >= 95 ? 'Stark gespielt!' : good ? 'Gut gemacht!' : 'Durchgespielt!'}</h2><p>${pct} % ${st.flow ? 'im Takt getroffen' : 'auf Anhieb richtig'}${good ? '' : '. Nimm das Tempo runter oder übe die Hände einzeln.'}</p>${hart ? `<p class="hart">Takt ${hart.a}–${hart.b} hat noch gehakt.</p>` : ''}${leiter()}${P.fuer()}<div class="row">${hart ? `<button class="btn2" data-x="hart">Takt ${hart.a}–${hart.b} üben</button>` : ''}<button class="btn2" data-x="again">Noch mal</button>${next ? `<button class="btn" data-x="next">${next[0]}</button>` : `<button class="btn" data-x="back">Zurück</button>`}</div></div>`;
+    over.onclick = (e) => { const x = e.target.closest('[data-x]'); if (!x) return; if (x.dataset.x === 'back') { leave(); return; } if (x.dataset.x === 'next') Object.assign(st, next[1]); if (x.dataset.x === 'hart') Object.assign(st, { la: hart.a, lb: hart.b, loop: true, bpm: Math.max(40, Math.round(st.bpm * .85)) }); reset(); };
   }
   function toggle() {
     P.audio.ctx(); if (!st.flow) { demo(); return; } if (st.run === 'demo') endDemo(); else if (st.run) { reset(); return; }
-    if (st.done) reset(); song.notes.forEach((n) => { delete n.s; }); st.wrong = null; st.hit = new Set(); st.ok = st.miss = 0;
+    if (st.done) reset(); song.notes.forEach((n) => { delete n.s; }); st.wrong = null; st.hit = new Set(); st.ok = st.miss = 0; st.err = {};
     { const s = groups[st.gi] ? barPos(barAt(groups[st.gi].b)) : st.from; act.forEach((n) => { if (n.b < s - .01) n.s = 'ok'; }); st.ok = act.filter((n) => n.s).length; st.pos = s === 0 && song.pick ? song.pick - 2 * song.beats : s - song.beats; st.run = 'flow'; if (mitBand && P.s.band) P.band.at(st.pos, s, true); }
     ui(); kick();
   }
@@ -204,7 +218,7 @@ P.studio = (root, song, opt = {}) => {
     else if (b.dataset.t) { st.bpm = P.clamp(Math.round((st.bpm + +b.dataset.t) / 5) * 5, 30, 200); ui(); }
     else if (b.dataset.f) { st.flow = b.dataset.f === '1'; reset(); }
     else if (b.dataset.h) { st.hand = b.dataset.h; reset(); }
-    else if (b.closest('.nt')) { st.sheet = !st.sheet; ui(); requestAnimationFrame(kick); }
+    else if (b.closest('.nt')) { if (lite) st.sheet = !st.sheet; else if (!st.sheet) st.sheet = true; else if (!st.blind) st.blind = true; else { st.sheet = false; st.blind = false; } marks(); ui(); requestAnimationFrame(kick); }
     else if (b.closest('.band')) { if (b.classList.contains('sw')) { P.s.band = !P.s.band; P.save(); if (!P.s.band) P.band.stop(); else if (st.run) P.band.at(st.pos, st.pos); else if (!st.flow) P.toast('Die Band spielt beim Vorspielen und bei „Im Takt“ mit.'); ui(); } else bandSheet(); }
     else if (b.closest('.loop')) { if (b.classList.contains('sw')) { st.loop = !st.loop; reset(); } else pickLoop(); }
     else if (b.classList.contains('demo')) demo();

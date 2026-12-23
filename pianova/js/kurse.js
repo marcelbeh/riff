@@ -15,7 +15,7 @@ P.KURSE = [
       { t: 'play', h: 'Einmal hinauf', p: 'Die Töne fallen auf ihre Taste. PLAY 01 wartet, bis du die richtige triffst.', r: 'C4:1/1 D/2 E/3 F/4|G:4/5', bpm: 60 },
       { t: 'play', h: 'Hinauf und wieder herunter', p: 'Lass die Finger auf ihren Tasten liegen. Nur der Finger bewegt sich, nicht die Hand.', r: 'C4/1 D/2 E/3 F/4|G/5 F/4 E/3 D/2|C:4/1', bpm: 60 },
       { t: 'play', h: 'Mit kleinen Sprüngen', p: 'Jetzt überspringst du mal eine Taste. Die Zahl zeigt dir den Finger.', r: 'C4/1 E/3 D/2 F/4|E/3 G/5 F/4 D/2|C:4/1', bpm: 60 }] },
-    { id: 'g3', title: 'Deine erste Melodie', sub: 'Hänschen klein', steps: [
+    { id: 'g3', passt: 'auclair', title: 'Deine erste Melodie', sub: 'Hänschen klein', steps: [
       { t: 'info', h: 'Du kannst sie schon', p: 'Alle Töne liegen unter deinen fünf Fingern. Du musst die Hand nicht bewegen.', keys: H5 },
       { t: 'play', h: 'Der Anfang', p: 'Lange Balken heißen: Taste länger halten.', r: 'G4/5 E/3 E:2/3|F/4 D/2 D:2/2|C/1 D/2 E/3 F/4|G/5 G/5 G:2/5', bpm: 70 },
       { t: 'play', h: 'Und der Schluss', p: 'Fast gleich, nur das Ende ist neu.', r: 'G4/5 E/3 E:2/3|F/4 D/2 D:2/2|C/1 E/3 G/5 G/5|C:4/1', bpm: 70 },
@@ -28,7 +28,7 @@ P.KURSE = [
       { t: 'info', h: 'Hier beginnt der kleine Finger', p: 'Links ist der Daumen auch die 1, liegt aber rechts. Der kleine Finger sitzt auf dem tieferen C. Links ist in PLAY 01 immer kupferfarben.', keys: L5 },
       { t: 'play', h: 'Hinauf und herunter', p: 'Die linke Hand ist am Anfang träger. Das geht allen so.', l: 'C3/5 D/4 E/3 F/2|G/1 F/2 E/3 D/4|C:4/5', bpm: 55 },
       { t: 'play', h: 'Zwei wichtige Töne', p: 'C und G. Damit begleitest du gleich dein erstes Lied.', l: 'C3:2/5 G:2/1|C:2/5 G:2/1|C/5 G/1 C/5 G/1|C:4/5', bpm: 60 }] },
-    { id: 'g6', title: 'Beide Hände', sub: 'Zusammen, ganz langsam', steps: [
+    { id: 'g6', passt: 'ode1', title: 'Beide Hände', sub: 'Zusammen, ganz langsam', steps: [
       { t: 'info', h: 'Links hält, rechts spielt', p: 'Die linke Hand drückt eine Taste und bleibt liegen. Rechts läuft die Melodie darüber.', keys: [...L5.filter((k) => k.m === 48 || k.m === 55), ...H5] },
       { t: 'play', h: 'Ein Ton links, vier rechts', p: 'Wo beide Balken gleichzeitig ankommen, drückst du zusammen.', r: 'C4/1 D/2 E/3 F/4|G/5 F/4 E/3 D/2|C:4/1', l: 'C3:4/5|G3:4/1|C3:4/5', bpm: 55 },
       { t: 'play', h: 'Ode an die Freude, erste Zeile', p: 'Beethoven mit beiden Händen. Wenn es hakt: noch mal von vorn, ohne Hetze.', r: 'E4/3 E/3 F/4 G/5|G/5 F/4 E/3 D/2|C/1 C/1 D/2 E/3|E:1.5/3 D:.5/2 D:2/2', l: 'C3:4/5|G3:4/1|C3:4/5|G3:4/1', bpm: 60 }] },
@@ -36,10 +36,34 @@ P.KURSE = [
       { t: 'info', h: 'Eine Taste drücken, eine auslassen', p: 'C, E und G zusammen ergeben den Akkord C-Dur. Finger 1, 3 und 5, alle gleichzeitig.', keys: K('r', [60, 1], [64, 3], [67, 5]) },
       { t: 'play', h: 'Viermal C-Dur', p: 'Erst die Finger hinlegen, dann alle zusammen drücken.', r: 'C4+E4+G4:4/135|C4+E4+G4:4/135|C4+E4+G4:2/135 C4+E4+G4:2/135|C4+E4+G4:4/135', ch: 'C:16', bpm: 60 },
       { t: 'play', h: 'Mit Bass', p: 'Links dazu das tiefe C. So klingt schon eine richtige Begleitung.', r: 'C4+E4+G4:2/135 C4+E4+G4:2/135|C4+E4+G4:2/135 C4+E4+G4:2/135|C4+E4+G4:4/135', l: 'C3:4/5|C3:4/5|C3:4/5', ch: 'C:12', bpm: 60 }] },
-    { id: 'g8', title: 'Dein erstes ganzes Lied', sub: 'Ode an die Freude', steps: [
+    { id: 'g8', passt: 'ode', title: 'Dein erstes ganzes Lied', sub: 'Ode an die Freude', steps: [
       { t: 'play', h: 'Zuerst nur rechts', p: 'Die ganze Melodie. In der Mitte streckt sich der Daumen einmal nach links zum tiefen G.', song: 'ode', hand: 'r' },
       { t: 'play', h: 'Dann nur links', p: 'Lange Töne, wenige Wechsel.', song: 'ode', hand: 'l' },
       { t: 'play', h: 'Und jetzt beide', p: 'Das ist die Abschlussprüfung, und du darfst sie so oft spielen, wie du willst.', song: 'ode', hand: 'b' }] }] },
+  { id: 'h', title: 'Die Hand verlässt ihren Platz', sub: 'Lagenwechsel, Daumenuntersatz und die C-Dur-Tonleiter', lessons: [
+    { id: 'h1', title: 'Die Hand wandert', sub: 'Eine neue Fünftonlage', steps: [
+      { t: 'info', h: 'Fünf Finger, neuer Platz', p: 'Bisher lag dein Daumen immer auf dem C. Jetzt setzt du ihn auf das G. Die Form der Hand bleibt gleich, nur der Platz ist neu.', keys: K('r', [67, 1], [69, 2], [71, 3], [72, 4], [74, 5]) },
+      { t: 'play', h: 'In der neuen Lage', p: 'G, A, H, C, D. Die Zahl zeigt dir den Finger.', r: 'G4/1 A/2 B/3 C5/4|D5:2/5 C5:2/4|B4/3 A/2 B/3 A/2|G:4/1', bpm: 60 },
+      { t: 'play', h: 'Umsetzen in der Pause', p: 'Erst in der C-Lage, dann nutzt du die Pause und setzt die ganze Hand um.', r: 'C4/1 D/2 E/3 F/4|G:2/5 -:2|G4/1 A/2 B/3 C5/4|D5:4/5', bpm: 55 }] },
+    { id: 'h2', title: 'Daumen drunter', sub: 'Der Trick für lange Läufe', steps: [
+      { t: 'info', h: 'Der Daumen geht unter der Hand durch', p: 'Nach dem Mittelfinger auf dem E schiebt sich der Daumen unter der Hand hindurch auf das F. Der Arm bleibt ruhig, das Handgelenk hebt sich nicht.', keys: K('r', [64, 3], [65, 1]) },
+      { t: 'play', h: 'Nur E und F', p: 'Mittelfinger, Daumen, Mittelfinger, Daumen. Ganz langsam, ohne Ruck.', r: 'E4/3 F/1 E/3 F/1|E/3 F/1 G/2 F/1|E:4/3', bpm: 50 },
+      { t: 'play', h: 'Acht Töne mit einer Hand', p: 'Ab dem F spielt die Hand in der neuen Lage weiter.', r: 'C4/1 D/2 E/3 F/1|G/2 A/3 B/4 C5/5', bpm: 50 }] },
+    { id: 'h3', title: 'Finger drüber', sub: 'Abwärts über den Daumen', steps: [
+      { t: 'info', h: 'Der Mittelfinger klettert über den Daumen', p: 'Abwärts ist es umgekehrt: Nach dem Daumen auf dem F greift der Mittelfinger über ihn hinweg auf das E.', keys: K('r', [65, 1], [64, 3]) },
+      { t: 'play', h: 'Nur F und E', p: 'Daumen, Mittelfinger, Daumen, Mittelfinger.', r: 'F4/1 E/3 F/1 E/3|F/1 G/2 F/1 E/3|F:4/1', bpm: 50 },
+      { t: 'play', h: 'Von oben herunter', p: 'Acht Töne abwärts, der Übergang liegt zwischen F und E.', r: 'C5/5 B4/4 A/3 G/2|F/1 E/3 D/2 C/1', bpm: 50 }] },
+    { id: 'h4', title: 'Die C-Dur-Tonleiter rechts', sub: 'Hinauf und herunter am Stück', steps: [
+      { t: 'info', h: 'Deine erste Tonleiter', p: 'Acht weiße Tasten von C bis C. Fingersatz 1 2 3, Daumen drunter, 1 2 3 4 5. Abwärts genau umgekehrt.', keys: K('r', [60, 1], [62, 2], [64, 3], [65, 1], [67, 2], [69, 3], [71, 4], [72, 5]) },
+      { t: 'play', h: 'Ganz langsam', p: 'PLAY 01 wartet auf jeden Ton.', r: 'C4/1 D/2 E/3 F/1|G/2 A/3 B/4 C5/5|C5/5 B4/4 A/3 G/2|F/1 E/3 D/2 C/1', bpm: 50 },
+      { t: 'play', h: 'Jetzt im Takt', p: 'Gleichmäßig wie ein Uhrwerk. Lieber langsam und ruhig als schnell und holprig.', flow: true, r: 'C4/1 D/2 E/3 F/1|G/2 A/3 B/4 C5/5|C5/5 B4/4 A/3 G/2|F/1 E/3 D/2 C/1', bpm: 60 }] },
+    { id: 'h5', title: 'Die C-Dur-Tonleiter links', sub: 'Gespiegelt, mit Finger drüber', steps: [
+      { t: 'info', h: 'Links beginnt der kleine Finger', p: 'Fingersatz 5 4 3 2 1, dann greift der Mittelfinger über den Daumen auf das A: 3 2 1. Abwärts geht der Daumen drunter.', keys: K('l', [48, 5], [50, 4], [52, 3], [53, 2], [55, 1], [57, 3], [59, 2], [60, 1]) },
+      { t: 'play', h: 'Hinauf und herunter', p: 'Die linke Hand braucht etwas länger. Das ist normal.', l: 'C3/5 D/4 E/3 F/2|G/1 A/3 B/2 C4/1|C4/1 B3/2 A/3 G/1|F/2 E/3 D/4 C/5', bpm: 50 }] },
+    { id: 'h6', title: 'Beide Hände, eine Tonleiter', sub: 'Die Daumen sind nie gleichzeitig dran', steps: [
+      { t: 'info', h: 'Zwei Fingersätze zugleich', p: 'Beide Hände spielen dieselben Töne, eine Oktave auseinander. Achte auf die Daumen: Sie wechseln nie zur gleichen Zeit.', keys: [...K('r', [60, 1], [64, 3], [65, 1]), ...K('l', [48, 5], [55, 1], [57, 3])] },
+      { t: 'play', h: 'Erst hinauf', p: 'Sehr langsam. Jeder Ton zugleich in beiden Händen.', r: 'C4/1 D/2 E/3 F/1|G/2 A/3 B/4 C5/5|C5:4/5', l: 'C3/5 D/4 E/3 F/2|G/1 A/3 B/2 C4/1|C4:4/1', bpm: 45 },
+      { t: 'play', h: 'Hinauf und herunter', p: 'Das ist dein Abschluss. Die Tonleiter wird dich ab jetzt jeden Tag aufwärmen.', r: 'C4/1 D/2 E/3 F/1|G/2 A/3 B/4 C5/5|C5/5 B4/4 A/3 G/2|F/1 E/3 D/2 C/1', l: 'C3/5 D/4 E/3 F/2|G/1 A/3 B/2 C4/1|C4/1 B3/2 A/3 G/1|F/2 E/3 D/4 C/5', bpm: 45 }] }] },
   { id: 'a', title: 'Akkorde für Pop und Rock', sub: 'Songs begleiten mit vier Griffen', lessons: [
     { id: 'a1', title: 'C und G', sub: 'Der erste Wechsel', steps: [
       { t: 'info', h: 'G liegt fast unter der Hand', p: 'Für G rutschen nur zwei Finger ein Stück nach links. Das obere G bleibt liegen. Dieser Trick macht Wechsel leicht.', keys: K('r', [59, 1], [62, 2], [67, 5]) },
@@ -63,6 +87,46 @@ P.KURSE = [
       { t: 'info', h: 'Zwei Töne reichen', p: 'Daumen und kleiner Finger, der Rest bleibt frei. Das ist der Powerchord, den du von der Gitarre kennst.', keys: K('r', [57, 1], [64, 5]) },
       { t: 'play', h: 'Das Riff', p: 'Die Hand behält ihre Form und wandert als Ganzes.', song: 'quinten', hand: 'r' },
       { t: 'play', h: 'Achtel im Bass', p: 'Links läuft der Motor, rechts kommen die Akkorde.', song: 'rock', hand: 'b' }] }] },
+  { id: 'v', title: 'Akkorde verstehen', sub: 'Dur und Moll, Umkehrungen, kurze Wege und Stufen', lessons: [
+    { id: 'v1', title: 'Dur und Moll bauen', sub: 'Ein Ton macht den Unterschied', steps: [
+      { t: 'info', h: 'So ist ein Dur-Akkord gebaut', p: 'Grundton, dann vier Halbtöne höher, dann drei Halbtöne höher. Bei C sind das C, E und G. Zähl ruhig die schwarzen Tasten mit.', keys: K('r', [60, 1], [64, 3], [67, 5]) },
+      { t: 'info', h: 'Moll: der mittlere Ton rutscht', p: 'Nimm den mittleren Ton einen Halbton tiefer. Aus C-Dur wird c-Moll: C, Es und G. Er klingt sofort dunkler.', keys: K('r', [60, 1], [63, 3], [67, 5]) },
+      { t: 'play', h: 'Hell und dunkel im Wechsel', p: 'Nur der Mittelfinger bewegt sich.', r: 'C4+E4+G4:2/135 C4+Eb4+G4:2/135|C4+E4+G4:2/135 C4+Eb4+G4:2/135|D4+F#4+A4:2/135 D4+F4+A4:2/135|C4+E4+G4:4/135', bpm: 60 }] },
+    { id: 'v2', title: 'Drei Lagen von C', sub: 'Umkehrungen', steps: [
+      { t: 'info', h: 'Dieselben drei Töne, anders gestapelt', p: 'C, E und G bleiben C-Dur, egal welcher Ton unten liegt. Liegt E unten, heißt das erste Umkehrung, liegt G unten, zweite Umkehrung.', keys: K('r', [64, 1], [67, 2], [72, 5]) },
+      { t: 'play', h: 'Die Treppe hinauf', p: 'Grundstellung, erste Umkehrung, zweite Umkehrung, wieder Grundstellung eine Oktave höher.', r: 'C4+E4+G4:4/135|E4+G4+C5:4/125|G4+C5+E5:4/125|C5+E5+G5:4/135', bpm: 55 },
+      { t: 'play', h: 'Und wieder hinunter', p: 'Die Hand springt nicht, sie rutscht.', r: 'C5+E5+G5:4/135|G4+C5+E5:4/125|E4+G4+C5:4/125|C4+E4+G4:4/135', bpm: 55 }] },
+    { id: 'v3', title: 'Kurze Wege', sub: 'Akkorde wechseln ohne zu springen', steps: [
+      { t: 'info', h: 'Gemeinsame Töne bleiben liegen', p: 'Von C nach F bleibt das C liegen, die anderen zwei Finger rücken nach oben: C, F, A. Zum G rutscht die Hand nach unten: H, D, G. Das kennst du schon aus dem Pop-Kurs, jetzt weißt du warum.', keys: K('r', [60, 1], [65, 3], [69, 5]) },
+      { t: 'play', h: 'C, F, G, C', p: 'Die Hand bleibt fast an ihrem Platz.', r: 'C4+E4+G4:4/135|C4+F4+A4:4/135|B3+D4+G4:4/125|C4+E4+G4:4/135', bpm: 60 },
+      { t: 'play', h: 'Mit Am dazu', p: 'Von C nach Am wandert nur ein einziger Finger.', r: 'C4+E4+G4:4/135|C4+E4+A4:4/125|C4+F4+A4:4/135|B3+D4+G4:4/125', l: 'C3:4/1|A2:4/3|F2:4/5|G2:4/4', bpm: 60 }] },
+    { id: 'v4', title: 'Vier neue Griffe', sub: 'Dm, Em, D und E', steps: [
+      { t: 'info', h: 'Gleiche Form, neuer Platz', p: 'Dm ist D, F, A, also dieselbe Form wie Am. Für D-Dur rutscht das F auf die schwarze Taste Fis. Bei Em und E ist es genauso: G oder Gis.', keys: K('r', [62, 1], [66, 3], [69, 5]) },
+      { t: 'play', h: 'Moll und Dur im Wechsel', p: 'Achte auf den mittleren Finger.', r: 'D4+F4+A4:2/135 D4+F#4+A4:2/135|E4+G4+B4:2/135 E4+G#4+B4:2/135|D4+F4+A4:2/135 E4+G4+B4:2/135|C4+E4+G4:4/135', bpm: 60 }] },
+    { id: 'v5', title: 'Die Stufen', sub: 'Warum vier Akkorde für so viele Songs reichen', steps: [
+      { t: 'info', h: 'Akkorde haben Nummern', p: 'In C-Dur ist C die Stufe I, F die IV, G die V und Am die vi. Viele Popsongs spielen I, V, vi, IV. Wer die Nummern kennt, kann dieselbe Folge in jeder Tonart spielen.', keys: K('r', [60, 1], [64, 3], [67, 5]) },
+      { t: 'play', h: 'I, V, vi, IV in C-Dur', p: 'Die bekannteste Folge im Pop.', r: 'C4+E4+G4:4/135|B3+D4+G4:4/125|C4+E4+A4:4/125|C4+F4+A4:4/135', l: 'C3:4/1|G2:4/4|A2:4/3|F2:4/5', bpm: 65 },
+      { t: 'play', h: 'Dieselbe Folge in G-Dur', p: 'Jetzt ist G die I, D die V, Em die vi und C die IV. Es klingt vertraut, nur etwas höher.', r: 'B3+D4+G4:4/125|A3+D4+F#4:4/125|B3+E4+G4:4/125|C4+E4+G4:4/135', l: 'G2:4/1|D3:4/1|E2:4/5|C3:4/1', bpm: 65 }] },
+    { id: 'v6', title: 'Der Septakkord', sub: 'Spannung, die nach Hause will', steps: [
+      { t: 'info', h: 'Ein vierter Ton dazu', p: 'Zum G-Dur kommt das F. Dieser Akkord heißt G7 und klingt, als wolle er weiter. Zum C aufgelöst, kommt die Musik zur Ruhe. Das nennt man Kadenz.', keys: K('r', [59, 1], [62, 2], [65, 3], [67, 5]) },
+      { t: 'play', h: 'Spannung und Auflösung', p: 'Achte darauf, wie das F zum E fällt.', r: 'C4+E4+G4:4/135|C4+F4+A4:4/135|B3+D4+F4+G4:4/1235|C4+E4+G4:4/135', l: 'C3:4/1|F2:4/5|G2:4/4|C3:4/1', bpm: 60 }] }] },
+  { id: 'b', title: 'Begleiten wie ein Profi', sub: 'Nur nach Akkordsymbolen spielen, mit eigenen Mustern', lessons: [
+    { id: 'b1', title: 'Das Leadsheet', sub: 'Nur Akkordsymbole', steps: [
+      { t: 'info', h: 'So sehen viele Songs aus', p: 'Im Leadsheet stehen nur die Akkorde. Welche Lage du greifst, entscheidest du selbst. PLAY 01 zählt jede Lage und jede Oktave.', keys: K('r', [60, 1], [64, 3], [67, 5]) },
+      { t: 'play', h: 'Nur nach Symbolen', p: 'Lies das Symbol und greif den Akkord. Nimm den kürzesten Weg.', lead: true, blind: true, r: 'C4+E4+G4:4/135|B3+D4+G4:4/125|C4+E4+A4:4/125|C4+F4+A4:4/135', ch: 'C:4 G:4 Am:4 F:4', bpm: 60 },
+      { t: 'play', h: 'Eine neue Folge', p: 'Dieselben Griffe, andere Reihenfolge.', lead: true, blind: true, r: 'C4+E4+A4:4/125|C4+F4+A4:4/135|C4+E4+G4:4/135|B3+D4+G4:4/125', ch: 'Am:4 F:4 C:4 G:4', bpm: 60 }] },
+    { id: 'b2', title: 'Gebrochene Akkorde', sub: 'Ein Ton nach dem anderen', steps: [
+      { t: 'info', h: 'Der Akkord wird zur Bewegung', p: 'Statt alle drei Töne zugleich spielst du sie nacheinander: unten, Mitte, oben, Mitte. So klingt eine Ballade.', keys: K('r', [60, 1], [64, 3], [67, 5]) },
+      { t: 'play', h: 'C und Am gebrochen', p: 'Gleichmäßige Achtel.', flow: true, r: 'C4:.5/1 E:.5/3 G:.5/5 E:.5/3 C:.5/1 E:.5/3 G:.5/5 E:.5/3|C4:.5/1 E:.5/2 A:.5/5 E:.5/2 C:.5/1 E:.5/2 A:.5/5 E:.5/2|C4:.5/1 F:.5/3 A:.5/5 F:.5/3 C:.5/1 F:.5/3 A:.5/5 F:.5/3|B3:.5/1 D4:.5/2 G:.5/5 D:.5/2 B3:.5/1 D4:.5/2 G:.5/5 D:.5/2', l: 'C3:4/1|A2:4/3|F2:4/5|G2:4/4', bpm: 70 }] },
+    { id: 'b3', title: 'Der Walzer', sub: 'Bass, Akkord, Akkord', steps: [
+      { t: 'info', h: 'Eins, zwei, drei', p: 'Links spielt auf der Eins den Bass, rechts auf zwei und drei den Akkord. Das ist die Begleitung für jeden Dreiertakt.', keys: [...K('l', [48, 5]), ...K('r', [64, 3], [67, 5])] },
+      { t: 'play', h: 'C, F, G, C im Walzer', p: 'Locker aus dem Handgelenk.', flow: true, beats: 3, r: '-:1 E4+G4/35 E4+G4/35|-:1 F4+A4/24 F4+A4/24|-:1 D4+G4/25 D4+G4/25|-:1 E4+G4/35 E4+G4/35', l: 'C3/1 -:2|F2/5 -:2|G2/4 -:2|C3/1 -:2', bpm: 90 }] },
+    { id: 'b4', title: 'Der Pop-Rhythmus', sub: 'Eins, zwei-und, vier', steps: [
+      { t: 'info', h: 'Ein Muster für viele Songs', p: 'Der Akkord kommt auf eins, auf das Und nach zwei und auf vier. Links hält den Bass. Das treibt, ohne zu hetzen.', keys: K('r', [60, 1], [64, 3], [67, 5]) },
+      { t: 'play', h: 'Mit den vier Akkorden', p: 'Zähl leise mit: eins, zwei und, drei, vier.', flow: true, r: 'C4+E4+G4:1.5/135 C4+E4+G4:1.5/135 C4+E4+G4:1/135|B3+D4+G4:1.5/125 B3+D4+G4:1.5/125 B3+D4+G4:1/125|C4+E4+A4:1.5/125 C4+E4+A4:1.5/125 C4+E4+A4:1/125|C4+F4+A4:1.5/135 C4+F4+A4:1.5/135 C4+F4+A4:1/135', l: 'C3:4/1|G2:4/4|A2:4/3|F2:4/5', bpm: 75 }] },
+    { id: 'b5', title: 'Dein eigenes Muster', sub: 'Leadsheet mit Begleitung', steps: [
+      { t: 'info', h: 'Jetzt entscheidest du', p: 'Hier stehen wieder nur die Symbole. Spiel jeden Akkord so, wie es dir gefällt: als Griff, gebrochen oder im Pop-Rhythmus. Danach probier „Stand by Me“ oder „Let It Be“ im Songstudio mit Band.', keys: K('r', [60, 1], [64, 3], [67, 5]) },
+      { t: 'play', h: 'Die Folge aus „Stand by Me“', p: 'Nur Symbole. Jede Lage zählt.', lead: true, blind: true, r: 'C4+E4+G4:4/135|C4+E4+A4:4/125|C4+F4+A4:4/135|B3+D4+G4:4/125|C4+E4+G4:4/135', ch: 'C:4 Am:4 F:4 G:4 C:4', bpm: 70 }] }] },
   { id: 'n', title: 'Noten lesen', sub: 'Vom ersten Notenbild bis zum Stück mit beiden Händen', lessons: [
     { id: 'n1', title: 'Höher heißt höher', sub: 'Noten sind eine Treppe', steps: [
       { t: 'info', h: 'Du kennst das schon', p: 'Steht eine Note weiter oben, liegt die Taste weiter rechts. Eine Stufe auf der Treppe ist eine weiße Taste. Mehr steckt erst mal nicht dahinter.', keys: H5, sheet: [60, 62, 64, 65, 67] },
@@ -104,4 +168,22 @@ P.KURSE = [
 ];
 P.lesson = (id) => { for (const k of P.KURSE) { const i = k.lessons.findIndex((l) => l.id === id); if (i >= 0) return { k, i, l: k.lessons[i], next: k.lessons[i + 1] || null }; } return null; };
 P.kursPct = (k) => Math.round(k.lessons.filter((l) => P.s.lessons[l.id]).length / k.lessons.length * 100);
-P.kursNow = () => P.KURSE.find((k) => P.kursPct(k) < 100) || P.KURSE[P.KURSE.length - 1];
+// Lernziel je Lektion („Das kannst du jetzt“) und Voraussetzung je Kurs (ab v127)
+P.ZIELE = {
+  g1: 'Du findest jedes C auf der Tastatur.', g2: 'Deine rechte Hand spielt fünf Töne mit festem Fingersatz.', g3: 'Du spielst eine ganze Melodie mit der rechten Hand.', g4: 'Du hältst lange und kurze Töne im Takt.',
+  g5: 'Deine linke Hand spielt fünf Töne und die Bässe C und G.', g6: 'Beide Hände spielen zusammen: links hält, rechts läuft.', g7: 'Du greifst C-Dur mit drei Fingern.', g8: 'Du spielst „Ode an die Freude“ mit beiden Händen.',
+  h1: 'Du setzt die Hand in eine neue Lage um.', h2: 'Der Daumen geht ruhig unter der Hand durch.', h3: 'Der Mittelfinger greift abwärts über den Daumen.', h4: 'Du spielst die C-Dur-Tonleiter rechts, auch im Takt.', h5: 'Du spielst die C-Dur-Tonleiter links.', h6: 'Du spielst die C-Dur-Tonleiter mit beiden Händen.',
+  a1: 'Du wechselst zwischen C und G.', a2: 'Du greifst Am und F.', a3: 'Du spielst die vier Akkorde der Popmusik im Takt.', a4: 'Die linke Hand spielt den Bass zu den Akkorden.', a5: 'Du spielst Akkorde im Puls eines Songs.', a6: 'Du spielst Quinten und treibende Achtel.',
+  v1: 'Du baust Dur- und Moll-Akkorde selbst.', v2: 'Du greifst C-Dur in drei Lagen.', v3: 'Du wechselst Akkorde auf dem kürzesten Weg.', v4: 'Du greifst Dm, Em, D und E.', v5: 'Du spielst I, V, vi, IV in zwei Tonarten.', v6: 'Du spielst G7 und löst ihn nach C auf.',
+  b1: 'Du spielst Akkorde nur nach Symbolen.', b2: 'Du spielst Akkorde gebrochen in Achteln.', b3: 'Du begleitest im Walzer.', b4: 'Du begleitest im Pop-Rhythmus.', b5: 'Du begleitest eine Folge nach Leadsheet.',
+  n1: 'Du siehst, ob eine Note höher oder tiefer ist.', n2: 'Du erkennst C, E und G in Noten.', n3: 'Du liest D und F zwischen den Linien.', n4: 'Du liest ganze, halbe und Viertelnoten.', n5: 'Du liest die linke Hand im Bassschlüssel.', n6: 'Du spielst ein Lied nur nach Noten.',
+  n7: 'Du liest A, H und das obere C.', n8: 'Du liest Noten unter dem mittleren C.', n9: 'Du liest Kreuz und b.', n10: 'Du liest den Dreiertakt.', n11: 'Du liest beide Systeme zugleich.', n12: 'Du spielst ein Stück mit beiden Händen vom Blatt.'
+};
+P.KURSE.forEach((k) => { k.needs = { h: 'g', a: 'g', v: 'a', b: 'v' }[k.id]; k.lessons.forEach((l) => { if (P.ZIELE[l.id]) l.ziel = P.ZIELE[l.id]; }); });
+// Empfehlung: nach den Grundlagen kommt Noten lesen bis n4 im Wechsel mit dem Hauptkurs, damit Lesen und Spielen zusammen wachsen
+P.kursNow = () => {
+  const haupt = P.KURSE.filter((k) => k.id !== 'n').find((k) => P.kursPct(k) < 100), n = P.KURSE.find((k) => k.id === 'n'), g = P.KURSE[0];
+  const nFrueh = n && n.lessons.slice(0, 4).filter((l) => P.s.lessons[l.id]).length < 4, alle = Object.keys(P.s.lessons).length;
+  if (haupt && haupt !== g && nFrueh && alle % 2 === 1) return n;
+  return haupt || P.KURSE.find((k) => P.kursPct(k) < 100) || P.KURSE[P.KURSE.length - 1];
+};

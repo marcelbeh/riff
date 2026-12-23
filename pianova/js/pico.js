@@ -40,7 +40,7 @@
     // über der Werkzeugleiste und verdeckt nie die Tasten oder die fallenden Töne.
     coach(kopf) {
       const el = document.createElement('div'); el.className = 'pw';
-      el.innerHTML = `<button class="pw-pico" type="button" aria-label="Pico um Hilfe fragen" aria-expanded="false">${bild('hallo')}</button><div class="pw-blase" role="status" aria-live="polite"><p></p><button class="pw-zu" type="button" aria-label="Schließen">×</button></div>`;
+      el.innerHTML = `<button class="pw-pico" type="button" aria-label="Pico um Hilfe fragen" aria-expanded="false">${bild('hallo')}<span class="pw-hilfe" aria-hidden="true">Hilfe</span></button><div class="pw-blase" role="status" aria-live="polite"><p></p><button class="pw-zu" type="button" aria-label="Schließen">×</button></div>`;
       const stat = kopf.querySelector('.stat'); kopf.insertBefore(el, stat ? stat.nextSibling : null); kopf.classList.add('mitpico');
       const btn = el.querySelector('.pw-pico'), blase = el.querySelector('.pw-blase'), txt = blase.querySelector('p');
       let zuletztZeit = 0, timer = 0, pose = 'hallo', hilfe = false, tot = false;
