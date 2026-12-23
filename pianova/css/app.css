@@ -449,3 +449,19 @@ html:not(.kids) body:has(.m-start) nav{background:rgba(11,9,16,.8);-webkit-backd
 @media(max-width:620px){.wk-leiste:has(.wk-extra){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin-top:12px}.wk-leiste button:not(.wk-extra){display:none}}
 .res .tleiter{display:flex;gap:8px;justify-content:center;margin-top:10px}.res .tleiter span{padding:4px 10px;border-radius:999px;font-size:13px;color:var(--schrift-2);box-shadow:inset 0 0 0 1px rgba(245,242,237,.12)}.res .tleiter .ok{color:var(--ink);background:rgba(196,131,79,.18);box-shadow:inset 0 0 0 1px rgba(196,131,79,.5)}
 .kurs .needs{margin-top:4px;font-size:var(--text-s);color:var(--kupfer)}
+
+/* ---------- v133 Kids: magischer Hintergrund ----------
+   Nur die Ebene hinter allem (body::before), Karten und Abstände bleiben unberührt.
+   Das Bild wird nach der Breite eingepasst statt mit cover, damit Insel, Mond und Kristalle nie seitlich abgeschnitten werden.
+   Sein unterer Teil ist reiner Farbverlauf: Er wird ausgeblendet und als Verlauf bis zum Bildrand fortgesetzt. */
+html.kids body::before{background:
+  linear-gradient(180deg,rgba(11,8,20,.58),rgba(11,8,20,.58)),
+  linear-gradient(180deg,#270B54 0%,#270B54 55%,#3D0E68 85%,#4B1273 100%)}
+html.kids body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+  background:linear-gradient(180deg,rgba(11,8,20,.58),rgba(11,8,20,.58)),url(../bilder/kids-magical-background.webp) top center/100% auto no-repeat;
+  aspect-ratio:1086/1448;bottom:auto;
+  -webkit-mask-image:linear-gradient(180deg,#000 62%,transparent 92%);mask-image:linear-gradient(180deg,#000 62%,transparent 92%)}
+/* Neben der Seitenleiste beginnen, sonst verschwindet die Insel dahinter */
+@media(min-width:761px){html.kids body:not(:has(.full))::after{left:224px}}
+/* In Liedern und Spielen dunkler: Dort zählen die fallenden Töne */
+html.kids body:has(.full)::before,html.kids body:has(.full)::after{filter:brightness(.45)}
