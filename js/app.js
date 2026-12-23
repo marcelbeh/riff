@@ -23,7 +23,7 @@ import { renderFortschritt } from './fortschritt.js';
 import { save, readBackup, restore, lastSave } from './sicherung.js';
 import { punkt } from './instrument.js';
 
-export const APP_VERSION = '105';
+export const APP_VERSION = '106';
 const app = document.getElementById('app');
 const engine = new Engine();
 let cleanup = null;
@@ -187,7 +187,7 @@ async function showShell(page, render) {
         ${INSTR}
         ${groups.map(([g, items]) => `<div class="nav-group"><span>${g}</span>${items.map(([k, n, ic]) => `<a class="nav" href="#/${k}" ${cur(k)}>${ic}${n}</a>`).join('')}</div>`).join('')}
       </nav>
-      ${page === 'home' ? '' : `<header class="mtop">${WERK}${INSTR}<a class="round mgear" href="#/einstellungen" aria-label="Einstellungen"${page === 'einstellungen' ? ' aria-current="page"' : ''}>${I.gear}</a></header>`}
+      ${`<header class="mtop">${WERK}${INSTR}<a class="round mgear" href="#/einstellungen" aria-label="Einstellungen"${page === 'einstellungen' ? ' aria-current="page"' : ''}>${I.gear}</a></header>`}
       <main class="main ${page === 'home' ? 'main-home' : ''}" id="main"></main>
       <nav class="tabbar" aria-label="Hauptnavigation">${tabs.map(([k, n, ic]) => `<a class="${k === 'studio' ? 'studio-link' : ''}" href="#/${k}" ${k === 'pentatonik' && at === 'tools' ? 'aria-current="page"' : cur(k)}><span>${ic}</span>${n}</a>`).join('')}</nav>
     </div>`;

@@ -1518,3 +1518,10 @@ body::before{background:var(--bg)}
 .ul-links .card { display: flex; flex-direction: column; gap: 4px; padding: 16px 18px; min-height: 44px; }
 .ul-links .card b { font-size: 17px; color: var(--ivory); }
 .ul-links .card span { font-size: 14px; color: var(--muted); }
+
+/* v106 Seitenleiste ohne Farbverlauf: ruhige Fläche, feine neutrale Kante */
+.sidebar { background: #0B0A0F; box-shadow: -1px 0 0 rgba(245,242,237,.06) inset; }
+/* v106 Gitarren-Start auf dem iPhone wie beim Keyboard: Kopfzeile oben, keine Knöpfe über dem Foto, kein zweites Logo */
+@media (max-width: 760px) {
+  .bc-hero .bc-gear, .bc-hero .instr-top, .bc-hero .bc-logo { display: none !important; }
+}

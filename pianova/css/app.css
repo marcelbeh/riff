@@ -385,3 +385,6 @@ html.kids .kfuchs img{animation:kbob 4.5s ease-in-out infinite;transform-origin:
 @media(min-width:761px){html.kids aside nav{flex:1;display:flex;flex-direction:column}html.kids aside nav .grp:last-child{margin-top:auto}html.kids aside nav .grp:last-child>span{display:none}html.kids aside nav .n-eltern{min-height:40px;font-size:15px;font-weight:500;color:#A3A7B2}}
 @media(max-width:760px){html.kids nav .n-eltern{display:none}}
 .keltern{margin:28px 0 8px;text-align:center;font-size:15px}.keltern a{color:#A3A7B2;text-decoration:underline;text-underline-offset:3px;display:inline-flex;min-height:44px;align-items:center}
+/* v106 Seitenleiste ohne Farbverlauf */
+@media(min-width:761px){aside{background:#0B0A0F;box-shadow:-1px 0 0 rgba(245,242,237,.06) inset}}
+@media(max-width:760px){aside{background:none;box-shadow:none}}
