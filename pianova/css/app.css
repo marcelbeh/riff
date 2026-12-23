@@ -442,3 +442,8 @@ html:not(.kids) body:has(.m-start) nav{background:rgba(11,9,16,.8);-webkit-backd
 @media(min-width:1001px){html:not(.kids) body:has(.m-start) nav{background:rgba(11,9,16,.55)}}
 .res .hart{margin-top:6px;color:var(--schrift-2)}
 .res .passt{margin-top:8px}.res .passt a{color:var(--kupfer);font-weight:600}
+.ktrommel .tr-muster{display:flex;gap:10px;justify-content:center;align-items:center;margin-top:16px}.ktrommel .tr-muster i{display:block;height:18px;border-radius:9px;background:#E0574F}.ktrommel .tr-kurz{width:18px}.ktrommel .tr-mittel{width:40px}.ktrommel .tr-lang{width:84px}
+.kstufe{color:var(--kupfer);font-weight:600}
+/* v126: Welten ohne Inselbild stehen in der Leiste, auf dem Handy nur diese */
+.wk-leiste{grid-template-columns:repeat(var(--n,5),minmax(0,1fr))}
+@media(max-width:620px){.wk-leiste:has(.wk-extra){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin-top:12px}.wk-leiste button:not(.wk-extra){display:none}}

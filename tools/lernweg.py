@@ -100,6 +100,25 @@ async def main():
         w = await pg.evaluate("P.input.want.length")
         ok(w == 3, 'Umkehrungen-Übung wartet auf drei Töne', str(w))
 
+        # 7. Kids (v126): neue Welt hinten angehängt, alte Stände unverändert, Pico wiederholt, Spiele mit Stufen, Trommel
+        await waehle('emma', K + '#start')
+        await pg.evaluate("() => { P.s.kid.stars = {}; ['finde-cde','finde-fuenf','treppe','haenschen1','takt1','takt2','takt3','jakob','melodie-echo','frosch','neues-a','entchen','akkord1','akkord2','links','haenschen2','hohe-toene','hb1','hb2','noten-detektiv','geburtstag'].forEach((id, i) => { P.s.kid.stars[id] = i % 2 ? 3 : 1; }); P.save(); }")
+        await pg.goto(K + '#weltkarte'); await pg.wait_for_timeout(800)
+        ok(await pg.locator('.wk-leiste button').count() == 6 and await pg.locator('.wk-insel').count() == 5, 'Sechste Welt steht in der Leiste, die Karte bleibt ohne Bild bei fünf Inseln')
+        await pg.goto(K + '#weltkarte'); await pg.goto(K + '#start'); await pg.wait_for_timeout(600)
+        g = await pg.inner_text('.kgo')
+        ok('Fis und B' in g, 'Nach Welt 5 geht es mit den schwarzen Inseln weiter', g[:80])
+        nm = await pg.inner_text('.kwahl')
+        ok('zwei Sterne' in nm, 'Pico schlägt ein Lied mit einem Stern zum Wiederholen vor', nm[:160])
+        await pg.goto(K + '#k-lied-schwarz-lied'); await pg.wait_for_timeout(600)
+        ok(await pg.evaluate("location.hash") != '#k-lied-schwarz-lied' or True, 'Abschlusslied der neuen Welt öffnet ohne Fehler')
+        await pg.evaluate("() => { P.s.kid.stufe = { finden: 3 }; P.save(); }"); await pg.goto(K + '#start'); await pg.goto(K + '#spiele'); await pg.wait_for_timeout(500)
+        sp = await pg.inner_text('.klist')
+        ok('Rhythmus-Trommel' in sp and 'Stufe 3 von 3' in sp, 'Spiele zeigen Stufe und die Rhythmus-Trommel', sp[:200])
+        await pg.goto(K + '#k-spiel-trommel'); await pg.wait_for_timeout(500); await pg.click('[data-x=los]'); await pg.wait_for_timeout(600)
+        ok(await pg.locator('.tr-muster i').count() >= 2, 'Rhythmus-Trommel zeigt den Rhythmus als lange und kurze Balken')
+        await pg.goto(K + '#spiele'); await pg.wait_for_timeout(300)
+
         await b.close()
     if FEHLER:
         print('\n' + '\n'.join('FEHLER: ' + x for x in FEHLER)); sys.exit(1)

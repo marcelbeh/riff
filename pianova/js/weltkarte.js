@@ -6,8 +6,8 @@
   const A = 'assets/worldmap/';
   const ASSETS = {
     hintergrund: A + 'worldmap-background.webp',
-    insel: { toninsel: A + 'toninsel.webp', rhythmuswald: A + 'rhythmuswald.webp', melodieberge: A + 'melodieberge.webp', akkordstadt: A + 'akkordstadt.webp', songuniversum: A + 'songuniversum.webp' },
-    icon: { toninsel: A + 'icons/toninsel.webp', rhythmuswald: A + 'icons/rhythmuswald.webp', melodieberge: A + 'icons/melodieberge.webp', akkordstadt: A + 'icons/akkordstadt.webp', songuniversum: A + 'icons/songuniversum.webp' },
+    insel: { schwarzeinseln: A + 'schwarzeinseln.webp', toninsel: A + 'toninsel.webp', rhythmuswald: A + 'rhythmuswald.webp', melodieberge: A + 'melodieberge.webp', akkordstadt: A + 'akkordstadt.webp', songuniversum: A + 'songuniversum.webp' },
+    icon: { schwarzeinseln: A + 'icons/schwarzeinseln.webp', toninsel: A + 'icons/toninsel.webp', rhythmuswald: A + 'icons/rhythmuswald.webp', melodieberge: A + 'icons/melodieberge.webp', akkordstadt: A + 'icons/akkordstadt.webp', songuniversum: A + 'icons/songuniversum.webp' },
     pico: A + 'pico/pico-weltkarte.webp'
   };
   const DA = new Set([A + 'worldmap-background.webp', A + 'toninsel.webp', A + 'rhythmuswald.webp', A + 'melodieberge.webp', A + 'akkordstadt.webp', A + 'songuniversum.webp', ...['toninsel', 'rhythmuswald', 'melodieberge', 'akkordstadt', 'songuniversum'].map((n) => A + 'icons/' + n + '.webp'), A + 'pico/pico-weltkarte.webp']);
@@ -21,7 +21,9 @@
     { id: 'rhythmuswald', In: 'Im Rhythmuswald', Akk: 'Den Rhythmuswald', akk: 'den Rhythmuswald', name: 'Rhythmuswald', kurz: 'Takt & Rhythmus', text: 'Hier spielst du im Takt: Viertel, Halbe und Achtel. Zum Schluss spielst du Bruder Jakob im Takt.', quer: [36, 25, 20], hoch: [32, 68, 38] },
     { id: 'melodieberge', In: 'In den Melodiebergen', Akk: 'Die Melodieberge', akk: 'die Melodieberge', name: 'Melodieberge', kurz: 'Melodien spielen', text: 'Hier verbindest du Töne zu Melodien, mit Sprüngen und dem neuen A. Zum Schluss: Alle meine Entchen.', quer: [54, 52, 24], hoch: [66, 53, 40] },
     { id: 'akkordstadt', In: 'In der Akkordstadt', Akk: 'Die Akkordstadt', akk: 'die Akkordstadt', name: 'Akkordstadt', kurz: 'Erste Akkorde', text: 'Hier spielst du drei Tasten auf einmal und die linke Hand dazu. Zum Schluss: Hänschen klein mit zwei Händen.', quer: [71, 25, 21], hoch: [32, 38, 38] },
-    { id: 'songuniversum', In: 'Im Songuniversum', Akk: 'Das Songuniversum', akk: 'das Songuniversum', name: 'Songuniversum', kurz: 'Ganze Songs', text: 'Hier lernst du einen ganzen Song Stück für Stück. Zum Schluss spielst du Happy Birthday komplett.', quer: [87, 52, 20], hoch: [66, 25, 38] }
+    { id: 'songuniversum', In: 'Im Songuniversum', Akk: 'Das Songuniversum', akk: 'das Songuniversum', name: 'Songuniversum', kurz: 'Ganze Songs', text: 'Hier lernst du einen ganzen Song Stück für Stück. Zum Schluss spielst du Happy Birthday komplett.', quer: [87, 52, 20], hoch: [66, 25, 38] },
+    // Ab v126: weitere Welten. Auf der Karte erscheinen sie erst, wenn ihr Inselbild geliefert ist; bis dahin über die Leiste darunter
+    { id: 'schwarzeinseln', In: 'Auf den schwarzen Inseln', Akk: 'Die schwarzen Inseln', akk: 'die schwarzen Inseln', name: 'Schwarze Inseln', kurz: 'Schwarze Tasten', text: 'Hier entdeckst du die schwarzen Tasten: Fis, B und ihre Freunde. Zum Schluss spielst du ein Lied nur auf schwarzen Tasten.', quer: [62, 84, 16], hoch: [32, 10, 34] }
   ];
 
   // Zustand einer Welt aus den Stationen: offen, geschafft, aktiv, Fortschritt und Sterne
@@ -37,23 +39,25 @@
   const status = (st) => (st.geschafft ? 'geschafft' : st.offen ? 'offen' : 'noch verschlossen');
 
   // Karte zeichnen. h: { ST, sterne(id), offen(x), aktiv (Index der Welt mit der nächsten Station), name, gesamt }
+  // Auf der Karte: die fünf gezeichneten Inseln und jede weitere, sobald ihr Bild in DA steht
+  const aufKarte = (st) => st.i < 5 || DA.has(ASSETS.insel[st.w.id]);
   P.weltkarte = (host, h) => {
     const stand = P.weltStand(h), hoch = () => innerWidth < innerHeight || host.clientWidth < 700;
     let wahl = h.wahl != null ? h.wahl : h.aktiv;
     const gesehen = h.gesehen || {};
     host.innerHTML = `<div class="wkarte">
-      <div class="wk-kopf"><div><h1>Die musikalische Weltkarte</h1><p>Reise mit Pico durch fünf Welten. Jede Welt hat eigene Missionen.</p></div><span class="wk-ges" aria-label="${h.gesamt} Sterne gesammelt">${P.ic('stern', 22, true)}<b>${h.gesamt}</b></span></div>
+      <div class="wk-kopf"><div><h1>Die musikalische Weltkarte</h1><p>Reise mit Pico durch ${['', 'eine', 'zwei', 'drei', 'vier', 'fünf', 'sechs', 'sieben', 'acht'][stand.length] || stand.length} Welten. Jede Welt hat eigene Missionen.</p></div><span class="wk-ges" aria-label="${h.gesamt} Sterne gesammelt">${P.ic('stern', 22, true)}<b>${h.gesamt}</b></span></div>
       <div class="wk-karte">${bild(ASSETS.hintergrund, 'wk-bg')}<svg class="wk-wege" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"></svg>
-        ${stand.map((st) => `<button class="wk-insel${st.offen ? '' : ' zu'}${st.geschafft ? ' ok' : ''}${st.i === h.aktiv ? ' aktiv' : ''}${st.offen && !gesehen[st.w.id] && st.i > 0 ? ' neu' : ''}" data-w="${st.i}" aria-label="${st.w.name}, ${status(st)}, ${st.done} von ${st.n} Missionen" aria-pressed="${st.i === wahl}" style="--d:${st.i * -1.3}s">${bild(ASSETS.insel[st.w.id], 'wk-ibild')}<span class="wk-lab"><b>${st.w.name}</b>${badge(st)}</span>${stern(st.sterne, 16)}</button>`).join('')}
+        ${stand.filter(aufKarte).map((st) => `<button class="wk-insel${st.offen ? '' : ' zu'}${st.geschafft ? ' ok' : ''}${st.i === h.aktiv ? ' aktiv' : ''}${st.offen && !gesehen[st.w.id] && st.i > 0 ? ' neu' : ''}" data-w="${st.i}" aria-label="${st.w.name}, ${status(st)}, ${st.done} von ${st.n} Missionen" aria-pressed="${st.i === wahl}" style="--d:${st.i * -1.3}s">${bild(ASSETS.insel[st.w.id], 'wk-ibild')}<span class="wk-lab"><b>${st.w.name}</b>${badge(st)}</span>${stern(st.sterne, 16)}</button>`).join('')}
         <div class="wk-pico">${DA.has(ASSETS.pico) ? bild(ASSETS.pico, 'wk-pbild') : P.pico.bild(h.pose || 'hallo')}<p class="wk-sag" role="status"></p></div>
       </div>
       <div class="card wk-info" aria-live="polite"></div>
-      <div class="wk-leiste" role="group" aria-label="Welten">${stand.map((st) => `<button data-w="${st.i}" class="${st.offen ? '' : 'zu'}${st.geschafft ? ' ok' : ''}" aria-pressed="${st.i === wahl}">${icon(st.w.id, 'wk-icon')}${badge(st)}<b>${st.w.name}</b><small>${st.w.kurz}</small></button>`).join('')}</div>
+      <div class="wk-leiste" role="group" aria-label="Welten" style="--n:${stand.length}">${stand.map((st) => `<button data-w="${st.i}" class="${aufKarte(st) ? '' : 'wk-extra '}${st.offen ? '' : 'zu'}${st.geschafft ? ' ok' : ''}" aria-pressed="${st.i === wahl}">${icon(st.w.id, 'wk-icon')}${badge(st)}<b>${st.w.name}</b><small>${st.w.kurz}</small></button>`).join('')}</div>
     </div>`;
     const karte = host.querySelector('.wk-karte'), svg = host.querySelector('.wk-wege'), info = host.querySelector('.wk-info'), sag = host.querySelector('.wk-sag');
     const lage = () => { const q = !hoch(); karte.classList.toggle('hoch', !q); host.querySelectorAll('.wk-insel').forEach((b) => { const [x, y, w] = P.WELTEN[+b.dataset.w][q ? 'quer' : 'hoch']; b.style.left = x + '%'; b.style.top = y + '%'; b.style.width = w + '%'; }); wege(q); };
     // Verbindungswege: geschafft leuchtend, der nächste Weg fließt, verschlossene Wege gepunktet
-    const wege = (q) => { svg.innerHTML = stand.slice(1).map((st) => { const a = P.WELTEN[st.i - 1][q ? 'quer' : 'hoch'], b = st.w[q ? 'quer' : 'hoch'], mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2 + (q ? 10 : 0), cx = q ? mx : mx + (b[0] > a[0] ? -12 : 12); const cls = stand[st.i - 1].geschafft && st.offen ? (st.geschafft ? 'ok' : 'flow') : 'zu'; return `<path class="${cls}" d="M${a[0]} ${a[1] + 4} Q${cx} ${my} ${b[0]} ${b[1] + 4}" vector-effect="non-scaling-stroke"/>`; }).join(''); };
+    const wege = (q) => { svg.innerHTML = stand.slice(1).filter(aufKarte).map((st) => { const a = P.WELTEN[st.i - 1][q ? 'quer' : 'hoch'], b = st.w[q ? 'quer' : 'hoch'], mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2 + (q ? 10 : 0), cx = q ? mx : mx + (b[0] > a[0] ? -12 : 12); const cls = stand[st.i - 1].geschafft && st.offen ? (st.geschafft ? 'ok' : 'flow') : 'zu'; return `<path class="${cls}" d="M${a[0]} ${a[1] + 4} Q${cx} ${my} ${b[0]} ${b[1] + 4}" vector-effect="non-scaling-stroke"/>`; }).join(''); };
     const zeig = (i, mitPico) => {
       wahl = i; const st = stand[i], vor = stand[i - 1];
       host.querySelectorAll('[data-w]').forEach((b) => b.setAttribute('aria-pressed', +b.dataset.w === i));
