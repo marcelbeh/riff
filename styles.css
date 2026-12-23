@@ -1510,3 +1510,11 @@ body::before{background:var(--bg)}
   .instr-top .instr > * { padding: 0 9px; font-size: 14px; }
   .bc-gear { left: auto; right: 16px; }
 }
+
+/* v105 Studio ohne Code: Erklärung und Wege ohne Code */
+.ul-frei { margin-top: 32px; }
+.ul-frei h2 { font-size: 20px; margin: 0 0 12px; }
+.ul-links { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; }
+.ul-links .card { display: flex; flex-direction: column; gap: 4px; padding: 16px 18px; min-height: 44px; }
+.ul-links .card b { font-size: 17px; color: var(--ivory); }
+.ul-links .card span { font-size: 14px; color: var(--muted); }

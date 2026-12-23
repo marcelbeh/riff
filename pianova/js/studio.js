@@ -9,7 +9,7 @@ P.studio = (root, song, opt = {}) => {
   const alt = opt.punkt || null; let tat = false;
   if (alt) { if (avail === 'b' && /^[lrb]$/.test(alt.hand)) st.hand = alt.hand; st.bpm = P.clamp(+alt.bpm || st.bpm, 30, 200); st.flow = !!alt.flow; st.sheet = !!alt.sheet; st.loop = !!alt.loop; st.la = P.clamp(+alt.la || 1, 1, nBars); st.lb = P.clamp(+alt.lb || st.lb, st.la, nBars); }
   root.innerHTML = `<div class="studio${lite ? ' lite' : ''}${opt.kids ? ' kids' : ''}">
-    <header class="shead"><button class="back" aria-label="Zurück">${I('zurueck', 22)}</button><div class="ttl"><h1>${P.esc(opt.title || song.title)}</h1><p>${P.esc(opt.sub || [song.by, song.lv].filter(Boolean).join(', '))}</p></div><div class="stat" role="status"></div>${song.fit && !lite ? `<button class="inp fitb" aria-label="Passt zu diesen Songs">${I('songs', 22)}</button>` : ''}<button class="inp ein" aria-label="Eingabe wählen"></button>${window.WER ? WER.mini() : ''}</header>
+    <header class="shead"><button class="back" aria-label="Zurück">${I('zurueck', 22)}</button><div class="ttl"><h1>${P.esc(opt.title || song.title)}</h1><p>${P.esc(opt.sub || [song.by, song.lv].filter(Boolean).join(', '))}</p></div><div class="stat" role="status"></div>${song.fit && !lite ? `<button class="inp fitb" aria-label="Passt zu diesen Songs">${I('songs', 22)}</button>` : ''}<button class="inp ein" aria-label="Eingabe wählen"></button>${window.WER && !opt.kids ? WER.mini() : ''}</header>
     <div class="tools">
       <div class="box tempo" role="group" aria-label="Tempo"><span>Tempo</span><button data-t="-5" aria-label="Langsamer">−</button><b></b><button data-t="5" aria-label="Schneller">+</button></div>
       ${lite ? '' : `<div class="box loop"><button class="lb" aria-label="Takte für die Wiederholung wählen"></button><button class="sw" role="switch" aria-label="Wiederholen"></button></div>`}
@@ -87,7 +87,7 @@ P.studio = (root, song, opt = {}) => {
     root.querySelectorAll('.mode button').forEach((b) => b.setAttribute('aria-pressed', (b.dataset.f === '1') === st.flow));
     root.querySelectorAll('.hand button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.h === st.hand));
     $('.nt .sw').setAttribute('aria-checked', st.sheet); $('.studio').classList.toggle('withsheet', st.sheet);
-    if (!lite) { const tl = teile.find((p) => barAt(p.b) === st.la && barAt(p.end - 1) === st.lb); $('.lb').textContent = tl ? tl.n + ' wiederholen' : st.la === st.lb ? 'Takt ' + st.la + ' wiederholen' : 'Takt ' + st.la + '–' + st.lb + ' wiederholen'; $('.loop .sw').setAttribute('aria-checked', st.loop); }
+    if (!lite) { const tl = teile.find((p) => barAt(p.b) === st.la && barAt(p.end - 1) === st.lb); $('.lb').innerHTML = P.esc(tl ? tl.n : st.la === st.lb ? 'Takt ' + st.la : 'Takt ' + st.la + '–' + st.lb) + '<span class="lang"> wiederholen</span>'; $('.loop .sw').setAttribute('aria-checked', st.loop); }
     if (mitBand) $('.band .sw').setAttribute('aria-checked', P.s.band);
     const p = $('.play'); p.hidden = !st.flow; p.innerHTML = I(st.run === 'flow' ? 'pause' : 'start', 32); p.setAttribute('aria-label', st.run === 'flow' ? 'Anhalten' : 'Mitspielen');
     const dm = $('.demo'); dm.innerHTML = st.run === 'demo' ? I('pause', 22) + 'Stopp' : I('start', 22) + 'Vorspielen'; dm.classList.toggle('zwei', st.flow); $('.studio').classList.toggle('imtakt', st.flow);

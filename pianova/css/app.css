@@ -377,3 +377,11 @@ html.kids .kfuchs img{animation:kbob 4.5s ease-in-out infinite;transform-origin:
 .sich>p{margin:8px 0 14px;font-size:16px}.sich .row{display:flex;flex-wrap:wrap;gap:10px;justify-content:flex-start}.sich .bkinfo{font-size:14px;margin:12px 0 14px}
 @media(min-width:761px){aside .wer-knopf+.instr{margin-top:-10px}}
 @media(max-width:760px){aside .wer-knopf{order:-1}aside.mit-instr .brand{display:none}aside.mit-instr .instr{margin-left:auto}aside:not(.mit-instr) .brand .logo{margin-left:auto}}
+/* v105 iPhone: Studio-Werkzeuge brechen in eine zweite Zeile um statt unsichtbar seitlich zu scrollen */
+@media(max-width:760px){.studio .tools{flex-wrap:wrap;overflow:visible;row-gap:6px;column-gap:6px;justify-content:flex-start;padding-left:10px;padding-right:10px}.studio .tools .gap{display:none}.studio .tools .box{flex:none;height:40px;padding:0 6px;font-size:14px}.studio .tools .tempo>span{display:none}.studio .tools .seg button{padding:0 9px}.studio .tools .sw{transform:scale(.85)}.studio .tools .lang{display:none}.studio .tools .tempo button{width:36px}}
+/* v105 Kids: Picos Knopf heißt Hilfe, kein zweiter Pico im Lernbildschirm */
+.pw-pico{position:relative}.pw-hilfe{position:absolute;left:50%;bottom:0;transform:translateX(-50%);font-size:11px;font-weight:700;line-height:16px;padding:0 7px;border-radius:999px;background:#C4834F;color:#0E0D12;white-space:nowrap;pointer-events:none}
+/* v105 Kids: Elternbereich abgesetzt statt zwischen den Kinderpunkten */
+@media(min-width:761px){html.kids aside nav{flex:1;display:flex;flex-direction:column}html.kids aside nav .grp:last-child{margin-top:auto}html.kids aside nav .grp:last-child>span{display:none}html.kids aside nav .n-eltern{min-height:40px;font-size:15px;font-weight:500;color:#A3A7B2}}
+@media(max-width:760px){html.kids nav .n-eltern{display:none}}
+.keltern{margin:28px 0 8px;text-align:center;font-size:15px}.keltern a{color:#A3A7B2;text-decoration:underline;text-underline-offset:3px;display:inline-flex;min-height:44px;align-items:center}

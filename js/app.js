@@ -23,7 +23,7 @@ import { renderFortschritt } from './fortschritt.js';
 import { save, readBackup, restore, lastSave } from './sicherung.js';
 import { punkt } from './instrument.js';
 
-export const APP_VERSION = '104';
+export const APP_VERSION = '105';
 const app = document.getElementById('app');
 const engine = new Engine();
 let cleanup = null;
@@ -620,7 +620,9 @@ async function showLocked(id) {
     return;
   }
   await showShell('studio', (main) => {
-    main.innerHTML = `<div class="wrap" style="max-width:640px"><div class="page-head"><h1>${esc(v.name)}</h1></div><div id="ul"></div></div>`;
+    // Ohne Code: erklären, was freigeschaltet wird, und wohin es ohne Code weitergeht
+    main.innerHTML = `<div class="wrap" style="max-width:640px"><div class="page-head"><div><h1>${esc(v.name)}</h1><div class="sub">Diese Song-Fassung mit Tab und Backing-Tracks schaltest du einmal pro Gerät mit deinem Code frei. Danach läuft sie auch offline.</div></div></div><div id="ul"></div>
+      <section class="ul-frei"><h2>Ohne Code weiterüben</h2><div class="ul-links"><a class="card" href="#/schule"><b>Kurse</b><span>Gitarrenschule Schritt für Schritt</span></a><a class="card" href="#/pentatonik"><b>Trainieren</b><span>Licks, Hals-Trainer, Gehör</span></a><a class="card" href="#/abschnitte"><b>Songabschnitte</b><span>Den Song Takt für Takt kennenlernen</span></a></div></section></div>`;
     unlockForm(main.querySelector('#ul'), route);
   });
 }
