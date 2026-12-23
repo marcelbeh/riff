@@ -20,7 +20,7 @@ Beschriftungen, Sterne, Fortschritt, Schlösser, Wege und Buttons kommen aus HTM
 | `akkordstadt.webp` | wie oben | wie oben |
 | `songuniversum.webp` | wie oben | wie oben |
 | `icons/toninsel.webp` … `icons/songuniversum.webp` | Welt-Icon je Insel, quadratisch | 256 × 256, WebP |
-| `pico/pico-weltkarte.webp` | Pico für die Karte (z. B. Daumen hoch mit Rucksack), freigestellt | ca. 600 × 640, WebP mit Alpha |
+| `pico/pico-weltkarte.webp` | Pico (Waschbär) als Entdecker mit Rucksack und Fliegerbrille, winkend (geliefert, freigestellt) | 600 × 745, WebP mit Alpha |
 | `decorations/…` | optionale freigestellte Deko | WebP mit Alpha |
 
 Fehlt `pico-weltkarte.webp`, nutzt die Karte die vorhandenen Pico-Posen aus `pianova/bilder/`.

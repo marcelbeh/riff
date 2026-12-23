@@ -10,7 +10,7 @@
     icon: { toninsel: A + 'icons/toninsel.webp', rhythmuswald: A + 'icons/rhythmuswald.webp', melodieberge: A + 'icons/melodieberge.webp', akkordstadt: A + 'icons/akkordstadt.webp', songuniversum: A + 'icons/songuniversum.webp' },
     pico: A + 'pico/pico-weltkarte.webp'
   };
-  const DA = new Set([A + 'worldmap-background.webp', A + 'toninsel.webp', A + 'rhythmuswald.webp', A + 'melodieberge.webp', A + 'akkordstadt.webp', A + 'songuniversum.webp', ...['toninsel', 'rhythmuswald', 'melodieberge', 'akkordstadt', 'songuniversum'].map((n) => A + 'icons/' + n + '.webp')]);
+  const DA = new Set([A + 'worldmap-background.webp', A + 'toninsel.webp', A + 'rhythmuswald.webp', A + 'melodieberge.webp', A + 'akkordstadt.webp', A + 'songuniversum.webp', ...['toninsel', 'rhythmuswald', 'melodieberge', 'akkordstadt', 'songuniversum'].map((n) => A + 'icons/' + n + '.webp'), A + 'pico/pico-weltkarte.webp']);
   const bild = (pfad, cls, alt = '') => (DA.has(pfad) ? `<img class="${cls}" src="${pfad}" alt="${alt}" decoding="async" draggable="false">` : `<span class="${cls} wk-ph" aria-hidden="true"></span>`);
 
   const icon = (id, cls) => (DA.has(ASSETS.icon[id]) ? bild(ASSETS.icon[id], cls) : DA.has(ASSETS.insel[id]) ? `<span class="${cls} wk-icon-insel" aria-hidden="true"><img src="${ASSETS.insel[id]}" alt="" decoding="async" draggable="false"></span>` : bild(ASSETS.icon[id], cls));
