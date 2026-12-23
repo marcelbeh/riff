@@ -20,6 +20,23 @@ P.studio = (root, song, opt = {}) => {
     <div class="fall"><canvas aria-hidden="true"></canvas><div class="over"></div></div><div class="glow"></div><div class="keys"></div>
     <footer class="sfoot"><span class="bar"></span><div class="prog"><i></i>${teile.slice(1).map((p) => `<u style="left:${p.b / song.end * 100}%"></u>`).join('')}<input type="range" min="0" max="1000" value="0" aria-label="Stelle im Stück"></div><button class="rnd" data-a="back" aria-label="Zurück">${I('rueck', 28)}</button><button class="demo"></button><button class="play"></button><button class="rnd" data-a="fwd" aria-label="Weiter">${I('vor', 28)}</button><button class="box again">Von vorn</button></footer></div>`;
   const $ = (q) => root.querySelector(q), cvF = $('.fall canvas'), cvS = $('.sheet'), over = $('.over');
+  // Tastenkürzel wie im Gitarren-Studio: Leertaste Play, Pfeile Takt zurück und vor, L Wiederholen, Plus und Minus Tempo, R von vorn
+  const taste = (e) => {
+    if (!document.contains(root)) { document.removeEventListener('keydown', taste); return; }
+    if (e.metaKey || e.ctrlKey || e.altKey || /^(INPUT|SELECT|TEXTAREA)$/.test((e.target && e.target.tagName) || '')) return;
+    const klick = (q) => { const b = $(q); if (b && b.offsetParent !== null) { e.preventDefault(); b.click(); } };
+    switch (e.key) {
+      case ' ': klick('.play'); break;
+      case 'ArrowLeft': klick('[data-a="back"]'); break;
+      case 'ArrowRight': klick('[data-a="fwd"]'); break;
+      case 'l': case 'L': klick('.loop .sw'); break;
+      case '+': case '=': klick('.tempo [data-t="5"]'); break;
+      case '-': case '_': klick('.tempo [data-t="-5"]'); break;
+      case 'r': case 'R': klick('.again'); break;
+      default:
+    }
+  };
+  document.addEventListener('keydown', taste);
   const wide = root.clientWidth || innerWidth, [lo, hi] = P.range(song.notes, opt.oct || (wide < 620 ? 2 : 3)), kb = P.kbd($('.keys'), lo, hi, P.s.keyNames && !opt.noNames, song.flat);
   if (opt.kids) P.kidKeys(kb);
   const kc = (n) => (opt.kids ? P.KC(n.m) : 0);

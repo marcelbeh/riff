@@ -1476,3 +1476,23 @@ body::before{background:var(--bg)}
 .inp.ok{border-color:#C4834F;color:#E1B48F}
 .wk-fs i::after{background:#C4834F}
 .hero img,.bc-hero img,.ph-hero img{filter:saturate(.55)}
+
+/* v101 Quick Wins: Kopfzeile auf dem iPhone, Trainieren, Übungszeit je Instrument */
+.mtop { display: none; }
+@media (max-width: 760px) {
+  .shell { flex-direction: column; }
+  .shell > .main { flex: 1; min-height: 0; }
+  .mtop { flex: none; display: flex; align-items: center; gap: 10px; padding: calc(12px + var(--st)) calc(16px + var(--sr)) 0 calc(16px + var(--sl)); }
+  .mtop .brand { flex: 1; min-width: 0; }
+  .mtop .brand img, .mtop .brand svg { width: min(124px, 100%); height: auto; }
+  .mtop .instr { flex: none; }
+  .mtop .instr > * { padding: 0 9px; font-size: 14px; }
+  .mtop .mgear { width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; flex: none; }
+  .mtop + .main { padding-top: 16px; }
+}
+.tr-mehr { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 22px; }
+.tr-mehr a { min-height: 44px; display: inline-flex; align-items: center; padding: 0 16px; border-radius: 999px; background: #151519; border: 1px solid var(--line); font-weight: 600; font-size: 15px; color: var(--ivory); }
+.tr-h { margin: 0 0 4px; font-size: 22px; }
+.tr-sub { margin: 0 0 16px; font-size: 15px; }
+.fo-davon { display: block; margin-top: 4px; font-size: 13px; color: var(--muted); }
+.mono, [class*="mono"] { font-variant-numeric: tabular-nums; }

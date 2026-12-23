@@ -32,7 +32,7 @@ export function renderFortschritt(main, passages, saved, erf = []) {
   const goals = [['Sterne im Hals-Trainer', starCount(), 75, '#/schule?hals'], ['Licks, die sitzen', LICKS.filter((x) => sits[x.id]).length, LICKS.length, '#/pentatonik']];
   const hist = stats.days(84);
   const year = stats.days(730);
-  const total = year.reduce((x, d) => x + d.minutes, 0);
+  const total = year.reduce((x, d) => x + d.minutes, 0), inst = stats.byInstrument(730);
   let streak = 0; for (let i = year.length - (year[year.length - 1].minutes ? 1 : 2); i >= 0 && year[i].minutes; i--) streak++;
   const maxM = Math.max(10, ...hist.map((d) => d.minutes));
   const shade = (m) => (!m ? 'var(--track)' : `color-mix(in srgb, var(--amber) ${Math.round(30 + 70 * Math.min(1, m / maxM))}%, var(--track))`);
@@ -41,7 +41,7 @@ export function renderFortschritt(main, passages, saved, erf = []) {
   main.innerHTML = `<div class="wrap fo">
     <div class="fo-hd"><h1>Dein Fortschritt</h1><p>Sieh, wie du dich entwickelst.</p></div>
     <div class="fo-g2"><a class="card fo-big" href="#/schule">${ring(pct(sc.n, sc.all), 112)}<span><b>Kurse</b><p>${sc.n} von ${sc.all} Lektionen</p></span>${CHEV}</a><a class="card fo-big" href="#/abschnitte">${ring(pct(bars.known, bars.all), 112)}<span><b>Song</b><p>${bars.known} von ${bars.all} Takten sicher</p></span>${CHEV}</a></div>
-    <div class="fo-g3 fo-st"><div class="card"><span class="or">${IC.uhr}</span><div><b>${total}</b><p>${total === 1 ? 'Minute' : 'Minuten'} geübt</p></div></div><div class="card"><span class="or">${IC.feuer}</span><div><b>${streak === 1 ? '1 Tag' : streak + ' Tage'}</b><p>in Folge</p></div></div><div class="card"><span class="or">${IC.bars}</span><div><b>${sc.n}</b><p>${sc.n === 1 ? 'Lektion' : 'Lektionen'} geschafft</p></div></div></div>
+    <div class="fo-g3 fo-st"><div class="card"><span class="or">${IC.uhr}</span><div><b>${total}</b><p>${total === 1 ? 'Minute' : 'Minuten'} geübt, beide Instrumente</p>${inst.keyboard ? `<small class="fo-davon">davon Gitarre ${inst.gitarre}, Keyboard ${inst.keyboard}</small>` : ''}</div></div><div class="card"><span class="or">${IC.feuer}</span><div><b>${streak === 1 ? '1 Tag' : streak + ' Tage'}</b><p>in Folge</p></div></div><div class="card"><span class="or">${IC.bars}</span><div><b>${sc.n}</b><p>${sc.n === 1 ? 'Lektion' : 'Lektionen'} geschafft</p></div></div></div>
     <section class="card erf"><div class="erf-h"><h2>Erfolge</h2><span>${erf.filter((x) => x[3]).length} von ${erf.length}</span></div><p class="erf-s">Deine Meilensteine mit Andy Hillier und dem Solo</p><ul>${erf.map(([a, b, ic, on, t]) => `<li class="${on ? 'on' : ''}" title="${esc(t)}"><svg width="92" height="100" viewBox="0 0 92 100" role="img" aria-label="${on ? 'Erreicht' : 'Noch offen'}: ${esc(t)}"><path d="M46 4l38 22v48L46 96 8 74V26z" fill="${on ? '#2A1A20' : '#0F0E14'}" stroke="${on ? '#D8895A' : '#473D53'}" stroke-width="3" stroke-linejoin="round"/><g transform="translate(26 30) scale(1.67)" fill="none" stroke="${on ? '#E8A077' : '#9095A1'}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ZEI[ic]}</g></svg><span>${a}<br>${b}</span></li>`).join('')}</ul><p class="erf-n">Ein Abschnitt sitzt, wenn du ihn im Studio fünfmal hintereinander sauber gespielt hast.</p></section>
     <section class="card"><div class="label">Diese Woche</div>
       <div class="fo-week"><div><b>${stats.formatMinutes(min)}</b><span>geübt</span></div><div><b>${days} von 7</b><span>Tagen</span></div></div>

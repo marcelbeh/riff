@@ -64,7 +64,9 @@ export function renderPenta(main, { getCtx }) {
   }
 
   main.innerHTML = `<div class="wrap sc">
-    <div class="page-head"><div><h1>Riffs &amp; Licks</h1><div class="sub">${LICKS.length} vollständige Licks für „Slow Dancing in a Burning Room“. Jedes dauert zwei Takte.</div></div></div>
+    <div class="page-head"><div><h1>Trainieren</h1><div class="sub">Riffs &amp; Licks, Hals-Trainer, Gehör und Werkzeuge</div></div></div>
+    <nav class="tr-mehr" aria-label="Weitere Trainings"><a href="#/schule?hals">Hals-Trainer</a><a href="#/schule/hoeren">Gehör</a><a href="#/tools">Stimmgerät &amp; Metronom</a></nav>
+    <h2 class="tr-h">Riffs &amp; Licks</h2><p class="muted tr-sub">${LICKS.length} vollständige Licks für „Slow Dancing in a Burning Room“. Jedes dauert zwei Takte.</p>
     <div class="lk-bar"><div class="seg" role="group" aria-label="Schwierigkeit">${[[0, 'Alle'], [1, 'Leicht'], [2, 'Mittel'], [3, 'Schwer']].map(([k, n]) => `<button data-l="${k}" aria-pressed="${k === level}">${n}</button>`).join('')}</div><span id="lkN" aria-live="polite"></span></div>
     <div id="lk" class="lk-list"></div>
     <section class="lk-jam"><h2>Über den Studio-Track spielen</h2><p>Wenn ein Lick sitzt, probier es hier. Vier Takte laufen im Kreis.</p>

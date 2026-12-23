@@ -88,3 +88,11 @@ export function weekBy() {
   if (all - known > 30) out.song = (out.song || 0) + all - known; // früher wurde nur das Studio gezählt
   return Object.entries(out).map(([k, s]) => ({ k, min: Math.round(s / 60) })).filter((x) => x.min > 0).sort((a, b) => b.min - a.min);
 }
+
+// Übungszeit der letzten n Tage je Instrument, in Minuten. Das Keyboard schreibt seinen Anteil als 'keyboard' in riff.practice.art.
+export function byInstrument(n = 730) {
+  flush();
+  const data = load(), art = loadArt(), now = new Date(); let all = 0, kb = 0;
+  for (let i = 0; i < n; i++) { const d = new Date(now); d.setDate(now.getDate() - i); const k = dayKey(d); all += data[k] || 0; kb += (art[k] && art[k].keyboard) || 0; }
+  return { gitarre: Math.round(Math.max(0, all - kb) / 60), keyboard: Math.round(kb / 60) };
+}

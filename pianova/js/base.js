@@ -127,6 +127,13 @@ P.day = (d = new Date()) => d.getFullYear() + '-' + String(d.getMonth() + 1).pad
 P.inRiff = typeof location !== 'undefined' && /\/riff\//.test(location.pathname);
 const both = { read(k) { try { return JSON.parse(ls.get(k)) || {}; } catch (e) { return {}; } }, wait: 0,
   flush() { if (P.kids) { both.wait = 0; return; } if (!P.inRiff || both.wait < .5) return; const k = P.day(), t = both.read('riff.practice'), a = both.read('riff.practice.art'); t[k] = (t[k] || 0) + both.wait; a[k] = a[k] || {}; a[k].keyboard = Math.round((a[k].keyboard || 0) + both.wait); both.wait = 0; ls.set('riff.practice', JSON.stringify(t)); ls.set('riff.practice.art', JSON.stringify(a)); } };
+// Übungszeit der letzten 730 Tage wie auf der Gitarren-Seite: gesamt und je Instrument, in Minuten
+P.zeit = () => {
+  if (!P.inRiff) return { alle: Math.round(P.s.sec / 60), keyboard: Math.round(P.s.sec / 60), gitarre: 0, geteilt: false };
+  both.flush(); const t = both.read('riff.practice'), a = both.read('riff.practice.art'), d = new Date(); let all = 0, kb = 0;
+  for (let i = 0; i < 730; i++) { const k = P.day(d); all += t[k] || 0; kb += (a[k] && a[k].keyboard) || 0; d.setDate(d.getDate() - 1); }
+  return { alle: Math.round(all / 60), keyboard: Math.round(kb / 60), gitarre: Math.round(Math.max(0, all - kb) / 60), geteilt: true };
+};
 P.didDay = (k) => !!P.s.days[k] || (!P.kids && P.inRiff && both.read('riff.practice')[k] >= 60);
 P.streak = () => { const d = new Date(); let n = 0; if (!P.didDay(P.day(d))) d.setDate(d.getDate() - 1); while (P.didDay(P.day(d))) { n++; d.setDate(d.getDate() - 1); } return n; };
 let lastHit = 0, dirtySec = 0;

@@ -22,7 +22,7 @@ import { Guitar } from './synth.js';
 import { renderFortschritt } from './fortschritt.js';
 import { save, readBackup, restore, lastSave } from './sicherung.js';
 
-export const APP_VERSION = '100';
+export const APP_VERSION = '101';
 const app = document.getElementById('app');
 const engine = new Engine();
 let cleanup = null;
@@ -171,12 +171,12 @@ window.addEventListener('hashchange', route);
 async function showShell(page, render) {
   const songs = await allSongs();
   const groups = [
-    ['Üben', [['home', 'Start', I.home], ['schule', 'Kurse', I.school], ['studio', 'Studio', I.studio], ['pentatonik', 'Riffs &amp; Licks', I.penta]]],
+    ['Üben', [['home', 'Start', I.home], ['schule', 'Kurse', I.school], ['studio', 'Songs', I.studio], ['pentatonik', 'Trainieren', I.penta]]],
     
     ['Mehr', [['fortschritt', 'Fortschritt', I.progress], ['tools', 'Werkzeuge', I.tools], ['einstellungen', 'Einstellungen', I.gear]]]
   ];
-  const tabs = [['home', 'Start', I.home], ['schule', 'Kurse', I.school], ['studio', 'Studio', I.play('currentColor', 20)], ['pentatonik', 'Licks', I.penta], ['fortschritt', 'Fortschritt', I.progress]];
-  const at = { abschnitte: 'home', sound: 'tools' }[page] || page; // Unterseiten gehören zu diesem Menüpunkt
+  const tabs = [['home', 'Start', I.home], ['schule', 'Kurse', I.school], ['studio', 'Songs', I.play('currentColor', 20)], ['pentatonik', 'Trainieren', I.penta], ['fortschritt', 'Fortschritt', I.progress]];
+  const at = { abschnitte: 'studio', sound: 'tools' }[page] || page; // Unterseiten gehören zu diesem Menüpunkt
   const cur = (k) => (k === at ? 'aria-current="page"' : '');
   app.innerHTML = `
     <div class="shell">
@@ -184,10 +184,10 @@ async function showShell(page, render) {
         <a class="brand" href="#/home" aria-label="${FULL_NAME}">${logo()}</a>
         ${INSTR}
         ${groups.map(([g, items]) => `<div class="nav-group"><span>${g}</span>${items.map(([k, n, ic]) => `<a class="nav" href="#/${k}" ${cur(k)}>${ic}${n}</a>`).join('')}</div>`).join('')}
-        <div class="version">Version ${APP_VERSION}</div>
       </nav>
+      ${page === 'home' ? '' : `<header class="mtop"><a class="brand" href="#/home" aria-label="${FULL_NAME}">${logo()}</a>${INSTR}<a class="round mgear" href="#/einstellungen" aria-label="Einstellungen"${page === 'einstellungen' ? ' aria-current="page"' : ''}>${I.gear}</a></header>`}
       <main class="main ${page === 'home' ? 'main-home' : ''}" id="main"></main>
-      <nav class="tabbar" aria-label="Hauptnavigation">${tabs.map(([k, n, ic]) => `<a class="${k === 'studio' ? 'studio-link' : ''}" href="#/${k}" ${cur(k)}><span>${ic}</span>${n}</a>`).join('')}</nav>
+      <nav class="tabbar" aria-label="Hauptnavigation">${tabs.map(([k, n, ic]) => `<a class="${k === 'studio' ? 'studio-link' : ''}" href="#/${k}" ${k === 'pentatonik' && at === 'tools' ? 'aria-current="page"' : cur(k)}><span>${ic}</span>${n}</a>`).join('')}</nav>
     </div>`;
   await render(app.querySelector('#main'), songs);
 }
