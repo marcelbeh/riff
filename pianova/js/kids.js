@@ -97,7 +97,7 @@
 
   /* ---------- Specials: Jahreszeiten und Feste ---------- */
   const FESTE = {
-    winter: { t: 'Winter-Special', st: '❄️', g: 'Brr, draußen ist Winter! Spielen wir zusammen das Lied von der Katze im Schnee?' },
+    winter: { t: 'Winter-Special', st: '❄️', g: 'Bibber, draußen ist Winter! Spielen wir zusammen das Lied von der Katze im Schnee?' },
     karneval: { t: 'Karnevals-Special', st: '🎭', g: 'Es ist Karneval! Ich hab ein lustiges Tanzlied für dich.' },
     fruehling: { t: 'Frühlings-Special', st: '🌷', g: 'Hörst du die Vögel? Der Frühling hat ein Lied für dich.' },
     ostern: { t: 'Oster-Special', st: '🐣', g: 'Der Osterhase hat ein Lied versteckt. Hast du Lust, es zu spielen?' },

@@ -1,5 +1,5 @@
 // Offline-Fähigkeit: App-Dateien werden zwischengespeichert.
-const CACHE = 'riff-v153';
+const CACHE = 'riff-v154';
 const SHELL = [
   './', './index.html', './js/schutz.js', './wer.html', './wer.css', './js/wer.js', './js/zurueck.js', './assets/images/profil-marcel.webp', './assets/images/profil-caro.webp', './assets/images/profil-emma.webp', './assets/images/profil-leni.webp', './tokens.css', './styles.css', './manifest.webmanifest',
   './js/app.js', './js/db.js', './js/audio.js', './js/grid.js', './js/stats.js', './js/messung.js', './js/instrument.js', './js/pitch.js', './js/tabplay.js', './js/guitar.js', './js/school.js', './js/lessons.js', './js/theorie.js', './js/hals.js', './js/eigen.js', './js/ohr.js', './js/urlaub.js', './js/plan.js', './js/timer.js', './js/fortschritt.js', './js/sicherung.js', './js/abgleich.js', './js/online.js', './js/online-konto.js', './js/bootcamp.js', './js/penta.js', './js/synth.js', './js/phrase.js', './js/licks.js', './js/exam.js', './js/pack.js', './js/logo.js', './js/sound.js', './assets/images/play01-logo.webp', './assets/images/play01-quer.webp', './assets/images/hero-riff.webp', './assets/images/sound-amp.webp', './assets/images/sound-amp-720.webp', './assets/images/technik-metronom-720.webp', './assets/images/riff-notizbuch-720.webp', './assets/images/songcover-720.webp', 
