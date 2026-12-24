@@ -1,7 +1,7 @@
 // Picos Stimme: fertige Aufnahmen aus stimme/pico.bin (viele kurze MP3 hintereinander), Verzeichnis in stimme/pico.json.
 // Gesprochen wird Satz für Satz. Fehlt ein Satz oder lässt sich die Datei nicht laden, liest die Stimme des Geräts den ganzen Text,
 // damit nie zwei Stimmen gemischt klingen. Neue Texte aufnehmen: python3 tools/stimme.py (Texte: P.sprechtexte in kids.js).
-// Solange gesprochen wird, hört das Mikrofon weg (P.input.deaf = 'stimme').
+// Solange gesprochen wird (P.input.deaf = 'stimme'), achtet das Mikrofon nur auf den richtigen, ruhig stehenden Ton (hoeren.js, trotzRede).
 (() => {
   let lauf = 0, quellen = [], timer = 0, paket = null;
   // Sätze trennen, auch „Letztes Mal 5, jetzt 8.“, damit nicht jede Zahlenkombination aufgenommen werden muss

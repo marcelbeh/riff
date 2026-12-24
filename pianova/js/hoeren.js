@@ -30,12 +30,13 @@ P.hear = (() => {
     if (e < ref * .16) return 0;
     if (e < 1.25 * Math.max(energy(m - 1), energy(m + 1)) && !andere.some((o) => Math.abs(o - m) === 1)) return 0;
     const a = [0, 1, 2, 3, 4, 5].map((k) => (k ? at(k * f) : 0));
-    if (m >= 57 && a[1] < .12 * a[2]) return 0;
+    // Schwacher Grundton (Raum, Lautsprecher, Mikrofon): Der 3. und 5. Teilton beweisen, dass es nicht die Oktave darüber ist
+    const duenn = m >= 57 && a[1] < .12 * a[2]; if (duenn && Math.max(a[3], a[5]) < G.duenn * a[2]) return 0;
     if (!klar(m)) return 0;
     // Eine Oktave höher gespielt: Dann fehlen die ungeraden Teiltöne
     if (Math.max(a[1], a[3], a[5]) < .16 * Math.max(a[2], a[4])) return 0;
     // Tiefer gespielt (Oktave, Duodezime, Quinte): Dann klingen Teiltöne zwischen denen von m, die kein verlangter Ton erklärt
-    const body = m < 57 ? Math.max(a[1], a[2]) : a[1], fremd = (x) => !andere.some((o) => { const q = x / hz(o), n = Math.round(q); return n >= 1 && nah(q, n); });
+    const body = m < 57 || duenn ? Math.max(a[1], a[2]) : a[1], fremd = (x) => !andere.some((o) => { const q = x / hz(o), n = Math.round(q); return n >= 1 && nah(q, n); });
     const stark = (x, g) => x > 60 && fremd(x) && at(x) > g * body;
     if (stark(.5 * f, G.okt) || stark(1.5 * f, G.okt) || stark(2.5 * f, G.okt)) return 0;
     if (stark(f * 2 / 3, G.quint) || stark(f * 4 / 3, G.quint)) return 0;
@@ -45,7 +46,12 @@ P.hear = (() => {
     }
     return e;
   };
-  const G = { okt: .14, quint: .55, akk: .08, neu: .3, anstieg: 2.2, sprung: 1.7 };
+  const REDE = 5; // so viele Messungen (je 45 ms) muss ein Ton stehen, während Pico spricht
+  const G = { okt: .14, quint: .55, akk: .08, neu: .3, anstieg: 2.2, sprung: 1.7, duenn: .22, ruhig: .007 };
+  // Tonhöhe des Gipfels nahe f, genauer als das Raster
+  const gipfel = (f) => { const b = f * F / sr, w = Math.max(3, b * .035), lo = Math.max(2, Math.round(b - w)), hi = Math.round(b + w); let p = lo; for (let i = lo; i <= hi; i++) if (S[i] > S[p]) p = i; const x = S[p - 1], y = S[p], z = S[p + 1], q = x - 2 * y + z; return (p + (q ? .5 * (x - z) / q : 0)) * sr / F; };
+  // Steht der Ton still? Ein Klavierton tut das, eine Stimme gleitet
+  const steht = (m) => { const f = hz(m), k = at(f) >= at(2 * f) ? 1 : 2; return Math.abs(gipfel(k * f) / (k * f) - 1) < G.ruhig; };
   const rms = (x, a, b) => { let s = 0; for (let i = a; i < b; i++) s += x[i] * x[i]; return Math.sqrt(s / (b - a)); };
   /* Jeder Anschlag gibt höchstens eine Notengruppe frei. Gesucht wird nur in dem, was seit dem Anschlag dazugekommen ist:
      Vom Spektrum wird das von kurz davor abgezogen, ein noch klingender Ton zählt so nicht noch einmal. */
@@ -53,7 +59,8 @@ P.hear = (() => {
     constructor() { this.reset(); }
     reset() { this.acc = new Map(); this.on = -1e9; this.start = -1e9; this.used = -1e9; this.steigt = false; this.lv = []; this.alt = []; this.vor = null; this.cand = 0; this.candN = 0; this.told = 0; this.floor = .004; }
     // samples: letzte 8192 Werte, t in Sekunden, want: noch erwartete Töne, size: wie viele gleichzeitig verlangt sind. Liefert erkannte Töne.
-    feed(x, rate, t, want, listenAll, size = want.length) {
+    // rede: Pico spricht gerade. Dann zählt ein Ton erst, wenn er über mehrere Messungen ruhig steht, und Falsches wird nicht gemeldet
+    feed(x, rate, t, want, listenAll, size = want.length, rede = false) {
       sr = rate; const out = [];
       const now = rms(x, N - 1024, N), letzter = this.lv.length ? this.lv[this.lv.length - 1][1] : 0; this.lv.push([t, now]); while (this.lv[0][0] < t - .16) this.lv.shift();
       const tief = Math.min(...this.lv.map((q) => q[1])), steigt = now > this.floor && now > this.lv[0][1] * 1.3 && this.lv.length > 1;
@@ -67,6 +74,7 @@ P.hear = (() => {
       const gegen = (vor) => { if (vor) for (let i = 0; i < F / 2; i++) diff[i] = Math.max(0, voll[i] - vor[i]); else diff.set(voll); S = diff; let r = 0; for (let m = 36; m <= 96; m++) { const e = energy(m); if (e > r) r = e; } return r; };
       S = voll; let refVoll = 0; voll.e = new Float32Array(97); for (let m = 36; m <= 96; m++) { const e = voll.e[m] = energy(m); if (e > refVoll) refVoll = e; }
       if (size > 1) { if (!this.gruppe || this.gruppe.length !== size || !want.every((m) => this.gruppe.includes(m))) this.gruppe = want.slice(); } else this.gruppe = null;
+      if (rede) return this.trotzRede(voll, refVoll, t, want, size); this.probe = this.redeFuer = null;
       for (const m of want) {
         const last = this.acc.get(m) ?? -1e9; if (t - last < .16 || last >= this.start && frisch) continue;
         S = voll; if (!klar(m)) continue;
@@ -91,6 +99,18 @@ P.hear = (() => {
         if (best && this.candN === 4 && !want.includes(best) && this.told !== this.start && t - (this.acc.get(best) ?? -1e9) > .9 && !want.some((m) => energy(m) > .6 * be && (m - best) % 12)) { this.told = this.start; this.used = t; this.acc.set(best, t); out.push(best); }
       }
       S = mag; return out;
+    }
+    trotzRede(voll, ref, t, want, size) {
+      // Nur ein Ton, der seit der Aufgabe lauter geworden ist: Ein noch klingender alter Ton zählt nicht
+      const k = want.join(); if (this.redeFuer !== k) { this.redeFuer = k; this.tiefst = new Map(); this.probe = null; }
+      S = voll; let da = 0;
+      for (const m of want) {
+        const e = voll.e[m], tief = Math.min(e, this.tiefst.get(m) ?? e); this.tiefst.set(m, tief);
+        if (!da && size === 1 && e > G.anstieg * tief && t - (this.acc.get(m) ?? -1e9) > .5 && present(m, ref, []) && steht(m)) da = m;
+      }
+      S = mag; const p = this.probe; if (!da || !p || p.m !== da) { if (p && !da && ++p.l <= 2) return []; /* kurze Störung durch die Stimme */ this.probe = da ? { m: da, n: 1, l: 0 } : null; return []; }
+      if (++p.n < REDE) return [];
+      this.probe = null; this.redeFuer = null; this.acc.set(da, t); this.used = t; return [da];
     }
   }
   return { Listener, N, G };

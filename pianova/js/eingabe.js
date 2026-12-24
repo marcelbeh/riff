@@ -75,8 +75,10 @@ P.input = (() => {
       if (c.state !== 'running') { if (++still === 12) { I.ok = false; I.state = 'Mikrofon wartet'; melde('Das Mikrofon wartet. Tippe einmal auf den Bildschirm.'); } if (still % 12 === 0) c.resume().catch(() => {}); return; }
       if (still) { still = 0; I.ok = true; I.state = 'Mikrofon hört zu'; melde('', 'Das Mikrofon hört wieder zu.'); }
       an.getFloatTimeDomainData(buf); let p = 0; for (let i = buf.length - 1500; i < buf.length; i++) p = Math.max(p, Math.abs(buf[i])); I.level = p;
-      if (!I.handler || I.deaf) return;
-      L.feed(buf, c.sampleRate, performance.now() / 1000, I.want, true, I.size || I.want.length).forEach((m) => { I.emit(m, true, 'mic'); setTimeout(() => I.emit(m, false, 'mic'), 320); });
+      // Solange Pico spricht, zählt nur der richtige, ruhig stehende Ton. Dann hört Pico auf zu reden. Beim Vorspielen hört das Mikrofon ganz weg
+      const rede = I.deaf === 'stimme'; if (!I.handler || (I.deaf && !rede) || (rede && document.querySelector('.over.on'))) return;
+      const da = L.feed(buf, c.sampleRate, performance.now() / 1000, I.want, true, I.size || I.want.length, rede); if (rede && da.length && P.still) P.still();
+      da.forEach((m) => { I.emit(m, true, 'mic'); setTimeout(() => I.emit(m, false, 'mic'), 320); });
     }, 45);
     I.src = 'mic'; I.state = 'Mikrofon hört zu'; I.ok = true; melde(''); return { ok: true, msg: 'Das Mikrofon hört zu. Stell das Gerät nah ans Keyboard.' };
   };

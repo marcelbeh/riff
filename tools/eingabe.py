@@ -189,6 +189,14 @@ HOEREN = """async (basis) => {
   for (let a = 60; a <= 72; a++) for (const d of [-4, -3, -2, -1, 1, 2, 3, 4]) { r.abaN++; if (lauf([[a, .3, .6], [a + d, .8, .5]], [[a], [a + d], [a]], 2).g > 2) r.aba++; if (lauf([[a, .3, .55], [a + d, .8, .55], [a, 1.3, .5]], [[a], [a + d], [a]], 2.2).g === 3) r.abaGut++; }
   for (const A of [[60, 64, 67], [59, 62, 67], [57, 60, 64], [60, 65, 69], [48, 52, 55], [48, 64], [64, 67], [55, 59, 65]]) { r.akkordN++; r.akkord += lauf(A.map((m, i) => [m, .3 + i * .012, 1]), [A], 1.6).g; A.forEach((w) => { r.fehltN++; r.fehlt += lauf(A.filter((m) => m !== w).map((m, i) => [m, .3 + i * .012, 1]), [A], 1.6).g; }); }
   for (let m = 60; m <= 72; m++) { r.gleichN += 4; r.gleich += lauf([0, 1, 2, 3].map((i) => [m, .3 + i * .4, .28]), [[m], [m], [m], [m]], 2.4).g; r.haltenN++; if (lauf([[m, .3, 2]], [[m], [m]], 2.4).g > 1) r.halten++; }
+  // Schwacher Grundton: Raum oder Mikrofon schlucken ihn. Oktave darüber darf trotzdem nicht durchgehen
+  const filter = (m) => { const f = 440 * Math.pow(2, (m - 69) / 12), w = 2 * Math.PI * f / SR, q = Math.sin(w) / 6, c = Math.cos(w); return (x) => { let y = x; for (let z = 0; z < 2; z++) { const o = new Float32Array(y.length); let x1 = 0, x2 = 0, y1 = 0, y2 = 0; const a0 = 1 + q; for (let i = 0; i < y.length; i++) { const v = (y[i] - 2 * c * x1 + x2 + 2 * c * y1 - (1 - q) * y2) / a0; x2 = x1; x1 = y[i]; y2 = y1; y1 = v; o[i] = v; } y = o; } return y; }; };
+  r.duenn = r.duennN = r.duennOkt = 0; for (let m = 60; m <= 72; m++) { const roh = ton(m), g = filter(m)(roh); lager[m] = roh.map((v, i) => v * .06 + g[i] * .94); r.duennN++; r.duenn += lauf([[m, .3, 1]], [[m]], 1.4).g; lager[m] = roh; r.duennOkt += lauf([[m + 12, .3, 1]], [[m]], 1.4).g; }
+  // Pico spricht: Seine Stimme gibt nichts frei, ein gespielter Ton schon
+  const st = await P.stimmeLaden(), saetze = Object.values(st.ix).filter((x, i) => i % 9 === 0), stimmen = []; for (const [ab, len] of saetze) { const c2 = new OfflineAudioContext(1, 1, SR); stimmen.push((await c2.decodeAudioData(st.daten.slice(ab, ab + len))).getChannelData(0)); }
+  const rede = (v, want, spiel) => { const len = spiel ? 2.4 : v.length / SR + .4, buf = new Float32Array(len * SR | 0); for (let i = 0; i < buf.length; i++) buf[i] = (spiel ? .1 : .25) * (v[spiel ? i % v.length : i] || 0); if (spiel) { const x = ton(spiel), s = .6 * SR | 0; for (let i = 0; i < x.length && s + i < buf.length; i++) buf[s + i] += x[i]; } const L = new P.hear.Listener(); for (let t = .2; t < len; t += .045) { const e = Math.round(t * SR), x = new Float32Array(N); for (let i = Math.max(0, N - e); i < N; i++) x[i] = buf[e - N + i]; if (L.feed(x, SR, t, want, true, 1, true).length) return t - .6; } return null; };
+  r.redeFalsch = 0; r.rede = 0; r.redeN = 0; r.redeFalschTaste = 0; r.saetze = stimmen.length;
+  stimmen.forEach((v, i) => { const m = [60, 62, 64, 65, 67, 69, 71][i % 7]; if (rede(v, [m], 0) != null) r.redeFalsch++; if (rede(v, [55, 67, 79], 0) != null) r.redeFalsch++; if (rede(v, [m - 12, m, m + 12], 0) != null) r.redeFalsch++; r.redeN++; if (rede(v, [m], m) != null) r.rede++; if (rede(v, [m], m + 2) != null) r.redeFalschTaste++; });
   r.zeit.sort((x, y) => x - y); r.median = r.zeit[r.zeit.length >> 1]; r.spaet = r.zeit[r.zeit.length - 1]; delete r.zeit; return r; }"""
 
 
@@ -207,6 +215,9 @@ async def hoeren(b):
     ok(r['abaGut'] >= r['abaN'] * .95, 'Mikrofon: gebunden A-B-A wirklich gespielt: wird erkannt')
     ok(r['akkord'] == r['akkordN'], 'Mikrofon: ganze Akkorde werden erkannt')
     ok(r['fehlt'] <= 1, 'Mikrofon: fehlt ein Ton im Akkord, geht es nicht weiter')
+    ok(r['duenn'] == r['duennN'] and r['duennOkt'] == 0, 'Mikrofon: Ton mit schwachem Grundton wird erkannt, Oktave darüber nicht')
+    ok(r['redeFalsch'] == 0 and r['redeFalschTaste'] == 0, 'Pico spricht: Seine Stimme und falsche Tasten geben nichts frei')
+    ok(r['rede'] >= r['redeN'] * .9, 'Pico spricht: Der richtige Ton zählt sofort')
     ok(r['gleich'] >= r['gleichN'] - 1 and r['halten'] == 0, 'Mikrofon: Wiederholung zählt, Halten nicht')
 
 
