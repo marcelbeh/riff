@@ -9,15 +9,7 @@
   P.TIER = (m) => TIER[pc(m)] || ['', ''];
   P.kidKeys = (kb, names = true) => { for (const m in kb.keys) { if (!P.isWhite(+m)) continue; const b = kb.keys[m]; b.style.setProperty('--kc', P.KC(+m)); b.lastChild.innerHTML = names ? `<b>${P.name(+m)}</b><em>${P.TIER(+m)[1]}</em>` : ''; } };
 
-  // Vorlesen mit der deutschen Stimme des Geräts. Solange gesprochen wird, hört das Mikrofon weg.
-  P.sag = (t) => {
-    if (!P.s.vorlesen || typeof speechSynthesis === 'undefined') return;
-    try {
-      speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.lang = 'de-DE'; u.rate = .92; u.pitch = 1.08;
-      const v = speechSynthesis.getVoices().find((x) => /^de/i.test(x.lang)); if (v) u.voice = v;
-      P.input.deaf = true; const off = () => { P.input.deaf = false; }; u.onend = u.onerror = off; setTimeout(off, 5000); speechSynthesis.speak(u);
-    } catch (e) { P.input.deaf = false; }
-  };
+  // Vorlesen: P.sag und P.still in stimme.js (Picos Aufnahmen, sonst die Stimme des Geräts)
 
   const von = (id, o) => { const s = P.SONGS.find((x) => x.id === id) || {}; return { r: s.r, l: s.l, bpm: s.bpm, beats: s.beats, pick: s.pick, ...o }; };
   // Die Stationen der Schatzkarte, alles gemeinfrei oder für PLAY 01 geschrieben
@@ -110,7 +102,7 @@
     sommer: { t: 'Sommer-Special', st: '☀️', g: 'Es ist Sommer! Ich hab ein Sommerlied für dich.' },
     herbst: { t: 'Herbst-Special', st: '🍂', g: 'Die Blätter werden bunt! Spielen wir das Herbstlied?' },
     martin: { t: 'Laternen-Special', st: '🏮', g: 'Jetzt ist Laternenzeit! Wollen wir das Laternenlied üben?' },
-    weihnachten: { t: 'Weihnachts-Special', st: '🎄', g: 'Bald ist Weihnachten! Die Weihnachtslieder sind schon offen. Wollen wir eins üben?' }
+    weihnachten: { t: 'Weihnachts-Special', st: '🎄', g: 'Bald ist Weihnachten! Die Weihnachtslieder sind schon offen. Wollen wir eins üben?', da: 'Frohe Weihnachten! Wollen wir zusammen ein Weihnachtslied spielen?', nach: 'Die Weihnachtslieder sind noch da! Spielen wir eins zusammen?' }
   };
   // Ostersonntag nach der Osterformel (gregorianisch)
   const ostern = (j) => { const a = j % 19, b = Math.floor(j / 100), c = j % 100, d = (19 * a + b - Math.floor(b / 4) - Math.floor((b - Math.floor((b + 8) / 25) + 1) / 3) + 15) % 30, e = (32 + 2 * (b % 4) + 2 * Math.floor(c / 4) - d - c % 4) % 7, m = Math.floor((a + 11 * d + 22 * e) / 451), n = d + e - 7 * m + 114; return new Date(j, Math.floor(n / 31) - 1, n % 31 + 1); };
@@ -127,7 +119,7 @@
     const i = plan.findIndex(([, a, b]) => d >= a && d <= b), [id, , ende] = plan[i];
     // Beginnt vor dem Ende etwas mit Vorrang, endet das Special am Tag davor
     const bis = plan.slice(0, i).reduce((b, [, a]) => (a > d && a <= b ? tag(a, -1) : b), ende), f = FESTE[id];
-    const g = id !== 'weihnachten' || (d < h4 && heute.getMonth() > 0) ? f.g : d >= h4 && heute.getDate() <= 26 ? 'Frohe Weihnachten! Wollen wir zusammen ein Weihnachtslied spielen?' : 'Die Weihnachtslieder sind noch da! Spielen wir eins zusammen?';
+    const g = id !== 'weihnachten' || (d < h4 && heute.getMonth() > 0) ? f.g : d >= h4 && heute.getDate() <= 26 ? f.da : f.nach;
     return { id, t: f.t, st: f.st, g, bis };
   };
   P.festLieder = (id) => GROSS.filter((x) => x.fest === id);
@@ -164,6 +156,21 @@
     finden: [null, 'Töne auf dem Keyboard finden'], echo: [null, 'nach Gehör spielen'], noten: [null, 'Noten lesen']
   };
   const lern = (x) => { if (x.neu) return { neu: x.neu, kann: x.kann }; const a = NEU[x.id]; return { neu: a ? a[0] : null, kann: a ? a[1] : x.frei ? '„' + x.t + '“ spielen' : null }; };
+  // Alles, was Pico sagen kann, für die Aufnahmen (tools/stimme.py) und den Test, dass keine fehlt
+  P.sprechtexte = () => {
+    const T = P.PICO_TEXTE, aus = new Set(), namen = Object.values(window.WER.LEUTE).filter((x) => x.kids).map((x) => x.name), titel = [...aufWeg(GROSS), ...aufWeg(KLEIN)].map((x) => x.t);
+    const toene = Array.from({ length: 12 }, (_, i) => 60 + i).map((m) => ({ ton: P.name(m), tier: P.TIER(m)[0] || P.name(m), wo: T.lage[m % 12] }));
+    const f = P.pico.fuell, zahl = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
+    ['begruessung_neu', 'begruessung_zurueck', 'begruessung_pause', 'begruessung_viel', 'begruessung_schatz', 'ohne_keyboard', 'lektion_start', 'lektion_neu', 'lektion_takt', 'schwierig', 'hilfe_warten', 'hilfe_takt', 'hilfe_echo', 'hilfe_ton', 'ende_3', 'ende_2', 'ende_1', 'ende_0', 'besser', 'allein', 'dran', 'leichter', 'ende_tippen', 'station_geschafft', 'spiel_3', 'spiel_gut', 'spiel_0', 'spiel_tippen', 'tipps'].forEach((k) => T[k].forEach((x) => P.saetze(x).forEach((s) => {
+      (/\{ton\}|\{wo\}/.test(s) ? toene : /\{lied\}/.test(s) ? titel.map((lied) => ({ lied })) : /\{n\}/.test(s) ? zahl(3, aufWeg(GROSS).length).map((n) => ({ n })) : /\{name\}/.test(s) ? namen.map((n) => ({ name: n })) : /\{alt\}|\{jetzt\}/.test(s) ? zahl(0, 10).map((n) => ({ alt: n, jetzt: n })) : [{}]).forEach((c) => aus.add(f(s, c)));
+    })));
+    ['Guten Morgen', 'Hallo', 'Guten Abend'].forEach((g) => namen.forEach((n) => aus.add(`${g} ${n}!`)));
+    Object.values(FESTE).forEach((x) => [x.g, x.da, x.nach].forEach((s) => s && aus.add(s)));
+    [...GROSS, ...KLEIN].forEach((x) => { const n = lern(x).neu; if (n) aus.add(n); });
+    toene.forEach((c) => { aus.add(`Finde das ${c.ton}.`); aus.add(`Das ist ein ${c.ton}.`); if (c.tier !== c.ton) aus.add(`${c.ton} wie ${c.tier}.`); });
+    ['Hör gut zu und spiel es nach.', 'Schau dir die Note an. Welche Taste ist das?', 'Ich lese vor.', 'Du hast einen neuen Sticker.', 'Worauf spielst du? Auf dem Keyboard oder auf dem Bildschirm?', 'Toll gespielt!', 'Challenge geschafft!', 'Gut gespielt!', 'Wow, ganz sicher!', 'Super gemacht!', 'Geschafft!'].forEach((s) => aus.add(s));
+    return [...new Set([...aus].flatMap(P.saetze))].sort();
+  };
   const GAMES = [
     { id: 'finden', t: 'Finde die Taste', s: 'Ich sage einen Ton, du findest ihn', st: '🎯' },
     { id: 'echo', t: 'Papagei-Echo', s: 'Hör zu und spiel es nach', st: '🦜' },
@@ -286,8 +293,8 @@
         S.over.className = 'over on';
         S.over.innerHTML = `<div class="card res kres kintro"><div class="kpico">${pico('hallo')}<p><b>Neu:</b> ${ln.neu}</p></div><div class="row"><button class="btn2" data-i="hoer">${I('ton', 22)}Erst anhören</button><button class="btn" data-i="los">Los geht’s</button></div></div>`;
         P.sag(ln.neu);
-        S.over.onclick = (e) => { const b = e.target.closest('[data-i]'); if (!b) return; S.over.className = 'over'; S.over.innerHTML = ''; S.over.onclick = null; if (typeof speechSynthesis !== 'undefined') speechSynthesis.cancel(); if (b.dataset.i === 'hoer') hoer(); else { const r = P.pico.sag('lesson_started', { flow }); coach.show(r, 3200); } };
-      } else { const start = P.pico.sag('lesson_started', { flow, neu: !stars(x.id) && !o.nochmal }); coach.show(start, 4200); P.sag(start.text); if (o.hoer) setTimeout(hoer, 600); }
+        S.over.onclick = (e) => { const b = e.target.closest('[data-i]'); if (!b) return; S.over.className = 'over'; S.over.innerHTML = ''; S.over.onclick = null; P.still(); if (b.dataset.i === 'hoer') hoer(); else { const r = P.pico.sag('lesson_started', { flow }); coach.show(r, 3200); } };
+      } else { const start = P.pico.sag('lesson_started', { flow, neu: !stars(x.id) && !o.nochmal }); coach.show(start, 4200); if (!o.hoer) P.sag(start.text); if (o.hoer) setTimeout(hoer, 600); }
       let serie = 0, erster = true;
       coach.btn.onclick = () => { ks.hilfen++; coach.help({ m: P.input.want.length ? P.input.want[0] : undefined, flow: S.st.flow }); };
       opt.onEvent = (t, d) => {
@@ -370,8 +377,8 @@
           if (n === 1) P.sag('Schau dir die Note an. Welche Taste ist das?'); want();
         } else {
           q = rnd(pool, q); const [tier, emo] = P.TIER(q), nm = P.name(q); lock = false; stat.textContent = '';
-          ask.innerHTML = `<div class="kn" style="--kc:${P.KC(q)}"><em>${emo}</em><b>${nm}</b></div><p>Finde das ${nm}, ${nm} wie ${tier}.</p>`;
-          P.sag('Finde das ' + nm + '. ' + nm + ' wie ' + tier + '.'); want();
+          ask.innerHTML = `<div class="kn" style="--kc:${P.KC(q)}"><em>${emo}</em><b>${nm}</b></div><p>Finde das ${nm}${tier ? `, ${nm} wie ${tier}` : ''}.</p>`;
+          P.sag('Finde das ' + nm + '.' + (tier ? ' ' + nm + ' wie ' + tier + '.' : '')); want();
         }
       };
       const h = ({ m, on, src }) => {
@@ -400,7 +407,7 @@
         { const k = (s, fn) => { const b = ask.querySelector(s); if (b) b.onclick = fn; }; k('[data-b]', back); k('[data-w]', () => { stop(); weiter(nun); }); k('[data-ein]', () => P.inputSheet(ui)); } ask.querySelector('[data-a]').onclick = () => { coach.wach(); n = ok = serie = hilfen = fehler = tipp = 0; tippt = false; fertigG = false; erster = true; q = null; runde(); };
         const l = ask.querySelector('[data-l]'); if (l) l.onclick = () => { stop(); spiel(id, auf, { leicht: true, frisch: true }); };
       };
-      const stop = () => { coach.stop(); timers.forEach(clearTimeout); P.input.deaf = false; if (typeof speechSynthesis !== 'undefined') speechSynthesis.cancel(); if (P.input.handler === h) { P.input.handler = null; P.input.want = []; P.input.size = 0; } P.save(); };
+      const stop = () => { coach.stop(); timers.forEach(clearTimeout); P.input.deaf = false; P.still(); if (P.input.handler === h) { P.input.handler = null; P.input.want = []; P.input.size = 0; } P.save(); };
       root.querySelector('.back').onclick = back;
       const inp = root.querySelector('.inp'), ui = () => { inp.innerHTML = I(P.input.src === 'mic' ? 'mikro' : P.input.src === 'midi' ? 'kabel' : 'tipp', 22); inp.className = 'inp' + (P.input.ok ? ' ok' : ''); }; inp.onclick = () => P.inputSheet(ui); ui();
       P.input.handler = h; P.input.changed = ui; ctx.setLive({ stop, punkt: () => (n > 1 && !fertigG ? { t: G.t, wo: `Runde ${n} von ${N}`, d: { n, ok, serie, hilfen, fehler, leicht: !!o.leicht } } : null) }); P.audio.ctx();
@@ -502,8 +509,9 @@
 
     const V = { start, weltkarte, lieder, spiele, sticker, eltern, 'k-frei': frei };
     const zeige = (h) => { const x = h.match(/^k-(lied|spiel|welt)-(.+)$/); if (x) ({ lied, spiel, welt })[x[1]](x[2]); else (V[h] || start)(); };
+    P.stimmeLaden();
     return (h) => {
-      wegSetzen(); // nach Zurücksetzen, Einspielen oder Abgleich gilt der Weg aus dem aktuellen Stand
+      P.still(); wegSetzen(); // nach Zurücksetzen, Einspielen oder Abgleich gilt der Weg aus dem aktuellen Stand
       if (/^k-(lied-|spiel-|frei)/.test(h) && P.input.frageNoetig()) P.input.fragen().then(() => { if ((location.hash.slice(1) || 'start') === h) zeige(h); }); else zeige(h);
     };
   };

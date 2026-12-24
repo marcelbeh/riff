@@ -76,7 +76,7 @@ P.studio = (root, song, opt = {}) => {
   }
   const need = () => { const g = groups[st.gi]; return g ? g.n.filter((n) => !st.hit.has(n.m)) : []; };
   function expect() {
-    P.input.deaf = st.run === 'demo';
+    P.input.deaf = st.run === 'demo' || (P.input.deaf === 'stimme' ? 'stimme' : false); // Pico spricht noch: weiter weghören
     if (st.run === 'flow') { const w = win(); P.input.want = act.filter((n) => !n.s && Math.abs(n.b - evalPos('mic')) < w).map((n) => n.m); P.input.size = act.filter((n) => Math.abs(n.b - evalPos('mic')) < w).length; } else { P.input.want = need().map((n) => n.m); P.input.size = groups[st.gi] ? groups[st.gi].n.length : 0; }
   }
   const win = () => P.clamp(.28 * st.bpm / 60, .2, .48), evalPos = (src) => st.pos - (src === 'mic' ? .15 : src === 'midi' ? .01 : .03) * st.bpm / 60;

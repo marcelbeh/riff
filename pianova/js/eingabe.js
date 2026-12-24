@@ -101,7 +101,7 @@ P.input = (() => {
   I.fragen = () => new Promise((ja) => {
     gefragtKind = true;
     const c = P.sheetUp('Worauf spielst du?', `<div class="kwo"><button type="button" data-wo="keys" autofocus><span aria-hidden="true">🎹</span><b>Auf dem Keyboard</b><small>Hier sammelst du Sterne</small></button><button type="button" data-wo="touch"><span aria-hidden="true">👆</span><b>Auf dem Bildschirm</b><small>Zum Ausprobieren, ohne Sterne</small></button></div><p class="msg" role="status" hidden></p>`);
-    const d = c.closest('dialog'), aus = () => { d.removeEventListener('close', aus); if (typeof speechSynthesis !== 'undefined') speechSynthesis.cancel(); I.deaf = false; ja(); };
+    const d = c.closest('dialog'), aus = () => { d.removeEventListener('close', aus); if (P.still) P.still(); I.deaf = false; ja(); };
     d.addEventListener('close', aus); if (P.sag) P.sag('Worauf spielst du? Auf dem Keyboard oder auf dem Bildschirm?');
     const msg = c.querySelector('.msg'), sage = (t) => { msg.hidden = !t; msg.textContent = t; };
     c.onclick = async (e) => {

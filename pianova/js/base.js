@@ -10,7 +10,10 @@ const SHARP = ['C', 'C♯', 'D', 'D♯', 'E', 'F', 'F♯', 'G', 'G♯', 'A', 'A�
 const FLAT = ['C', 'D♭', 'D', 'E♭', 'E', 'F', 'G♭', 'G', 'A♭', 'A', 'B♭', 'B'];
 P.isWhite = (m) => [0, 2, 4, 5, 7, 9, 11].includes(((m % 12) + 12) % 12);
 // Deutsche Schreibweise: B heißt H, B♭ heißt B
+// Kinderbereich: schwarze Tasten heißen wie in den Aufgaben und beim Vorlesen (Fis, B)
+const KINDER = { 1: 'Cis', 3: 'Dis', 6: 'Fis', 8: 'Gis', 10: 'B' };
 P.name = (m, flat) => {
+  if (P.kids && KINDER[((m % 12) + 12) % 12]) return KINDER[((m % 12) + 12) % 12];
   const n = (flat ? FLAT : SHARP)[((m % 12) + 12) % 12];
   if (P.s && P.s.names === 'de') return n === 'B' ? 'H' : n === 'B♭' ? 'B' : n;
   return n;

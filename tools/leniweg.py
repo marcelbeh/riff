@@ -20,7 +20,7 @@ return document.querySelector('.over.on .kres, .ask')?.innerText || ''; }"""
 
 async def main():
     async with async_playwright() as p:
-        b = await p.chromium.launch(executable_path=os.environ.get('CHROME') or None)
+        b = await p.chromium.launch(executable_path=os.environ.get('CHROME') or None, args=['--autoplay-policy=no-user-gesture-required'])
         pg = await neu(b, 'leni', eingabe='midi'); await pg.evaluate('P.input.midi()')
         ok(await pg.locator('.wk-mini:not(.zu)').count() == 1 and await pg.locator('.wk-mini small', has_text='Später').count() == 4, 'Start: erste Welt offen, vier Welten kommen später')
         for i, x in enumerate(WEG):
@@ -34,10 +34,10 @@ async def main():
             await pg.click('[data-i=los], [data-go]')
             await pg.wait_for_timeout(500)
             await bild(pg, f'{i + 1:02d}-{x}')
-            await pg.evaluate("P.sag = () => {}")
             text = await pg.evaluate(SPIEL, x == 'k-finde-cd')
             await bild(pg, f'{i + 1:02d}-{x}-ende')
             ok(await pg.evaluate(f"P.s.kid.stars['{x}'] >= 1") and 'Neuer Sticker' in text and 'Punkten' not in text and 'davon' not in text, f'{x}: Stern und Sticker, keine Punkte', text)
+        ok(await pg.evaluate("__sag.length") > 20 and not await pg.evaluate("__geraet"), 'Alles Gesagte kommt aus den Aufnahmen', await pg.evaluate("[__sag.length, ...__geraet]"))
         ok(await pg.evaluate("window.__hilfe") == 1, 'Suchspiel: Die richtige Taste leuchtet nach dem ersten Fehler')
         await geh(pg, '#sticker'); ok('Der Schatz' in await pg.inner_text('.kalbum .ok >> nth=-1') or await pg.locator('.kalbum .ok', has_text='Der Schatz').count() == 1, 'Alle zwölf geschafft: Schatz-Sticker')
         await geh(pg, '#weltkarte', 700); await bild(pg, 'karte')
@@ -61,6 +61,14 @@ async def main():
         # Emma unverändert
         pg = await neu(b, 'emma', eingabe='midi'); ok(await pg.get_attribute('.kgo', 'href') == '#k-lied-finde-cde' and await pg.locator('.wk-mini').count() == 7 and await pg.locator('.wk-mini small', has_text='Später').count() == 0, 'Emma: großer Weg wie bisher')
         await geh(pg, '#k-lied-finde-cde'); ok(await pg.evaluate("+[...document.querySelectorAll('.keys button')].pop().dataset.m") == 72, 'Emma: volle Oktave'); await pg.context.close()
+        # Stimme: hört während des Sprechens weg, danach wieder zu; Abbruch; Vorlesen aus; fehlende Datei
+        pg = await neu(b, 'leni', eingabe='midi'); await pg.evaluate("P.stimmeLaden()"); await pg.wait_for_timeout(400)
+        await pg.evaluate("P.sag('Hallo Leni! Finde das C. C wie Chamäleon.')"); await pg.wait_for_timeout(500); weg = await pg.evaluate("P.input.deaf"); await pg.wait_for_function("P.input.deaf === false", timeout=9000)
+        ok(weg == 'stimme' and await pg.evaluate("__sag.length") == 1, 'Mikrofon hört nur weg, solange Pico spricht', weg)
+        await pg.evaluate("P.sag('Hallo Leni! Finde das C.')"); await pg.wait_for_timeout(300); await pg.evaluate("P.input.deaf = true; P.still()"); ok(await pg.evaluate("P.input.deaf") is True, 'Abbruch der Stimme stört das Vorspielen nicht')
+        await pg.evaluate("P.input.deaf = false; __sag.length = 0; P.s.vorlesen = false; P.sag('Hallo Leni!')"); await pg.wait_for_timeout(300); ok(await pg.evaluate("__sag.length") == 0 and await pg.evaluate("P.input.deaf") is False, 'Vorlesen aus: still')
+        await pg.evaluate("P.s.vorlesen = true; P.sag('Hallo Leni! Das ist ein neuer Satz.')"); await pg.wait_for_timeout(300); ok(await pg.evaluate("__geraet") == ['Hallo Leni! Das ist ein neuer Satz.'], 'Fehlt ein Satz, liest das Gerät den ganzen Text'); await pg.context.close()
+        pg = await neu(b, 'leni', eingabe='midi', skripte=(K.MIDI, K.MIKRO, K.SPRACHE, "const f0 = window.fetch; window.fetch = (u, o) => (String(u).includes('stimme/') ? Promise.reject(new Error('weg')) : f0(u, o));")); await pg.evaluate("P.sag('Hallo Leni!')"); await pg.wait_for_timeout(400); ok(await pg.evaluate("__geraet") == ['Hallo Leni!'], 'Datei nicht erreichbar: Stimme des Geräts'); await pg.context.close()
         # Knöpfe auf allen Größen sichtbar
         for g in ((390, 844), (375, 667), (844, 390), (820, 1180)):
             pg = await neu(b, 'leni', eingabe='midi', groesse=g); await pg.evaluate("P.s.kid.offen = true; P.save()")

@@ -1,0 +1,38 @@
+// Picos Stimme: fertige Aufnahmen aus stimme/pico.bin (viele kurze MP3 hintereinander), Verzeichnis in stimme/pico.json.
+// Gesprochen wird Satz für Satz. Fehlt ein Satz oder lässt sich die Datei nicht laden, liest die Stimme des Geräts den ganzen Text,
+// damit nie zwei Stimmen gemischt klingen. Neue Texte aufnehmen: python3 tools/stimme.py (Texte: P.sprechtexte in kids.js).
+// Solange gesprochen wird, hört das Mikrofon weg (P.input.deaf = 'stimme').
+(() => {
+  let lauf = 0, quellen = [], timer = 0, paket = null;
+  // Sätze trennen, auch „Letztes Mal 5, jetzt 8.“, damit nicht jede Zahlenkombination aufgenommen werden muss
+  P.saetze = (t) => t.replace(/\s+/g, ' ').trim().split(/(?<=[.!?…]) |(?<=,) (?=jetzt )/).filter(Boolean);
+  const hol = (f, art) => fetch('stimme/' + f).then((r) => { if (!r.ok) throw new Error(f); return r[art](); });
+  P.stimmeLaden = () => paket || (paket = Promise.all([hol('pico.json', 'json'), hol('pico.bin', 'arrayBuffer')]).then(([ix, daten]) => { if (ix.bytes !== daten.byteLength) throw new Error('Stimme passt nicht zum Verzeichnis'); return { ix: ix.saetze, daten }; }).catch(() => { paket = null; return null; }));
+  const ende = (nr) => { if (nr !== lauf) return; clearTimeout(timer); quellen = []; if (P.input.deaf === 'stimme') P.input.deaf = false; };
+  P.still = () => { ende(lauf); lauf++; quellen.forEach((q) => { try { q.onended = null; q.stop(); } catch (e) { /* schon zu Ende */ } }); quellen = []; if (typeof speechSynthesis !== 'undefined') speechSynthesis.cancel(); };
+  const melde = (text, quelle) => document.dispatchEvent(new CustomEvent('picosagt', { detail: { text, quelle } }));
+  const geraet = (t, nr) => {
+    if (typeof speechSynthesis === 'undefined') { ende(nr); return; }
+    try {
+      const u = new SpeechSynthesisUtterance(t); u.lang = 'de-DE'; u.rate = .92; u.pitch = 1.08;
+      const v = speechSynthesis.getVoices().find((x) => /^de/i.test(x.lang)); if (v) u.voice = v;
+      u.onend = u.onerror = () => ende(nr); timer = setTimeout(() => ende(nr), 12000); melde(t, 'geraet'); speechSynthesis.speak(u);
+    } catch (e) { ende(nr); }
+  };
+  const lies = (c, b) => new Promise((ja, nein) => { const p = c.decodeAudioData(b, ja, nein); if (p && p.catch) p.catch(nein); });
+  P.sag = async (t) => {
+    if (!P.s.vorlesen || !t) return;
+    P.still(); const nr = lauf, r = P.audio.raum(); if (!P.input.deaf) P.input.deaf = 'stimme'; timer = setTimeout(() => ende(nr), 12000);
+    try {
+      const p = await P.stimmeLaden(), l = P.saetze(t).map((s) => p && p.ix[s]); if (nr !== lauf) return;
+      if (!r || !p || l.some((x) => !x)) { clearTimeout(timer); geraet(t, nr); return; }
+      const bufs = await Promise.all(l.map(([ab, len]) => lies(r.c, p.daten.slice(ab, ab + len)))); if (nr !== lauf) return;
+      // Ohne Berührung darf der Browser noch keinen Ton abspielen. Dann lieber schweigen als später dazwischenreden
+      if (r.c.state !== 'running') await Promise.race([r.c.resume(), new Promise((ja) => setTimeout(ja, 500))]).catch(() => {}); if (nr !== lauf) return;
+      if (r.c.state !== 'running') { ende(nr); return; }
+      const g = r.c.createGain(); g.gain.value = 1.5; g.connect(r.out); let zeit = r.c.currentTime + .03;
+      bufs.forEach((b) => { const q = r.c.createBufferSource(); q.buffer = b; q.connect(g); q.start(zeit); zeit += b.duration + .12; quellen.push(q); });
+      quellen[quellen.length - 1].onended = () => ende(nr); clearTimeout(timer); timer = setTimeout(() => ende(nr), (zeit - r.c.currentTime) * 1000 + 600); melde(t, 'aufnahme');
+    } catch (e) { if (nr === lauf) { clearTimeout(timer); geraet(t, nr); } }
+  };
+})();

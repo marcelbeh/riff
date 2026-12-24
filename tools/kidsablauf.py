@@ -19,7 +19,9 @@ MIDI = """(() => { const M = window.__M = { inputs: new Map(), outputs: new Map(
 window.__n = (m) => M.inputs.get('a').onmidimessage({ data: [0x90, m, 80] }); window.__f = (m) => M.inputs.get('a').onmidimessage({ data: [0x80, m, 0] });
 if (!window.__leer) M.inputs.set('a', { id: 'a', name: 'Digital Keyboard', state: 'connected', onmidimessage: null }); navigator.requestMIDIAccess = async () => M; })()"""
 MIKRO = """navigator.mediaDevices.getUserMedia = async () => { window.__mikro = 1; if (window.__nein) throw new Error('nein'); return new AudioContext().createMediaStreamDestination().stream; };"""
-SPRACHE = """(() => { window.__sag = []; const s = { speak: (u) => { window.__sag.push(u.text); setTimeout(() => u.onend && u.onend(), 30); }, cancel() {}, getVoices: () => [], paused: false };
+# Was Pico sagt, meldet stimme.js mit dem Ereignis „picosagt“, samt Quelle (aufnahme oder geraet)
+SPRACHE = """(() => { window.__sag = []; window.__geraet = []; const s = { speak: (u) => { setTimeout(() => u.onend && u.onend(), 30); }, cancel() {}, getVoices: () => [], paused: false };
+document.addEventListener('picosagt', (e) => { window.__sag.push(e.detail.text); if (e.detail.quelle !== 'aufnahme') window.__geraet.push(e.detail.text); });
 Object.defineProperty(window, 'speechSynthesis', { value: s, configurable: true }); window.SpeechSynthesisUtterance = function (t) { this.text = t; }; })()"""
 # Jeder Knopf der Karte muss ganz im Bild liegen und sich an Mitte, Ober- und Unterkante treffen lassen
 SICHTBAR = """(sel) => { const l = [...document.querySelectorAll(sel)].filter((b) => b.offsetParent); if (!l.length) return ['keine Knöpfe'];
@@ -78,6 +80,7 @@ async def main():
         pg = await neu(b)
         await geh(pg, '#k-lied-finde-cde')
         ok(await pg.evaluate("document.querySelector('dialog').open && document.querySelectorAll('.kwo button').length") == 2, 'Erste Aufgabe: Frage „Worauf spielst du?“ mit zwei Knöpfen')
+        await pg.wait_for_timeout(700)
         ok('Worauf spielst du? Auf dem Keyboard oder auf dem Bildschirm?' in await pg.evaluate('__sag'), 'Die Frage wird vorgelesen')
         await bild(pg, 'frage-ipad')
         await pg.click('[data-wo=keys]')
@@ -131,9 +134,11 @@ async def main():
         ok(await pg.evaluate('__sag.length') == 0, 'Erster Fehler: nur Text, kein Vorlesen')
         await pg.evaluate("const f = P.input.want[1] === 60 ? 62 : 60; __n(f); __f(f);")
         await pg.wait_for_timeout(200)
+        await pg.wait_for_timeout(500)
         ok(await pg.evaluate("__sag.length === 1 && __sag[0] === document.querySelector('.pw-blase p').textContent"), 'Zweiter Fehler: Pico liest seine Hilfe vor', await pg.evaluate('__sag'))
         await pg.evaluate("__sag.length = 0; document.querySelector('.pw-zu').click()")
         await pg.click('.pw-pico')
+        await pg.wait_for_timeout(500)
         ok(await pg.evaluate('__sag.length') == 1, 'Hilfe-Knopf: Pico liest vor')
         await geh(pg, '#start')
         await geh(pg, '#k-lied-finde-cde')
