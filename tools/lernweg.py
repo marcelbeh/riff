@@ -142,7 +142,7 @@ async def main():
         ok(await pg.locator('.wk-leiste button').count() == 7 and await pg.locator('.wk-insel').count() == 7, 'Alle sieben Welten stehen mit Bild auf der Karte')
         await pg.goto(K + '#weltkarte'); await pg.goto(K + '#start'); await pg.wait_for_timeout(600)
         g = await pg.inner_text('.kgo')
-        ok('Fis und B' in g, 'Nach Welt 5 geht es mit den schwarzen Inseln weiter', g[:80])
+        ok('Fis und Ais' in g, 'Nach Welt 5 geht es mit den schwarzen Inseln weiter', g[:80])
         nm = await pg.inner_text('.kwahl')
         ok('zwei Sterne' in nm, 'Pico schlägt ein Lied mit einem Stern zum Wiederholen vor', nm[:160])
         await pg.goto(K + '#k-lied-schwarz-lied'); await pg.wait_for_timeout(600)
