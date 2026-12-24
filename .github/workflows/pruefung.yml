@@ -41,6 +41,8 @@ jobs:
         run: python3 tools/zurueck.py http://localhost:8123/riff/
       - name: Ablauf im Kinderbereich
         run: python3 tools/kidsablauf.py http://localhost:8123/riff/
+      - name: Kleiner Lernweg (Leni)
+        run: python3 tools/leniweg.py http://localhost:8123/riff/
 
       - name: Jahreszeiten-Specials
         run: python3 tools/feste.py http://localhost:8123/riff/

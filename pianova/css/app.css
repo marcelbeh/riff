@@ -502,3 +502,6 @@ html.kids body:has(.full)::before,html.kids body:has(.full)::after{filter:bright
 .ktips{padding:22px 24px 26px}.ktips>h2{margin:0}
 @media(max-width:620px){.ktips{padding:18px 18px 22px}.ktips ul{padding-left:0;list-style:none}.ktips li{overflow-wrap:anywhere}}
 .kmini .card{padding:12px 16px 12px 12px}
+/* Kleiner Lernweg (Leni): kein Takt-Schalter, große Tiere und kleine Buchstaben auf den Tasten */
+.kleinerweg .studio .mode{display:none}.kleinerweg .kbd span em{font-size:clamp(28px,5vw,52px);order:-1}.kleinerweg .kbd span b{font-size:var(--text-m)}
+.kweg .seg{flex:none}@media(max-width:620px){.kweg{flex-wrap:wrap}.kweg>div:first-child{flex:1 1 100%}}

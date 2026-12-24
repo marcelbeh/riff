@@ -46,7 +46,7 @@ P.studio = (root, song, opt = {}) => {
     }
   };
   document.addEventListener('keydown', taste);
-  const wide = root.clientWidth || innerWidth, [lo, hi] = P.range(song.notes, opt.oct || (wide < 620 ? 2 : 3)), kb = P.kbd($('.keys'), lo, hi, P.s.keyNames && !opt.noNames, song.flat);
+  const wide = root.clientWidth || innerWidth, [lo, hi] = opt.tasten || P.range(song.notes, opt.oct || (wide < 620 ? 2 : 3)), kb = P.kbd($('.keys'), lo, hi, P.s.keyNames && !opt.noNames, song.flat);
   if (opt.kids) P.kidKeys(kb);
   const kc = (n) => (opt.kids ? P.KC(n.m) : 0);
   let groups = [], act = [], raf = 0, last = 0, drawPos = 0, cd = 0, dead = false, timers = [];

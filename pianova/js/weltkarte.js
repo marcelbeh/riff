@@ -27,12 +27,18 @@
     { id: 'bandbuehne', In: 'Auf der Band-Bühne', Akk: 'Die Band-Bühne', akk: 'die Band-Bühne', name: 'Band-Bühne', kurz: 'Spielen mit Band', text: 'Hier spielst du mit einer echten Begleitband: Bass, Melodie und zum Schluss dein großer Auftritt.', quer: [87, 77, 15], hoch: [66, 19, 36] }
   ];
 
+  // Texte für den kleinen Lernweg (kids.js, KLEIN). Welten ohne Stationen auf diesem Weg kommen „später“
+  const KLEIN = {
+    toninsel: { kurz: 'Meine ersten Lieder', text: 'Hier spielst du deine ersten Lieder mit nur zwei oder drei Tasten. Zum Schluss gibt es heiße Brötchen.' },
+    rhythmuswald: { kurz: 'Lieder mit fünf Tasten', text: 'Hier warten das Lämmchen und das Bienchen auf dich. Zum Schluss spielst du Hänschen klein.' },
+    melodieberge: { kurz: 'Lieder, die alle kennen', text: 'Hier ruft der Kuckuck, und alle tanzen Ringelreihe. Zum Schluss: Alle meine Entchen.' }
+  };
   // Zustand einer Welt aus den Stationen: offen, geschafft, aktiv, Fortschritt und Sterne
-  P.weltStand = (h) => P.WELTEN.map((w, i) => {
-    const alle = h.ST.filter((x) => x.welt === i && !x.frei), weg = alle, erste = weg[0];
+  P.weltStand = (h) => P.WELTEN.map((welt, i) => {
+    const alle = h.ST.filter((x) => x.welt === i && !x.frei), weg = alle, erste = weg[0], spaeter = !erste, w = !h.klein ? welt : spaeter ? { ...welt, kurz: 'Später', text: 'Da reisen wir später hin. Erst warten deine anderen Lieder auf dich.' } : { ...welt, ...KLEIN[welt.id] };
     const done = alle.filter((x) => h.sterne(x.id) >= 1).length, summe = alle.reduce((n, x) => n + h.sterne(x.id), 0);
-    const offen = erste ? h.offen(erste) : true, geschafft = weg.length > 0 && weg.every((x) => h.sterne(x.id) >= 1);
-    return { w, i, alle, weg, offen, geschafft, done, n: alle.length, sterne: alle.length ? Math.floor(summe / alle.length) : 0, frei: h.ST.filter((x) => x.frei && x.ab === i).length, lied: alle.find((x) => x.art === 'lied') };
+    const offen = erste ? h.offen(erste) : false, geschafft = weg.length > 0 && weg.every((x) => h.sterne(x.id) >= 1);
+    return { w, i, spaeter, alle, weg, offen, geschafft, done, n: alle.length, sterne: alle.length ? Math.floor(summe / alle.length) : 0, frei: h.ST.filter((x) => x.frei && x.ab === i).length, lied: alle.find((x) => x.art === 'lied') };
   });
 
   const stern = (n, s = 18) => `<span class="wk-st" role="img" aria-label="${n} von 3 Sternen">${[1, 2, 3].map((i) => `<i class="${i <= n ? 'on' : ''}">${P.ic('stern', s, true)}</i>`).join('')}</span>`;
@@ -49,7 +55,7 @@
     host.innerHTML = `<div class="wkarte">
       <div class="wk-kopf"><div><h1>Die musikalische Weltkarte</h1><p>Reise mit Pico durch ${['', 'eine', 'zwei', 'drei', 'vier', 'fünf', 'sechs', 'sieben', 'acht'][stand.length] || stand.length} Welten. Jede Welt hat eigene Missionen.</p></div><span class="wk-ges" aria-label="${h.gesamt} Sterne gesammelt">${P.ic('stern', 22, true)}<b>${h.gesamt}</b></span></div>
       <div class="wk-karte">${bild(ASSETS.hintergrund, 'wk-bg')}<svg class="wk-wege" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"></svg>
-        ${stand.filter(aufKarte).map((st) => `<button class="wk-insel${st.offen ? '' : ' zu'}${st.geschafft ? ' ok' : ''}${st.i === h.aktiv ? ' aktiv' : ''}${st.offen && !gesehen[st.w.id] && st.i > 0 ? ' neu' : ''}" data-w="${st.i}" aria-label="${st.w.name}, ${status(st)}, ${st.done} von ${st.n} Missionen" aria-pressed="${st.i === wahl}" style="--d:${st.i * -1.3}s">${bild(ASSETS.insel[st.w.id], 'wk-ibild')}<span class="wk-lab"><b>${st.w.name}</b>${badge(st)}</span>${stern(st.sterne, 16)}</button>`).join('')}
+        ${stand.filter(aufKarte).map((st) => `<button class="wk-insel${st.offen ? '' : ' zu'}${st.geschafft ? ' ok' : ''}${st.i === h.aktiv ? ' aktiv' : ''}${st.offen && !gesehen[st.w.id] && st.i > 0 ? ' neu' : ''}" data-w="${st.i}" aria-label="${st.w.name}, ${st.spaeter ? 'kommt später' : `${status(st)}, ${st.done} von ${st.n} Missionen`}" aria-pressed="${st.i === wahl}" style="--d:${st.i * -1.3}s">${bild(ASSETS.insel[st.w.id], 'wk-ibild')}<span class="wk-lab"><b>${st.w.name}</b>${badge(st)}</span>${stern(st.sterne, 16)}</button>`).join('')}
         <div class="wk-pico">${DA.has(ASSETS.pico) ? bild(ASSETS.pico, 'wk-pbild') : P.pico.bild(h.pose || 'hallo')}<p class="wk-sag" role="status"></p></div>
       </div>
       <div class="card wk-info" aria-live="polite"></div>
@@ -62,8 +68,8 @@
     const zeig = (i, mitPico) => {
       wahl = i; const st = stand[i], vor = stand[i - 1];
       host.querySelectorAll('[data-w]').forEach((b) => b.setAttribute('aria-pressed', +b.dataset.w === i));
-      info.innerHTML = `${icon(st.w.id, 'wk-icon gross')}<div class="wk-it"><h2>${st.w.name}</h2><p>${st.w.text}</p><div class="wk-fs"><span>Fortschritt</span><i style="--p:${st.n ? st.done / st.n * 100 : 0}%"></i><small>${st.done} / ${st.n} geschafft</small></div></div>${st.offen ? `<a class="btn wk-los" href="#k-welt-${st.w.id}">${P.ic('start', 22)}Welt betreten</a>` : `<span class="wk-zu">${P.ic('schloss', 18)}Erst ${vor ? vor.w.name : ''} schaffen</span>`}`;
-      if (mitPico !== false) { const r = P.pico.sag('world_selected', { In: st.w.In, Akk: st.w.Akk, vorAkk: vor ? vor.w.akk : '', offen: st.offen, geschafft: st.geschafft, aktiv: i === h.aktiv }); sag.textContent = r.text; if (!DA.has(ASSETS.pico)) host.querySelector('.wk-pico img').src = 'bilder/' + P.pico.POSE[r.pose]; }
+      info.innerHTML = `${icon(st.w.id, 'wk-icon gross')}<div class="wk-it"><h2>${st.w.name}</h2><p>${st.w.text}</p>${st.spaeter ? '' : `<div class="wk-fs"><span>Fortschritt</span><i style="--p:${st.n ? st.done / st.n * 100 : 0}%"></i><small>${st.done} / ${st.n} geschafft</small></div>`}</div>${st.offen ? `<a class="btn wk-los" href="#k-welt-${st.w.id}">${P.ic('start', 22)}Welt betreten</a>` : `<span class="wk-zu">${P.ic('schloss', 18)}${st.spaeter ? 'Kommt später' : `Erst ${vor ? vor.w.name : ''} schaffen`}</span>`}`;
+      if (mitPico !== false) { const r = P.pico.sag('world_selected', { In: st.w.In, Akk: st.w.Akk, vorAkk: vor ? vor.w.akk : '', offen: st.offen, spaeter: st.spaeter, geschafft: st.geschafft, aktiv: i === h.aktiv }); sag.textContent = r.text; if (!DA.has(ASSETS.pico)) host.querySelector('.wk-pico img').src = 'bilder/' + P.pico.POSE[r.pose]; }
       sag.classList.toggle('geht', !!st.offen); sag.setAttribute('aria-label', sag.textContent + (st.offen ? ' Antippen, um in ' + st.w.akk + ' zu reisen.' : ''));
       if (h.onWahl) h.onWahl(i);
     };
@@ -82,6 +88,6 @@
   };
 
   // Kleine Weltenleiste, z. B. für die Startseite
-  P.weltleiste = (h) => P.weltStand(h).map((st) => `<a href="#weltkarte" data-wahl="${st.i}" class="wk-mini${st.offen ? '' : ' zu'}${st.geschafft ? ' ok' : ''}${st.i === h.aktiv ? ' aktiv' : ''}">${icon(st.w.id, 'wk-icon')}${badge(st)}<b>${st.w.name}</b><small>${st.done} / ${st.n}</small></a>`).join('');
+  P.weltleiste = (h) => P.weltStand(h).map((st) => `<a href="#weltkarte" data-wahl="${st.i}" class="wk-mini${st.offen ? '' : ' zu'}${st.geschafft ? ' ok' : ''}${st.i === h.aktiv ? ' aktiv' : ''}">${icon(st.w.id, 'wk-icon')}${badge(st)}<b>${st.w.name}</b><small>${st.spaeter ? 'Später' : `${st.done} / ${st.n}`}</small></a>`).join('');
   P.weltBild = (id, cls) => bild(ASSETS.insel[id], cls);
 })();

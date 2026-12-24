@@ -157,7 +157,7 @@ async def main():
         # 3. Knöpfe auf jedem Bildschirm sichtbar: Start und Ende, jede Aufgabe des Wegs
         for g in GROESSEN:
             n = f'{g[0]}×{g[1]}'
-            pg = await neu(b, 'leni', eingabe='touch', groesse=g)
+            pg = await neu(b, 'emma', eingabe='touch', groesse=g)
             await pg.evaluate("P.s.kid.offen = 1; P.save()")
             schlecht, anzahl = [], 0
             for h in ALLE:
@@ -181,7 +181,7 @@ async def main():
         # Ende eines Lieds mit drei Sternen, neuem Sticker und langem Text
         for g in GROESSEN:
             n = f'{g[0]}×{g[1]}'
-            pg = await neu(b, 'leni', eingabe='midi', groesse=g)
+            pg = await neu(b, 'emma', eingabe='midi', groesse=g)
             await pg.evaluate('P.s.kid.offen = 1; P.save(); P.input.midi()')
             await geh(pg, '#k-lied-treppe')
             await pg.evaluate("(() => { const b = document.querySelector('[data-i=los]'); if (b) b.click(); })()")
@@ -210,4 +210,5 @@ async def main():
     sys.exit(1 if FEHLER else 0)
 
 
-asyncio.run(main())
+if __name__ == '__main__':
+    asyncio.run(main())

@@ -97,6 +97,7 @@ export function einstellungen(ziel, quelle) {
   if (typeof q.plan === 'number') r.plan = num(q.plan, 5, 120);
   const p = stelle(q.punkt); if (p) r.punkt = p;
   if (r.kid && obj(q.kid).offen === true) r.kid = { ...r.kid, offen: true };
+  if (r.kid && ['klein', 'gross'].includes(obj(q.kid).weg)) r.kid = { ...r.kid, weg: q.kid.weg };
   return r;
 }
 export const PROFILE = ['pianova.v1', 'pianova.caro', 'pianova.kids', 'pianova.leni'];

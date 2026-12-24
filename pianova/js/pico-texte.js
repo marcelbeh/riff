@@ -44,6 +44,7 @@ P.PICO_TEXTE = {
   welt_offen: ['{In} kannst du jederzeit üben.', 'Schön hier, oder? {In} kannst du alles noch mal spielen.'],
   welt_geschafft: ['{Akk} hast du geschafft! Holst du dir noch alle Sterne?'],
   welt_zu: ['Hier ist noch zu. Schaff zuerst {vorAkk}, dann öffnet sich der Weg!'],
+  welt_spaeter: ['Da reisen wir später hin. Erst spielen wir deine Lieder!'],
   welt_neu: ['Juhu, ein neuer Weg ist frei! {In} warten neue Missionen.'],
 
   tipps: [
