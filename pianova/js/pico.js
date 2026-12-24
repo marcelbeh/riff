@@ -1,7 +1,8 @@
 // Pico: zentrale Zustands- und Ereignislogik. Ein Ereignis kommt rein, Pose und Text gehen raus.
 // Die Texte stehen in pico-texte.js, die Darstellung im Kids-Bereich und im kleinen Coach unten.
 (() => {
-  const POSE = { hallo: 'pico-hallo.webp', lob: 'pico-lob.webp', begeistert: 'pico-begeistert.webp', denk: 'pico-denk.webp', jubel: 'pico-jubel.webp' };
+  const POSE = { hallo: 'pico-hallo.webp', lob: 'pico-lob.webp', begeistert: 'pico-begeistert.webp', denk: 'pico-denk.webp', jubel: 'pico-jubel.webp',
+    weihnachten: 'pico-weihnachten.webp', karneval: 'pico-karneval.webp', martin: 'pico-martin.webp', ostern: 'pico-ostern.webp' }; // verkleidet, nur auf der Startseite zum passenden Special
   const bild = (p) => `<img src="bilder/${POSE[p] || POSE.hallo}" alt="" decoding="async">`;
   const T = () => P.PICO_TEXTE;
   // Abwechslung: nie zweimal hintereinander derselbe Satz

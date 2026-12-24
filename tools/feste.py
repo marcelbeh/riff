@@ -54,12 +54,22 @@ async def main():
         luecke = await pg.evaluate("(() => { const l = []; for (let i = 0; i < 365 * 12; i++) { const d = new Date(2026, 0, 1 + i), f = P.fest(d); if (!P.festLieder(f.id).length || f.bis < d || P.fest(f.bis).id !== f.id || P.fest(new Date(f.bis.getFullYear(), f.bis.getMonth(), f.bis.getDate() + 1)).id === f.id) l.push(d.toDateString() + f.id + f.bis.toDateString()); } return l; })()")
         ok(not luecke, 'Zwölf Jahre lang jeden Tag ein Special, das Enddatum stimmt', luecke[:4])
         ok(await pg.evaluate("[...document.querySelectorAll('.kfest a')].map((a) => a.hash.slice(8)).join()") == 'morgen,gloeckchen,tannenbaum,schnee' and 'Bis 6. Januar' in await pg.inner_text('.kfest'), 'Heiligabend: vier Weihnachtslieder, offen bis 6. Januar', await pg.inner_text('.kfest'))
+        ok(await pg.evaluate("document.querySelector('.kfuchs img').src.endsWith('pico-weihnachten.webp')"), 'Heiligabend: Pico trägt die Weihnachtsmütze')
         await pg.context.close()
         for tag, fest, lied in (('2027-01-15', 'winter', 'katze'), ('2027-02-04', 'karneval', 'augustin'), ('2027-04-20', 'fruehling', 'voegel'), ('2027-03-27', 'ostern', 'haeschen'), ('2027-07-10', 'sommer', 'sommer'), ('2027-09-20', 'herbst', 'waelder'), ('2027-11-08', 'martin', 'laterne')):
             pg = await seite(b, tag, 'leni', stand='P.s.kid = Object.assign(P.s.kid || {}, { besucht: "2026-12-01" })')
             text = await pg.inner_text('main')
             ok(await pg.get_attribute('.kfest', 'data-fest') == fest and await pg.evaluate("[...document.querySelectorAll('.kfest a')].map((a) => a.hash.slice(8)).join()") == lied and 'Weihnacht' not in text, f'{tag}: {fest} mit „{lied}“, keine Weihnachtslieder')
             ok(await pg.inner_text('.ktipp') == await pg.evaluate('P.fest().g'), f'{tag}: Pico kündigt das Special an', await pg.inner_text('.ktipp'))
+            bild = await pg.evaluate("(() => { const i = document.querySelector('.kfuchs img'); return [i.src.split('/').pop(), i.naturalWidth]; })()")
+            soll = f'pico-{fest}.webp' if fest in ('karneval', 'ostern', 'martin') else 'pico-begeistert.webp'
+            ok(bild == [soll, 760], f'{tag}: Pico begrüßt mit {soll}', bild)
+            await pg.click('[data-tipp]')
+            nach = await pg.evaluate("document.querySelector('.kfuchs img').src.split('/').pop()")
+            ok((nach == soll) or fest not in ('karneval', 'ostern', 'martin'), f'{tag}: beim nächsten Tipp dasselbe Kostüm', nach)
+            await pg.evaluate("location.hash = '#lieder'")
+            await pg.evaluate("location.hash = '#start'")
+            await pg.wait_for_timeout(300)
             if BILDER:
                 os.makedirs(BILDER, exist_ok=True)
                 await pg.screenshot(path=f'{BILDER}/fest-{fest}.png')

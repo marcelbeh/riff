@@ -200,7 +200,8 @@
       const c = { name: name ? P.esc(name) : '', lied: nx.t, n, gruss: f.g };
       const gr = P.pico.sag('greeting', Object.assign({ art }, c));
       const tipps = [gr]; if (P.input.src === 'touch' && n > 0) tipps.push(P.pico.sag('greeting', Object.assign({ ohneKeyboard: true }, c)));
-      const zeige = (i) => (i < tipps.length ? tipps[i] : P.pico.tipp(i - tipps.length));
+      // Zu Festen mit eigenem Bild begrüßt Pico verkleidet und bleibt es auch bei den Tipps
+      const zeige = (i) => { const r = i < tipps.length ? tipps[i] : P.pico.tipp(i - tipps.length); return P.pico.POSE[f.id] ? { ...r, pose: f.id } : r; };
       const m = ctx.shell('start', `<div class="kfips"><button class="kfuchs hops" aria-label="Pico, noch ein Tipp">${pico(zeige(0).pose)}</button><div class="kblase" role="status"><b>${gruss}</b><p class="ktipp">${zeige(0).text}</p><div class="krow"><button class="kb" data-tipp>Noch ein Tipp</button><button class="kb" data-vor>${I('ton', 18)}<span>Vorlesen</span></button></div></div></div>
         <a class="card kgo" href="${pk ? pk.h : '#k-lied-' + nx.id}"><span class="kst">${pk ? '⏯️' : nx.st}</span><span class="kt"><small>${pk ? 'Weiter, wo du warst' : n === WEG.length ? 'Hol dir alle Sterne' : 'Dein nächstes Lied'}</small><b>${pk ? P.esc(pk.t) : nx.t}</b><p>${pk ? P.esc(pk.wo.charAt(0).toUpperCase() + pk.wo.slice(1)) : nx.s}</p></span><span class="kplay" aria-hidden="true">${I('start', 30)}</span></a>
         ${special(f)}
