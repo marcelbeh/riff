@@ -42,7 +42,9 @@ jobs:
       - name: Ablauf im Kinderbereich
         run: python3 tools/kidsablauf.py http://localhost:8123/riff/
       - name: Picos Stimme vollständig
-        run: python3 tools/stimme.py pruefe http://localhost:8123/riff/
+        run: |
+          python3 tools/stimme.py pruefe http://localhost:8123/riff/
+          python3 tools/aussprache.py
       - name: Kleiner Lernweg (Leni)
         run: python3 tools/leniweg.py http://localhost:8123/riff/
 

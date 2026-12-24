@@ -11,11 +11,16 @@
   const ende = (nr) => { if (nr !== lauf) return; clearTimeout(timer); quellen = []; if (P.input.deaf === 'stimme') P.input.deaf = false; };
   P.still = () => { ende(lauf); lauf++; quellen.forEach((q) => { try { q.onended = null; q.stop(); } catch (e) { /* schon zu Ende */ } }); quellen = []; if (typeof speechSynthesis !== 'undefined') speechSynthesis.cancel(); };
   const melde = (text, quelle) => document.dispatchEvent(new CustomEvent('picosagt', { detail: { text, quelle } }));
+  // Ersatz, falls eine Aufnahme fehlt: beste deutsche Stimme des Geräts. Die blechernen Eloquence-Stimmen von Apple zuletzt
+  const besteStimme = () => {
+    const wert = (x) => (/^de[-_]DE/i.test(x.lang) ? 4 : 0) + (/premium|enhanced|erweitert|natural|neural|siri/i.test(x.name + x.voiceURI) ? 8 : 0) + (/google|anna|petra|helena|katja|viktor/i.test(x.name) ? 2 : 0) - (/eloquence|eddy|flo\b|grandma|grandpa|oma|opa|reed|rocko|sandy|shelley/i.test(x.name + x.voiceURI) ? 6 : 0);
+    return speechSynthesis.getVoices().filter((x) => /^de/i.test(x.lang)).sort((x, y) => wert(y) - wert(x))[0];
+  };
   const geraet = (t, nr) => {
     if (typeof speechSynthesis === 'undefined') { ende(nr); return; }
     try {
       const u = new SpeechSynthesisUtterance(t); u.lang = 'de-DE'; u.rate = .92; u.pitch = 1.08;
-      const v = speechSynthesis.getVoices().find((x) => /^de/i.test(x.lang)); if (v) u.voice = v;
+      const v = besteStimme(); if (v) u.voice = v;
       u.onend = u.onerror = () => ende(nr); timer = setTimeout(() => ende(nr), 12000); melde(t, 'geraet'); speechSynthesis.speak(u);
     } catch (e) { ende(nr); }
   };
@@ -24,14 +29,15 @@
     if (!P.s.vorlesen || !t) return;
     P.still(); const nr = lauf, r = P.audio.raum(); if (!P.input.deaf) P.input.deaf = 'stimme'; timer = setTimeout(() => ende(nr), 12000);
     try {
-      const p = await P.stimmeLaden(), l = P.saetze(t).map((s) => p && p.ix[s]); if (nr !== lauf) return;
+      const p = await P.stimmeLaden(), satz = P.saetze(t), l = satz.map((s) => p && p.ix[s]); if (nr !== lauf) return;
       if (!r || !p || l.some((x) => !x)) { clearTimeout(timer); geraet(t, nr); return; }
       const bufs = await Promise.all(l.map(([ab, len]) => lies(r.c, p.daten.slice(ab, ab + len)))); if (nr !== lauf) return;
       // Ohne Berührung darf der Browser noch keinen Ton abspielen. Dann lieber schweigen als später dazwischenreden
       if (r.c.state !== 'running') await Promise.race([r.c.resume(), new Promise((ja) => setTimeout(ja, 500))]).catch(() => {}); if (nr !== lauf) return;
       if (r.c.state !== 'running') { ende(nr); return; }
       const g = r.c.createGain(); g.gain.value = 1.5; g.connect(r.out); let zeit = r.c.currentTime + .03;
-      bufs.forEach((b) => { const q = r.c.createBufferSource(); q.buffer = b; q.connect(g); q.start(zeit); zeit += b.duration + .12; quellen.push(q); });
+      bufs.forEach((b, i) => { const q = r.c.createBufferSource(); q.buffer = b; q.connect(g); q.start(zeit); zeit += b.duration + (/,$/.test(satz[i]) ? .08 : .26); // Atempause zwischen den Sätzen, nach Komma kurz
+        quellen.push(q); });
       quellen[quellen.length - 1].onended = () => ende(nr); clearTimeout(timer); timer = setTimeout(() => ende(nr), (zeit - r.c.currentTime) * 1000 + 600); melde(t, 'aufnahme');
     } catch (e) { if (nr === lauf) { clearTimeout(timer); geraet(t, nr); } }
   };

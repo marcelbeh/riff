@@ -6,37 +6,21 @@
                                                         (mit „alle“ am Ende: alles neu)
 
 Stimme: Piper „kerstin“ (de, low), Datensatz CC0, https://github.com/rhasspy/dataset-voice-kerstin
-Braucht für „neu“: pip install piper-tts, ffmpeg. Die App prüft beim Abspielen Satz für Satz (pianova/js/stimme.js).
+Braucht für „neu“: pip install piper-tts, ffmpeg. Aussprache: tools/aussprache.py.
+Die App prüft beim Abspielen Satz für Satz (pianova/js/stimme.js).
 """
 import asyncio
 import hashlib
 import json
 import os
-import re
 import subprocess
 import sys
-import unicodedata
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from aussprache import laute, schreib, schreibe_liste  # noqa: E402
+
 ORT = Path(__file__).resolve().parent.parent / 'pianova/stimme'
-# Englische Wörter und Tonnamen lautgerecht für die deutsche Stimme
-LAUT = [('Happy Birthday', 'Häppi Börsdeh'), ('Klavier-Coach', 'Klavier-Kohtsch'), ('Band-Bass', 'Bänd-Bass'), ('Band', 'Bänd'), ('Challenge', 'Tschällendsch'),
-        ('Keyboard', 'Kiebord'), ('Songs', 'Ssongs'), ('Fis', 'Fiss'), ('Cis', 'Ziss'), ('Gis', 'Giss'), ('Ais', 'A-iss'), ('Dis', 'Diss')]
-# Lautschrift, die das Programm falsch bildet → richtig. Betonungszeichen im falschen Wort zählen nicht
-IPA = {'ʃɑmɛːleːoːn': 'kamˈɛːleːˌɔn', 'hɛnʃən': 'hˈɛnsçən', 'ɡiːrafə': 'ɡiːrˈafə', 'voːf': 'vˈaʊ', 'peːɛsɛsteː': 'pst', 'kɛŋuːruː': 'kˈɛŋɡuːrˌuː',
-       'jɑkoːp': 'jˈɑːkoːp', 'mɑriː': 'mˈɛːriː', 'pɑpaɡaɪ': 'papaɡˈaɪ', 'fɔɾ': 'fˈoːɾ', 'vaɪhnaxtən': 'vˈaɪnaxtən', 'vaɪhnaxtsliːt': 'vˈaɪnaxtslˌiːt', 'vaɪhnaxtsliːdɜ': 'vˈaɪnaxtslˌiːdɜ',
-       'lɑtɜnɛnliːt': 'latˈɛɾnənlˌiːt', 'lɑtɜnɛntsaɪt': 'latˈɛɾnəntsˌaɪt', 'ʃtɪkɜ': 'stˈɪkɜ', 'naxaɪnandɜ': 'nɑːxaɪnˈandɜ', 'fiːɾtəlmaɾʃ': 'fˈɪɾtəlmˌaɾʃ',
-       'vɛɾdən': 'vˈeːɾdən', 'ʃlaktsɔøk': 'ʃlˈɑːktsɔøk', 'ɑːɪs': 'ˈɑːɪs'}
-
-
-def laute(roh):
-    """Bekannte Fehler der Lautschrift berichtigen und Zeichen verwenden, die das Modell kennt."""
-    s = unicodedata.normalize('NFC', ''.join(roh))
-    for falsch, gut in IPA.items():
-        s = re.sub(r'(?<![^\W\d_ˈˌː])[ˈˌ]?' + '[ˈˌ]?'.join(map(re.escape, falsch)) + r'(?![^\W\d_]|ː)', gut, s)
-    # Zwei Zeichen hat „kerstin“ nie gelernt (ihre Gewichte im Modell sind unverändert), sie blieben stumm: „Manche“ klang wie „Manne“.
-    # Gelernt hat sie das ch in „ich“ als c und das kurze ü als y
-    return s.replace('ç', 'c').replace('ʏ', 'y')
 
 
 async def texte(basis):
@@ -54,15 +38,6 @@ def lies():
         assert ix['bytes'] == len(d); return {s: (d[x[0]:x[0] + x[1]], ix.get('laut', {}).get(s)) for s, x in ix['saetze'].items()}
     except (OSError, ValueError, AssertionError, KeyError):
         return {}
-
-
-def schreib(text):
-    s = re.sub(r'[„“”]', '', text)
-    for a, b in LAUT:
-        s = re.sub(r'\b' + a + r'\b', b, s)
-    if s.endswith(','):
-        s = s[:-1] + '.'
-    return s
 
 
 def sprich(v, cfg, text):
@@ -89,6 +64,7 @@ def main():
         sys.exit(1 if fehlt else 0)
     from piper_tts import PiperVoice, SynthesisConfig
     v, cfg = PiperVoice.load(a[1]), SynthesisConfig(length_scale=1.1, noise_scale=.6, noise_w_scale=.75)
+    schreibe_liste(v.phonemize, soll)
     zerlegt = v.phonemize; v.phonemize = lambda s: [list(laute(x)) for x in zerlegt(s)]
     aus, ix, laut, neu = bytearray(), {}, {}, []
     for s in soll:
