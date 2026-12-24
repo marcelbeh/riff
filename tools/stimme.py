@@ -30,11 +30,13 @@ IPA = {'ʃɑmɛːleːoːn': 'kamˈɛːleːˌɔn', 'hɛnʃən': 'hˈɛnsçən', '
 
 
 def laute(roh):
-    """Zerlegte Zeichen zusammensetzen („ch“ in „ich“, sonst fehlt der Laut) und bekannte Fehler berichtigen."""
+    """Bekannte Fehler der Lautschrift berichtigen und Zeichen verwenden, die das Modell kennt."""
     s = unicodedata.normalize('NFC', ''.join(roh))
     for falsch, gut in IPA.items():
         s = re.sub(r'(?<![^\W\d_ˈˌː])[ˈˌ]?' + '[ˈˌ]?'.join(map(re.escape, falsch)) + r'(?![^\W\d_]|ː)', gut, s)
-    return s
+    # Zwei Zeichen hat „kerstin“ nie gelernt (ihre Gewichte im Modell sind unverändert), sie blieben stumm: „Manche“ klang wie „Manne“.
+    # Gelernt hat sie das ch in „ich“ als c und das kurze ü als y
+    return s.replace('ç', 'c').replace('ʏ', 'y')
 
 
 async def texte(basis):
