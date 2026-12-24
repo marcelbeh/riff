@@ -14,7 +14,7 @@
   const ART = { besser: 'begeistert', allein: 'jubel', dran: 'lob', leichter: 'denk' };
   // Ereignis → [Textgruppe, Pose]
   const EV = {
-    greeting: (c) => (c.ohneKeyboard ? ['ohne_keyboard', 'denk'] : c.art === 'neu' ? ['begruessung_neu', 'hallo'] : c.art === 'pause' ? ['begruessung_pause', 'hallo'] : c.art === 'schatz' ? ['begruessung_schatz', 'jubel'] : c.art === 'weihnachten' ? ['begruessung_weihnachten', 'begeistert'] : c.art === 'viel' ? ['begruessung_viel', 'begeistert'] : ['begruessung_zurueck', 'hallo']),
+    greeting: (c) => (c.ohneKeyboard ? ['ohne_keyboard', 'denk'] : c.art === 'neu' ? ['begruessung_neu', 'hallo'] : c.art === 'pause' ? ['begruessung_pause', 'hallo'] : c.art === 'schatz' ? ['begruessung_schatz', 'jubel'] : c.art === 'special' ? ['begruessung_special', 'begeistert'] : c.art === 'viel' ? ['begruessung_viel', 'begeistert'] : ['begruessung_zurueck', 'hallo']),
     lesson_started: (c) => [c.flow ? 'lektion_takt' : c.neu ? 'lektion_neu' : 'lektion_start', 'hallo'],
     correct_note: () => ['richtig_erster', 'lob'],
     success_streak: () => ['serie', 'begeistert'],

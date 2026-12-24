@@ -491,3 +491,9 @@ html.kids body:has(.full)::before,html.kids body:has(.full)::after{filter:bright
 @media(max-height:520px){.kspiel .stage{padding:4px 12px}.kspiel .over,.studio.kids .over{padding:4px 12px}.kspiel .ask,.kres{padding:8px 16px;max-width:760px}.kres>.row,.kspiel .ask>.row{bottom:-8px;margin:2px -16px -8px;padding:4px 16px 8px;flex-wrap:nowrap}.kres .row button,.kspiel .ask .row button{min-height:44px}
 .kspiel .ask .kn{width:52px;height:52px}.kspiel .ask .kn em{font-size:22px}.kspiel .ask .kn b{font-size:18px}.kwo button{min-height:120px;padding:10px}.kwo span{font-size:38px}
 .kspiel .ask .kpico img,.kres .kpico img{width:60px;height:44px}.kspiel .ask .kn:has(+ p + .kpico){display:none}.kspiel .ask .kpico{margin:4px auto 0;max-width:none}.kspiel .ask .kpico p{padding:4px 10px;margin:0}}
+
+/* Kinder: Special der Jahreszeit */
+.kfest{margin-top:var(--abstand-5);padding:18px 20px 20px;border-radius:24px}html.kids .kfest{border:1px solid rgba(227,190,92,.5)}
+.kfest header{display:flex;align-items:center;gap:14px;margin-bottom:14px}.kfest header .kst{width:52px;height:52px;font-size:28px;flex:none}.kfest header h2{font-size:var(--titel-m);line-height:1.2}.kfest header p{color:var(--dim);font-size:var(--text-m);margin-top:2px}
+.kfest .kli{background:var(--ton-1)}.kfest .klist>:only-child{grid-column:1/-1}
+@media(max-width:620px){.kfest{padding:14px 14px 16px}.kfest .klist{gap:var(--abstand-2)}.kfest .kli{display:grid;grid-template-columns:48px 1fr;gap:2px 12px;padding:10px 12px}.kfest .kli .kst{width:48px;height:48px;font-size:26px;grid-row:1/3}.kfest .kli .ksterne{grid-column:2;justify-content:flex-start;justify-self:start;margin:0}}

@@ -6,7 +6,7 @@ P.PICO_TEXTE = {
   begruessung_pause: ['Schön, dich zu sehen! Wollen wir mit etwas Leichtem anfangen?', 'Ich hab dich vermisst! Spielen wir zusammen ein Lied, das du schon kannst?'],
   begruessung_viel: ['Schon {n} Stationen geschafft! Heute wartet „{lied}“ auf dich.', 'Du wirst immer besser. Weiter geht es mit „{lied}“.'],
   begruessung_schatz: ['Du hast den Schatz gefunden! Jetzt sammeln wir noch alle Sterne.'],
-  begruessung_weihnachten: ['Bald ist Weihnachten! Die Weihnachtslieder sind schon offen. Wollen wir eins üben?'],
+  begruessung_special: ['{gruss}'], // Texte je Fest in kids.js (FESTE)
   ohne_keyboard: ['Psst{name}! Steck dein Keyboard an, sonst kann ich deine Sterne nicht zählen.'],
 
   lektion_start: ['Los geht’s! Spiel ganz in Ruhe. Jeder Ton zählt.', 'Du schaffst das! Ich warte, bis du die leuchtende Taste drückst.', 'Auf geht’s! Wenn du magst, hör es dir erst mit „Vorspielen“ an.'],

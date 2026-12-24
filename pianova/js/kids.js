@@ -24,7 +24,8 @@
   // Jede Welt der Weltkarte ist eine Einheit: 2–3 Aufgaben (art: 'aufgabe') und ein Abschlusslied (art: 'lied'),
   // das auf dem Gelernten aufbaut. Eine Station geht mit einem Stern auf der vorigen auf.
   // Aufgaben mit typ sind Spiele (finden, echo), alle anderen sind kurze Stücke.
-  // Freie Lieder (frei) gehören zu keiner Einheit; sie gehen mit der Welt ab auf, Weihnachtslieder (immer) sofort.
+  // Freie Lieder (frei) gehören zu keiner Einheit; sie gehen mit der Welt ab auf. Lieder mit fest gehören zu einem Special
+  // und sind nur in dessen Zeit zu sehen, dann aber sofort offen. Melodien: gemeinfreie Volkslieder.
   const ST = [
     { id: 'finde-cde', t: 'Finde C, D und E', s: 'Pico sagt einen Ton, du findest ihn', st: '🔎', welt: 0, art: 'aufgabe', typ: 'finden', pool: [60, 62, 64], N: 8 },
     { id: 'finde-fuenf', t: 'Die fünf Freunde', s: 'Finde C, D, E, F und G', st: '🖐️', welt: 0, art: 'aufgabe', typ: 'finden', pool: [60, 62, 64, 65, 67], N: 10 },
@@ -61,14 +62,52 @@
     { id: 'lamm', frei: true, ab: 2, t: 'Mary hat ein kleines Lamm', s: 'Drei Tasten reichen fast', st: '🐑', song: von('lamm') },
     { id: 'mauer', frei: true, ab: 2, t: 'Auf der Mauer, auf der Lauer', s: 'Von C bis A, mit flinken Achteln', st: '🐞', song: { r: 'C4:.5 C4:.5 C4:.5 D4:.5|E4:.5 E4:.5 E4:.5 E4:.5|D4:.5 C4:.5 D4:.5 E4:.5|C4 C4|E4:.5 E4:.5 E4:.5 F4:.5|G4:.5 G4:.5 G4:.5 G4:.5|F4:.5 E4:.5 F4:.5 G4:.5|E4 E4|G4:.5 G4:.5 G4:.5 G4:.5|A4:.5 A4:.5 A4|F4:.5 F4:.5 F4:.5 A4:.5|G4:.5 G4:.5 G4|C4:.5 C4:.5 C4:.5 D4:.5|E4:.5 E4:.5 E4:.5 E4:.5|D4:.5 C4:.5 D4:.5 E4:.5|C4 C4', bpm: 90, beats: 2 } },
     { id: 'sternlein', frei: true, ab: 2, t: 'Weißt du, wie viel Sternlein stehen', s: 'Ein Lied für den Abend', st: '🌟', song: { r: 'C4:.5 D4:.5|E4 E4 F4:.5 D4:.5|A4:.5 G4:.5 G4 E4:.5 G4:.5|G4:.5 F4:.5 F4 G4:.5 F4:.5|E4:2 C4:.5 D4:.5|E4 E4 F4:.5 D4:.5|A4:.5 G4:.5 G4 E4:.5 G4:.5|G4:.5 F4:.5 F4 G4:.5 F4:.5|E4:2 G4:.5 E4:.5|E4:.5 D4:.5 D4 A4:.5 F4:.5|F4:.5 E4:.5 E4 G4:.5 E4:.5|E4:.5 D4:.5 D4 A4:.5 F4:.5|F4:.5 E4:.5 E4 C4:.5 D4:.5|E4 E4 F4:.5 D4:.5|A4 G4 E4:.5 G4:.5|G4:.5 F4:.5 F4 G4:.5 F4:.5|E4:2', bpm: 90, beats: 3, pick: 1 } },
-    { id: 'morgen', frei: true, ab: 2, t: 'Morgen kommt der Weihnachtsmann', s: 'Mit dem A ganz oben', st: '🎅', song: von('morgen', { l: '' }) },
+    { id: 'morgen', frei: true, fest: 'weihnachten', t: 'Morgen kommt der Weihnachtsmann', s: 'Mit dem A ganz oben', st: '🎅', song: von('morgen', { l: '' }) },
     { id: 'ode1', frei: true, ab: 2, t: 'Ode an die Freude', s: 'Ein Lied von Beethoven', st: '🎻', song: von('ode1') },
     { id: 'ode2', frei: true, ab: 3, t: 'Ode an die Freude mit zwei Händen', s: 'Die große Prüfung', st: '🏆', hand: 'b', song: von('ode') },
-    { id: 'gloeckchen', frei: true, immer: true, t: 'Kling, Glöckchen, klingelingeling', s: 'Mit einer schwarzen Taste, dem Fis', st: '🛎️', song: { r: 'G4 E4:.5 C4:.5|G4:.25 A4:.25 G4:.25 A4:.25 G4:.5 -:.5|F4 D4:.5 G4:.5|E4 -:1|D4:.5 D4:.5 E4:.5 C4:.5|E4 D4:.5 -:.5|F4:.5 F4:.5 G4:.5 D4:.5|F4 E4:.5 -:.5|D4:.5 D4:.5 E4:.5 F#4:.5|G4 D4|E4:.5 A4:.5 G4:.5 F#4:.5|A4 G4:.5 -:.5|G4 E4:.5 F4:.5|G4:.25 A4:.25 G4:.25 A4:.25 G4:.5 -:.5|F4 D4:.5 D4:.5|C4 -:1', bpm: 80, beats: 2 } },
-    { id: 'tannenbaum', frei: true, immer: true, t: 'O Tannenbaum', s: 'Ein Weihnachtslied im Dreiertakt', st: '🎄', tr: -5, song: von('tannen', { l: '', flat: false }) },
-    { id: 'schnee', frei: true, immer: true, t: 'Leise rieselt der Schnee', s: 'Etwas höher, die Hand wandert mit', st: '❄️', song: { r: 'E5:2 E5 D5 E5 D5|C5:6|C5:2 A4 C5 B4 A4|G4:6|D5 C5 D5 F5 E5 D5|C5:6|D5:1.5 A4:.5 A4 B4 A4 B4|C5:6', bpm: 150, beats: 6 } }
+    { id: 'gloeckchen', frei: true, fest: 'weihnachten', t: 'Kling, Glöckchen, klingelingeling', s: 'Mit einer schwarzen Taste, dem Fis', st: '🛎️', song: { r: 'G4 E4:.5 C4:.5|G4:.25 A4:.25 G4:.25 A4:.25 G4:.5 -:.5|F4 D4:.5 G4:.5|E4 -:1|D4:.5 D4:.5 E4:.5 C4:.5|E4 D4:.5 -:.5|F4:.5 F4:.5 G4:.5 D4:.5|F4 E4:.5 -:.5|D4:.5 D4:.5 E4:.5 F#4:.5|G4 D4|E4:.5 A4:.5 G4:.5 F#4:.5|A4 G4:.5 -:.5|G4 E4:.5 F4:.5|G4:.25 A4:.25 G4:.25 A4:.25 G4:.5 -:.5|F4 D4:.5 D4:.5|C4 -:1', bpm: 80, beats: 2 } },
+    { id: 'tannenbaum', frei: true, fest: 'weihnachten', t: 'O Tannenbaum', s: 'Ein Weihnachtslied im Dreiertakt', st: '🎄', tr: -5, song: von('tannen', { l: '', flat: false }) },
+    { id: 'schnee', frei: true, fest: 'weihnachten', t: 'Leise rieselt der Schnee', s: 'Etwas höher, die Hand wandert mit', st: '❄️', song: { r: 'E5:2 E5 D5 E5 D5|C5:6|C5:2 A4 C5 B4 A4|G4:6|D5 C5 D5 F5 E5 D5|C5:6|D5:1.5 A4:.5 A4 B4 A4 B4|C5:6', bpm: 150, beats: 6 } },
+    { id: 'katze', frei: true, fest: 'winter', t: 'ABC, die Katze lief im Schnee', s: 'Fünf Tasten reichen', st: '🐈', song: { r: 'C4:2 E:2|G:3 G|G:1.5 F:.5 E D|C:4|E E F F|G:4|E E D D|C:4|C4:2 E:2|G:3 G|G:1.5 F:.5 E D|C:4', bpm: 110 } },
+    { id: 'augustin', frei: true, fest: 'karneval', t: 'O du lieber Augustin', s: 'Ein Tanz im Dreiertakt', st: '🎭', song: { r: 'G4:1.5 A:.5 G:.5 F:.5|E C C|D G3 G|E4 C C|G:1.5 A:.5 G:.5 F:.5|E C C|D G3 G|C4:3|D4 G3 G|E4 C C|D G3 G|E4 C C|G:1.5 A:.5 G:.5 F:.5|E C C|D G3 G|C4:3', bpm: 100, beats: 3 } },
+    { id: 'voegel', frei: true, fest: 'fruehling', t: 'Alle Vögel sind schon da', s: 'Mit dem hohen C', st: '🐦', song: { r: 'C4:1.5 E:.5 G C5|A4 C5:.5 A4:.5 G:2|F:1.5 G:.5 E C|D:2 C:2|G G F F|E G:.5 E:.5 D:2|G G F F|E G:.5 E:.5 D:2|C4:1.5 E:.5 G C5|A4 C5:.5 A4:.5 G:2|F:1.5 G:.5 E C|D:2 C:2', bpm: 90 } },
+    { id: 'haeschen', frei: true, fest: 'ostern', t: 'Häschen in der Grube', s: 'Zum Mithüpfen', st: '🐰', song: { r: 'C4 D E F|G:2 G:2|A:2 C5 A4|G:4|G F F F|F E E:2|E D D D|D C C:2|C E G:2|G E C:2', bpm: 110 } },
+    { id: 'sommer', frei: true, fest: 'sommer', t: 'Im Sommer, im Sommer', s: 'Von C bis A', st: '☀️', song: { r: 'C4|F:2 F G|A:2 A A|G F G A|F:3 C|F:2 F G|A:2 A A|G F G A|F:3 G|G:2 E G|G:2 A G|F:2 D D|E:3 C4|F:2 F G|A:2 A A|G F G A|F:3', bpm: 120, pick: 1 } },
+    { id: 'waelder', frei: true, fest: 'herbst', t: 'Bunt sind schon die Wälder', s: 'Etwas höher, mit einem Fis', st: '🍂', song: { r: 'C5:2 C C B4 C5|D:3 C:3|E:2 E E D E|F:3 E:3|D:2 D D E F#4|G4:6|E5:2 D C:2 B4|B:3 A:3|F5:2 E D E C|C:3 B4:3|C5 E G G4 A B|C5:6', bpm: 130, beats: 6 } },
+    { id: 'laterne', frei: true, fest: 'martin', t: 'Laterne, Laterne', s: 'Nur vier verschiedene Töne', st: '🏮', song: { r: 'A4|G:2 E A|G:2 E:2|G G A A|G:2 E C:.5 E:.5|G G E C:.5 E:.5|G G E C:.5 E:.5|G G:.5 G:.5 A:.5 A:.5 A|G G E', bpm: 110, pick: 1 } }
   ];
   const WEG = ST.filter((x) => !x.frei);
+
+  /* ---------- Specials: Jahreszeiten und Feste ---------- */
+  const FESTE = {
+    winter: { t: 'Winter-Special', st: '❄️', g: 'Brr, draußen ist Winter! Spielen wir zusammen das Lied von der Katze im Schnee?' },
+    karneval: { t: 'Karnevals-Special', st: '🎭', g: 'Es ist Karneval! Ich hab ein lustiges Tanzlied für dich.' },
+    fruehling: { t: 'Frühlings-Special', st: '🌷', g: 'Hörst du die Vögel? Der Frühling hat ein Lied für dich.' },
+    ostern: { t: 'Oster-Special', st: '🐣', g: 'Der Osterhase hat ein Lied versteckt. Hast du Lust, es zu spielen?' },
+    sommer: { t: 'Sommer-Special', st: '☀️', g: 'Es ist Sommer! Ich hab ein Sommerlied für dich.' },
+    herbst: { t: 'Herbst-Special', st: '🍂', g: 'Die Blätter werden bunt! Spielen wir das Herbstlied?' },
+    martin: { t: 'Laternen-Special', st: '🏮', g: 'Jetzt ist Laternenzeit! Wollen wir das Laternenlied üben?' },
+    weihnachten: { t: 'Weihnachts-Special', st: '🎄', g: 'Bald ist Weihnachten! Die Weihnachtslieder sind schon offen. Wollen wir eins üben?' }
+  };
+  // Ostersonntag nach der Osterformel (gregorianisch)
+  const ostern = (j) => { const a = j % 19, b = Math.floor(j / 100), c = j % 100, d = (19 * a + b - Math.floor(b / 4) - Math.floor((b - Math.floor((b + 8) / 25) + 1) / 3) + 15) % 30, e = (32 + 2 * (b % 4) + 2 * Math.floor(c / 4) - d - c % 4) % 7, m = Math.floor((a + 11 * d + 22 * e) / 451), n = d + e - 7 * m + 114; return new Date(j, Math.floor(n / 31) - 1, n % 31 + 1); };
+  // Welches Special gilt an diesem Tag? Feste gehen vor, sonst die Jahreszeit. bis: letzter Tag
+  P.fest = (heute = new Date()) => {
+    const j = heute.getFullYear(), d = new Date(j, heute.getMonth(), heute.getDate()), tag = (x, n) => new Date(x.getFullYear(), x.getMonth(), x.getDate() + n), o = ostern(j);
+    const h4 = new Date(j, 11, 24), advent = tag(h4, -h4.getDay() - 21), dez = new Date(j, 11, 1); // erster Advent, spätestens am 1. Dezember
+    const plan = [
+      ['weihnachten', new Date(j, 0, 1), new Date(j, 0, 6)], ['weihnachten', advent < dez ? advent : dez, new Date(j + 1, 0, 6)],
+      ['karneval', tag(o, -59), tag(o, -47)], // Donnerstag vor Weiberfastnacht bis Veilchendienstag
+      ['ostern', tag(o, -14), tag(o, 7)], ['martin', new Date(j, 9, 25), new Date(j, 10, 12)],
+      ['winter', new Date(j, 0, 7), new Date(j, 2, 0)], ['fruehling', new Date(j, 2, 1), new Date(j, 4, 31)], ['sommer', new Date(j, 5, 1), new Date(j, 7, 31)], ['herbst', new Date(j, 8, 1), new Date(j, 10, 30)]
+    ];
+    const i = plan.findIndex(([, a, b]) => d >= a && d <= b), [id, , ende] = plan[i];
+    // Beginnt vor dem Ende etwas mit Vorrang, endet das Special am Tag davor
+    const bis = plan.slice(0, i).reduce((b, [, a]) => (a > d && a <= b ? tag(a, -1) : b), ende), f = FESTE[id];
+    const g = id !== 'weihnachten' || (d < h4 && heute.getMonth() > 0) ? f.g : d >= h4 && heute.getDate() <= 26 ? 'Frohe Weihnachten! Wollen wir zusammen ein Weihnachtslied spielen?' : 'Die Weihnachtslieder sind noch da! Spielen wir eins zusammen?';
+    return { id, t: f.t, st: f.st, g, bis };
+  };
+  P.festLieder = (id) => ST.filter((x) => x.fest === id);
   // Entdecken und Erfolg: je Station die eine neue Sache (neu) und was das Kind danach kann (kann)
   const NEU = {
     'schwarz-finden': ['Schwarze Tasten haben auch Namen. Fis wohnt rechts neben dem F, B rechts neben dem A.', 'Fis und B finden'],
@@ -119,7 +158,9 @@
     const stars = (id) => K().stars[id] || 0, gstars = (id) => K().games[id] || 0;
     // Lernprotokoll: Versuche, sichere Durchgänge (gut: Warten, gutT: im Takt) und letztes Ergebnis. Sterne gehen nie verloren.
     const LOG = (id) => { const l = K().log || (K().log = {}); return l[id] || (l[id] = { n: 0, gut: 0, gutT: 0, last: null }); };
-    const offen = (x) => { if (x.frei) return !!x.immer || !!K().offen || offen(WEG.find((y) => y.welt === x.ab)); const i = WEG.indexOf(x); return i <= 0 || !!K().offen || stars(WEG[i - 1].id) >= 1; };
+    const offen = (x) => { if (x.fest) return x.fest === P.fest().id || !!K().offen; if (x.frei) return !!K().offen || offen(WEG.find((y) => y.welt === x.ab)); const i = WEG.indexOf(x); return i <= 0 || !!K().offen || stars(WEG[i - 1].id) >= 1; };
+    // Lieder anderer Jahreszeiten sieht man erst zu ihrer Zeit. Wer dort Sterne hat, behält Stern und Sticker
+    const sichtbar = () => { const f = P.fest().id; return ST.filter((x) => !x.fest || x.fest === f || stars(x.id) >= 1); };
     const fertig = () => WEG.filter((x) => stars(x.id) >= 1).length;
     const tage = () => Object.values(P.s.days).filter((s) => s >= 60).length;
     const alle = () => ST.reduce((n, x) => n + stars(x.id), 0) + GAMES.reduce((n, x) => n + gstars(x.id), 0);
@@ -134,35 +175,37 @@
       { st: '📈', t: 'Besser geworden', ok: () => !!K().besser },
       { st: '🎹', t: 'Frei gespielt', ok: () => !!K().entdeckt }
     ];
-    const album = () => [...ST.map((x) => ({ st: x.st, t: x.t, ok: stars(x.id) >= 1 })), ...GAMES.map((x) => ({ st: x.st, t: x.t, ok: gstars(x.id) >= 1 })), ...EXTRA.map((x) => ({ st: x.st, t: x.t, ok: x.ok() }))];
+    const album = () => [...sichtbar().map((x) => ({ st: x.st, t: x.t, ok: stars(x.id) >= 1 })), ...GAMES.map((x) => ({ st: x.st, t: x.t, ok: gstars(x.id) >= 1 })), ...EXTRA.map((x) => ({ st: x.st, t: x.t, ok: x.ok() }))];
     const hilfe = () => ({ ST, sterne: stars, offen, aktiv: naechste().welt, gesamt: alle(), gesehen: K().welten || {}, merke: (id) => { (K().welten = K().welten || {})[id] = 1; P.save(); } });
     // Ein Lied, das schon klappt, zum Wiederholen. Wechselt jeden Tag.
     const lieblings = () => { const l = ST.filter((x) => !x.typ && offen(x) && stars(x.id) >= 1), eins = l.filter((x) => stars(x.id) === 1), w = eins.length ? eins : l; return w.length ? w[(new Date().getDate()) % w.length] : null; };
     const bekannt = () => [60, 62, 64, ...(stars('finde-fuenf') ? [65, 67] : []), ...(stars('neues-a') ? [69] : []), ...(stars('hohe-toene') ? [71, 72] : [])];
     const naechste = () => WEG.find((x) => offen(x) && stars(x.id) < 1) || WEG.find((x) => stars(x.id) < 3) || WEG[WEG.length - 1];
 
+    // Ein Lied als Karte, offen oder noch zu
+    const karte = (x) => (offen(x) ? `<a class="card kli" href="#k-lied-${x.id}"><span class="kst">${x.st}</span><span><b>${x.t}</b><p>${x.s}</p></span>${sterne(stars(x.id))}</a>` : `<div class="card kli zu"><span class="kst">${I('schloss', 26)}</span><span><b>${x.t}</b><p>${x.frei ? 'Geht mit der Welt ' + P.WELTEN[x.ab].name + ' auf' : 'Erst die Aufgaben davor schaffen'}</p></span></div>`);
+    // Das Special der Jahreszeit: wechselt von selbst
+    const special = (f) => `<section class="card kfest" data-fest="${f.id}"><header><span class="kst" aria-hidden="true">${f.st}</span><div><h2>${f.t}</h2><p>Bis ${f.bis.toLocaleDateString('de-DE', { day: 'numeric', month: 'long' })}</p></div></header><div class="g2e klist">${P.festLieder(f.id).map(karte).join('')}</div></section>`;
+
     /* ---------- Start mit Schatzkarte ---------- */
     let wahlWelt = null;
     function start() {
-      const nx = naechste(), pk = P.s.punkt, n = fertig(), name = (P.s.name || '').trim();
-      const punkt = (x, nx) => { const o = offen(x), z = stars(x.id); return `<li class="${o ? '' : 'zu'}${x === nx ? ' jetzt' : ''}">${o ? `<a href="#k-lied-${x.id}">` : '<span>'}<span class="kpunkt">${o ? x.st : I('schloss', 26)}</span><span class="kname"><b>${x.t}</b>${o ? sterne(z, 16) : '<small>Noch zu</small>'}</span>${o ? '</a>' : '</span>'}</li>`; };
-      const insel = ST.filter((x) => x.immer).map((x) => punkt(x)).join('');
+      const f = P.fest(), nx = naechste(), n = fertig(), ziel = P.s.punkt && ST.find((x) => '#k-lied-' + x.id === P.s.punkt.h), pk = ziel && ziel.fest && !offen(ziel) ? null : P.s.punkt, name = (P.s.name || '').trim();
       const h = new Date().getHours(), gruss = (h < 11 ? 'Guten Morgen' : h >= 18 ? 'Guten Abend' : 'Hallo') + (name ? ' ' + P.esc(name) : '') + '!';
-      // Begrüßung nach Lage: neu, zurück, nach längerer Pause, viel geschafft, Schatz, Weihnachten
+      // Begrüßung nach Lage: neu, zurück, nach längerer Pause, viel geschafft, Schatz, Special der Jahreszeit
       const heute = P.day(), tage = Object.keys(P.s.days).filter((d) => d < heute && P.s.days[d] >= 30).sort(), letzter = tage[tage.length - 1];
       const pause = letzter && (new Date(heute) - new Date(letzter)) / 864e5 >= 7;
-      const art = n === 0 && !K().besucht ? 'neu' : pause ? 'pause' : n === WEG.length ? 'schatz' : new Date().getMonth() === 11 && ST.filter((x) => x.immer).every((x) => !stars(x.id)) ? 'weihnachten' : n >= 3 ? 'viel' : 'zurueck';
+      const art = n === 0 && !K().besucht ? 'neu' : pause ? 'pause' : n === WEG.length ? 'schatz' : P.festLieder(f.id).every((x) => !stars(x.id)) ? 'special' : n >= 3 ? 'viel' : 'zurueck';
       if (!K().besucht) { K().besucht = heute; P.save(); }
-      const c = { name: name ? P.esc(name) : '', lied: nx.t, n };
+      const c = { name: name ? P.esc(name) : '', lied: nx.t, n, gruss: f.g };
       const gr = P.pico.sag('greeting', Object.assign({ art }, c));
       const tipps = [gr]; if (P.input.src === 'touch' && n > 0) tipps.push(P.pico.sag('greeting', Object.assign({ ohneKeyboard: true }, c)));
       const zeige = (i) => (i < tipps.length ? tipps[i] : P.pico.tipp(i - tipps.length));
       const m = ctx.shell('start', `<div class="kfips"><button class="kfuchs hops" aria-label="Pico, noch ein Tipp">${pico(zeige(0).pose)}</button><div class="kblase" role="status"><b>${gruss}</b><p class="ktipp">${zeige(0).text}</p><div class="krow"><button class="kb" data-tipp>Noch ein Tipp</button><button class="kb" data-vor>${I('ton', 18)}<span>Vorlesen</span></button></div></div></div>
         <a class="card kgo" href="${pk ? pk.h : '#k-lied-' + nx.id}"><span class="kst">${pk ? '⏯️' : nx.st}</span><span class="kt"><small>${pk ? 'Weiter, wo du warst' : n === WEG.length ? 'Hol dir alle Sterne' : 'Dein nächstes Lied'}</small><b>${pk ? P.esc(pk.t) : nx.t}</b><p>${pk ? P.esc(pk.wo.charAt(0).toUpperCase() + pk.wo.slice(1)) : nx.s}</p></span><span class="kplay" aria-hidden="true">${I('start', 30)}</span></a>
+        ${special(f)}
         <div class="ksec"><h2>Deine Weltkarte</h2><a class="wk-mehr" href="#weltkarte">Zur Karte ${I('weiter', 18)}</a></div>
         <div class="wk-minis">${P.weltleiste(hilfe())}</div>
-        <div class="ksec"><h2>Weihnachtslieder</h2><p>Aus dem Songuniversum, immer offen zum Vorspielen am Fest</p></div>
-        <ol class="karte kinsel">${insel}</ol>
         <div class="ksec"><h2>Oder heute lieber …</h2></div>
         <div class="g2 kmini kwahl"><a class="card" href="#k-frei"><span class="kst">🎹</span><span><b>Frei spielen</b><p>Ohne Aufgabe, einfach ausprobieren</p></span></a><a class="card" href="#k-spiel-mini"><span class="kst">⚡</span><span><b>Mini-Challenge</b><p>Fünf schnelle Runden mit Tönen, die du kennst</p></span></a>${lieblings() ? `<a class="card" href="#k-lied-${lieblings().id}"><span class="kst">${lieblings().st}</span><span><b>Nochmal spielen</b><p>${lieblings().t}${stars(lieblings().id) === 1 ? ': Schaffst du jetzt zwei Sterne?' : ', das kannst du schon'}</p></span></a>` : ''}<a class="card" href="#spiele"><span class="kst">🎯</span><span><b>Spiele</b><p>Tasten finden, Echo, Noten</p></span></a><a class="card" href="#sticker"><span class="kst">🦆</span><span><b>Sticker</b><p>${album().filter((x) => x.ok).length} von ${album().length} gesammelt</p></span></a></div><p class="keltern"><a href="#eltern">Für Eltern: Einstellungen und Tipps</a></p>`);
       m.className = 'm-kids'; m.querySelectorAll('[data-wahl]').forEach((a) => { a.onclick = () => { wahlWelt = +a.dataset.wahl; }; }); m.querySelector('.kgo').addEventListener('click', () => P.audio.ctx());
@@ -190,10 +233,9 @@
 
     /* ---------- Alle Lieder ---------- */
     function lieder() {
-      const karte = (x) => (offen(x) ? `<a class="card kli" href="#k-lied-${x.id}"><span class="kst">${x.st}</span><span><b>${x.t}</b><p>${x.s}</p></span>${sterne(stars(x.id))}</a>` : `<div class="card kli zu"><span class="kst">${I('schloss', 26)}</span><span><b>${x.t}</b><p>${x.frei ? 'Geht mit der Welt ' + P.WELTEN[x.ab].name + ' auf' : 'Erst die Aufgaben davor schaffen'}</p></span></div>`);
       ctx.shell('lieder', `<div class="hd"><h1>Lieder</h1><p>Die Abschlusslieder der Welten und Lieder zum freien Spielen. Jedes hat drei Sterne.</p></div>
-        <h2 class="sec">Zu Weihnachten<small> · immer offen</small></h2><div class="g2e klist">${ST.filter((x) => x.immer).map(karte).join('')}</div>
-        ${P.WELTEN.map((w, i) => `<h2 class="sec">${w.name}<small> · ${w.kurz}</small></h2><div class="g2e klist">${ST.filter((x) => (x.art === 'lied' && x.welt === i) || (x.frei && !x.immer && x.ab === i)).map(karte).join('')}</div>`).join('')}`);
+        ${special(P.fest())}
+        ${P.WELTEN.map((w, i) => `<h2 class="sec">${w.name}<small> · ${w.kurz}</small></h2><div class="g2e klist">${ST.filter((x) => (x.art === 'lied' && x.welt === i) || (x.frei && !x.fest && x.ab === i)).map(karte).join('')}</div>`).join('')}`);
     }
 
     // Nach einem Erfolg geht es direkt weiter: die nächste offene Aufgabe auf dem Weg
@@ -414,7 +456,7 @@
       const sw = (k, t, s, v) => `<div class="opt"><div><b id="ko-${k}">${t}</b><p>${s}</p></div><button class="sw" role="switch" aria-labelledby="ko-${k}" aria-checked="${!!v}" data-k="${k}"></button></div>`;
       const min = Math.round(P.s.sec / 60);
       const m = ctx.shell('eltern', `<div class="hd"><h1>Für Eltern</h1><p>Einstellungen, Stand und Tipps fürs Üben mit dem Yamaha EZ-310.</p></div>
-        <div class="g3 st kstand"><div class="card"><div><b>${alle()}</b><p>Sterne von ${(ST.length + GAMES.length) * 3}</p></div></div><div class="card"><div><b>${fertig()}</b><p>von ${WEG.length} Stationen</p></div></div><div class="card"><div><b>${min}</b><p>Minuten an ${tage()} Tagen</p></div></div></div>
+        <div class="g3 st kstand"><div class="card"><div><b>${alle()}</b><p>Sterne von ${(sichtbar().length + GAMES.length) * 3}</p></div></div><div class="card"><div><b>${fertig()}</b><p>von ${WEG.length} Stationen</p></div></div><div class="card"><div><b>${min}</b><p>Minuten an ${tage()} Tagen</p></div></div></div>
         <section class="card opts"><h2>Einstellungen</h2>${sw('vorlesen', 'Vorlesen', 'Die App sagt Aufgaben und Lob laut an. Braucht den Ton am iPad.', P.s.vorlesen)}
         ${sw('licht', 'Tasten am Keyboard leuchten', 'Nur per USB: die nächste Taste leuchtet am EZ-310 auf.', P.s.licht !== false)}
         ${sw('offen', 'Alle Lieder offen', 'Sonst geht die nächste Station erst mit einem Stern auf.', K().offen)}
