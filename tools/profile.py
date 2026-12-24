@@ -139,7 +139,7 @@ async def main():
         # Emma
         await waehle(pg, 'emma')
         ok(await pg.evaluate("P.kids && P.s.kid.stars.haenschen1 === 3 && P.s.name === 'Emma'"), 'Emma landet in Picos Welt, ihre Sterne sind da')
-        ok(await pg.locator('.instr').count() == 0 and await pg.locator('.wer-tuer').count() == 1, 'Emma sieht keinen Instrumentenschalter, aber die Tür')
+        ok(await pg.locator('.instr').count() == 0 and await pg.inner_text('button.wer-knopf b') == 'Emma', 'Emma sieht keinen Instrumentenschalter, aber denselben Profilknopf wie die Erwachsenen')
 
         # Caro beginnt leer
         ve0 = await stand(pg, EMMA)
@@ -202,7 +202,7 @@ async def main():
         await spaeter(11); await pg.wait_for_timeout(700)
         await pg.click('[data-wer=emma]'); await pg.wait_for_timeout(700)
         ok(pg.url.endswith('/pianova/#start') and await pg.evaluate('P.kids'), 'Eine andere Person landet auf ihrer eigenen Startseite')
-        await pg.click('.wer-tuer'); await pg.wait_for_timeout(500); await pg.click('[data-wer=caro]'); await pg.wait_for_timeout(700)
+        await pg.click('.wer-knopf'); await pg.click('.wer-dlg [data-wer=caro]'); await pg.wait_for_timeout(700)
         await pg.click('.wer-knopf'); await pg.click('.wer-dlg [data-wer=marcel]'); await pg.wait_for_timeout(900)
         ok(await pg.evaluate("WER.id") == 'marcel', 'Wechsel über den Profilknopf')
         await pg.goto(BASE + 'wer.html'); await pg.keyboard.press('2'); await pg.wait_for_timeout(700)

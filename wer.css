@@ -56,10 +56,9 @@
 /* Profilknopf */
 .wer-knopf{flex:none;display:flex;align-items:center;gap:10px;min-height:48px;padding:5px 14px 5px 6px;border:1px solid var(--linie-12);border-radius:var(--radius-rund);background:var(--flaeche-1);color:var(--schrift);font:600 16px/1.2 "DM Sans",system-ui,sans-serif;text-decoration:none;cursor:pointer;touch-action:manipulation}
 .wer-knopf .wer-bild{width:36px;height:36px;border-radius:50%;flex:none}.wer-knopf b{flex:1;text-align:left;font-weight:600;min-width:0}.wer-knopf svg{flex:none;color:var(--schrift-3)}
-.wer-knopf .w-marcel{box-shadow:0 0 0 2px var(--kupfer)}.wer-knopf .w-caro{box-shadow:0 0 0 2px var(--profil-caro)}
-.wer-tuer{padding-left:14px;font-size:var(--text-xl)}.wer-tuer svg{color:var(--schrift)}
+.wer-knopf .w-marcel{box-shadow:0 0 0 2px var(--kupfer)}.wer-knopf .w-caro{box-shadow:0 0 0 2px var(--profil-caro)}.wer-knopf .w-emma{box-shadow:0 0 0 2px var(--profil-emma)}.wer-knopf .w-leni{box-shadow:0 0 0 2px var(--profil-leni,#EC5AA0)}
 /* Auf dem iPhone steht der Knopf anstelle des Logos oben links */
-@media(max-width:760px){.wer-knopf{min-height:44px;padding:3px 10px 3px 4px;gap:7px;font-size:var(--text-m)}.wer-tuer{padding:3px 14px}.wer-knopf .wer-bild{width:34px;height:34px}}
+@media(max-width:760px){.wer-knopf{min-height:44px;padding:3px 10px 3px 4px;gap:7px;font-size:var(--text-m)}.wer-knopf .wer-bild{width:34px;height:34px}}
 
 /* In einer Übung: nur das runde Bild, ganz rechts im Kopf */
 .wer-mini{flex:none;order:8;width:44px;height:44px;padding:4px;border:0;border-radius:50%;background:none;cursor:pointer;touch-action:manipulation}
