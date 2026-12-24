@@ -47,6 +47,8 @@ jobs:
           python3 tools/aussprache.py
       - name: Kleiner Lernweg (Leni)
         run: python3 tools/leniweg.py http://localhost:8123/riff/
+      - name: Keyboard-Handbuch
+        run: python3 tools/handbuch.py http://localhost:8123/riff/
 
       - name: Jahreszeiten-Specials
         run: python3 tools/feste.py http://localhost:8123/riff/

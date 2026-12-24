@@ -35,7 +35,7 @@
   };
   const start = (id) => (id === 'marcel' && get('play01.zuletzt') !== 'keyboard' ? '#/home' : 'pianova/#start');
   // Wem gehört eine Adresse? Startseiten gehören niemandem, dort entscheidet allein die Auswahl
-  const gehoert = (z) => (/^pianova\/#(k-|weltkarte|lieder|spiele|sticker|eltern)/.test(z) ? ['emma', 'leni'] : /^(pianova\/(#start)?|#\/home|)$/.test(z) ? [] : z.startsWith('pianova/') ? ['marcel', 'caro'] : ['marcel']);
+  const gehoert = (z) => (/^pianova\/handbuch\.html/.test(z) ? ['marcel', 'caro', 'emma', 'leni'] : /^pianova\/#(k-|weltkarte|lieder|spiele|sticker|eltern)/.test(z) ? ['emma', 'leni'] : /^(pianova\/(#start)?|#\/home|)$/.test(z) ? [] : z.startsWith('pianova/') ? ['marcel', 'caro'] : ['marcel']);
   // von: Person, die hier gerade gespielt hat. Nur sie landet danach wieder an dieser Stelle. Ohne von: Link oder Lesezeichen
   const zurWahl = (von) => { W.halt = true; kurz.set('play01.ziel', JSON.stringify({ pfad: pfad(), von: von || '' })); kurz.del('play01.wer'); location.replace(ROOT + 'wer.html'); };
   const code = () => /^#\/frei\//.test(location.hash); // Freischalt-Link für die Gitarre
