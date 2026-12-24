@@ -1,12 +1,14 @@
 // Kids-Modus fürs Keyboard: Schatzkarte, Lieder mit Sternen, zwei Spiele, Sticker und Tipps für Eltern.
 // Sterne gibt es nur für Töne, die am echten Keyboard erkannt wurden (Mikrofon oder USB).
 (() => {
-  // Jeder Ton hat eine Farbe und ein Tier (C bis H). Schwarze Tasten bleiben grau.
+  // Jeder Ton hat eine Farbe und ein Tier, passend zu den Aufklebern auf dem Keyboard (Vorgabe Marcel). Schwarze Tasten bleiben grau.
   const COL = ['#E0574F', 0, '#E8925A', 0, '#E3BE5C', '#79B562', 0, '#4FB0BC', 0, '#8B74E8', 0, '#D46BB0'];
-  const TIER = [['Chamäleon', '🦎'], 0, ['Dino', '🦕'], 0, ['Elefant', '🐘'], ['Frosch', '🐸'], 0, ['Giraffe', '🦒'], 0, ['Affe', '🐒'], 0, ['Hase', '🐇']];
+  const TIER = [['Chamäleon', '🦎'], 0, ['Dachs', '🦡'], 0, ['Elefant', '🐘'], ['Fuchs', '🦊'], 0, ['Giraffe', '🦒'], 0, ['Affe', '🐵'], 0, ['Hase', '🐰']];
   const pc = (m) => ((m % 12) + 12) % 12;
   P.KC = (m) => COL[pc(m)] || '#9CA3AF';
   P.TIER = (m) => TIER[pc(m)] || ['', ''];
+  // Das H heißt im Kinderbereich B (base.js). „B wie Hase“ passt nicht, deshalb „B mit dem Hasen“
+  P.tierSatz = (s) => s.replace(/B wie Hase/g, 'B mit dem Hasen');
   P.kidKeys = (kb, names = true) => { for (const m in kb.keys) { if (!P.isWhite(+m)) continue; const b = kb.keys[m]; b.style.setProperty('--kc', P.KC(+m)); b.lastChild.innerHTML = names ? `<b>${P.name(+m)}</b><em>${P.TIER(+m)[1]}</em>` : ''; } };
 
   // Vorlesen: P.sag und P.still in stimme.js (Picos Aufnahmen, sonst die Stimme des Geräts)
@@ -29,19 +31,19 @@
     { id: 'jakob', welt: 1, art: 'lied', takt: true, t: 'Bruder Jakob', s: 'Viertel, Halbe und Achtel im Takt', st: '🔔', song: von('jakob', { l: '' }) },
     { id: 'melodie-echo', t: 'Melodie-Echo', s: 'Hör eine kleine Melodie und spiel sie nach', st: '🦜', welt: 2, art: 'aufgabe', typ: 'echo', pool: [60, 62, 64, 65, 67], N: 6 },
     { id: 'frosch', welt: 2, art: 'aufgabe', t: 'Froschhüpfer', s: 'Melodien mit Sprüngen', st: '🐸', song: { r: 'C4 E G:2|G E C:2|C E G E|C:4|E G E G|C:4', bpm: 75 } },
-    { id: 'neues-a', t: 'Das A kommt dazu', s: 'Ein Ton über dem G', st: '🐒', welt: 2, art: 'aufgabe', song: { r: 'C4 D4 E4 F4|G4 A4 G4:2|A4 A4 G4:2|F4 E4 D4 C4|G4 A4 G4 A4|G4:4', bpm: 80 } },
+    { id: 'neues-a', t: 'Das A kommt dazu', s: 'Ein Ton über dem G', st: '🐵', welt: 2, art: 'aufgabe', song: { r: 'C4 D4 E4 F4|G4 A4 G4:2|A4 A4 G4:2|F4 E4 D4 C4|G4 A4 G4 A4|G4:4', bpm: 80 } },
     { id: 'entchen', welt: 2, art: 'lied', t: 'Alle meine Entchen', s: 'Eine Melodie mit allen Tönen bis A', st: '🦆', song: { r: 'C4 D E F|G:2 G:2|A A A A|G:4|A A A A|G:4|F F F F|E:2 E:2|D D D D|C:4', bpm: 90 } },
     { id: 'akkord1', welt: 3, art: 'aufgabe', t: 'Der C-Akkord', s: 'Drei Tasten auf einmal', st: '🏰', song: { r: 'C4+E4+G4:4/135|C4+E4+G4:4/135|C4+E4+G4:2/135 C4+E4+G4:2/135|C4+E4+G4:4/135', bpm: 70 } },
     { id: 'akkord2', welt: 3, art: 'aufgabe', t: 'C und G', s: 'Zwei Akkorde im Wechsel', st: '🎡', song: { r: 'C4+E4+G4:4/135|B3+D4+G4:4/125|C4+E4+G4:4/135|B3+D4+G4:2/125 C4+E4+G4:2/135', bpm: 65 } },
     { id: 'links', t: 'Die linke Hand', s: 'C und G als Bass, wie unter den Akkorden', st: '🫲', welt: 3, art: 'aufgabe', hand: 'l', song: { l: 'C3:2 G3:2|C3:2 G3:2|C3 C3 G3 G3|C3:4', bpm: 70 } },
     { id: 'haenschen2', welt: 3, art: 'lied', t: 'Hänschen klein mit zwei Händen', s: 'Rechts die Melodie, links C und G', st: '🧸', hand: 'b', song: von('haenschen') },
-    { id: 'hohe-toene', t: 'Die hohen Töne', s: 'Finde G, A, H und das hohe C', st: '🏔️', welt: 4, art: 'aufgabe', typ: 'finden', pool: [67, 69, 71, 72], N: 8 },
+    { id: 'hohe-toene', t: 'Die hohen Töne', s: 'Finde G, A, B und das hohe C', st: '🏔️', welt: 4, art: 'aufgabe', typ: 'finden', pool: [67, 69, 71, 72], N: 8 },
     { id: 'hb1', t: 'Happy Birthday, Teil 1', s: 'Der Auftakt im Dreiertakt', st: '🎈', welt: 4, art: 'aufgabe', song: { r: 'G4:.75 G4:.25|A4 G4 C5|B4:2 G4:.75 G4:.25|A4 G4 D5|C5:2', bpm: 90, beats: 3, pick: 1 } },
     { id: 'hb2', t: 'Happy Birthday, Teil 2', s: 'Der große Sprung nach oben', st: '🎁', welt: 4, art: 'aufgabe', song: { r: 'G4:.75 G4:.25|G5 E5 C5|B4 A4 F5:.75 F5:.25|E5 C5 D5|C5:2', bpm: 90, beats: 3, pick: 1 } },
     { id: 'noten-detektiv', t: 'Noten-Detektiv', s: 'Lies die Note und finde ihre Taste', st: '🕵️', welt: 4, art: 'aufgabe', typ: 'noten', pool: [60, 62, 64, 65, 67, 69, 71, 72], N: 8 },
     { id: 'geburtstag', welt: 4, art: 'lied', t: 'Happy Birthday', s: 'Der ganze Song zum Vorspielen', st: '🎂', song: { r: 'G4:.75 G4:.25|A4 G4 C5|B4:2 G4:.75 G4:.25|A4 G4 D5|C5:2 G4:.75 G4:.25|G5 E5 C5|B4 A4 F5:.75 F5:.25|E5 C5 D5|C5:3', bpm: 90, beats: 3, pick: 1 } },
     // Welt 6 (ab v126): die schwarzen Tasten. Hängt hinten an, damit kein bisheriger Stand sich ändert
-    { id: 'schwarz-finden', t: 'Fis und B', s: 'Die schwarzen Nachbarn von G und A', st: '🖤', welt: 5, art: 'aufgabe', typ: 'finden', pool: [66, 67, 69, 70], N: 8 },
+    { id: 'schwarz-finden', t: 'Fis und Ais', s: 'Die schwarzen Nachbarn von G und A', st: '🖤', welt: 5, art: 'aufgabe', typ: 'finden', pool: [66, 67, 69, 70], N: 8 },
     { id: 'schwarz-lauf', t: 'Drei schwarze Stufen', s: 'Nur schwarze Tasten, die Dreiergruppe', st: '🪨', welt: 5, art: 'aufgabe', song: { r: 'F#4 G#4 A#4:2|A#4 G#4 F#4:2|F#4 G#4 A#4 G#4|F#4:4', bpm: 75 } },
     { id: 'schwarz-echo', t: 'Schwarzes Echo', s: 'Hör zu und spiel es auf den schwarzen Tasten nach', st: '🌑', welt: 5, art: 'aufgabe', typ: 'echo', pool: [66, 68, 70, 73], N: 6 },
     { id: 'schwarz-lied', t: 'Das Lied der schwarzen Inseln', s: 'Ein ganzes Lied nur auf schwarzen Tasten', st: '🏝️', welt: 5, art: 'lied', song: { r: 'C#5 A#4 G#4 A#4|C#5:2 C#5:2|D#5 C#5 A#4 C#5|G#4:4|F#4 G#4 A#4 C#5|D#5:2 C#5:2|A#4 G#4 F#4 G#4|F#4:4', bpm: 80 } },
@@ -73,16 +75,16 @@
   // Melodien: Volks- und Kinderlieder, „Summ“, „Kuckuck“ und „Ringel“ mit Notenblättern abgeglichen. neu und kann stehen direkt dabei.
   const aus = (id, o) => { const { frei, ab, takt, ...x } = GROSS.find((y) => y.id === id); return { ...x, ...o }; };
   const KLEIN = [
-    { id: 'k-finde-cd', welt: 0, typ: 'finden', t: 'Finde C und D', s: 'Such das Chamäleon und den Dino', st: '🦎', pool: [60, 62], N: 5, neu: 'Wir suchen zwei Tasten: das C mit dem Chamäleon und das D mit dem Dino.', kann: 'C und D finden' },
+    { id: 'k-finde-cd', welt: 0, typ: 'finden', t: 'Finde C und D', s: 'Such das Chamäleon und den Dachs', st: '🦎', pool: [60, 62], N: 5, neu: 'Wir suchen zwei Tasten: das C mit dem Chamäleon und das D mit dem Dachs.', kann: 'C und D finden' },
     aus('daumen', { welt: 0, art: 'lied', neu: 'Dein erstes Lied! Es braucht nur C und D.', kann: '„Daumen sagt Hallo“ spielen' }),
     { id: 'k-finde-cde', wie: 'finde-cde', welt: 0, typ: 'finden', t: 'Der Elefant kommt dazu', s: 'Finde C, D und E', st: '🐘', pool: [60, 62, 64], N: 5, neu: 'Neu ist das E mit dem Elefanten. Es wohnt rechts neben dem D.', kann: 'C, D und E finden' },
-    { id: 'k-broetchen', welt: 0, art: 'lied', t: 'Heiße Brötchen', s: 'Ein Lied mit drei Tasten', st: '🥐', song: { r: 'E4 D C:2|E D C:2|C:.5 C:.5 C:.5 C:.5 D:.5 D:.5 D:.5 D:.5|E D C:2', bpm: 80 }, neu: 'Heiße Brötchen! Das Lied geht die Treppe runter: Elefant, Dino, Chamäleon.', kann: '„Heiße Brötchen“ spielen' },
-    { id: 'k-finde-fuenf', wie: 'finde-fuenf', welt: 1, typ: 'finden', t: 'Frosch und Giraffe', s: 'Finde C, D, E, F und G', st: '🐸', pool: [60, 62, 64, 65, 67], N: 5, neu: 'Jetzt kommen der Frosch auf dem F und die Giraffe auf dem G dazu.', kann: 'fünf Tasten finden' },
+    { id: 'k-broetchen', welt: 0, art: 'lied', t: 'Heiße Brötchen', s: 'Ein Lied mit drei Tasten', st: '🥐', song: { r: 'E4 D C:2|E D C:2|C:.5 C:.5 C:.5 C:.5 D:.5 D:.5 D:.5 D:.5|E D C:2', bpm: 80 }, neu: 'Heiße Brötchen! Das Lied geht die Treppe runter: Elefant, Dachs, Chamäleon.', kann: '„Heiße Brötchen“ spielen' },
+    { id: 'k-finde-fuenf', wie: 'finde-fuenf', welt: 1, typ: 'finden', t: 'Fuchs und Giraffe', s: 'Finde C, D, E, F und G', st: '🦊', pool: [60, 62, 64, 65, 67], N: 5, neu: 'Jetzt kommen der Fuchs auf dem F und die Giraffe auf dem G dazu.', kann: 'fünf Tasten finden' },
     aus('lamm', { welt: 1, art: 'lied', s: 'Das Lämmchen kommt immer mit', neu: 'Ein Lied vom kleinen Lämmchen. Hör es dir an und sing mit!', kann: '„Mary hat ein kleines Lamm“ spielen' }),
     { id: 'k-summ', welt: 1, art: 'lied', t: 'Summ, summ, summ', s: 'Das Lied vom Bienchen', st: '🐝', song: { r: 'G4:2 F:2|E:4|D E F D|C:4|E F G E|D E F D|E F G E|D E F D|G:2 F:2|E:4|D E F D|C:4', bpm: 110 }, neu: 'Das Bienchen summt herum. Es fängt oben bei der Giraffe an.', kann: '„Summ, summ, summ“ spielen' },
     { id: 'k-haenschen', wie: 'haenschen1', welt: 1, art: 'lied', t: 'Hänschen klein', s: 'Hänschen geht in die weite Welt', st: '🎒', song: { r: 'G4 E E:2|F D D:2|C D E F|G G G:2|G E E:2|F D D:2|C E G G|C:4', bpm: 80 }, neu: 'Hänschen klein! Alle fünf Tasten dafür kennst du schon.', kann: '„Hänschen klein“ spielen' },
     { id: 'k-kuckuck', welt: 2, art: 'lied', t: 'Kuckuck, Kuckuck', s: 'Wer ruft da aus dem Wald?', st: '🐦', song: { r: 'G4 E:2|G E:2|D C D|C:3|D D E|F:2 D|E E F|G:2 E|G:2 E|G:2 E|F E D|C:3', bpm: 110, beats: 3 }, neu: 'Hör mal, der Kuckuck ruft! Erst die Giraffe, dann der Elefant.', kann: '„Kuckuck, Kuckuck“ spielen' },
-    { id: 'k-finde-a', welt: 2, typ: 'finden', t: 'Der Affe kommt dazu', s: 'Finde E, G und A', st: '🐒', pool: [64, 67, 69], N: 5, neu: 'Neu ist das A mit dem Affen. Es wohnt rechts neben der Giraffe.', kann: 'das A finden' },
+    { id: 'k-finde-a', welt: 2, typ: 'finden', t: 'Der Affe kommt dazu', s: 'Finde E, G und A', st: '🐵', pool: [64, 67, 69], N: 5, neu: 'Neu ist das A mit dem Affen. Es wohnt rechts neben der Giraffe.', kann: 'das A finden' },
     { id: 'k-ringel', welt: 2, art: 'lied', t: 'Ringel, Ringel, Reihe', s: 'Am Ende machen alle husch', st: '💃', song: { r: 'G4 G A A|G:2 E:2|G G A A|G:2 E:2|G G A A|G G E:2|G F E D|C C C:2', bpm: 110 }, neu: 'Ringel, Ringel, Reihe! Am Ende rutschst du die Treppe runter: husch, husch, husch.', kann: '„Ringel, Ringel, Reihe“ spielen' },
     aus('entchen', { s: 'Das große Abschlusslied', neu: 'Alle meine Entchen, mit allen sechs Tasten. Du kannst das!', kann: '„Alle meine Entchen“ spielen' }),
     ...GROSS.filter((x) => x.fest)
@@ -125,7 +127,7 @@
   P.festLieder = (id) => GROSS.filter((x) => x.fest === id);
   // Entdecken und Erfolg: je Station die eine neue Sache (neu) und was das Kind danach kann (kann)
   const NEU = {
-    'schwarz-finden': ['Schwarze Tasten haben auch Namen. Fis wohnt rechts neben dem F, B rechts neben dem A.', 'Fis und B finden'],
+    'schwarz-finden': ['Schwarze Tasten haben auch Namen. Fis wohnt rechts neben dem F, Ais rechts neben dem A.', 'Fis und Ais finden'],
     'schwarz-lauf': ['Drei schwarze Tasten nebeneinander: Fis, Gis und Ais. Die Hand liegt ganz oben auf der Tastatur.', 'auf schwarzen Tasten spielen'],
     'schwarz-echo': ['Pico spielt nur schwarze Tasten. Hör genau hin und spiel nach.', 'schwarze Töne nachspielen'],
     'schwarz-lied': ['Ein ganzes Lied ohne eine einzige weiße Taste. Es klingt trotzdem schön.', 'ein Lied auf schwarzen Tasten spielen'],
@@ -148,7 +150,7 @@
     akkord2: ['Ein zweiter Akkord: G. Dafür rutschen zwei Finger ein Stück nach links, einer sogar links vom C.', 'zwischen zwei Akkorden wechseln'],
     links: ['Jetzt darf die linke Hand spielen. Sie spielt tiefe Töne: C und G.', 'mit der linken Hand spielen'],
     haenschen2: ['Beide Hände zusammen: rechts die Melodie, links C und G. Ganz langsam, Ton für Ton.', 'mit zwei Händen spielen'],
-    'hohe-toene': ['Über dem G wohnen noch mehr Töne: A, H und das hohe C. Die brauchst du gleich für „Happy Birthday“.', 'die hohen Töne bis C finden'],
+    'hohe-toene': ['Über dem G wohnen noch mehr Töne: A, B und das hohe C. Die brauchst du gleich für „Happy Birthday“.', 'die hohen Töne bis C finden'],
     hb1: ['Der Anfang von „Happy Birthday“. Er beginnt mit zwei kleinen Tönen vor dem ersten Takt.', 'den Anfang von „Happy Birthday“ spielen'],
     hb2: ['Der zweite Teil hat einen großen Sprung nach oben. Lass die Hand einfach mitwandern.', 'einen großen Sprung spielen'],
     'noten-detektiv': ['Jetzt liest du Noten: Ich zeige dir eine Note, du findest ihre Taste.', 'Noten lesen und ihre Taste finden'],
@@ -167,7 +169,7 @@
     ['Guten Morgen', 'Hallo', 'Guten Abend'].forEach((g) => namen.forEach((n) => aus.add(`${g} ${n}!`)));
     Object.values(FESTE).forEach((x) => [x.g, x.da, x.nach].forEach((s) => s && aus.add(s)));
     [...GROSS, ...KLEIN].forEach((x) => { const n = lern(x).neu; if (n) aus.add(n); });
-    toene.forEach((c) => { aus.add(`Finde das ${c.ton}.`); aus.add(`Das ist ein ${c.ton}.`); if (c.tier !== c.ton) aus.add(`${c.ton} wie ${c.tier}.`); });
+    toene.forEach((c) => { aus.add(`Finde das ${c.ton}.`); aus.add(`Das ist ein ${c.ton}.`); if (c.tier !== c.ton) aus.add(P.tierSatz(`${c.ton} wie ${c.tier}.`)); });
     ['Hör gut zu und spiel es nach.', 'Schau dir die Note an. Welche Taste ist das?', 'Ich lese vor.', 'Du hast einen neuen Sticker.', 'Worauf spielst du? Auf dem Keyboard oder auf dem Bildschirm?', 'Toll gespielt!', 'Challenge geschafft!', 'Gut gespielt!', 'Wow, ganz sicher!', 'Super gemacht!', 'Geschafft!'].forEach((s) => aus.add(s));
     return [...new Set([...aus].flatMap(P.saetze))].sort();
   };
@@ -360,7 +362,7 @@
       let vorletzt = null; const rnd = (a, not) => { if (a.length === 2) { const m = not != null && not === vorletzt ? a.find((y) => y !== not) : a[Math.floor(Math.random() * 2)]; vorletzt = not; return m; } // zwei Tasten: nicht stur im Wechsel, höchstens zweimal dieselbe
         let m; do { m = a[Math.floor(Math.random() * a.length)]; } while (m === not && a.length > 1); return m; };
       const want = () => { if (echo) { P.input.want = [q[hit]]; } else { P.input.want = [q - 12, q, q + 12]; } P.input.size = 1; };
-      const zeigName = () => { const e = ask.querySelector('.knote'); if (!e) return; const [tier, emo] = P.TIER(q); e.hidden = false; e.innerHTML = `${emo} Das ist ein <b>${P.name(q)}</b>, ${P.name(q)} wie ${tier}.`; P.sag('Das ist ein ' + P.name(q) + '.'); };
+      const zeigName = () => { const e = ask.querySelector('.knote'); if (!e) return; const [tier, emo] = P.TIER(q); e.hidden = false; e.innerHTML = `${emo} Das ist ein <b>${P.name(q)}</b>, ${P.tierSatz(`${P.name(q)} wie ${tier}`)}.`; P.sag('Das ist ein ' + P.name(q) + '.'); };
       const zeig = (list) => { const mk = {}; list.forEach((m) => { mk[m] = { h: 'r', c: P.KC(m) }; }); kb.mark(mk); };
       const vorspielen = () => { lock = true; P.input.deaf = true; kb.mark({}); stat.textContent = 'Hör gut zu'; q.forEach((m, i) => { later(() => { P.audio.tone(m, .55); zeig([m]); }, 300 + i * 650); later(() => kb.mark({}), 300 + i * 650 + 450); }); later(() => { P.input.deaf = false; lock = false; hit = 0; stat.textContent = 'Jetzt du!'; want(); }, 300 + q.length * 650 + 200); };
       const runde = () => {
@@ -377,8 +379,8 @@
           if (n === 1) P.sag('Schau dir die Note an. Welche Taste ist das?'); want();
         } else {
           q = rnd(pool, q); const [tier, emo] = P.TIER(q), nm = P.name(q); lock = false; stat.textContent = '';
-          ask.innerHTML = `<div class="kn" style="--kc:${P.KC(q)}"><em>${emo}</em><b>${nm}</b></div><p>Finde das ${nm}${tier ? `, ${nm} wie ${tier}` : ''}.</p>`;
-          P.sag('Finde das ' + nm + '.' + (tier ? ' ' + nm + ' wie ' + tier + '.' : '')); want();
+          ask.innerHTML = `<div class="kn" style="--kc:${P.KC(q)}"><em>${emo}</em><b>${nm}</b></div><p>Finde das ${nm}${tier ? P.tierSatz(`, ${nm} wie ${tier}`) : ''}.</p>`;
+          P.sag('Finde das ' + nm + '.' + (tier ? P.tierSatz(' ' + nm + ' wie ' + tier + '.') : '')); want();
         }
       };
       const h = ({ m, on, src }) => {
@@ -501,7 +503,7 @@
         <h3>Das EZ-310 verbinden</h3><ul><li><b>Mit USB-Kabel:</b> Kabel in die Buchse „USB TO HOST“ hinten am EZ-310, dann bei „Womit spielst du?“ USB-MIDI wählen. So erkennt die App jeden Ton genau, und am EZ-310 leuchtet die nächste Taste auf. Am MacBook geht das in Chrome. Am iPad können Safari und Chrome kein MIDI, dort öffnet ihr PLAY 01 in der kostenlosen App „Web MIDI Browser“.</li><li><b>iPad ohne Kabel:</b> PLAY 01 hört übers Mikrofon zu. Das iPad nah ans Keyboard stellen, die Lautstärke am EZ-310 auf mittel, keine Begleitung und keinen Rhythmus laufen lassen.</li><li><b>Kopfhörer:</b> Steckt ein Kopfhörer im EZ-310, hört das iPad nichts mehr. Mit Kopfhörern also nur per USB spielen.</li><li><b>Klang:</b> Vorher die PIANO-Taste drücken und Transpose auf 0 lassen, sonst passen die Töne nicht zur App.</li></ul>
         <h3>So funktionieren die Sterne</h3><ul><li><b>1 Stern:</b> Lied oder Spiel geschafft, auch mit Hilfe und mehreren Versuchen. Damit geht die nächste Station auf.</li><li><b>2 Sterne:</b> Weitgehend allein, ab 75 von 100 Tönen auf Anhieb und höchstens einmal Hilfe von Pico.</li><li><b>3 Sterne:</b> Sehr sicher, ab 90 von 100 ohne Hilfe, oder ein zweites Mal sicher geschafft. Bei Takt-Liedern zählt das Spielen im Takt.</li><li><b>Nichts geht verloren:</b> Es zählt immer das beste Ergebnis. Keine Strafen, keine Serien, keine verlorenen Sterne nach Pausen.</li><li><b>Wenn es hakt:</b> Pico bietet eine leichtere Variante an: erst anhören, langsamer im Takt oder eine kleinere Runde.</li><li><b>Aufbau der Welten:</b> Jede Welt hat 2–3 Aufgaben und ein Abschlusslied, das genau das Gelernte anwendet. Die übrigen Lieder stehen unter „Lieder“ zum freien Spielen.</li><li><b>Spiel-Aufgaben:</b> Bei „Taste finden“ und „Nachspielen“ gibt es 1 Stern ab 60 von 100 gleich richtigen Antworten (beim Nachspielen ab 50), 2 ab 80, 3 bei allen.</li><li><b>Rhythmuswald:</b> Hier zählt der Takt. Die Missionen starten im Modus „Im Takt“: 1 Stern ab 60, 2 ab 80, 3 ab 95 von 100.</li><li><b>Nur echt gespielt:</b> Tippen auf dem Bildschirm ist zum Ausprobieren da und bringt keine Sterne. So zählt nur, was sie am Keyboard wirklich kann.</li></ul>
         <h3>Gut üben mit sieben</h3><ul><li><b>Kurz und oft:</b> Fünf bis zehn Minuten reichen. Hört auf, solange es noch Spaß macht, am besten mit einem Lied, das sie schon kann.</li><li><b>Keine Serien:</b> Es gibt bewusst keine Tage in Folge, die reißen können. Der Regenbogen-Sticker zählt einfach Tage, an denen sie gespielt hat.</li><li><b>Haltung:</b> Sitzhöhe so, dass die Unterarme etwa waagrecht liegen. Die Hand rund halten, als läge ein kleiner Ball darunter. Der Daumen ist Finger 1 und liegt auf dem C.</li><li><b>Wenn es hakt:</b> Erst „Vorspielen“ anhören, dann im Warte-Modus Ton für Ton. Die App wartet, bis die richtige Taste kommt.</li><li><b>Loben:</b> Lobt das Dranbleiben, nicht nur die Sterne. Ein „Noch mal?“ nach einem Fehler ist ein Erfolg.</li></ul>
-        <h3>Farben und Tiere</h3><p>Jeder Ton hat eine Farbe und ein Tier: ${[60, 62, 64, 65, 67, 69, 71].map((x) => `<span class="ktier" style="--kc:${P.KC(x)}">${P.name(x)} ${P.TIER(x)[1]} ${P.TIER(x)[0]}</span>`).join(' ')}. Die Tiere helfen beim Merken. Wer mag, klebt kleine, ablösbare Farbpunkte vorn an die weißen Tasten von C bis H.</p>
+        <h3>Farben und Tiere</h3><p>Jeder Ton hat eine Farbe und ein Tier: ${[60, 62, 64, 65, 67, 69, 71].map((x) => `<span class="ktier" style="--kc:${P.KC(x)}">${P.name(x)} ${P.TIER(x)[1]} ${P.TIER(x)[0]}</span>`).join(' ')}. Es sind dieselben Tiere wie auf euren Aufklebern für die Tasten. Das H heißt hier überall B, die schwarze Taste links daneben Ais.</p>
         <h3>Was das EZ-310 selbst kann</h3><ul><li><b>Leuchttasten:</b> Mit USB-Kabel steuert PLAY 01 sie selbst. Für die eingebauten Lieder und „Keys to Success“ zeigt das EZ-310 die Tasten auch ohne App an. Gut als Abwechslung.</li><li><b>Duo-Modus:</b> Teilt die Tastatur in zwei Hälften. So könnt ihr nebeneinander spielen, jeder in seiner Hälfte.</li></ul></section>`);
       P.sicherungWire(m); P.holenZeile(m);
       m.onclick = (e) => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.weg) { K().weg = b.dataset.weg; wahlWelt = null; P.save(); wegSetzen(); eltern(); const n = document.querySelector(`[data-weg=${b.dataset.weg}]`); if (n) n.focus(); return; } if (b.dataset.k === 'licht') { P.s.licht = P.s.licht === false; b.setAttribute('aria-checked', P.s.licht); P.save(); } else if (b.dataset.k === 'vorlesen') { P.s.vorlesen = !P.s.vorlesen; b.setAttribute('aria-checked', P.s.vorlesen); P.save(); if (P.s.vorlesen) P.sag('Ich lese vor.'); } else if (b.dataset.k === 'offen') { K().offen = !K().offen; b.setAttribute('aria-checked', K().offen); P.save(); } else if ('in' in b.dataset) P.inputSheet(eltern); else if ('reset' in b.dataset) P.resetFragen(eltern); };

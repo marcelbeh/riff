@@ -55,7 +55,7 @@ P.PICO_TEXTE = {
     'Dein Daumen ist Finger 1, der kleine Finger ist Finger 5.',
     'Die schwarzen Tasten wohnen in Zweier- und Dreiergruppen. Wie kleine Inseln!',
     'Ein neues Lied? Hör es dir erst mit „Vorspielen“ an.',
-    'Von C nach oben geht es so: C, D, E, F, G, A, H. Und dann wieder C.',
+    'Von C nach oben geht es so: C, D, E, F, G, A, B. Und dann wieder C.',
     'Eine Stelle ist schwer? Spiel sie dreimal ganz langsam. Dann klappt das.',
     'E wie Elefant, G wie Giraffe. Und welches Tier wohnt auf dem A?',
     'Mach mal Pause und schüttel die Hände aus. Wackel, wackel!',

@@ -20,7 +20,7 @@ from pathlib import Path
 ORT = Path(__file__).resolve().parent.parent / 'pianova/stimme'
 # Englische Wörter und Tonnamen lautgerecht für die deutsche Stimme
 LAUT = [('Happy Birthday', 'Häppi Börsdeh'), ('Klavier-Coach', 'Klavier-Kohtsch'), ('Band-Bass', 'Bänd-Bass'), ('Band', 'Bänd'), ('Challenge', 'Tschällendsch'),
-        ('Keyboard', 'Kiebord'), ('Songs', 'Ssongs'), ('Fis', 'Fiss'), ('Cis', 'Ziss'), ('Gis', 'Giss'), ('Dis', 'Diss'), ('Psst', 'Psst,')]
+        ('Keyboard', 'Kiebord'), ('Songs', 'Ssongs'), ('Fis', 'Fiss'), ('Cis', 'Ziss'), ('Gis', 'Giss'), ('Ais', 'A-iss'), ('Dis', 'Diss'), ('Psst', 'Psst,')]
 
 
 async def texte(basis):

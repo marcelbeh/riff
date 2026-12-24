@@ -8,7 +8,7 @@
   // Abwechslung: nie zweimal hintereinander derselbe Satz
   const zuletzt = {};
   const wahl = (key) => { const l = T()[key] || ['']; if (l.length < 2) return l[0]; let i; do { i = Math.floor(Math.random() * l.length); } while (i === zuletzt[key]); zuletzt[key] = i; return l[i]; };
-  const fuell = (t, c) => (c.ton && c.tier === c.ton ? t.replace(/,? \{ton\} wie \{tier\}/, (x) => (x[0] === ',' ? '' : ' {ton}')) : t).replace(/\{(\w+)\}/g, (_, k) => (k === 'name' ? (c.name ? ' ' + c.name : '') : c[k] != null ? c[k] : ''));
+  const fuell = (t, c) => P.tierSatz((c.ton && c.tier === c.ton ? t.replace(/,? \{ton\} wie \{tier\}/, (x) => (x[0] === ',' ? '' : ' {ton}')) : t).replace(/\{(\w+)\}/g, (_, k) => (k === 'name' ? (c.name ? ' ' + c.name : '') : c[k] != null ? c[k] : '')));
   const ton = (m) => ({ ton: P.name(m), tier: (P.TIER(m) || [''])[0] || P.name(m), wo: T().lage[((m % 12) + 12) % 12] });
 
   // Verhalten am Ende einer Aufgabe → Pose

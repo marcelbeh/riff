@@ -23,7 +23,7 @@
     { id: 'akkordstadt', In: 'In der Akkordstadt', Akk: 'Die Akkordstadt', akk: 'die Akkordstadt', name: 'Akkordstadt', kurz: 'Erste Akkorde', text: 'Hier spielst du drei Tasten auf einmal und die linke Hand dazu. Zum Schluss: Hänschen klein mit zwei Händen.', quer: [71, 24, 20], hoch: [32, 55, 38] },
     { id: 'songuniversum', In: 'Im Songuniversum', Akk: 'Das Songuniversum', akk: 'das Songuniversum', name: 'Songuniversum', kurz: 'Ganze Songs', text: 'Hier lernst du einen ganzen Song Stück für Stück. Zum Schluss spielst du Happy Birthday komplett.', quer: [87, 44, 19], hoch: [66, 43, 38] },
     // Ab v126: weitere Welten. Auf der Karte erscheinen sie erst, wenn ihr Inselbild geliefert ist; bis dahin über die Leiste darunter
-    { id: 'schwarzeinseln', In: 'Auf den schwarzen Inseln', Akk: 'Die schwarzen Inseln', akk: 'die schwarzen Inseln', name: 'Schwarze Inseln', kurz: 'Schwarze Tasten', text: 'Hier entdeckst du die schwarzen Tasten: Fis, B und ihre Freunde. Zum Schluss spielst du ein Lied nur auf schwarzen Tasten.', quer: [66, 77, 15], hoch: [32, 31, 36] },
+    { id: 'schwarzeinseln', In: 'Auf den schwarzen Inseln', Akk: 'Die schwarzen Inseln', akk: 'die schwarzen Inseln', name: 'Schwarze Inseln', kurz: 'Schwarze Tasten', text: 'Hier entdeckst du die schwarzen Tasten: Fis, Ais und ihre Freunde. Zum Schluss spielst du ein Lied nur auf schwarzen Tasten.', quer: [66, 77, 15], hoch: [32, 31, 36] },
     { id: 'bandbuehne', In: 'Auf der Band-Bühne', Akk: 'Die Band-Bühne', akk: 'die Band-Bühne', name: 'Band-Bühne', kurz: 'Spielen mit Band', text: 'Hier spielst du mit einer echten Begleitband: Bass, Melodie und zum Schluss dein großer Auftritt.', quer: [87, 77, 15], hoch: [66, 19, 36] }
   ];
 
