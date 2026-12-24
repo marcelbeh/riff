@@ -1,8 +1,10 @@
 // Ganze Songs zum Begleiten, mit Band. Nur Akkordfolge und Ablauf, das Begleitmuster ist von PLAY 01; keine Melodien, keine Texte.
 (() => {
-  const { CH, BS, pat } = P.GRIFFE;
+  const { pat } = P.GRIFFE;
+  // Zusätzliche Griffe für Songs in F-Dur, kurze Wege von Akkord zu Akkord
+  const CH = { ...P.GRIFFE.CH, Dm7: 'C4+D4+F4+A4*1235', Bb: 'D4+F4+Bb4*125', Fsus2: 'C4+F4+G4*145' }, BS = { ...P.GRIFFE.BS, Dm7: 'D3*1', Bb: 'Bb2*4', Fsus2: 'F2*5' };
   // Muster je Akkordlänge in Schlägen
-  const M = { ganz: { 4: [4], 2: [2] }, halb: { 4: [2, 2], 2: [2] }, viertel: { 4: [1, 1, 1, 1], 2: [1, 1] }, pop: { 4: [1.5, 1.5, 1], 2: [1.5, .5] } };
+  const M = { ganz: { 4: [4], 2: [2] }, halb: { 4: [2, 2], 2: [2] }, viertel: { 4: [1, 1, 1, 1], 2: [1, 1] }, achtel: { 4: Array(8).fill(.5), 2: Array(4).fill(.5) }, pop: { 4: [1.5, 1.5, 1], 2: [1.5, .5] } };
   // Teil: [Name, Stärke 0–2, Takte (mit / getrennt, Akkorde teilen sich den Takt), rechts, links]
   const bau = (o, teile) => {
     const r = [], l = [], ch = [], parts = []; let b = 0;
@@ -10,14 +12,17 @@
     return { cat: 'm', ...o, r: r.join('|'), l: l.join('|'), ch: ch.join(' '), parts };
   };
   const mal = (s, n) => Array(n).fill(s).join('/');
-  const SB = 'C/C/Am/Am/F/G/C/C', Z = 'Am/F/C/G', LV = 'C G/Am F/C G/F C', LR = 'Am G/F C/C G/F C', V = 'F/G/C/Am', FV = 'C Em/Am G', FR = 'F C/G', FG = 'C F/C G/Am F/C G', SV = 'Am7/F/C/Csus2', SR = 'F/C Csus2/F/C Csus2/G/G/C F/C Csus2';
+  const SB = 'C/C/Am/Am/F/G/C/C', Z = 'Am/F/C/G', LV = 'C G/Am F/C G/F C', LR = 'Am G/F C/C G/F C', V = 'F/G/C/Am', FV = 'C Em/Am G', FR = 'F C/G', FG = 'C F/C G/Am F/C G', SV = 'Am7/F/C/Csus2', SR = 'F/C Csus2/F/C Csus2/G/G/C F/C Csus2',
+    // The Scientist in F-Dur: Ablauf nach Marcels Notenblatt (Akkordfolge und Teile), Muster von PLAY 01
+    OV = 'Dm7/Bb/F/Fsus2', OR = 'Bb/Bb/F/Fsus2/Bb/Bb/F/C Fsus2/C/C', OZ = 'F/Bb/F/F/Dm7/Bb/F/Fsus2', OS = 'Dm7/Bb/F/F';
   P.SONGS.push(
     bau({ id: 'g-stand', title: 'Stand by Me, ganzer Song', by: 'C, Am, F, G', st: 3, bpm: 110, band: 'soul', fit: [['Stand by Me', 'Ben E. King', -3]] }, [['Intro', 1, SB, 'ganz'], ['Strophe 1', 1, SB, 'ganz'], ['Refrain 1', 2, SB, 'halb'], ['Strophe 2', 1, SB, 'ganz'], ['Refrain 2', 2, SB, 'halb'], ['Schluss', 2, 'C', 'ganz']]),
     bau({ id: 'g-zombie', title: 'Zombie, ganzer Song', by: 'Am, F, C, G', st: 3, bpm: 80, band: 'rock', fit: [['Zombie', 'The Cranberries', -5]] }, [['Intro', 1, Z, 'ganz'], ['Strophe 1', 1, mal(Z, 2), 'halb'], ['Refrain 1', 2, mal(Z, 2), 'viertel', 'halb'], ['Zwischenspiel', 1, Z, 'ganz'], ['Strophe 2', 1, mal(Z, 2), 'halb'], ['Refrain 2', 2, mal(Z, 2), 'viertel', 'halb'], ['Schluss', 2, 'Am', 'ganz']]),
     bau({ id: 'g-letitbe', title: 'Let It Be, ganzer Song', by: 'C, G, Am, F', st: 4, bpm: 70, band: 'ballade', fit: [['Let It Be', 'The Beatles', 0]] }, [['Intro', 0, LV, 'halb'], ['Strophe 1', 1, mal(LV, 2), 'viertel'], ['Refrain 1', 2, LR, 'viertel'], ['Strophe 2', 1, mal(LV, 2), 'viertel'], ['Refrain 2', 2, mal(LR, 2), 'viertel', 'viertel'], ['Schluss', 2, 'C', 'ganz']]),
     bau({ id: 'g-viva', title: 'Viva la Vida, ganzer Song', by: 'F, G, C, Am', st: 4, bpm: 120, band: 'vier', fit: [['Viva la Vida', 'Coldplay', -4]] }, [['Intro', 0, V, 'ganz'], ['Strophe 1', 1, mal(V, 2), 'halb'], ['Strophe 2', 1, mal(V, 2), 'halb'], ['Refrain 1', 2, mal(V, 2), 'viertel', 'halb'], ['Zwischenspiel', 1, V, 'ganz'], ['Refrain 2', 2, mal(V, 2), 'viertel', 'halb'], ['Schluss', 2, 'C', 'ganz']]),
     bau({ id: 'g-fixyou', title: 'Fix You, ganzer Song', by: 'C, Em, Am, G, F', st: 4, bpm: 70, band: 'ballade', fit: [['Fix You', 'Coldplay', 3]] }, [['Intro', 0, FV, 'halb'], ['Strophe 1', 0, mal(FV, 4), 'halb'], ['Refrain 1', 1, mal(FR, 3), 'halb'], ['Strophe 2', 1, mal(FV, 4), 'halb'], ['Refrain 2', 1, mal(FR, 3), 'halb'], ['Großer Teil', 2, mal(FG, 2), 'viertel', 'viertel'], ['Refrain 3', 0, mal(FR, 2), 'halb'], ['Schluss', 2, 'C', 'ganz']]),
-    bau({ id: 'g-scientist', title: 'The Scientist, ganzer Song', by: 'Am7, F, C, Csus2, G', st: 4, bpm: 74, band: 'ballade', fit: [['The Scientist', 'Coldplay', 5]] }, [['Intro', 0, SV, 'viertel'], ['Strophe 1', 0, mal(SV, 2), 'viertel'], ['Refrain 1', 1, SR, 'viertel'], ['Strophe 2', 1, mal(SV, 2), 'viertel', 'halb'], ['Refrain 2', 2, SR, 'viertel', 'halb'], ['Schluss', 2, 'C', 'ganz']])
+    bau({ id: 'g-scientist', title: 'The Scientist, ganzer Song', by: 'Am7, F, C, Csus2, G', st: 4, bpm: 74, band: 'ballade', fit: [['The Scientist', 'Coldplay', 5]] }, [['Intro', 0, SV, 'viertel'], ['Strophe 1', 0, mal(SV, 2), 'viertel'], ['Refrain 1', 1, SR, 'viertel'], ['Strophe 2', 1, mal(SV, 2), 'viertel', 'halb'], ['Refrain 2', 2, SR, 'viertel', 'halb'], ['Schluss', 2, 'C', 'ganz']]),
+    bau({ id: 'g-scientist-f', neu: 145, title: 'The Scientist, in Originaltonart', by: 'Dm7, B♭, F, Fsus2, C', st: 4, bpm: 76, flat: true, band: 'ballade', fit: [['The Scientist', 'Coldplay', 0]] }, [['Intro', 0, mal(OV, 2), 'viertel'], ['Strophe 1', 0, mal(OV, 4), 'viertel', 'halb'], ['Refrain 1', 1, OR, 'viertel', 'viertel'], ['Zwischenspiel', 1, OZ, 'viertel', 'halb'], ['Strophe 2', 1, mal(OV, 4), 'viertel', 'viertel'], ['Refrain 2', 2, OR, 'viertel', 'achtel'], ['Ausklang', 2, 'F/Bb/F/F/' + mal(OS, 3), 'viertel', 'achtel'], ['Schluss', 0, OS, 'ganz']])
   );
   P.SONGS.sort((a, b) => a.st - b.st); P.SONGS.forEach((s) => { s.lv = 'Stufe ' + s.st; });
 })();
