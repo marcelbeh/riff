@@ -48,34 +48,36 @@ P.hear = (() => {
     }
     return e;
   };
+  const HS = 1.6;
   const REDE = 5; // so viele Messungen (je 45 ms) muss ein Ton stehen, während Pico spricht
   const G = { okt: .14, quint: .55, akk: .08, neu: .3, anstieg: 2.2, sprung: 1.7, duenn: .22, ruhig: .007 };
   // Tonhöhe des Gipfels nahe f, genauer als das Raster
   const gipfel = (f) => { const b = f * F / sr, w = Math.max(3, b * .035), lo = Math.max(2, Math.round(b - w)), hi = Math.round(b + w); let p = lo; for (let i = lo; i <= hi; i++) if (S[i] > S[p]) p = i; const x = S[p - 1], y = S[p], z = S[p + 1], q = x - 2 * y + z; return (p + (q ? .5 * (x - z) / q : 0)) * sr / F; };
   // Steht der Ton still? Ein Klavierton tut das, eine Stimme gleitet
   const steht = (m) => { const f = hz(m), k = at(f) >= at(2 * f) ? 1 : 2; return Math.abs(gipfel(k * f) / (k * f) - 1) < G.ruhig; };
+  const hell = (x, a, b) => { let s = 0; for (let i = a; i < b; i++) { const d = x[i] - 2 * x[i - 2] + x[i - 4]; s += d * d; } return Math.sqrt(s / (b - a)); };
   const rms = (x, a, b) => { let s = 0; for (let i = a; i < b; i++) s += x[i] * x[i]; return Math.sqrt(s / (b - a)); };
   /* Jeder Anschlag gibt höchstens eine Notengruppe frei. Gesucht wird nur in dem, was seit dem Anschlag dazugekommen ist:
      Vom Spektrum wird das von kurz davor abgezogen, ein noch klingender Ton zählt so nicht noch einmal. */
   class Listener {
     constructor() { this.reset(); }
-    reset() { this.acc = new Map(); this.on = -1e9; this.start = -1e9; this.used = -1e9; this.steigt = false; this.lv = []; this.alt = []; this.vor = null; this.cand = 0; this.candN = 0; this.told = 0; this.floor = .004; }
+    reset() { this.acc = new Map(); this.on = -1e9; this.start = -1e9; this.used = -1e9; this.steigt = false; this.lv = []; this.alt = []; this.vor = null; this.cand = 0; this.candN = 0; this.told = 0; this.floor = .0004; /* sehr leise: Am iPad kommt oft nur wenig Pegel an. Ob es ein Ton ist, entscheidet das Spektrum */ }
     // samples: letzte 8192 Werte, t in Sekunden, want: noch erwartete Töne, size: wie viele gleichzeitig verlangt sind. Liefert erkannte Töne.
     // rede: Pico spricht gerade. Dann zählt ein Ton erst, wenn er über mehrere Messungen ruhig steht, und Falsches wird nicht gemeldet
     feed(x, rate, t, want, listenAll, size = want.length, rede = false) {
       sr = rate; const out = [];
-      const now = rms(x, N - 1024, N), letzter = this.lv.length ? this.lv[this.lv.length - 1][1] : 0; this.lv.push([t, now]); while (this.lv[0][0] < t - .16) this.lv.shift();
-      const tief = Math.min(...this.lv.map((q) => q[1])), steigt = now > this.floor && now > this.lv[0][1] * 1.3 && this.lv.length > 1;
+      const now = rms(x, N - 1024, N), letzter = this.lv.length ? this.lv[this.lv.length - 1][1] : 0; const h = hell(x, N - 1024, N); this.lv.push([t, now, h]); while (this.lv[0][0] < t - .16) this.lv.shift();
+      const tief = Math.min(...this.lv.map((q) => q[1])), hoch = this.lv.map((q) => q[2]), hTief = Math.min(...hoch), hs = h > HS * this.lv[0][2] && h > this.floor * .02, steigt = now > this.floor && (now > this.lv[0][1] * 1.3 || hs) && this.lv.length > 1;
       spectrum(x); const voll = Float32Array.from(mag);
-      if (steigt && (!this.steigt || (t - this.start > .12 && now > 1.3 * letzter && now > 1.3 * tief))) { this.start = t; this.vor = this.alt[Math.max(0, this.alt.length - 2)] || null; this.candN = 0; }
+      if (steigt && (!this.steigt || (t - this.start > .12 && (now > 1.3 * letzter && now > 1.3 * tief || h > HS * hoch[hoch.length - 2] && h > HS * hTief)))) { this.start = t; this.vor = this.alt[Math.max(0, this.alt.length - 2)] || null; this.candN = 0; }
       if (steigt) this.on = t; this.steigt = steigt;
       this.alt.push(voll); voll.t = t; if (this.alt.length > 7) this.alt.shift();
       if (now < this.floor * .6) { this.candN = 0; this.cand = 0; return out; }
-      const spitze = Math.max(...this.lv.map((q) => q[1])); if (steigt) this.sprung = Math.max(this.start === t ? 0 : this.sprung || 0, spitze / Math.max(tief, 1e-6));
+      const spitze = Math.max(...this.lv.map((q) => q[1])); if (steigt) this.sprung = Math.max(this.start === t ? 0 : this.sprung || 0, spitze / Math.max(tief, 1e-6), Math.max(...hoch) / Math.max(hTief, 1e-7));
       const frisch = t - this.start < .55 && this.start > this.used, diff = this.diff = this.diff || new Float32Array(F / 2);
       const gegen = (vor) => { if (vor) for (let i = 0; i < F / 2; i++) diff[i] = Math.max(0, voll[i] - vor[i]); else diff.set(voll); S = diff; let r = 0; for (let m = 36; m <= 96; m++) { const e = energy(m); if (e > r) r = e; } return r; };
       S = voll; let refVoll = 0; voll.e = new Float32Array(97); for (let m = 36; m <= 96; m++) { const e = voll.e[m] = energy(m); if (e > refVoll) refVoll = e; }
-      if (size > 1) { if (!this.gruppe || this.gruppe.length !== size || !want.every((m) => this.gruppe.includes(m))) this.gruppe = want.slice(); } else this.gruppe = null;
+      if (size > 1) { if (!this.gruppe || this.gruppe.length !== size || !want.every((m) => this.gruppe.includes(m))) { this.gruppe = want.slice(); this.seit = t; } } else this.gruppe = null;
       if (rede) return this.trotzRede(voll, refVoll, t, want, size); this.probe = this.redeFuer = null;
       for (const m of want) {
         const last = this.acc.get(m) ?? -1e9; if (t - last < .16 || last >= this.start && frisch) continue;
@@ -91,7 +93,18 @@ P.hear = (() => {
           const r = gegen(this.vor); let fremd = 0; for (let o = 36; o <= 96; o++) if (o !== m && !andere.includes(o) && energy(o) > fremd && present(o, r, [])) fremd = energy(o);
           S = voll; ja = fremd < .35 * ganz && !!present(m, refVoll, andere);
         }
+        if (ja && m >= 57 && frisch && this.falscher(m, andere, gegen(this.vor))) ja = false;
         if (ja) { this.acc.set(m, t); out.push(m); }
+      }
+      // Griff: Alle anderen Töne kamen mit diesem Anschlag, nur einer ist unsicher. Dann reicht, dass er mitklingt und kein Nachbar stärker ist.
+      // Bei zwei Tönen (Bass und Melodie) gilt das erst ab dem zweiten Anschlag
+      const nochmal = this.gruppe && this.start > this.seit + .4;
+      if (this.gruppe && (size > 2 || nochmal) && want.length - out.length === 1 && t - this.start > .13 && t - this.start < .6) {
+        const m = want.find((x) => !out.includes(x)), andere = this.gruppe.filter((o) => o !== m);
+        if (andere.every((o) => (this.acc.get(o) ?? -1e9) >= (nochmal ? this.seit : this.start))) {
+          const nahe = (x) => andere.some((o) => { const n = Math.round(x / hz(o)); return n >= 1 && Math.abs(x - n * hz(o)) < Math.max(.022 * x, BREIT * sr / F); }), r = gegen(this.vor), e = energy(m), frei = [1, 2, 3, 4, 5].filter((k) => !nahe(k * hz(m))), eigen = Math.max(0, ...frei.map((k) => at(k * hz(m)))), rest = Math.max(...andere.map((o) => at(hz(o)) + at(2 * hz(o)))); let nb = 0; for (const d of [-2, -1, 1, 2]) if (!nahe(hz(m + d))) nb = Math.max(nb, energy(m + d));
+          if ((!frei.length || eigen > .1 * rest) && e > .08 * r && e > .9 * nb && !(m >= 57 && this.falscher(m, andere))) { this.acc.set(m, t); out.push(m); }
+        }
       }
       // Alle verlangten Töne da: Dieser Anschlag ist verbraucht
       if (want.length && out.length === want.length) this.used = t;
@@ -99,9 +112,16 @@ P.hear = (() => {
       if (listenAll && size === 1 && frisch && !out.length) {
         const ref = gegen(this.vor); let best = 0, be = 0; for (let m = 36; m <= 96; m++) { const e = present(m, ref, []); if (e > be) { be = e; best = m; } }
         if (best && be > ref * .6 && best === this.cand) this.candN++; else { this.cand = best; this.candN = 1; }
-        if (best && this.candN === 4 && !want.includes(best) && this.told !== this.start && t - (this.acc.get(best) ?? -1e9) > .9 && !want.some((m) => energy(m) > .6 * be && (m - best) % 12)) { this.told = this.start; this.used = t; this.acc.set(best, t); out.push(best); }
+        const oberton = [...this.acc].some(([o, z]) => { const q = hz(best) / hz(o), n = Math.round(q); return t - z < 4 && n >= 2 && n <= 8 && nah(q, n); }); // gehört zu einem Ton, der noch klingt
+        if (best && !oberton && this.candN === 4 && !want.includes(best) && this.told !== this.start && t - (this.acc.get(best) ?? -1e9) > .9 && !want.some((m) => energy(m) > .6 * be && (m - best) % 12)) { this.told = this.start; this.used = t; this.acc.set(best, t); out.push(best); }
       }
       S = mag; return out;
+    }
+    // Klingt neben m ein neuer Ton, den niemand verlangt hat und der deutlich stärker ist? Dann wurde daneben gegriffen
+    falscher(m, andere) {
+      const alle = [m, ...andere], e = at(hz(m)); this.acc.forEach((z, o) => { if (this.start - z < 4) alle.push(o); }); // was eben noch klang, ist nicht neu gegriffen
+      for (let o = Math.max(57, m - 12); o <= m + 12; o++) { const f = hz(o); if (alle.includes(o) || alle.some((a) => { const q = f / hz(a), n = Math.round(q); return n >= 1 && n <= 8 && nah(q, n); })) continue; if (at(f) > .6 * e && at(f) > 1.5 * Math.max(at(hz(o - 1)), at(hz(o + 1))) && klar(o, alle)) return true; }
+      return false;
     }
     trotzRede(voll, ref, t, want, size) {
       // Nur ein Ton, der seit der Aufgabe lauter geworden ist: Ein noch klingender alter Ton zählt nicht
