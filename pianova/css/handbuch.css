@@ -107,3 +107,5 @@ dialog{border:0;padding:0;color:var(--t);background:#121018;width:min(560px,100v
 .kb .li{background:linear-gradient(180deg,#D3BBA7,#F3DDCB 22%)}.kb .re{background:linear-gradient(180deg,#C4B9DE,#E8E0FA 22%)}.kb .grenz{box-shadow:0 0 0 3px var(--gold)!important}
 .ideen{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}@media(max-width:1000px){.ideen{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:620px){.ideen{grid-template-columns:minmax(0,1fr)}.pico img{width:84px;height:84px}}
 .ideen .karte{border-top:0}.ideen .karte p b{color:var(--t)}
+.kb .hz{position:absolute;left:calc(50% + 9px);bottom:-3px;padding:3px 5px;border-radius:5px;background:#E4DCE8;color:#4B3A5E;font:700 12px/1 "DM Sans",sans-serif;transform:rotate(-6deg)}
+@media(max-width:620px){.kb .hz{left:50%;bottom:19px;transform:translateX(-50%) rotate(-6deg)}}

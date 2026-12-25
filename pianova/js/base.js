@@ -9,17 +9,21 @@ const SEMI = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
 const SHARP = ['C', 'C♯', 'D', 'D♯', 'E', 'F', 'F♯', 'G', 'G♯', 'A', 'A♯', 'B'];
 const FLAT = ['C', 'D♭', 'D', 'E♭', 'E', 'F', 'G♭', 'G', 'A♭', 'A', 'B♭', 'B'];
 P.isWhite = (m) => [0, 2, 4, 5, 7, 9, 11].includes(((m % 12) + 12) % 12);
-// Deutsche Schreibweise: B heißt H, B♭ heißt B
+// Der Ton links vom C heißt in PLAY 01 „B“. Auf den Tasten-Aufklebern steht H, deshalb trägt die Taste zusätzlich ein kleines H (P.tastenName).
+// Einstellung „A H C“ für Erwachsene: dann H mit kleinem B. Die schwarze Taste daneben heißt nie nur B, sondern A♯, B♭ oder Ais, sonst gäbe es zwei B
 // Kinderbereich: schwarze Tasten heißen wie in den Aufgaben und beim Vorlesen (Fis, Ais).
 // Das H steht dort als B, passend zu den Aufklebern auf dem Keyboard. Bei den Erwachsenen bleibt die Einstellung unter „Tonnamen“
 const KINDER = { 1: 'Cis', 3: 'Dis', 6: 'Fis', 8: 'Gis', 10: 'Ais', 11: 'B' };
 P.name = (m, flat) => {
   if (P.kids && KINDER[((m % 12) + 12) % 12]) return KINDER[((m % 12) + 12) % 12];
   const n = (flat ? FLAT : SHARP)[((m % 12) + 12) % 12];
-  if (P.s && P.s.names === 'de') return n === 'B' ? 'H' : n === 'B♭' ? 'B' : n;
+  if (P.s && P.s.names === 'de') return n === 'B' ? 'H' : n;
   return n;
 };
-P.chordName = (c) => { if (!(P.s && P.s.names === 'de')) return c.replace('b', '♭').replace('#', '♯'); return c.replace(/^B(?!b)/, 'H').replace(/^Bb/, 'B').replace('#', '♯').replace('b', '♭'); };
+P.istB = (m) => ((m % 12) + 12) % 12 === 11;
+P.hz = (t = 'H') => `<small class="hz" aria-hidden="true">${t}</small>`;
+P.tastenName = (m) => P.name(m) + (P.istB(m) ? P.hz(P.name(m) === 'H' ? 'B' : 'H') : '');
+P.chordName = (c) => { if (!(P.s && P.s.names === 'de')) return c.replace('b', '♭').replace('#', '♯'); return c.replace(/^B(?!b)/, 'H').replace('#', '♯').replace('b', '♭'); };
 // Stufe auf der Notenleiter (C4 = 28), Vorzeichen
 P.staff = (m, flat) => { const n = (flat ? FLAT : SHARP)[m % 12]; return { st: (Math.floor(m / 12) - 1) * 7 + 'CDEFGAB'.indexOf(n[0]), acc: n[1] || '' }; };
 

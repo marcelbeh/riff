@@ -7,9 +7,11 @@
   const pc = (m) => ((m % 12) + 12) % 12;
   P.KC = (m) => COL[pc(m)] || '#9CA3AF';
   P.TIER = (m) => TIER[pc(m)] || ['', ''];
-  // Das H heißt im Kinderbereich B (base.js). „B wie Hase“ passt nicht, deshalb „B mit dem Hasen“
+  // Der Ton heißt beim Sprechen immer B, das H ist nur das Zeichen auf dem Aufkleber. Der Hase verbindet beides.
+  // „B wie Hase“ passt nicht, deshalb „B mit dem Hasen“. Erklärt wird das H einmal (kid.hb), danach nur noch als Hilfe (hinweis_b in pico-texte.js)
+  const HB = 'Auf deinem Aufkleber steht ein H. Such den Hasen!', HB_LIED = 'Hier kommt das B vor.';
   P.tierSatz = (s) => s.replace(/B wie Hase/g, 'B mit dem Hasen');
-  P.kidKeys = (kb, names = true) => { for (const m in kb.keys) { if (!P.isWhite(+m)) continue; const b = kb.keys[m]; b.style.setProperty('--kc', P.KC(+m)); b.lastChild.innerHTML = names ? `<b>${P.name(+m)}</b><em>${P.TIER(+m)[1]}</em>` : ''; } };
+  P.kidKeys = (kb, names = true) => { for (const m in kb.keys) { if (!P.isWhite(+m)) continue; const b = kb.keys[m]; b.style.setProperty('--kc', P.KC(+m)); b.lastChild.innerHTML = names ? `<b>${P.tastenName(+m)}</b><em>${P.TIER(+m)[1]}</em>` : ''; } };
 
   // Vorlesen: P.sag und P.still in stimme.js (Picos Aufnahmen, sonst die Stimme des Geräts)
 
@@ -163,14 +165,14 @@
     const T = P.PICO_TEXTE, aus = new Set(), namen = [''], titel = [...aufWeg(GROSS), ...aufWeg(KLEIN)].map((x) => x.t);
     const toene = Array.from({ length: 12 }, (_, i) => 60 + i).map((m) => ({ ton: P.name(m), tier: P.TIER(m)[0] || P.name(m), wo: T.lage[m % 12] }));
     const f = P.pico.fuell, zahl = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
-    ['begruessung_neu', 'begruessung_zurueck', 'begruessung_pause', 'begruessung_viel', 'begruessung_schatz', 'ohne_keyboard', 'lektion_start', 'lektion_neu', 'lektion_takt', 'schwierig', 'hilfe_warten', 'hilfe_takt', 'hilfe_echo', 'hilfe_ton', 'ende_3', 'ende_2', 'ende_1', 'ende_0', 'besser', 'allein', 'dran', 'leichter', 'ende_tippen', 'station_geschafft', 'spiel_3', 'spiel_gut', 'spiel_0', 'spiel_tippen', 'tipps'].forEach((k) => T[k].forEach((x) => P.saetze(x).forEach((s) => {
+    ['begruessung_neu', 'begruessung_zurueck', 'begruessung_pause', 'begruessung_viel', 'begruessung_schatz', 'ohne_keyboard', 'lektion_start', 'lektion_neu', 'lektion_takt', 'schwierig', 'hilfe_warten', 'hilfe_takt', 'hilfe_echo', 'hilfe_ton', 'hinweis_b', 'ende_3', 'ende_2', 'ende_1', 'ende_0', 'besser', 'allein', 'dran', 'leichter', 'ende_tippen', 'station_geschafft', 'spiel_3', 'spiel_gut', 'spiel_0', 'spiel_tippen', 'tipps'].forEach((k) => T[k].forEach((x) => P.saetze(x).forEach((s) => {
       (/\{ton\}|\{wo\}/.test(s) ? toene : /\{lied\}/.test(s) ? titel.map((lied) => ({ lied })) : /\{n\}/.test(s) ? zahl(3, aufWeg(GROSS).length).map((n) => ({ n })) : /\{name\}/.test(s) ? namen.map((n) => ({ name: n })) : /\{alt\}|\{jetzt\}/.test(s) ? zahl(0, 10).map((n) => ({ alt: n, jetzt: n })) : [{}]).forEach((c) => aus.add(f(s, c)));
     })));
     ['Guten Morgen', 'Hallo', 'Guten Abend'].forEach((g) => namen.forEach((n) => aus.add(`${g}${n}!`)));
     Object.values(FESTE).forEach((x) => [x.g, x.da, x.nach].forEach((s) => s && aus.add(s)));
     [...GROSS, ...KLEIN].forEach((x) => { const n = lern(x).neu; if (n) aus.add(n); });
     toene.forEach((c) => { aus.add(`Finde das ${c.ton}.`); aus.add(`Das ist ein ${c.ton}.`); if (c.tier !== c.ton) aus.add(P.tierSatz(`${c.ton} wie ${c.tier}.`)); });
-    ['Hör gut zu und spiel es nach.', 'Schau dir die Note an. Welche Taste ist das?', 'Ich lese vor.', 'Du hast einen neuen Sticker.', 'Worauf spielst du? Auf dem Keyboard oder auf dem Bildschirm?', 'Toll gespielt!', 'Challenge geschafft!', 'Gut gespielt!', 'Wow, ganz sicher!', 'Super gemacht!', 'Geschafft!'].forEach((s) => aus.add(s));
+    [HB_LIED, HB, 'Hör gut zu und spiel es nach.', 'Schau dir die Note an. Welche Taste ist das?', 'Ich lese vor.', 'Du hast einen neuen Sticker.', 'Worauf spielst du? Auf dem Keyboard oder auf dem Bildschirm?', 'Toll gespielt!', 'Challenge geschafft!', 'Gut gespielt!', 'Wow, ganz sicher!', 'Super gemacht!', 'Geschafft!'].forEach((s) => aus.add(s));
     return [...new Set([...aus].flatMap(P.saetze))].sort();
   };
   const GAMES = [
@@ -291,10 +293,12 @@
       // Entdecken: Bei einer neuen Station erklärt Pico zuerst die eine neue Sache, mit Anhören oder direkt los
       const ln = lern(x), ks = S.kid = { hilfen: alt ? +alt.hilfen || 0 : 0, fehler: alt ? +alt.fehler || 0 : 0 }, stelle = S.punkt, hoer = () => { const d = ctx.app.querySelector('.demo'); if (d) d.click(); };
       S.punkt = () => { const p = stelle(); if (p) { p.t = x.t; Object.assign(p.d, ks); } return p; };
-      if (ln.neu && !stars(x.id) && !o.nochmal && !alt) {
+      const hb = !K().hb && !alt && !o.hoer && song.notes.some((n) => P.istB(n.m) && (x.hand === 'b' || n.h === (x.hand || 'r'))) ? HB_LIED + ' ' + HB : ''; if (hb) { K().hb = 1; P.save(); }
+      if ((ln.neu && !stars(x.id) && !o.nochmal && !alt) || hb) {
+        const neu = [ln.neu && !stars(x.id) ? ln.neu : '', hb].filter(Boolean).join(' ');
         S.over.className = 'over on';
-        S.over.innerHTML = `<div class="card res kres kintro"><div class="kpico">${pico('hallo')}<p><b>Neu:</b> ${ln.neu}</p></div><div class="row"><button class="btn2" data-i="hoer">${I('ton', 22)}Erst anhören</button><button class="btn" data-i="los">Los geht’s</button></div></div>`;
-        P.sag(ln.neu);
+        S.over.innerHTML = `<div class="card res kres kintro"><div class="kpico">${pico('hallo')}<p><b>Neu:</b> ${neu}</p></div><div class="row"><button class="btn2" data-i="hoer">${I('ton', 22)}Erst anhören</button><button class="btn" data-i="los">Los geht’s</button></div></div>`;
+        P.sag(neu);
         S.over.onclick = (e) => { const b = e.target.closest('[data-i]'); if (!b) return; S.over.className = 'over'; S.over.innerHTML = ''; S.over.onclick = null; P.still(); if (b.dataset.i === 'hoer') hoer(); else { const r = P.pico.sag('lesson_started', { flow }); coach.show(r, 3200); } };
       } else { const start = P.pico.sag('lesson_started', { flow, neu: !stars(x.id) && !o.nochmal }); coach.show(start, 4200); if (!o.hoer) P.sag(start.text); if (o.hoer) setTimeout(hoer, 600); }
       let serie = 0, erster = true;
@@ -378,9 +382,9 @@
           requestAnimationFrame(() => P.sheet.board(ask.querySelector('canvas'), [q], false, 'r'));
           if (n === 1) P.sag('Schau dir die Note an. Welche Taste ist das?'); want();
         } else {
-          q = rnd(pool, q); const [tier, emo] = P.TIER(q), nm = P.name(q); lock = false; stat.textContent = '';
-          ask.innerHTML = `<div class="kn" style="--kc:${P.KC(q)}"><em>${emo}</em><b>${nm}</b></div><p>Finde das ${nm}${tier ? P.tierSatz(`, ${nm} wie ${tier}`) : ''}.</p>`;
-          P.sag('Finde das ' + nm + '.' + (tier ? P.tierSatz(' ' + nm + ' wie ' + tier + '.') : '')); want();
+          q = rnd(pool, q); const [tier, emo] = P.TIER(q), nm = P.name(q), hb = P.istB(q) && !K().hb; if (hb) { K().hb = 1; P.save(); } lock = false; stat.textContent = '';
+          ask.innerHTML = `<div class="kn" style="--kc:${P.KC(q)}"><em>${emo}</em><b>${P.tastenName(q)}</b></div><p>Finde das ${nm}${hb ? '. ' + HB : (tier ? P.tierSatz(`, ${nm} wie ${tier}`) : '') + '.'}</p>`;
+          P.sag('Finde das ' + nm + '.' + (hb ? ' ' + HB : tier ? P.tierSatz(' ' + nm + ' wie ' + tier + '.') : '')); want();
         }
       };
       const h = ({ m, on, src }) => {
@@ -429,7 +433,7 @@
       if (!K().entdeckt) { K().entdeckt = 1; P.save(); }
       const h = ({ m, on, src }) => {
         if (on && (src === 'touch' || (src === 'midi' && P.s.echo))) P.audio.tone(m, 1); kb.press(m, on); if (!on) return; P.practised(); n++;
-        const [tier, emo] = P.TIER(m); ton.hidden = false; ton.style.setProperty('--kc', P.KC(m)); ton.innerHTML = `<em>${emo || '🎵'}</em><b>${P.name(m)}</b>${tier ? `<small>${tier}</small>` : ''}`; ton.classList.remove('hops'); void ton.offsetWidth; ton.classList.add('hops');
+        const [tier, emo] = P.TIER(m); ton.hidden = false; ton.style.setProperty('--kc', P.KC(m)); ton.innerHTML = `<em>${emo || '🎵'}</em><b>${P.tastenName(m)}</b>${tier ? `<small>${tier}</small>` : ''}`; ton.classList.remove('hops'); void ton.offsetWidth; ton.classList.add('hops');
       };
       const stop = () => { if (P.input.handler === h) { P.input.handler = null; P.input.want = []; P.input.size = 0; } P.save(); };
       root.querySelector('.back').onclick = () => { location.hash = '#start'; };
@@ -503,7 +507,7 @@
         <h3>Das EZ-310 verbinden</h3><ul><li><b>Mit USB-Kabel:</b> Kabel in die Buchse „USB TO HOST“ hinten am EZ-310, dann bei „Womit spielst du?“ USB-MIDI wählen. So erkennt die App jeden Ton genau, und am EZ-310 leuchtet die nächste Taste auf. Am MacBook geht das in Chrome. Am iPad können Safari und Chrome kein MIDI, dort öffnet ihr PLAY 01 in der kostenlosen App „Web MIDI Browser“.</li><li><b>iPad ohne Kabel:</b> PLAY 01 hört übers Mikrofon zu. Das iPad nah ans Keyboard stellen, die Lautstärke am EZ-310 auf mittel, keine Begleitung und keinen Rhythmus laufen lassen.</li><li><b>Kopfhörer:</b> Steckt ein Kopfhörer im EZ-310, hört das iPad nichts mehr. Mit Kopfhörern also nur per USB spielen.</li><li><b>Klang:</b> Vorher die PIANO-Taste drücken und Transpose auf 0 lassen, sonst passen die Töne nicht zur App.</li></ul>
         <h3>So funktionieren die Sterne</h3><ul><li><b>1 Stern:</b> Lied oder Spiel geschafft, auch mit Hilfe und mehreren Versuchen. Damit geht die nächste Station auf.</li><li><b>2 Sterne:</b> Weitgehend allein, ab 75 von 100 Tönen auf Anhieb und höchstens einmal Hilfe von Pico.</li><li><b>3 Sterne:</b> Sehr sicher, ab 90 von 100 ohne Hilfe, oder ein zweites Mal sicher geschafft. Bei Takt-Liedern zählt das Spielen im Takt.</li><li><b>Nichts geht verloren:</b> Es zählt immer das beste Ergebnis. Keine Strafen, keine Serien, keine verlorenen Sterne nach Pausen.</li><li><b>Wenn es hakt:</b> Pico bietet eine leichtere Variante an: erst anhören, langsamer im Takt oder eine kleinere Runde.</li><li><b>Aufbau der Welten:</b> Jede Welt hat 2–3 Aufgaben und ein Abschlusslied, das genau das Gelernte anwendet. Die übrigen Lieder stehen unter „Lieder“ zum freien Spielen.</li><li><b>Spiel-Aufgaben:</b> Bei „Taste finden“ und „Nachspielen“ gibt es 1 Stern ab 60 von 100 gleich richtigen Antworten (beim Nachspielen ab 50), 2 ab 80, 3 bei allen.</li><li><b>Rhythmuswald:</b> Hier zählt der Takt. Die Missionen starten im Modus „Im Takt“: 1 Stern ab 60, 2 ab 80, 3 ab 95 von 100.</li><li><b>Nur echt gespielt:</b> Tippen auf dem Bildschirm ist zum Ausprobieren da und bringt keine Sterne. So zählt nur, was sie am Keyboard wirklich kann.</li></ul>
         <h3>Gut üben mit sieben</h3><ul><li><b>Kurz und oft:</b> Fünf bis zehn Minuten reichen. Hört auf, solange es noch Spaß macht, am besten mit einem Lied, das sie schon kann.</li><li><b>Keine Serien:</b> Es gibt bewusst keine Tage in Folge, die reißen können. Der Regenbogen-Sticker zählt einfach Tage, an denen sie gespielt hat.</li><li><b>Haltung:</b> Sitzhöhe so, dass die Unterarme etwa waagrecht liegen. Die Hand rund halten, als läge ein kleiner Ball darunter. Der Daumen ist Finger 1 und liegt auf dem C.</li><li><b>Wenn es hakt:</b> Erst „Vorspielen“ anhören, dann im Warte-Modus Ton für Ton. Die App wartet, bis die richtige Taste kommt.</li><li><b>Loben:</b> Lobt das Dranbleiben, nicht nur die Sterne. Ein „Noch mal?“ nach einem Fehler ist ein Erfolg.</li></ul>
-        <h3>Farben und Tiere</h3><p>Jeder Ton hat eine Farbe und ein Tier: ${[60, 62, 64, 65, 67, 69, 71].map((x) => `<span class="ktier" style="--kc:${P.KC(x)}">${P.name(x)} ${P.TIER(x)[1]} ${P.TIER(x)[0]}</span>`).join(' ')}. Es sind dieselben Tiere wie auf euren Aufklebern für die Tasten. Das H heißt hier überall B, die schwarze Taste links daneben Ais.</p>
+        <h3>Farben und Tiere</h3><p>Jeder Ton hat eine Farbe und ein Tier: ${[60, 62, 64, 65, 67, 69, 71].map((x) => `<span class="ktier" style="--kc:${P.KC(x)}">${P.name(x)} ${P.TIER(x)[1]} ${P.TIER(x)[0]}</span>`).join(' ')}. Es sind dieselben Tiere wie auf euren Aufklebern für die Tasten.</p><h3>B oder H?</h3><p>Es ist dieselbe Taste. Pico sagt immer <b>B</b>, das kleine <b>H</b> auf der Taste ist das Zeichen von eurem Aufkleber. Am leichtesten geht es mit dem Hasen: „Such den Hasen!“ In der Schule und in deutschen Notenbüchern heißt der Ton meist H. Die schwarze Taste links daneben heißt hier Ais.</p>
         <h3>Was das EZ-310 selbst kann</h3><ul><li><b>Leuchttasten:</b> Mit USB-Kabel steuert PLAY 01 sie selbst. Für die eingebauten Lieder und „Keys to Success“ zeigt das EZ-310 die Tasten auch ohne App an. Gut als Abwechslung.</li><li><b>Duo-Modus:</b> Teilt die Tastatur in zwei Hälften. So könnt ihr nebeneinander spielen, jeder in seiner Hälfte.</li></ul><p><a href="handbuch.html">Alles dazu im Handbuch zum EZ-310</a></p></section>`);
       P.sicherungWire(m); P.holenZeile(m);
       m.onclick = (e) => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.weg) { K().weg = b.dataset.weg; if (window.WER.setzeFamilie) window.WER.setzeFamilie({ weg: { [P.wer]: b.dataset.weg } }); wahlWelt = null; P.save(); wegSetzen(); eltern(); const n = document.querySelector(`[data-weg=${b.dataset.weg}]`); if (n) n.focus(); return; } if (b.dataset.k === 'licht') { P.s.licht = P.s.licht === false; b.setAttribute('aria-checked', P.s.licht); P.save(); } else if (b.dataset.k === 'vorlesen') { P.s.vorlesen = !P.s.vorlesen; b.setAttribute('aria-checked', P.s.vorlesen); P.save(); if (P.s.vorlesen) P.sag('Ich lese vor.'); } else if (b.dataset.k === 'offen') { K().offen = !K().offen; b.setAttribute('aria-checked', K().offen); P.save(); } else if ('in' in b.dataset) P.inputSheet(eltern); else if ('reset' in b.dataset) P.resetFragen(eltern); };

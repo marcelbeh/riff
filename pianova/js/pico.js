@@ -34,7 +34,7 @@
   P.pico = {
     POSE, bild, fuell,
     // Pose und Text zu einem Ereignis, mit Kontext (Name, Lied, Ton, Sterne …)
-    sag(ev, c = {}) { const [key, pose] = (EV[ev] || EV.tip)(c); const ctx = Object.assign({}, c, c.m != null ? ton(c.m) : {}); return { ev, pose, text: fuell(wahl(key), ctx) }; },
+    sag(ev, c = {}) { const [key, pose] = (EV[ev] || EV.tip)(c), hase = c.m != null && P.istB(c.m) && (key === 'schwierig' || key === 'hilfe_ton'); const ctx = Object.assign({}, c, c.m != null ? ton(c.m) : {}); return { ev, pose, text: fuell(wahl(hase ? 'hinweis_b' : key), ctx) }; },
     tipp(i) { const l = T().tipps, k = ((i % l.length) + l.length) % l.length; return { pose: TIPP_POSE[k] || 'hallo', text: l[k] }; },
 
     // Kleiner Coach im Lernbildschirm. Sitzt im Kopf neben der Statuszeile, die Sprechblase erscheint kurz

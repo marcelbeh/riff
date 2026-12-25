@@ -59,7 +59,7 @@ export const MERGE = {
   'pianova.kids': (a, b) => {
     const r = keyboard(a, b), p = obj(obj(a).kid), q = obj(obj(b).kid), st = (x, y) => Math.max(num(x, 0, 3), num(y, 0, 3));
     const kid = { ...p, stars: mapKeys(p.stars, q.stars, st), games: mapKeys(p.games, q.games, st), offen: !!p.offen, log: protokoll(p.log, q.log), welten: mapKeys(p.welten, q.welten, () => 1) };
-    ['entdeckt', 'besser', 'zaeh'].forEach((k) => { if (p[k] || q[k]) kid[k] = 1; });
+    ['entdeckt', 'besser', 'zaeh', 'hb'].forEach((k) => { if (p[k] || q[k]) kid[k] = 1; });
     const seit = [p.besucht, q.besucht].filter(tagText).sort()[0]; if (seit) kid.besucht = seit;
     if (p.stufe || q.stufe) kid.stufe = mapKeys(p.stufe, q.stufe, (x, y) => Math.max(num(x, 0, 3), num(y, 0, 3)));
     r.kid = kid; return r;

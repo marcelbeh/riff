@@ -130,8 +130,8 @@ P.kbd = (host, lo, hi, names, flat) => {
   const g = P.geo(lo, hi), keys = {}; host.innerHTML = ''; host.classList.add('kbd'); host.setAttribute('role', 'group'); host.setAttribute('aria-label', 'Keyboard');
   for (let m = lo; m <= hi; m++) {
     const k = g.k[m], b = document.createElement('button'); b.type = 'button'; b.className = k.white ? 'w' : 'b'; b.dataset.m = m; b.style.left = k.x * 100 + '%'; b.style.width = k.w * 100 + '%';
-    b.setAttribute('aria-label', P.name(m, flat) + (m < 60 ? ' tief' : m < 72 ? ' Mitte' : ' hoch'));
-    b.innerHTML = '<i></i><span>' + (k.white && names ? P.name(m) : '') + '</span>'; host.append(b); keys[m] = b;
+    b.setAttribute('aria-label', P.name(m, flat) + (P.istB(m) ? (P.name(m) === 'H' ? ', auch B genannt,' : ', auf dem Aufkleber H,') : '') + (m < 60 ? ' tief' : m < 72 ? ' Mitte' : ' hoch'));
+    b.innerHTML = '<i></i><span>' + (k.white && names ? P.tastenName(m) : '') + '</span>'; host.append(b); keys[m] = b;
   }
   const down = new Map(), key = (e) => { const t = document.elementFromPoint(e.clientX, e.clientY); const b = t && t.closest('.kbd button'); return b && host.contains(b) ? +b.dataset.m : 0; };
   host.onpointerdown = (e) => { const m = key(e); if (!m) return; e.preventDefault(); down.set(e.pointerId, m); P.input.emit(m, true, 'touch'); };

@@ -22,6 +22,7 @@ P.PICO_TEXTE = {
   hilfe_takt: ['Spiel den Ton, wenn er unten an der Taste ankommt. Zu schwer? Dann nimm „Warten“.'],
   hilfe_echo: ['Hör genau hin. Mit „Noch mal hören“ spielt dir der Papagei die Töne noch einmal vor.'],
   hilfe_ton: ['Gesucht ist das {ton}, {ton} wie {tier}. Es liegt {wo}.'],
+  hinweis_b: ['Such den Hasen! Auf deinem Aufkleber steht ein H. Das B liegt direkt rechts neben den drei schwarzen Tasten.'], // statt schwierig und hilfe_ton, wenn das B gesucht wird
 
   ende_3: ['Wahnsinn! Das war perfekt!', 'Jaaaa! Drei Sterne! Gib mir fünf!'],
   ende_2: ['Richtig stark! Du bist auf einem super Weg!', 'Wow! Das klingt schon richtig gut!'],

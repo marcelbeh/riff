@@ -43,7 +43,7 @@ P.KURSE = [
   { id: 'h', title: 'Die Hand verlässt ihren Platz', sub: 'Lagenwechsel, Daumenuntersatz und die C-Dur-Tonleiter', lessons: [
     { id: 'h1', title: 'Die Hand wandert', sub: 'Eine neue Fünftonlage', steps: [
       { t: 'info', h: 'Fünf Finger, neuer Platz', p: 'Bisher lag dein Daumen immer auf dem C. Jetzt setzt du ihn auf das G. Die Form der Hand bleibt gleich, nur der Platz ist neu.', keys: K('r', [67, 1], [69, 2], [71, 3], [72, 4], [74, 5]) },
-      { t: 'play', h: 'In der neuen Lage', p: 'G, A, H, C, D. Die Zahl zeigt dir den Finger.', r: 'G4/1 A/2 B/3 C5/4|D5:2/5 C5:2/4|B4/3 A/2 B/3 A/2|G:4/1', bpm: 60 },
+      { t: 'play', h: 'In der neuen Lage', p: 'G, A, B, C, D. Die Zahl zeigt dir den Finger.', r: 'G4/1 A/2 B/3 C5/4|D5:2/5 C5:2/4|B4/3 A/2 B/3 A/2|G:4/1', bpm: 60 },
       { t: 'play', h: 'Umsetzen in der Pause', p: 'Erst in der C-Lage, dann nutzt du die Pause und setzt die ganze Hand um.', r: 'C4/1 D/2 E/3 F/4|G:2/5 -:2|G4/1 A/2 B/3 C5/4|D5:4/5', bpm: 55 }] },
     { id: 'h2', title: 'Daumen drunter', sub: 'Der Trick für lange Läufe', steps: [
       { t: 'info', h: 'Der Daumen geht unter der Hand durch', p: 'Nach dem Mittelfinger auf dem E schiebt sich der Daumen unter der Hand hindurch auf das F. Der Arm bleibt ruhig, das Handgelenk hebt sich nicht.', keys: K('r', [64, 3], [65, 1]) },
@@ -97,7 +97,7 @@ P.KURSE = [
       { t: 'play', h: 'Die Treppe hinauf', p: 'Grundstellung, erste Umkehrung, zweite Umkehrung, wieder Grundstellung eine Oktave höher.', r: 'C4+E4+G4:4/135|E4+G4+C5:4/125|G4+C5+E5:4/125|C5+E5+G5:4/135', bpm: 55 },
       { t: 'play', h: 'Und wieder hinunter', p: 'Die Hand springt nicht, sie rutscht.', r: 'C5+E5+G5:4/135|G4+C5+E5:4/125|E4+G4+C5:4/125|C4+E4+G4:4/135', bpm: 55 }] },
     { id: 'v3', title: 'Kurze Wege', sub: 'Akkorde wechseln ohne zu springen', steps: [
-      { t: 'info', h: 'Gemeinsame Töne bleiben liegen', p: 'Von C nach F bleibt das C liegen, die anderen zwei Finger rücken nach oben: C, F, A. Zum G rutscht die Hand nach unten: H, D, G. Das kennst du schon aus dem Pop-Kurs, jetzt weißt du warum.', keys: K('r', [60, 1], [65, 3], [69, 5]) },
+      { t: 'info', h: 'Gemeinsame Töne bleiben liegen', p: 'Von C nach F bleibt das C liegen, die anderen zwei Finger rücken nach oben: C, F, A. Zum G rutscht die Hand nach unten: B, D, G. Das kennst du schon aus dem Pop-Kurs, jetzt weißt du warum.', keys: K('r', [60, 1], [65, 3], [69, 5]) },
       { t: 'play', h: 'C, F, G, C', p: 'Die Hand bleibt fast an ihrem Platz.', r: 'C4+E4+G4:4/135|C4+F4+A4:4/135|B3+D4+G4:4/125|C4+E4+G4:4/135', bpm: 60 },
       { t: 'play', h: 'Mit Am dazu', p: 'Von C nach Am wandert nur ein einziger Finger.', r: 'C4+E4+G4:4/135|C4+E4+A4:4/125|C4+F4+A4:4/135|B3+D4+G4:4/125', l: 'C3:4/1|A2:4/3|F2:4/5|G2:4/4', bpm: 60 }] },
     { id: 'v4', title: 'Vier neue Griffe', sub: 'Dm, Em, D und E', steps: [
@@ -145,13 +145,13 @@ P.KURSE = [
       { t: 'play', h: 'Links lesen', p: 'Nur Noten, nur linke Hand.', sheet: true, blind: true, l: 'C3:2/5 G3:2/1|C3/5 D/4 E/3 F/2|G/1 F/2 E/3 D/4|C:4/5', bpm: 55 }] },
     { id: 'n6', title: 'Ein Lied vom Blatt', sub: 'Hänschen klein in Noten', steps: [
       { t: 'play', h: 'Du liest Noten', p: 'Keine fallenden Töne, keine Namen. Du kennst das Lied, das hilft.', sheet: true, blind: true, noNames: true, r: 'G4/5 E/3 E:2/3|F/4 D/2 D:2/2|C/1 D/2 E/3 F/4|G/5 G/5 G:2/5|G/5 E/3 E:2/3|F/4 D/2 D:2/2|C/1 E/3 G/5 G/5|C:4/1', bpm: 60 }] },
-    { id: 'n7', title: 'Über das G hinaus', sub: 'A, H und das obere C', steps: [
-      { t: 'info', h: 'Die Treppe geht weiter', p: 'Über dem G kommen A im zweiten Zwischenraum, H (international B) auf der mittleren Linie und das obere C im dritten Zwischenraum. Deine Hand rutscht dafür nach rechts: Der Daumen sitzt jetzt auf dem G.', keys: K('r', [67, 1], [69, 2], [71, 3], [72, 4], [74, 5]), sheet: [67, 69, 71, 72] },
+    { id: 'n7', title: 'Über das G hinaus', sub: 'A, B und das obere C', steps: [
+      { t: 'info', h: 'Die Treppe geht weiter', p: 'Über dem G kommen A im zweiten Zwischenraum, B (in deutschen Noten H) auf der mittleren Linie und das obere C im dritten Zwischenraum. Deine Hand rutscht dafür nach rechts: Der Daumen sitzt jetzt auf dem G.', keys: K('r', [67, 1], [69, 2], [71, 3], [72, 4], [74, 5]), sheet: [67, 69, 71, 72] },
       { t: 'play', h: 'Mit Namen', p: 'Die Töne fallen nicht mehr. Unter den Noten stehen noch die Namen.', sheet: true, blind: true, r: 'G4/1 A/2 B/3 C5/4|D5:2/5 C5:2/4|B4/3 A/2 B/3 G/1|A/2 B/3 C5:2/4|B4/3 A/2 G:2/1', bpm: 55 },
-      { t: 'play', h: 'Ohne Namen', p: 'Orientier dich an der Note auf der mittleren Linie, dem H.', sheet: true, blind: true, noNames: true, r: 'G4/1 B/3 A/2 C5/4|B4/3 D5/5 C5:2/4|A4/2 C5/4 B4/3 A/2|G:4/1', bpm: 55 }] },
+      { t: 'play', h: 'Ohne Namen', p: 'Orientier dich an der Note auf der mittleren Linie, dem B.', sheet: true, blind: true, noNames: true, r: 'G4/1 B/3 A/2 C5/4|B4/3 D5/5 C5:2/4|A4/2 C5/4 B4/3 A/2|G:4/1', bpm: 55 }] },
     { id: 'n8', title: 'Unter dem C', sub: 'Hilfslinien nach unten', steps: [
-      { t: 'info', h: 'Unter dem mittleren C', p: 'Das H (international B) hängt direkt unter dem C-Strich, A sitzt auf einer zweiten kleinen Linie, G darunter. Diese kurzen Striche heißen Hilfslinien. Hier sitzt der Daumen auf dem tiefen G.', keys: K('r', [55, 1], [57, 2], [59, 3], [60, 4], [62, 5]), sheet: [59, 57, 55], clef: 'r' },
-      { t: 'play', h: 'Hinunter und zurück', p: 'Zähl die kleinen Striche: einer ist C, dann kommen H, A und G.', sheet: true, blind: true, r: 'C4/4 B3/3 A3/2 G3/1|A3/2 B3/3 C4:2/4|D4/5 C4/4 B3/3 A3/2|G3:4/1', bpm: 55 }] },
+      { t: 'info', h: 'Unter dem mittleren C', p: 'Das B (in deutschen Noten H) hängt direkt unter dem C-Strich, A sitzt auf einer zweiten kleinen Linie, G darunter. Diese kurzen Striche heißen Hilfslinien. Hier sitzt der Daumen auf dem tiefen G.', keys: K('r', [55, 1], [57, 2], [59, 3], [60, 4], [62, 5]), sheet: [59, 57, 55], clef: 'r' },
+      { t: 'play', h: 'Hinunter und zurück', p: 'Zähl die kleinen Striche: einer ist C, dann kommen B, A und G.', sheet: true, blind: true, r: 'C4/4 B3/3 A3/2 G3/1|A3/2 B3/3 C4:2/4|D4/5 C4/4 B3/3 A3/2|G3:4/1', bpm: 55 }] },
     { id: 'n9', title: 'Kreuz und b', sub: 'Die schwarzen Tasten lesen', steps: [
       { t: 'info', h: 'Ein Zeichen vor der Note', p: 'Ein Kreuz (♯) heißt: die schwarze Taste rechts daneben. Aus F wird Fis. Ein b (♭) heißt: die schwarze Taste links daneben. Aus E wird Es (E♭).', keys: K('r', [65], [66]), sheet: [65, 66] },
       { t: 'play', h: 'Eine Melodie mit Fis', p: 'Das Kreuz steht nur vor dem Fis. Alles andere bleibt weiß.', sheet: true, blind: true, r: 'D4/1 E/2 F#/3 G/4|A:2/5 G:2/4|F#/3 E/2 F#/3 D/1|E/2 F#/3 G:2/4|A/5 F#/3 D:2/1', bpm: 55 }] },
@@ -177,7 +177,7 @@ P.ZIELE = {
   v1: 'Du baust Dur- und Moll-Akkorde selbst.', v2: 'Du greifst C-Dur in drei Lagen.', v3: 'Du wechselst Akkorde auf dem kürzesten Weg.', v4: 'Du greifst Dm, Em, D und E.', v5: 'Du spielst I, V, vi, IV in zwei Tonarten.', v6: 'Du spielst G7 und löst ihn nach C auf.',
   b1: 'Du spielst Akkorde nur nach Symbolen.', b2: 'Du spielst Akkorde gebrochen in Achteln.', b3: 'Du begleitest im Walzer.', b4: 'Du begleitest im Pop-Rhythmus.', b5: 'Du begleitest eine Folge nach Leadsheet.',
   n1: 'Du siehst, ob eine Note höher oder tiefer ist.', n2: 'Du erkennst C, E und G in Noten.', n3: 'Du liest D und F zwischen den Linien.', n4: 'Du liest ganze, halbe und Viertelnoten.', n5: 'Du liest die linke Hand im Bassschlüssel.', n6: 'Du spielst ein Lied nur nach Noten.',
-  n7: 'Du liest A, H und das obere C.', n8: 'Du liest Noten unter dem mittleren C.', n9: 'Du liest Kreuz und b.', n10: 'Du liest den Dreiertakt.', n11: 'Du liest beide Systeme zugleich.', n12: 'Du spielst ein Stück mit beiden Händen vom Blatt.'
+  n7: 'Du liest A, B und das obere C.', n8: 'Du liest Noten unter dem mittleren C.', n9: 'Du liest Kreuz und b.', n10: 'Du liest den Dreiertakt.', n11: 'Du liest beide Systeme zugleich.', n12: 'Du spielst ein Stück mit beiden Händen vom Blatt.'
 };
 P.KURSE.forEach((k) => { k.needs = { h: 'g', a: 'g', v: 'a', b: 'v' }[k.id]; k.lessons.forEach((l) => { if (P.ZIELE[l.id]) l.ziel = P.ZIELE[l.id]; }); });
 // Empfehlung: nach den Grundlagen kommt Noten lesen bis n4 im Wechsel mit dem Hauptkurs, damit Lesen und Spielen zusammen wachsen

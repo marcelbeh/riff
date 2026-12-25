@@ -505,3 +505,13 @@ html.kids body:has(.full)::before,html.kids body:has(.full)::after{filter:bright
 /* Kleiner Lernweg: kein Takt-Schalter, große Tiere und kleine Buchstaben auf den Tasten */
 .kleinerweg .studio .mode{display:none}.kleinerweg .kbd span em{font-size:clamp(28px,5vw,52px);order:-1}.kleinerweg .kbd span b{font-size:var(--text-m)}
 .kweg .seg{flex:none}@media(max-width:620px){.kweg{flex-wrap:wrap}.kweg>div:first-child{flex:1 1 100%}}
+
+/* Taste B: das kleine H ist das Zeichen auf dem Tasten-Aufkleber, kein zweiter Ton. Das B bleibt mittig wie die anderen Buchstaben */
+.hz{position:absolute;left:100%;bottom:50%;margin:0 0 -.55em 4px;padding:.22em .36em;border-radius:.4em;background:#DDD6CE;color:#4A443F;font:700 .68em/1 "DM Sans",sans-serif;transform:rotate(-6deg)}
+.kbd span,.kids .kbd span b,.kn b,.kfreiton b{position:relative}
+.kids .hz{background:#EFD5E5;color:#7A2F60}
+.kn .hz,.kfreiton .hz{font-size:.42em}
+/* schmale Tasten: dicht daneben, sehr schmale: über dem B (auf dem kleinen Weg über dem Tier) */
+.kbd .w{container-type:inline-size}
+@container (max-width:62px){.kbd .hz{margin-left:1px;padding:.2em .28em;font-size:10px}}
+@container (max-width:45px){.kbd .hz{left:50%;bottom:100%;margin:0 0 3px;transform:translateX(-50%) rotate(-6deg)}.kleinerweg .kbd .hz{margin-bottom:33px}}
