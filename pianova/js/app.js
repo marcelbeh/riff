@@ -47,7 +47,7 @@
     return { min: Math.round(l.reduce((a, x) => a + x.sec, 0) / 60), html: l.map((x) => `<li class="${x.now ? 'today' : ''}${x.on ? ' on' : ''}"><i style="height:${Math.max(4, x.sec / max * 64).toFixed(0)}px"></i>${x.n}</li>`).join('') };
   };
   function start() {
-    const k = P.kursNow(), li = k.lessons.find((l) => !P.s.lessons[l.id]) || k.lessons[0], last = P.s.last, lastSong = last && last.t === 'song' && P.song(last.id), st = P.streak(), did = P.didDay(P.day()), w = week();
+    const k = P.kursNow(), kz = P.zaehlt(k), li = kz.find((l) => !P.s.lessons[l.id]) || k.lessons[0], last = P.s.last, lastSong = last && last.t === 'song' && P.song(last.id), st = P.streak(), did = P.didDay(P.day()), w = week();
     const hand = { l: 'Linke Hand', r: 'Rechte Hand', b: 'Beide Hände' }, me = stufe(), sg = lastSong || P.SONGS.find((x) => x.st === me && !(P.s.songs[x.id] || {}).done) || P.SONGS[0];
     const ub = [...RUN, ...DR], ue = ub.find((x) => P.s.drills[x.id] == null) || ub[new Date().getDate() % ub.length];
     const rows = [
@@ -62,10 +62,10 @@
     const mw = rows.some((x) => x.art === 'wdh') ? Math.max(2, Math.round(plan * .1)) : 0, mk = Math.round(plan * ANT.kurs) - mw, ms = Math.round(plan * ANT.song), MIN = { kurs: mk, song: ms, wdh: mw, uebung: Math.max(2, plan - mk - ms - mw) };
     rows.forEach((x) => { x.min = MIN[x.art]; x.ok = P.heuteHat(x.art); if (x.ok && P.heuteWas(x.art)) x.t = P.heuteWas(x.art); });
     if (lastSong) rows.unshift(rows.splice(1, 1)[0]);
-    const offen = rows.filter((x) => !x.ok), alles = !offen.length, pk = P.s.punkt, go = pk ? { href: pk.h, t: `${pk.t}, ${pk.wo}` } : offen[0] || rows[0], n = k.lessons.filter((l) => P.s.lessons[l.id]).length;
+    const offen = rows.filter((x) => !x.ok), alles = !offen.length, pk = P.s.punkt, go = pk ? { href: pk.h, t: `${pk.t}, ${pk.wo}` } : offen[0] || rows[0], n = kz.filter((l) => P.s.lessons[l.id]).length;
     shell('start', `<header class="hero"><div class="hin"><h1>Hallo${WER.eigen ? ` <b>${P.esc(P.s.name)}!</b>` : '!'}</h1><p>${alles ? 'Für heute ist dein Plan geschafft.' : P.grussSatz(P.verlauf())}</p><a class="go" href="${go.href}"><i>${I('start', 24)}</i><span><b>${pk ? 'Weiter' : last || Object.keys(P.s.lessons).length ? 'Weiterlernen' : 'Jetzt starten'}</b><small>${P.esc(go.t)}</small></span>${I('weiter', 22)}</a><a class="geraetknopf" href="handbuch.html#knoepfe"><i aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2.5"/><circle cx="6.4" cy="8.4" r="1.4"/><path d="M11 8.4h2M16.5 8.4h2M2 12.500h20M7 12.500V20M12 12.500V20M17 12.500V20"/></svg></i><span><b>Dein Yamaha EZ-310</b><small>Was macht welcher Knopf?</small></span>${I('weiter', 22)}</a></div><div class="pic" aria-hidden="true">${bild('hero', HERO)}</div></header>
       <div class="body"><div class="cols"><section class="heute"><div class="bh"><h2>Heute</h2><span>${alles ? 'Alles geschafft' : `${offen.reduce((n, x) => n + x.min, 0)} Min.`}</span></div><div class="plan" role="group" aria-label="Wie lange übst du heute?">${[10, 15, 20, 30, 45, 60].map((m) => `<button type="button" data-plan="${m}" aria-pressed="${m === plan}">${m === 60 ? '1 Std.' : m + ' Min.'}</button>`).join('')}</div>${[...offen, ...rows.filter((x) => x.ok)].map((x, i) => `<a class="nrow${x.ok ? ' ok' : !i ? ' now' : ''}" href="${x.href}"><span class="or">${I(x.ok ? 'haken' : x.ic, 24)}</span><span class="t"><b>${P.esc(x.t)}</b><small>${x.ok ? 'Heute geschafft' : P.esc(x.s)}</small></span><span class="r">${x.ok ? x.r : x.min + ' Min.'}</span>${I('weiter', 20)}</a>`).join('')}${alles ? '<p class="heute-fertig">Für heute ist dein Plan geschafft. Alles Weitere ist Zugabe.</p>' : ''}</section>
-      <div class="side"><a class="card" href="#kurse"><div class="bh"><h2>Dein Kurs</h2><span>${n} von ${k.lessons.length} Lektionen</span></div><div class="segs">${k.lessons.map((l) => `<i class="${P.s.lessons[l.id] ? 'on' : l === li ? 'nx' : ''}"></i>`).join('')}</div><p>${k.title}</p></a>
+      <div class="side"><a class="card" href="#kurse"><div class="bh"><h2>Dein Kurs</h2><span>${n} von ${kz.length} Lektionen</span></div><div class="segs">${kz.map((l) => `<i class="${P.s.lessons[l.id] ? 'on' : l === li ? 'nx' : ''}"></i>`).join('')}</div><p>${k.title}</p></a>
       <a class="card" href="#fortschritt"><div class="bh"><h2>Deine Woche</h2><span>${w.min} Min.</span></div><ul class="wk">${w.html}</ul><p>${st ? `${st === 1 ? '1 Tag' : st + ' Tage'} in Folge${did ? '' : ', heute noch üben'}` : 'Heute ist ein guter Tag zum Anfangen.'}</p></a></div></div>
       <div class="g3">${[['kurse', 'Kurse', 'Schritt für Schritt von null'], ['songs', 'Songs', 'Von der ersten Taste bis zum Song'], ['uebungen', 'Trainieren', 'Zwei Minuten zwischendurch']].map(([h, t, x]) => `<a class="tile" href="#${h}"><span class="pic" aria-hidden="true">${bild(h, ART[h])}</span><b>${t}</b><small>${x}</small></a>`).join('')}</div></div>`);
     const pl = app.querySelector('.plan'); if (pl) pl.onclick = (e) => { const b = e.target.closest('[data-plan]'); if (!b) return; P.s.plan = +b.dataset.plan; P.save(); start(); };
@@ -73,7 +73,7 @@
 
   /* ---------- Kurse ---------- */
   function kurse() {
-    const next = P.kursNow().lessons.find((l) => !P.s.lessons[l.id]);
+    const next = P.zaehlt(P.kursNow()).find((l) => !P.s.lessons[l.id]);
     shell('kurse', `<div class="hd"><h1>Kurse</h1><p>Kurze Lektionen, eine nach der anderen.</p></div>${P.KURSE.map((k) => `<section class="card kurs"><header>${ring(P.kursPct(k), 72)}<div><h2>${k.title}</h2><p>${k.sub}</p>${k.needs && P.kursPct(P.KURSE.find((x) => x.id === k.needs)) < 100 ? `<p class="needs">Setzt voraus: ${P.KURSE.find((x) => x.id === k.needs).title}</p>` : ''}</div></header><ol>${k.lessons.map((l, i) => { const d = P.s.lessons[l.id]; return `<li><a href="#lektion-${l.id}"${l === next ? ' class="nx"' : ''}><span class="no ${d ? 'on' : ''}">${d ? I('haken', 18) : i + 1}</span><span><b>${l.title}</b><small>${l.sub}</small></span>${I('weiter', 20)}</a></li>`; }).join('')}</ol></section>`).join('')}`);
   }
   function lektion(id) {
@@ -93,8 +93,17 @@
       P.input.handler = h; P.input.want = []; P.input.size = 1; cur = { stop() { if (P.input.handler === h) P.input.handler = null; } };
       root.querySelector('.back').onclick = back; const cv = root.querySelector('.say canvas'); if (cv) { const dr = () => P.sheet.board(cv, s.sheet, true, s.clef); requestAnimationFrame(dr); if (document.fonts) document.fonts.ready.then(dr); } return kb;
     };
+    // Haltung: Person am Keyboard (haltung.js), wird erst hier geladen
+    const haltung = (s) => {
+      stopCur(); let a = null, weg = false; const ende = i === L.l.steps.length - 1;
+      root.innerHTML = `<div class="studio lite hal-seite"><header class="shead"><button class="back" aria-label="Zurück zu den Kursen">${I('zurueck', 22)}</button><div class="ttl"><h1>${s.h}</h1><p>${L.l.title}</p></div>${dots()}${WR ? WR.mini() : ''}</header><div class="hal-host"></div><footer class="hal-fuss">${i ? '<button class="btn2" data-vor>Zurück</button>' : ''}<button class="btn" data-next>${ende ? 'Lektion abschließen' : 'Weiter'}</button></footer></div>`;
+      root.querySelector('.back').onclick = back; root.querySelector('[data-next]').onclick = nextStep; const v = root.querySelector('[data-vor]'); if (v) v.onclick = () => { i--; step(); };
+      const host = root.querySelector('.hal-host'); cur = { stop() { weg = true; if (a) a.stop(); } };
+      import('./haltung.js').then((H) => { if (!weg) a = H.schritt(host, s.thema); }).catch(() => { if (!weg) host.innerHTML = '<p class="hal-lade">Diese Seite ließ sich nicht laden. Prüf kurz die Verbindung.</p>'; });
+    };
     function step() {
       const s = L.l.steps[i];
+      if (s.t === 'haltung') { haltung(s); return; }
       if (s.t === 'info') { panel(s, s.sheet ? '<canvas class="brd" role="img" aria-label="Noten"></canvas>' : '', s.keys, null, `${s.keys.length > 1 ? `<button class="btn2" data-hear>${I('ton', 22)}Anhören</button>` : ''}<button class="btn" data-next>Weiter</button>`); root.querySelector('[data-next]').onclick = nextStep; const h = root.querySelector('[data-hear]'); if (h) h.onclick = () => { const ch = s.keys.length === 3 && s.keys.every((k) => k.f); s.keys.forEach((k, j) => setTimeout(() => P.audio.tone(k.m, ch ? 1.6 : .7), ch ? 0 : j * 420)); }; return; }
       if (s.t === 'find') {
         const got = new Set(); const kb = panel(s, `<div class="found">${Array(s.n).fill('<i></i>').join('')}</div>`, [{ m: 48 }, { m: 72 }], (m) => { if (m % 12 !== s.pc) { root.querySelector('.say p').textContent = 'Das war ' + P.name(m) + '. Such die zwei schwarzen Tasten, dann eins links davor.'; P.right(false); return false; } if (!got.has(m)) { got.add(m); P.right(true); const mk = {}; got.forEach((x) => { mk[x] = { h: 'r' }; }); kb.mark(mk); root.querySelectorAll('.found i')[got.size - 1].className = 'on'; root.querySelector('.say p').textContent = got.size < s.n ? 'Genau. Noch ' + (s.n - got.size) + '.' : 'Alle gefunden!'; if (got.size === s.n) { const b = root.querySelector('[data-next]'); b.hidden = false; } } return true; }, '<button class="btn" data-next hidden>Weiter</button>');

@@ -539,3 +539,24 @@ html.kids body:has(.full)::before,html.kids body:has(.full)::after{filter:bright
 @media(max-height:520px) and (orientation:landscape){.bsp[open]{display:grid;grid-template:auto 1fr/1fr minmax(290px,42%)}.bsp header{grid-column:1/-1;padding:4px 12px}.bsp header p{display:none}.bsp-unten{padding:4px 12px 8px;gap:6px;overflow:auto;align-content:start}.bsp-wahl .seg{flex-basis:100%;height:44px}.bsp-wahl .seg button{height:36px}.bsp-text{font-size:15px}}
 .bsp .bsp-text{color:var(--schrift)}
 @media(max-width:760px){.studio .tools:has(.bsp-auf) :is(.hand,.nt){order:2}.studio .tools .bsp-auf{order:1;padding:0 12px}}
+
+/* Lektion „Gut sitzen, locker spielen“ (haltung.js) */
+.hal-seite{height:100%;display:flex;flex-direction:column}.hal-seite .shead,.hal-fuss{flex:none}.hal-host{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain}
+.hal-fuss{display:flex;gap:10px;justify-content:flex-end;padding:10px 20px calc(12px + env(safe-area-inset-bottom));border-top:1px solid var(--hair)}.hal-fuss .btn{min-width:170px}
+.hal{display:grid;gap:14px;padding:4px 16px 20px;max-width:1240px;margin:0 auto}
+.hal-bild{position:relative;height:clamp(300px,50dvh,480px);border-radius:var(--radius-karte);overflow:hidden;background:radial-gradient(ellipse 75% 65% at 50% 45%,#4a4159,#26212f 62%,#17151d);touch-action:pan-y;cursor:grab}
+.hal-bild canvas,.hal-linie{position:absolute;inset:0;width:100%;height:100%;display:block}.hal-linie,.hal-pins{pointer-events:none}
+.hal-lade{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:24px;color:var(--schrift-2)}.hal-host>.hal-lade{position:static}
+.hal-pin{position:absolute;left:0;top:0;padding:4px 11px;border-radius:99px;font-size:14px;font-weight:650;white-space:nowrap;background:#0F0E14E6;color:var(--schrift)}.hal-pin::before{content:"✓";color:var(--violett-hell);margin-right:6px}.hal-pin.f{background:var(--kupfer-hell);color:var(--schrift-dunkel)}.hal-pin.f::before{content:"!";color:inherit;font-weight:900}
+.hal-sicht{position:absolute;right:10px;top:10px;display:flex;gap:4px;padding:4px;border-radius:14px;background:#0F0E14CC}.hal-sicht button{min-height:44px;padding:0 12px;border-radius:10px;font-size:14px;font-weight:600;color:var(--schrift-2)}.hal-sicht [aria-pressed=true]{background:#3A3546;color:var(--schrift)}
+.hal-text{display:grid;gap:16px;align-content:start}.hal-wahl{display:flex;gap:8px;overflow-x:auto;margin:0 -16px;padding:3px 16px;scrollbar-width:none}.hal-wahl::-webkit-scrollbar{display:none}
+.hal-wahl button{flex:none;min-height:44px;padding:0 15px;border-radius:99px;background:var(--card);border:1px solid var(--linie-34);font-weight:600}.hal-wahl [aria-pressed=true]{background:var(--schrift);color:var(--schrift-dunkel)}
+.hal-sag{display:grid;gap:10px;font-size:17px;line-height:1.5}.hal-sag p{color:var(--schrift-2)}.hal-sag .los{color:var(--violett-hell)}.hal-sag ul,.hal-sag ol{display:grid;gap:8px;padding-left:1.25em;color:var(--schrift-2)}.hal-sag ul{list-style:disc}.hal-sag ol{list-style:decimal}.hal-sag li b{color:var(--schrift)}
+.hal-hoehe{display:grid;gap:6px;padding:14px 16px;margin-bottom:6px}.hal-hoehe div{display:flex;justify-content:space-between;gap:10px;font-weight:600}.hal-hoehe input{width:100%;height:44px;margin:0;accent-color:var(--violett)}.hal-hoehe p{font-size:14px}
+.hal-tipps{display:grid;gap:26px 40px;padding:8px 16px 28px;max-width:1080px;margin:0 auto;align-items:start}.hal-tipps section>h2{margin-bottom:8px}.hal-tipps li{padding:10px 0;border-top:1px solid var(--hair)}.hal-tipps li p{margin-top:2px}.hal-check{padding:18px 20px}
+.hal-check label{display:flex;align-items:center;gap:14px;min-height:46px;font-weight:600;cursor:pointer}.hal-check input{appearance:none;flex:none;display:grid;place-items:center;width:26px;height:26px;margin:0;border:2px solid var(--schrift-3);border-radius:50%}.hal-check input:checked{background:var(--violett-hell);border-color:var(--violett-hell)}.hal-check input:checked::before{content:"✓";color:var(--schrift-dunkel);font-weight:900}.hal-check p{min-height:1.5em;margin-top:6px}
+@media(min-width:760px){.hal-tipps{grid-template-columns:1fr 1fr}}
+@media(min-width:900px),(orientation:landscape) and (min-width:640px){.hal-host:has(.hal){overflow:hidden}.hal{height:100%;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:24px;padding-bottom:14px}.hal-bild{height:100%;min-height:0}.hal-text{overflow-y:auto;min-height:0}.hal-wahl{flex-wrap:wrap;overflow:visible;margin:0;padding:3px}}
+@media(max-height:520px){.hal-pins,.hal-linie{display:none}.hal-fuss{padding:6px 16px}}
+@media(orientation:portrait) and (min-width:700px){.hal-bild{height:58dvh;max-height:none}}
+@media(max-width:480px){.hal-fuss .btn{flex:1;min-width:0}}

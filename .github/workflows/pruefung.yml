@@ -49,6 +49,8 @@ jobs:
         run: python3 tools/leniweg.py http://localhost:8123/riff/
       - name: Beispiele mit Händen
         run: python3 tools/haende.py http://localhost:8123/riff/
+      - name: Lektion zur Haltung
+        run: python3 tools/haltung.py http://localhost:8123/riff/
       - name: Keyboard-Handbuch
         run: python3 tools/handbuch.py http://localhost:8123/riff/
       - name: Tonnamen B und H

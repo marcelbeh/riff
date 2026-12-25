@@ -35,7 +35,7 @@ function lage(f, p, raus) {
 }
 // Winkel so wählen, dass die Fingerspitze das Ziel trifft und der Finger dabei möglichst natürlich bleibt
 // fest: 0 = schwebt (darf ungenau sein), 1 = liegt auf der Taste
-function loese(f, ziel, fest) {
+export function loese(f, ziel, fest) {
   const n0 = NEUTRAL[f], n = n0.length, s = SPIEL[f], G = GRENZE[f], g = 1 / (.0008 * (f ? 5 : 9) ** (1 - fest)), reg = .3;
   const kosten = (p, a) => g * g * a.distanceToSquared(ziel) + p.reduce((k, x, i) => k + reg * ((x - n0[i]) / s[i]) ** 2, 0);
   let p = n0.slice(), a = lage(f, p), c = kosten(p, a), mu = 30;

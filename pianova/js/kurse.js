@@ -1,10 +1,14 @@
 // Kurse: jede Lektion besteht aus kurzen Schritten.
-// info = erklären (Tasten leuchten, frei ausprobieren), find = Taste suchen, play = spielen
+// info = erklären (Tasten leuchten, frei ausprobieren), find = Taste suchen, play = spielen, haltung = Person am Keyboard in 3D (haltung.js)
+// frei: Lektion kam später dazu. Wer den Kurs schon begonnen hat, muss sie nicht nachholen (P.zaehlt)
 const H5 = [{ m: 60, h: 'r', f: 1 }, { m: 62, h: 'r', f: 2 }, { m: 64, h: 'r', f: 3 }, { m: 65, h: 'r', f: 4 }, { m: 67, h: 'r', f: 5 }];
 const L5 = [{ m: 48, h: 'l', f: 5 }, { m: 50, h: 'l', f: 4 }, { m: 52, h: 'l', f: 3 }, { m: 53, h: 'l', f: 2 }, { m: 55, h: 'l', f: 1 }];
 const K = (h, ...a) => a.map(([m, f]) => ({ m, f, h }));
 P.KURSE = [
   { id: 'g', title: 'Die Grundlagen', sub: 'Von null bis zum ersten Lied mit beiden Händen', lessons: [
+    { id: 'g0', frei: true, title: 'Gut sitzen, locker spielen', sub: 'Sitz, Hände, Ständer und Tipps', steps: [
+      { t: 'haltung', thema: 'sitzen', h: 'Dein Sitz' }, { t: 'haltung', thema: 'haende', h: 'Deine Hände' },
+      { t: 'haltung', thema: 'stand', h: 'Dein Ständer' }, { t: 'haltung', thema: 'tipps', h: 'Allgemeine Tipps' }] },
     { id: 'g1', title: 'Wo ist das C?', sub: 'Tasten finden', steps: [
       { t: 'info', h: 'Schau auf die schwarzen Tasten', p: 'Sie stehen immer in Gruppen: zwei, dann drei, dann wieder zwei. Dieses Muster wiederholt sich über das ganze Keyboard. Es ist deine Landkarte.', keys: K('r', [61], [63], [73], [75]) },
       { t: 'info', h: 'Das C liegt links vor der Zweiergruppe', p: 'Such zwei schwarze Tasten. Die weiße Taste direkt links davor ist ein C. Tipp die leuchtenden Tasten ruhig an: Alle heißen C und klingen verwandt, nur höher oder tiefer.', keys: K('r', [48], [60], [72]) },
@@ -167,10 +171,11 @@ P.KURSE = [
       { t: 'play', h: 'Beide Hände vom Blatt', p: 'Das ist dein Abschluss im Notenkurs. Nimm dir Zeit, PLAY 01 wartet auf dich.', song: 'ode', hand: 'b', sheet: true, blind: true, noNames: true }] }] }
 ];
 P.lesson = (id) => { for (const k of P.KURSE) { const i = k.lessons.findIndex((l) => l.id === id); if (i >= 0) return { k, i, l: k.lessons[i], next: k.lessons[i + 1] || null }; } return null; };
-P.kursPct = (k) => Math.round(k.lessons.filter((l) => P.s.lessons[l.id]).length / k.lessons.length * 100);
+P.zaehlt = (k) => { const an = k.lessons.some((l) => P.s.lessons[l.id]); return k.lessons.filter((l) => !l.frei || !an || P.s.lessons[l.id]); };
+P.kursPct = (k) => { const z = P.zaehlt(k); return Math.round(z.filter((l) => P.s.lessons[l.id]).length / z.length * 100); };
 // Lernziel je Lektion („Das kannst du jetzt“) und Voraussetzung je Kurs (ab v127)
 P.ZIELE = {
-  g1: 'Du findest jedes C auf der Tastatur.', g2: 'Deine rechte Hand spielt fünf Töne mit festem Fingersatz.', g3: 'Du spielst eine ganze Melodie mit der rechten Hand.', g4: 'Du hältst lange und kurze Töne im Takt.',
+  g0: 'Du sitzt gut, hältst die Hände locker und stellst den Ständer richtig ein.', g1: 'Du findest jedes C auf der Tastatur.', g2: 'Deine rechte Hand spielt fünf Töne mit festem Fingersatz.', g3: 'Du spielst eine ganze Melodie mit der rechten Hand.', g4: 'Du hältst lange und kurze Töne im Takt.',
   g5: 'Deine linke Hand spielt fünf Töne und die Bässe C und G.', g6: 'Beide Hände spielen zusammen: links hält, rechts läuft.', g7: 'Du greifst C-Dur mit drei Fingern.', g8: 'Du spielst „Ode an die Freude“ mit beiden Händen.',
   h1: 'Du setzt die Hand in eine neue Lage um.', h2: 'Der Daumen geht ruhig unter der Hand durch.', h3: 'Der Mittelfinger greift abwärts über den Daumen.', h4: 'Du spielst die C-Dur-Tonleiter rechts, auch im Takt.', h5: 'Du spielst die C-Dur-Tonleiter links.', h6: 'Du spielst die C-Dur-Tonleiter mit beiden Händen.',
   a1: 'Du wechselst zwischen C und G.', a2: 'Du greifst Am und F.', a3: 'Du spielst die vier Akkorde der Popmusik im Takt.', a4: 'Die linke Hand spielt den Bass zu den Akkorden.', a5: 'Du spielst Akkorde im Puls eines Songs.', a6: 'Du spielst Quinten und treibende Achtel.',
@@ -183,7 +188,7 @@ P.KURSE.forEach((k) => { k.needs = { h: 'g', a: 'g', v: 'a', b: 'v' }[k.id]; k.l
 // Empfehlung: nach den Grundlagen kommt Noten lesen bis n4 im Wechsel mit dem Hauptkurs, damit Lesen und Spielen zusammen wachsen
 P.kursNow = () => {
   const haupt = P.KURSE.filter((k) => k.id !== 'n').find((k) => P.kursPct(k) < 100), n = P.KURSE.find((k) => k.id === 'n'), g = P.KURSE[0];
-  const nFrueh = n && n.lessons.slice(0, 4).filter((l) => P.s.lessons[l.id]).length < 4, alle = Object.keys(P.s.lessons).length;
+  const nFrueh = n && n.lessons.slice(0, 4).filter((l) => P.s.lessons[l.id]).length < 4, alle = Object.keys(P.s.lessons).filter((x) => x !== 'g0').length; // g0 zählt im Wechsel nicht mit
   if (haupt && haupt !== g && nFrueh && alle % 2 === 1) return n;
   return haupt || P.KURSE.find((k) => P.kursPct(k) < 100) || P.KURSE[P.KURSE.length - 1];
 };
