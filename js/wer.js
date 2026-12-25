@@ -13,8 +13,9 @@
   };
   // Profilbilder zur Auswahl (assets/profil: <Name>.webp für die Karte, <Name>-k.webp rund). Das erste Wort ist der Schlüssel, das zweite steht für Vorlesehilfen
   const PICO = { zoepfe: 'Pico mit pinken Zöpfen', spangen: 'Pico mit Haarspangen', prinzessin: 'Pico mit Krone', blumen: 'Pico mit Blumenkranz', ballett: 'Pico im Tutu', locken: 'Pico mit Locken', astronaut: 'Pico als Astronaut', held: 'Pico als Superheld', iro: 'Pico mit Irokesenfrisur', rock: 'Pico als Rockstar', dj: 'Pico mit Kopfhörern', sport: 'Pico beim Sport' };
+  const ELTERN = { mamawelle: 'Mama Pico mit langen Haaren', mamabrille: 'Mama Pico mit Brille und Dutt', mamasommer: 'Mama Pico mit Sonnenhut', mamarockabilly: 'Mama Pico mit Haarband', papabart: 'Papa Pico mit Vollbart', papahut: 'Papa Pico mit Schnauzer und Hut', paparock: 'Papa Pico mit Sonnenbrille', papamuetze: 'Papa Pico mit Mütze' };
   const BILDER = {
-    gross: { gitarre: 'E-Gitarre', keyboard: 'Keyboard', strat: 'Gitarre von Nahem', amp: 'Verstärker', spieler: 'Gitarrist am Abend', buehne: 'Bühne', klavier: 'Klavier mit Noten', noten: 'Notizbuch', ...PICO },
+    gross: { gitarre: 'E-Gitarre', keyboard: 'Keyboard', strat: 'Gitarre von Nahem', amp: 'Verstärker', spieler: 'Gitarrist am Abend', buehne: 'Bühne', klavier: 'Klavier mit Noten', noten: 'Notizbuch', ...ELTERN, ...PICO },
     kids: { pico: 'Pico am Keyboard', herz: 'Pico mit Herz', ...PICO, weihnachten: 'Pico zu Weihnachten', karneval: 'Pico im Karneval' }
   };
   const FRUEHER = ['hallo', 'jubel', 'lob', 'begeistert']; // nicht mehr zur Auswahl, wer eines hat, behält es

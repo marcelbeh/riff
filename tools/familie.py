@@ -52,7 +52,7 @@ async def main():
         # Namen, Bild und Lernweg ändern
         await i.goto(BASE + 'wer.html'); await i.click('.wer-wolke'); await rechne(i); await bild(i, '2-familie')
         ok(await i.locator('.fam-p b').all_inner_texts() == ['Papa', 'Profil 2', 'Mia', 'Profil 4'], 'Liste zeigt alle Profile')
-        ok(await i.evaluate("Promise.all(Object.values(WER.BILDER).flatMap((l) => Object.keys(l)).flatMap((k) => [k + '-k', ...(['pico', 'herz', 'gitarre', 'keyboard'].includes(k) ? [] : [k])]).map((k) => fetch('assets/profil/' + k + '.webp').then((r) => r.ok))).then((l) => l.length === 68 && l.every(Boolean))"), 'Alle Profilbilder sind da')
+        ok(await i.evaluate("Promise.all(Object.values(WER.BILDER).flatMap((l) => Object.keys(l)).flatMap((k) => [k + '-k', ...(['pico', 'herz', 'gitarre', 'keyboard'].includes(k) ? [] : [k])]).map((k) => fetch('assets/profil/' + k + '.webp').then((r) => r.ok))).then((l) => l.length === 84 && l.every(Boolean))"), 'Alle Profilbilder sind da')
 
         async def aendern(pg, wer, name=None, wahl=None, weg=None):
             await pg.click(f'[data-person={wer}]')
@@ -62,7 +62,7 @@ async def main():
                 if v:
                     await pg.check(f'[name={n}][value={v}]')
         await i.click('[data-person=leni]'); ok(await i.is_checked('[name=bild][value=herz]') and await i.is_checked('[name=weg][value=klein]') and await i.input_value('[name=name]') == '' and await i.locator('[name=bild]').count() == 16, 'Profil zeigt den aktuellen Stand')
-        await i.click('[data-zurueck]'); await aendern(i, 'caro', 'Mama', 'klavier'); ok(await i.locator('[name=weg]').count() == 0, 'Erwachsene haben keinen Lernweg'); await bild(i, '2b-erwachsen')
+        await i.click('[data-zurueck]'); await aendern(i, 'caro', 'Mama', 'mamabrille'); ok(await i.locator('[name=weg]').count() == 0, 'Erwachsene haben keinen Lernweg'); await bild(i, '2b-erwachsen')
         GUT = "document.querySelector('.fam .wer-meld').textContent.startsWith('Gespeichert, auch')"
         await i.click('[data-form=profil] .wer-tat'); await i.wait_for_function(GUT)
         await aendern(i, 'leni', ' <b>Zoë</b> "x" ', 'zoepfe', 'gross'); await i.click('[data-form=profil] .wer-tat'); await i.wait_for_function(GUT)
