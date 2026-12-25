@@ -2,6 +2,8 @@
 """PLAY 01: Prüfung vor jedem Deploy.
 
   python3 tools/release.py check   prüft Version und Offline-Liste
+  Intern bleibt die Version eine ganze Zahl (172), die App zeigt sie als 1.72.
+
   python3 tools/release.py bump    zählt die Version hoch (js/app.js und sw.js) und prüft danach
 
 Geprüft wird:

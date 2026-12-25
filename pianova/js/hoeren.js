@@ -2,7 +2,8 @@
 // Idee: Die App weiß, welche Töne sie erwartet, und prüft gezielt deren Obertöne.
 P.hear = (() => {
   const N = 8192, F = 16384, win = new Float32Array(N), re = new Float32Array(F), im = new Float32Array(F), mag = new Float32Array(F / 2), rev = new Uint32Array(F), cs = new Float32Array(F / 2), sn = new Float32Array(F / 2);
-  for (let i = 0; i < N; i++) win[i] = .5 - .5 * Math.cos(2 * Math.PI * i / (N - 1));
+  // Fenster mit spätem Gipfel: Neue Töne zählen früher, die App reagiert schneller
+  for (let i = 0; i < N; i++) { const x = i / (N - 1), a = .64; win[i] = x < a ? .5 - .5 * Math.cos(Math.PI * x / a) : .5 + .5 * Math.cos(Math.PI * (x - a) / (1 - a)); }
   for (let i = 0, b = Math.log2(F); i < F; i++) { let r = 0; for (let k = 0; k < b; k++) r |= ((i >> k) & 1) << (b - 1 - k); rev[i] = r; }
   for (let i = 0; i < F / 2; i++) { cs[i] = Math.cos(2 * Math.PI * i / F); sn[i] = -Math.sin(2 * Math.PI * i / F); }
   const spectrum = (x) => {
@@ -23,6 +24,8 @@ P.hear = (() => {
     const b = k * f * F / sr, w = Math.max(14, b * .05), lo = Math.max(1, Math.round(b - w)), hi = Math.min(F / 2 - 1, Math.round(b + w)); let s = 0, n = 0; for (let i = lo; i <= hi; i++) { const x = i * sr / F; if (Math.abs(i - b) > BREIT && andere.some((o) => { const q = Math.round(x / hz(o)); return q >= 1 && Math.abs(x - q * hz(o)) < BREIT * sr / F; })) continue; s += S[i]; n++; }
     return v > 2.6 * s / n;
   };
+  // Wie gut erklärt Ton m das Spektrum? Mittel über sechs Teiltöne, abzüglich dessen, was dazwischen klingt. Die Wurzel macht einzelne schwache Teiltöne unwichtig
+  const passt = (m) => { const f = hz(m); let v = 0; for (let k = 1; k <= 6; k++) v += Math.sqrt(at(k * f)) * (k < 4 ? 1 : .6); let z = 0; for (const k of [.5, 1.5, 2.5]) if (k * f > 60) z += Math.sqrt(at(k * f)); return v - .8 * z; };
   const nah = (x, y) => Math.abs(x / y - 1) < .022;
   // Teiltöne von m, die kein anderer verlangter Ton auch hat. Nur sie beweisen, dass m selbst klingt. Höhere Teiltöne sind dafür zu schwach
   const eigene = (m, andere) => [1, 2].filter((k) => !andere.some((o) => { const q = k * hz(m) / hz(o), n = Math.round(q); return n >= 1 && n <= 8 && nah(q, n); }));
@@ -92,6 +95,11 @@ P.hear = (() => {
         if (!ja && frisch && t - this.start > .08 && t - last < 1.5 && this.sprung > G.sprung && this.vor && ganz > .7 * (this.vor.e ? this.vor.e[m] : 0)) {
           const r = gegen(this.vor); let fremd = 0; for (let o = 36; o <= 96; o++) if (o !== m && !andere.includes(o) && energy(o) > fremd && present(o, r, [])) fremd = energy(o);
           S = voll; ja = fremd < .35 * ganz && !!present(m, refVoll, andere);
+        }
+        // Weg 4: neuer Anschlag, und von allen Tasten in der Nähe erklärt genau diese am besten, was dazugekommen ist
+        if (!ja && size === 1 && frisch && t - this.start > .08) {
+          const r = gegen(this.vor), p = passt(m); let best = 0; for (let o = Math.max(36, m - 12); o <= Math.min(96, m + 12); o++) if (o !== m) best = Math.max(best, passt(o));
+          if (r > refVoll * .04 && energy(m) > .25 * r && p > 1.15 * best) { ja = true; }
         }
         if (ja && m >= 57 && frisch && this.falscher(m, andere, gegen(this.vor))) ja = false;
         if (ja) { this.acc.set(m, t); out.push(m); }

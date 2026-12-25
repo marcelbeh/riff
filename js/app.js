@@ -26,7 +26,7 @@ import { punkt } from './instrument.js';
 import { passagenMischen } from './abgleich.js';
 import { fragen as zurueckFragen, angebot, holenFragen } from './zurueck.js';
 
-export const APP_VERSION = '172';
+export const APP_VERSION = '172'; // angezeigt als 1.72
 const app = document.getElementById('app');
 const engine = new Engine();
 let cleanup = null;
@@ -555,7 +555,7 @@ async function renderSettings(main, songs) {
         <div class="set-row"><span class="nm">Belegter Speicher</span><span class="v">${usage}</span></div>
         <div class="set-row"><span class="nm">Dauerhaft gespeichert</span><span class="v ${persisted ? 'olive' : ''}">${persisted ? 'ja' : 'nein – App vom Home-Bildschirm starten'}</span></div>
       </div></div>
-    <p class="mono muted" style="font-size:14px;text-align:center">PLAY 01 · Version ${APP_VERSION}</p>
+    <p class="mono muted" style="font-size:14px;text-align:center">PLAY 01 · Version ${(APP_VERSION / 100).toFixed(2)}</p>
   </div>`;
   const info = (t) => { const el = main.querySelector('#bkInfo'); if (el) el.textContent = t; };
   window.SCHUTZ.liste().then((alle) => { // automatische Kopie auf diesem Gerät
