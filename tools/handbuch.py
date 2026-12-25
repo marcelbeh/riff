@@ -3,7 +3,7 @@
 
   python3 tools/handbuch.py [Basis-URL]      Standard: http://localhost:8123/riff/
 
-Geprüft wird: Einstieg und Rückweg je Profil, passende Ansicht, die drei Lernmodi, Keys to Success, alle 152 Songs
+Geprüft wird: Einstieg und Rückweg je Profil, die Knöpfe, passende Ansicht, die drei Lernmodi, Keys to Success, alle 152 Songs
 mit Suche und Filtern, Favoriten und Haken je Person getrennt, Duo-Tasten, Darstellung ohne seitliches Rollen
 und dass kein Lernstand (pianova.*, riff.*) verändert wird.
 """
@@ -62,6 +62,11 @@ async def main():
             await q.wait_for_timeout(500)
             if BILD:
                 await q.screenshot(path=f'{BILD}/hb-app-{n}.png', full_page=True)
+            await q.click('.geraetknopf')
+            await q.wait_for_url('**/handbuch.html#knoepfe')
+            ok(await q.locator('#feldk .kt').count() == 53 and await J("document.documentElement.dataset.p") == ansicht, f'{n}: Knopf auf dem Start führt zu den Knöpfen')
+            await q.goto(BASE + 'pianova/#start')
+            await q.wait_for_timeout(300)
             await q.click(weg)
             await q.wait_for_url('**/handbuch.html')
             await q.wait_for_selector('h1')
@@ -83,6 +88,31 @@ async def main():
 
         async def tipp(m):
             await J("(m) => document.querySelector(`#lkb [data-m='${m}']`).dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }))", m)
+
+        # Knöpfe: jeder hat eine Erklärung, Kinder lösen Fälle, Erwachsene sehen Song und Style
+        await J("() => { window.gesagt = []; speechSynthesis.speak = (u) => { gesagt.push(u.text); }; }")
+        await geh('knoepfe')
+        ok(await J("KNOEPFE.G.flatMap((g) => g[2]).every((x) => x.k && x.kt && (x.t || (x.S && x.Y)) && (!x.h || x.H))"), 'Knöpfe: alle Texte da')
+        ok(await J("KNOEPFE.F.every((f) => f[1].every((i) => KNOEPFE.G.some((g) => g[2].some((x) => x.id === i))))"), 'Knöpfe: jede Frage hat ihren Knopf')
+        await q.click('[data-knopf=met]')
+        ok('Tick' in await T('#kinfo') and 'Tick' in (await J('gesagt'))[-1], 'Kinder: Knopf antippen erklärt und liest vor')
+        await q.click('[data-kzu]')
+        await q.click('#fall'); await q.click('[data-knopf=rec]')
+        ok('anderer Knopf' in await T('#kinfo'), 'Knopf-Detektive: falscher Knopf wird erklärt')
+        await q.click('[data-kzu]'); await q.click('[data-knopf=sta]')
+        ok('gelöst' in await T('#frage') and await q.locator('#fall').is_visible(), 'Knopf-Detektive: Fall gelöst')
+        await q.click('[data-prof=e]')
+        n = len(await J('gesagt'))
+        for i in await J("KNOEPFE.G.flatMap((g) => g[2]).map((x) => x.id)"):
+            await J("(i) => document.querySelector(`[data-knopf=${i}]`).click()", i)
+            if not await q.locator('#kinfo p').first.is_visible():
+                ok(False, 'Knopf ohne Erklärung', i)
+        await q.locator('[data-knopf=reg]').click(); await q.wait_for_timeout(900)
+        ok(await J("document.querySelector('[data-knopf=reg]').getBoundingClientRect().bottom <= document.querySelector('#kinfo').getBoundingClientRect().top"), 'Erklärung verdeckt den Knopf nicht')
+        ok(len(await J('gesagt')) == n, 'Erwachsene: nichts wird vorgelesen')
+        await J("document.querySelector('[data-knopf=ab]').click()"); await J("document.querySelector('[data-kmod=y]').click()")
+        ok((await T('#kinfo h3')).startswith('Im Style-Modus'), 'Style-Modus: blaue Funktion zuerst')
+        await q.click('[data-prof=k]')
 
         await geh('leuchttasten')
         await q.click('[data-modus="2"]'); await q.click('#los'); await tipp(60)
@@ -153,7 +183,7 @@ async def main():
         for name, w, h in (('iPad quer', 1180, 820), ('iPad hoch', 820, 1180), ('iPhone', 390, 844)):
             await q.set_viewport_size({'width': w, 'height': h})
             for pr in 'ke':
-                for v in ('start', 'leuchttasten', 'keys', 'songbook', 'duo'):
+                for v in ('start', 'knoepfe', 'leuchttasten', 'keys', 'songbook', 'duo'):
                     await q.goto(HB + '#' + v)
                     await q.click(f'[data-prof={pr}]')
                     breit = await J("document.documentElement.scrollWidth - innerWidth")
