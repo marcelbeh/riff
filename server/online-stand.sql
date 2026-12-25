@@ -1,4 +1,4 @@
--- PLAY 01: Lernstände online. Ein Familienkonto, je Bereich eine Zeile (z. B. pianova.caro).
+-- PLAY 01: Lernstände online. Ein Familienkonto, je Bereich eine Zeile (Namen in js/wer.js).
 -- Lesen und Schreiben kann nur das angemeldete Konto selbst, und immer nur seine eigenen Zeilen.
 create table public.staende (
   konto uuid not null default auth.uid() references auth.users (id) on delete cascade,

@@ -37,7 +37,7 @@ const heute = (x, y) => { const o = (h) => (tagText(obj(h).d) ? { d: h.d, ok: Ob
 const datum = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 const haken = (x, y) => { const t = datum(), l = (o) => (Array.isArray(obj(o)[t]) ? obj(o)[t] : []).map(String).filter(okKey), neu = l(y); return neu.length ? { ...obj(x), [t]: [...new Set([...l(x), ...neu])] } : obj(x); };
 export const MERGE = {
-  // Marcel am Keyboard: Lektionen, Bestwerte und Erfolge zusammenführen, Einstellungen vom eigenen Gerät behalten
+  // Profil 1 am Keyboard: Lektionen, Bestwerte und Erfolge zusammenführen, Einstellungen vom eigenen Gerät behalten
   'pianova.v1': (a, b) => {
     const p = obj(a), q = obj(b); const date = (x, y) => [x, y].filter((d) => /^\d{4}-\d\d-\d\d$/.test(d)).sort()[0]; const list = (x) => (Array.isArray(x) ? x : []);
     const days = mapKeys(p.days, q.days, (x, y) => Math.max(num(x, 0, 86400), num(y, 0, 86400)));
@@ -48,9 +48,9 @@ export const MERGE = {
       songs: mapKeys(p.songs, q.songs, (x, y) => liedStand(x, y, date)),
       fav: [...new Set([...list(p.fav), ...list(q.fav)].map(String))].filter(okKey) };
   },
-  // Caro am Keyboard: gleiche Regeln, eigener Stand
+  // Profil 2 am Keyboard: gleiche Regeln, eigener Stand
   'pianova.caro': (a, b) => keyboard(a, b),
-  // Emma: wie oben, dazu alles aus dem Kids-Bereich
+  // Profil 3: wie oben, dazu alles aus dem Kids-Bereich
   'pianova.kids': (a, b) => {
     const r = keyboard(a, b), p = obj(obj(a).kid), q = obj(obj(b).kid), st = (x, y) => Math.max(num(x, 0, 3), num(y, 0, 3));
     const kid = { ...p, stars: mapKeys(p.stars, q.stars, st), games: mapKeys(p.games, q.games, st), offen: !!p.offen, log: protokoll(p.log, q.log), welten: mapKeys(p.welten, q.welten, () => 1) };
@@ -59,7 +59,7 @@ export const MERGE = {
     if (p.stufe || q.stufe) kid.stufe = mapKeys(p.stufe, q.stufe, (x, y) => Math.max(num(x, 0, 3), num(y, 0, 3)));
     r.kid = kid; return r;
   },
-  // Leni: gleiche Regeln wie Emma, eigener Stand
+  // Profil 4: gleiche Regeln wie Profil 3, eigener Stand
   'pianova.leni': (a, b) => MERGE['pianova.kids'](a, b),
   'riff.school': (a, b) => mapKeys(a, b, (x, y) => { const p = obj(x), q = obj(y); const r = { step: Math.max(num(p.step, 0, 3), num(q.step, 0, 3)) }; ['learn', 'drill', 'quiz', 'exam'].forEach((f) => { if (p[f] || q[f]) r[f] = true; }); const at = maxNum(p.at, q.at); if (at) r.at = at; const qa = maxNum(p.qAt, q.qAt); if (qa) r.qAt = qa; const qs = q.qs == null || (p.qs != null && Math.max(num(p.qAt), num(p.at)) >= Math.max(num(q.qAt), num(q.at))) ? p.qs : q.qs; if (qs != null) r.qs = num(qs, 0, 100); return r; }),
   'riff.mess': (a, b) => { const p = obj(a), q = obj(b), drei = (x) => (Array.isArray(x) && x.length === 3 ? x.map((n) => num(n, 0, 1e6)) : null); return { bend: mapKeys(p.bend, q.bend, (x, y) => { const m = drei(x), n = drei(y); return !m ? n : !n ? m : m[1] >= n[1] ? m : n; }), ex: mapKeys(p.ex, q.ex, (x, y) => ({ ok: Math.max(num(obj(x).ok, 0, 999), num(obj(y).ok, 0, 999)), fail: Math.max(num(obj(x).fail, 0, 999), num(obj(y).fail, 0, 999)) })) }; },

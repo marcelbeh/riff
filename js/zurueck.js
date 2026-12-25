@@ -1,5 +1,5 @@
-// Gitarre von vorn beginnen: setzt nur Marcels Fortschritt an der Gitarre zurück. Vorher entsteht eine Schutzkopie.
-// Bleibt: Keyboard samt Übungszeit, Caro, Emma, Leni, Songs, Tracks, Passagen (Name und Takte), Sounds, Notizen, Einstellungen.
+// Gitarre von vorn beginnen: setzt nur den Fortschritt von Profil 1 an der Gitarre zurück. Vorher entsteht eine Schutzkopie.
+// Bleibt: Keyboard samt Übungszeit, die Profile 2 bis 4, Songs, Tracks, Passagen (Name und Takte), Sounds, Notizen, Einstellungen.
 // Rückgängig: play01.zurueck merkt sich je Bereich die Schutzkopie von davor, js/schutz.js hebt sie 30 Tage auf. Beim Zurückholen bleibt, was seitdem geübt wurde.
 // Bereiche werden geleert statt gelöscht und in play01.neu gekennzeichnet, damit der Neubeginn auch auf den anderen Geräten gilt.
 import * as db from './db.js';

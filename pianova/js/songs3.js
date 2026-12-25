@@ -13,7 +13,7 @@
   };
   const mal = (s, n) => Array(n).fill(s).join('/');
   const SB = 'C/C/Am/Am/F/G/C/C', Z = 'Am/F/C/G', LV = 'C G/Am F/C G/F C', LR = 'Am G/F C/C G/F C', V = 'F/G/C/Am', FV = 'C Em/Am G', FR = 'F C/G', FG = 'C F/C G/Am F/C G', SV = 'Am7/F/C/Csus2', SR = 'F/C Csus2/F/C Csus2/G/G/C F/C Csus2',
-    // The Scientist in F-Dur: Ablauf nach Marcels Notenblatt (Akkordfolge und Teile), Muster von PLAY 01
+    // The Scientist in F-Dur: Ablauf nach eigenem Notenblatt (Akkordfolge und Teile), Muster von PLAY 01
     OV = 'Dm7/Bb/F/Fsus2', OR = 'Bb/Bb/F/Fsus2/Bb/Bb/F/C Fsus2/C/C', OZ = 'F/Bb/F/F/Dm7/Bb/F/Fsus2', OS = 'Dm7/Bb/F/F';
   P.SONGS.push(
     bau({ id: 'g-stand', title: 'Stand by Me, ganzer Song', by: 'C, Am, F, G', st: 3, bpm: 110, band: 'soul', fit: [['Stand by Me', 'Ben E. King', -3]] }, [['Intro', 1, SB, 'ganz'], ['Strophe 1', 1, SB, 'ganz'], ['Refrain 1', 2, SB, 'halb'], ['Strophe 2', 1, SB, 'ganz'], ['Refrain 2', 2, SB, 'halb'], ['Schluss', 2, 'C', 'ganz']]),

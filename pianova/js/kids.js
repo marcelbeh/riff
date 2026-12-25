@@ -1,7 +1,7 @@
 // Kids-Modus fürs Keyboard: Schatzkarte, Lieder mit Sternen, zwei Spiele, Sticker und Tipps für Eltern.
 // Sterne gibt es nur für Töne, die am echten Keyboard erkannt wurden (Mikrofon oder USB).
 (() => {
-  // Jeder Ton hat eine Farbe und ein Tier, passend zu den Aufklebern auf dem Keyboard (Vorgabe Marcel). Schwarze Tasten bleiben grau.
+  // Jeder Ton hat eine Farbe und ein Tier, passend zu den Aufklebern auf dem Keyboard. Schwarze Tasten bleiben grau.
   const COL = ['#E0574F', 0, '#E8925A', 0, '#E3BE5C', '#79B562', 0, '#4FB0BC', 0, '#8B74E8', 0, '#D46BB0'];
   const TIER = [['Chamäleon', '🦎'], 0, ['Dachs', '🦡'], 0, ['Elefant', '🐘'], ['Fuchs', '🦊'], 0, ['Giraffe', '🦒'], 0, ['Affe', '🐵'], 0, ['Hase', '🐰']];
   const pc = (m) => ((m % 12) + 12) % 12;
@@ -70,7 +70,7 @@
     { id: 'waelder', frei: true, fest: 'herbst', t: 'Bunt sind schon die Wälder', s: 'Etwas höher, mit einem Fis', st: '🍂', song: { r: 'C5:2 C C B4 C5|D:3 C:3|E:2 E E D E|F:3 E:3|D:2 D D E F#4|G4:6|E5:2 D C:2 B4|B:3 A:3|F5:2 E D E C|C:3 B4:3|C5 E G G4 A B|C5:6', bpm: 130, beats: 6 } },
     { id: 'laterne', frei: true, fest: 'martin', t: 'Laterne, Laterne', s: 'Nur vier verschiedene Töne', st: '🏮', song: { r: 'A4|G:2 E A|G:2 E:2|G G A A|G:2 E C:.5 E:.5|G G E C:.5 E:.5|G G E C:.5 E:.5|G G:.5 G:.5 A:.5 A:.5 A|G G E', bpm: 110, pick: 1 } }
   ];
-  // Der kleine Weg (Leni): kurze, einfache Lieder, dazwischen kleine Suchspiele. Kein Takt, eine Hand, höchstens sechs Töne (C bis A).
+  // Der kleine Weg (Profil 4): kurze, einfache Lieder, dazwischen kleine Suchspiele. Kein Takt, eine Hand, höchstens sechs Töne (C bis A).
   // wie: Wer die lange Fassung auf dem großen Weg geschafft hat, hat auch die kurze geschafft. Umgekehrt nicht.
   // Melodien: Volks- und Kinderlieder, „Summ“, „Kuckuck“ und „Ringel“ mit Notenblättern abgeglichen. neu und kann stehen direkt dabei.
   const aus = (id, o) => { const { frei, ab, takt, ...x } = GROSS.find((y) => y.id === id); return { ...x, ...o }; };
@@ -90,7 +90,7 @@
     ...GROSS.filter((x) => x.fest)
   ];
   const ALLE = [...GROSS, ...KLEIN.filter((x) => !GROSS.some((y) => y.id === x.id))], WIE = Object.fromEntries(KLEIN.filter((x) => x.wie).map((x) => [x.id, x.wie]));
-  // Welcher Weg gilt: Leni startet auf dem kleinen, alle anderen auf dem großen. Umschalten unter „Für Eltern“ (kid.weg)
+  // Welcher Weg gilt: Profil 4 startet auf dem kleinen, alle anderen auf dem großen. Umschalten unter „Für Eltern“ (kid.weg)
   const klein = () => { const w = (P.s.kid || {}).weg; return w === 'klein' || w === 'gross' ? w === 'klein' : P.wer === 'leni'; };
   const aufWeg = (l) => l.filter((x) => !x.frei && !x.fest);
   let ST, WEG; const wegSetzen = () => { ST = klein() ? KLEIN : GROSS; WEG = aufWeg(ST); document.documentElement.classList.toggle('kleinerweg', P.kids && klein()); }; wegSetzen();

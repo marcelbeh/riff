@@ -21,7 +21,7 @@
 .wer-wahl .wer-karte:nth-child(2){animation-delay:.06s}.wer-wahl .wer-karte:nth-child(3){animation-delay:.12s}.wer-wahl .wer-karte:nth-child(4){animation-delay:.18s}
 .wer-wahl .wer-bild{position:absolute;inset:0;transition:filter .16s ease}
 .wer-wahl .wer-bild::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(11,8,15,.92) 0%,rgba(11,8,15,.6) 20%,rgba(11,8,15,0) 40%)}
-/* Lenis Bild ist bis unten hell: Verlauf etwas kräftiger, damit der Name gut lesbar bleibt */
+/* Das Bild von Profil 4 ist bis unten hell: Verlauf etwas kräftiger, damit der Name gut lesbar bleibt */
 .wer-wahl .w-leni .wer-bild::after{background:linear-gradient(0deg,rgba(11,8,15,.96) 0%,rgba(11,8,15,.84) 20%,rgba(11,8,15,0) 46%)}
 .wer-wahl .w-marcel img{object-position:12% 0}.wer-wahl .w-caro img{object-position:40% 0}.wer-wahl .w-emma img{object-position:36% 0}
 .wer-wahl .wer-text{position:absolute;left:0;right:0;bottom:0;padding:0 10px clamp(12px,2.4dvh,24px)}
@@ -34,7 +34,7 @@
 @keyframes wer-auf{from{opacity:0;transform:translateY(12px)}}
 /* iPad hochkant: zwei mal zwei Karten */
 @media(min-width:621px) and (orientation:portrait){.wer-wahl{--h:min(33dvh,460px);grid-template-columns:repeat(2,minmax(0,1fr));max-width:680px}.wer-logo{width:min(40vw,300px)}.wer-wahl .w-marcel img{object-position:16% 0}.wer-wahl .w-emma img{object-position:33% 0}}
-/* iPhone hochkant und schmaler geteilter Bildschirm: Marcel und Caro oben, Emma und Leni darunter */
+/* iPhone hochkant und schmaler geteilter Bildschirm: Erwachsene oben, Kinder darunter */
 @media(max-width:620px){
 .wer-seite main{justify-content:flex-start;padding:calc(16px + env(safe-area-inset-top,0px)) 18px calc(20px + env(safe-area-inset-bottom,0px));gap:var(--abstand-3)}
 .wer-logo{width:min(40vw,170px)}

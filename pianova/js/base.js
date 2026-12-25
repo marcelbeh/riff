@@ -11,7 +11,7 @@ const FLAT = ['C', 'D♭', 'D', 'E♭', 'E', 'F', 'G♭', 'G', 'A♭', 'A', 'B�
 P.isWhite = (m) => [0, 2, 4, 5, 7, 9, 11].includes(((m % 12) + 12) % 12);
 // Deutsche Schreibweise: B heißt H, B♭ heißt B
 // Kinderbereich: schwarze Tasten heißen wie in den Aufgaben und beim Vorlesen (Fis, Ais).
-// Das H steht dort als B, wie es sich Marcel zu den Aufklebern gewünscht hat. Bei den Erwachsenen bleibt die Einstellung unter „Tonnamen“
+// Das H steht dort als B, passend zu den Aufklebern auf dem Keyboard. Bei den Erwachsenen bleibt die Einstellung unter „Tonnamen“
 const KINDER = { 1: 'Cis', 3: 'Dis', 6: 'Fis', 8: 'Gis', 10: 'Ais', 11: 'B' };
 P.name = (m, flat) => {
   if (P.kids && KINDER[((m % 12) + 12) % 12]) return KINDER[((m % 12) + 12) % 12];
@@ -154,7 +154,7 @@ P.heuteHat = (art) => !!(P.s.heute && P.s.heute.d === P.day() && P.s.heute.ok &&
 P.reset = () => {
   // Kennzeichen für den Online-Speicher: Ab hier gilt der neue Anfang, auch auf den anderen Geräten
   let neu = {}; try { neu = JSON.parse(ls.get('play01.neu')) || {}; } catch (e) { /* erster Neubeginn */ } beginn = Date.now(); neu = { ...neu, [KEY]: beginn };
-  if (P.beide) { // Marcel: auch sein Keyboard-Anteil an der gemeinsamen Übungszeit, die Gitarre behält ihren
+  if (P.beide) { // Profil 1: auch der Keyboard-Anteil an der gemeinsamen Übungszeit, die Gitarre behält ihren
     both.flush(); const t = both.read('riff.practice'), a = both.read('riff.practice.art');
     Object.keys(a).forEach((k) => { const s = Number(a[k] && a[k].keyboard) || 0; if (!s) return; delete a[k].keyboard; const r = (Number(t[k]) || 0) - s; if (r >= 1) t[k] = r; else delete t[k]; if (!Object.keys(a[k]).length) delete a[k]; });
     ls.set('riff.practice', JSON.stringify(t)); ls.set('riff.practice.art', JSON.stringify(a)); neu['riff.practice'] = neu['riff.practice.art'] = beginn;
@@ -171,7 +171,7 @@ P.merke = (h, live) => {
   if (P.s.punkt && P.s.punkt.h === h) P.s.punkt = null; return false;
 };
 P.day = (d = new Date()) => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
-// Bei Marcel zählen Gitarre und Keyboard zusammen (riff.practice). Caro, Emma und Leni zählen nur für sich
+// Bei Profil 1 zählen Gitarre und Keyboard zusammen (riff.practice). Die anderen zählen nur für sich
 P.inRiff = typeof location !== 'undefined' && /\/riff\//.test(location.pathname);
 P.beide = P.inRiff && P.wer === 'marcel';
 const both = { read(k) { try { return JSON.parse(ls.get(k)) || {}; } catch (e) { return {}; } }, wait: 0,
@@ -190,7 +190,7 @@ P.verlauf = () => {
   let zuletzt = null; for (let i = 0; i < 60; i++) if (m(tag(i))) { zuletzt = i; break; }
   return { heute, gestern, serie, zuletzt };
 };
-// Gemeinsame Meilensteine wie bei der Gitarre (stats.meilen): Marcel über beide Instrumente, Caro über ihr Keyboard
+// Gemeinsame Meilensteine wie bei der Gitarre (stats.meilen): Profil 1 über beide Instrumente, Profil 2 über das Keyboard
 P.meilenRegel = (m, beide) => {
   const tage = Object.keys(m).filter((k) => m[k] >= 1).sort(), sum = Object.values(m).reduce((n, x) => n + x, 0);
   let best = 0, lauf = 0, vor = null; tage.forEach((k) => { const d = new Date(k + 'T12:00'); lauf = vor && Math.round((d - vor) / 864e5) === 1 ? lauf + 1 : 1; best = Math.max(best, lauf); vor = d; });

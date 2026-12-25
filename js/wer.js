@@ -1,6 +1,6 @@
 // Profile: Wer spielt? Läuft auf jeder Seite direkt nach schutz.js und vor allen anderen Skripten,
 // legt die Person fest, bevor ein Stand gelesen wird, und zeichnet Auswahl und Profilknopf.
-// Jede Person hat ihren eigenen Stand: Marcel riff.* und pianova.v1, Caro pianova.caro, Emma pianova.kids, Leni pianova.leni.
+// Jede Person hat ihren eigenen Stand, siehe stand in LEUTE. Profil 1 hat zusätzlich riff.* für die Gitarre.
 // Die gewählte Person gehört zum geöffneten Fenster (sessionStorage). Ein neues Fenster kennt niemanden und fragt deshalb immer.
 (() => {
   const PAUSE = 10 * 60 * 1000; // so lange darf die App im Hintergrund sein, ohne neu zu fragen
@@ -14,7 +14,7 @@
   const get = (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } };
   const set = (k, v) => { try { localStorage.setItem(k, v); return true; } catch (e) { return false; } };
   // Sperrt der Browser nur den Sitzungsspeicher, merkt sich das Fenster die Person in seinem Namen (window.name). Er gilt ebenfalls nur für dieses Fenster.
-  // Sonst ginge die Auswahl verloren, und die App würde als Marcel starten und in seinen Stand schreiben
+  // Sonst ginge die Auswahl verloren, und die App würde als Profil 1 starten und in dessen Stand schreiben
   const sitzung = (() => { try { sessionStorage.setItem('play01.test', '1'); return sessionStorage.getItem('play01.test') === '1'; } catch (e) { return false; } })();
   const NAME = 'play01:', fenster = () => { try { return window.name.startsWith(NAME) ? JSON.parse(window.name.slice(NAME.length)) || {} : {}; } catch (e) { return {}; } };
   const kurz = sitzung

@@ -401,7 +401,7 @@ html.kids .kfuchs img{animation:kbob 4.5s ease-in-out infinite;transform-origin:
 @media(hover:hover) and (pointer:fine) and (min-width:1200px){.sfoot .tasten{display:block;margin:0 0 0 auto;font-size:12px;color:#7D7F88;white-space:nowrap}.sfoot .tasten kbd{display:inline-block;min-width:20px;padding:1px 5px;margin:0 1px;border-radius:5px;background:var(--flaeche-2);box-shadow:var(--schatten-knopf);color:#C9CCD3;font:inherit;font-size:11px;text-align:center}}
 /* v110 Tastenkürzel-Übersicht (?) */
 .kbd-liste{display:grid;grid-template-columns:max-content 1fr;gap:10px 16px;margin:0 0 8px;align-items:center}.kbd-liste dt,.kbd-liste dd{margin:0}.kbd-liste dd{color:var(--schrift-3);font-size:var(--text-m)}.kbd-liste kbd{display:inline-block;min-width:26px;padding:3px 7px;margin-right:4px;border-radius:6px;background:var(--flaeche-2);box-shadow:0 0 0 1px var(--linie-12) inset;font:inherit;font-size:var(--text-xs);font-weight:600;text-align:center}
-/* Designsystem für Marcel und Caro, Kids behält seine Optik. --l (linke Hand) bleibt, das ist Musik-Inhalt */
+/* Designsystem für die Erwachsenen, Kids behält seine Optik. --l (linke Hand) bleibt, das ist Musik-Inhalt */
 html:not(.kids){--or:var(--kupfer);--or2:var(--kupfer)}
 html:not(.kids) .go>i{box-shadow:0 0 0 1px rgba(237,180,143,.55) inset,0 0 16px rgba(var(--kupfer-rgb),.3)}
 html:not(.kids) .erf [stroke="#D8895A"]{stroke:var(--kupfer)}html:not(.kids) .erf [fill="#D8895A"]{fill:var(--kupfer)}
@@ -502,6 +502,6 @@ html.kids body:has(.full)::before,html.kids body:has(.full)::after{filter:bright
 .ktips{padding:22px 24px 26px}.ktips>h2{margin:0}
 @media(max-width:620px){.ktips{padding:18px 18px 22px}.ktips ul{padding-left:0;list-style:none}.ktips li{overflow-wrap:anywhere}}
 .kmini .card{padding:12px 16px 12px 12px}
-/* Kleiner Lernweg (Leni): kein Takt-Schalter, große Tiere und kleine Buchstaben auf den Tasten */
+/* Kleiner Lernweg: kein Takt-Schalter, große Tiere und kleine Buchstaben auf den Tasten */
 .kleinerweg .studio .mode{display:none}.kleinerweg .kbd span em{font-size:clamp(28px,5vw,52px);order:-1}.kleinerweg .kbd span b{font-size:var(--text-m)}
 .kweg .seg{flex:none}@media(max-width:620px){.kweg{flex-wrap:wrap}.kweg>div:first-child{flex:1 1 100%}}
