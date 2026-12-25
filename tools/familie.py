@@ -52,7 +52,7 @@ async def main():
         # Namen, Bild und Lernweg ändern
         await i.goto(BASE + 'wer.html'); await i.click('.wer-wolke'); await rechne(i); await bild(i, '2-familie')
         ok(await i.locator('.fam-p b').all_inner_texts() == ['Papa', 'Profil 2', 'Mia', 'Profil 4'], 'Liste zeigt alle Profile')
-        ok(await i.evaluate("Promise.all(Object.values(WER.BILDER).flatMap((l) => Object.keys(l)).flatMap((k) => [k + '-k']).map((k) => fetch('assets/profil/' + k + '.webp').then((r) => r.ok))).then((l) => l.length === 16 && l.every(Boolean))"), 'Alle 16 Profilbilder sind da')
+        ok(await i.evaluate("Promise.all(Object.values(WER.BILDER).flatMap((l) => Object.keys(l)).flatMap((k) => [k + '-k', ...(['pico', 'herz', 'gitarre', 'keyboard'].includes(k) ? [] : [k])]).map((k) => fetch('assets/profil/' + k + '.webp').then((r) => r.ok))).then((l) => l.length === 68 && l.every(Boolean))"), 'Alle Profilbilder sind da')
 
         async def aendern(pg, wer, name=None, wahl=None, weg=None):
             await pg.click(f'[data-person={wer}]')
@@ -61,14 +61,15 @@ async def main():
             for n, v in (('bild', wahl), ('weg', weg)):
                 if v:
                     await pg.check(f'[name={n}][value={v}]')
-        await i.click('[data-person=leni]'); ok(await i.is_checked('[name=bild][value=herz]') and await i.is_checked('[name=weg][value=klein]') and await i.input_value('[name=name]') == '' and await i.locator('[name=bild]').count() == 8, 'Profil zeigt den aktuellen Stand')
+        await i.click('[data-person=leni]'); ok(await i.is_checked('[name=bild][value=herz]') and await i.is_checked('[name=weg][value=klein]') and await i.input_value('[name=name]') == '' and await i.locator('[name=bild]').count() == 16, 'Profil zeigt den aktuellen Stand')
         await i.click('[data-zurueck]'); await aendern(i, 'caro', 'Mama', 'klavier'); ok(await i.locator('[name=weg]').count() == 0, 'Erwachsene haben keinen Lernweg'); await bild(i, '2b-erwachsen')
         GUT = "document.querySelector('.fam .wer-meld').textContent.startsWith('Gespeichert, auch')"
         await i.click('[data-form=profil] .wer-tat'); await i.wait_for_function(GUT)
-        await aendern(i, 'leni', ' <b>Zoë</b> "x" ', 'jubel', 'gross'); await i.click('[data-form=profil] .wer-tat'); await i.wait_for_function(GUT)
+        await aendern(i, 'leni', ' <b>Zoë</b> "x" ', 'zoepfe', 'gross'); await i.click('[data-form=profil] .wer-tat'); await i.wait_for_function(GUT)
         ok(await karten(i) == ['Papa', 'Mama', 'Mia', 'bZoëb x'], 'Namen stehen sofort auf den Karten, Sonderzeichen sind entfernt', await karten(i))
         await aendern(i, 'leni', 'Zoë'); await bild(i, '2c-kind'); await i.click('[data-form=profil] .wer-tat'); await i.wait_for_function(GUT)
-        ok(await i.get_attribute('#wahl .w-leni img', 'src') == BASE + 'assets/profil/jubel.webp' and await i.get_attribute('#wahl .w-emma img', 'src') == BASE + 'assets/images/profil-emma.webp', 'Neues Bild auf der Karte, die anderen bleiben')
+        ok(await i.get_attribute('#wahl .w-leni img', 'src') == BASE + 'assets/profil/zoepfe.webp' and await i.get_attribute('#wahl .w-emma img', 'src') == BASE + 'assets/images/profil-emma.webp', 'Neues Bild auf der Karte, die anderen bleiben')
+        await i.evaluate("() => { const f = JSON.parse(localStorage.getItem('play01.familie')), g = structuredClone(f); f.bild.emma = ['jubel', 5]; localStorage.setItem('play01.familie', JSON.stringify(f)); WER.ladeNamen(); window.__a = WER.LEUTE.emma.bild; localStorage.setItem('play01.familie', JSON.stringify(g)); WER.ladeNamen(); }"); ok(await i.evaluate('__a') == 'assets/profil/jubel.webp', 'Früher gewählte Bilder bleiben gültig')
         await i.click('[data-reiter=konto]'); await bild(i, '2d-konto'); await i.click('[data-reiter=daten]'); await bild(i, '2e-daten')
         await i.click('.wer-zu'); await i.wait_for_timeout(300); await bild(i, '3-karten')
         await waehle(i, 'leni'); ok('Zoë' in await i.inner_text('.kblase') and await i.evaluate("P.s.name === 'Zoë' && P.sprechtexte().length > 400"), 'Neuer Name steht in der Begrüßung')

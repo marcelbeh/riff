@@ -12,10 +12,12 @@
     leni: { name: 'Profil 4', sub: 'Spielen mit Pico', instr: ['keyboard'], kids: true, stand: 'pianova.leni', bild: 'assets/images/profil-leni.webp' }
   };
   // Profilbilder zur Auswahl (assets/profil: <Name>.webp für die Karte, <Name>-k.webp rund). Das erste Wort ist der Schlüssel, das zweite steht für Vorlesehilfen
+  const PICO = { zoepfe: 'Pico mit pinken Zöpfen', spangen: 'Pico mit Haarspangen', prinzessin: 'Pico mit Krone', blumen: 'Pico mit Blumenkranz', ballett: 'Pico im Tutu', locken: 'Pico mit Locken', astronaut: 'Pico als Astronaut', held: 'Pico als Superheld', iro: 'Pico mit Irokesenfrisur', rock: 'Pico als Rockstar', dj: 'Pico mit Kopfhörern', sport: 'Pico beim Sport' };
   const BILDER = {
-    gross: { gitarre: 'E-Gitarre', keyboard: 'Keyboard', strat: 'Gitarre von Nahem', amp: 'Verstärker', spieler: 'Gitarrist am Abend', buehne: 'Bühne', klavier: 'Klavier mit Noten', noten: 'Notizbuch' },
-    kids: { pico: 'Pico am Keyboard', herz: 'Pico mit Herz', hallo: 'Pico winkt', jubel: 'Pico jubelt', lob: 'Pico mit Daumen hoch', begeistert: 'Pico staunt', weihnachten: 'Pico zu Weihnachten', karneval: 'Pico im Karneval' }
+    gross: { gitarre: 'E-Gitarre', keyboard: 'Keyboard', strat: 'Gitarre von Nahem', amp: 'Verstärker', spieler: 'Gitarrist am Abend', buehne: 'Bühne', klavier: 'Klavier mit Noten', noten: 'Notizbuch', ...PICO },
+    kids: { pico: 'Pico am Keyboard', herz: 'Pico mit Herz', ...PICO, weihnachten: 'Pico zu Weihnachten', karneval: 'Pico im Karneval' }
   };
+  const FRUEHER = ['hallo', 'jubel', 'lob', 'begeistert']; // nicht mehr zur Auswahl, wer eines hat, behält es
   Object.entries({ marcel: 'gitarre', caro: 'keyboard', emma: 'pico', leni: 'herz' }).forEach(([id, b]) => { LEUTE[id].bild0 = LEUTE[id].bild; LEUTE[id].bildvor = b; });
   const get = (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } };
   const set = (k, v) => { try { localStorage.setItem(k, v); return true; } catch (e) { return false; } };
@@ -44,7 +46,7 @@
       if (!f.namen[id]) n = sauber(objekt(get(LEUTE[id].stand)).name); // früher stand der Name im Lernstand, er gilt weiter
       LEUTE[id].eigen = !!n && !/^Profil \d$/.test(n); LEUTE[id].name = LEUTE[id].eigen ? n : VORGABE[id];
       const p = LEUTE[id], liste = BILDER[p.kids ? 'kids' : 'gross'], b = (f.bild[id] || [])[0];
-      p.bildwahl = typeof b === 'string' && Object.prototype.hasOwnProperty.call(liste, b) ? b : p.bildvor;
+      p.bildwahl = typeof b === 'string' && (Object.prototype.hasOwnProperty.call(liste, b) || (p.kids && FRUEHER.includes(b))) ? b : p.bildvor;
       // Das vorgegebene Bild behält seinen eigenen Zuschnitt (wer.css), die anderen sind fertig zugeschnitten (Klasse pb)
       const fremd = p.bildwahl !== p.bildvor && !Object.values(LEUTE).some((x) => x.bildvor === p.bildwahl);
       p.pb = p.bildwahl !== p.bildvor; p.klein = p.pb ? `assets/profil/${p.bildwahl}-k.webp` : p.bild0;

@@ -29,11 +29,11 @@ const wegVon = (id) => { let k = {}; try { k = JSON.parse(localStorage.getItem(W
 const rund = (key) => `<img src="${W.root}assets/profil/${key}-k.webp" alt="" width="176" height="176" decoding="async">`;
 const liste = () => `<div class="fam-liste">${Object.entries(W.LEUTE).map(([id, p]) => `<button type="button" class="fam-p" data-person="${id}"><span class="fam-bild w-${id}">${rund(p.bildwahl)}</span><span class="fam-text"><b>${esc(p.name)}</b><small>${p.kids ? `Kind, ${wegVon(id) === 'klein' ? 'kleiner' : 'großer'} Lernweg` : p.sub}</small><small class="fam-zeit">${zeit(id)}</small></span>${svg(I.vor, 20)}</button>`).join('')}</div>${konto() ? '' : '<p class="fam-hinweis">Ohne Anmeldung gelten Namen und Bilder nur auf diesem Gerät.</p>'}<p class="wer-meld" role="status"></p>`;
 function profil(id) {
-  person = id; const p = W.LEUTE[id], w = W.woche(id), z = W.zuletzt(id), weg = wegVon(id), B = W.BILDER[p.kids ? 'kids' : 'gross'];
+  person = id; const p = W.LEUTE[id], w = W.woche(id), z = W.zuletzt(id), weg = wegVon(id), B = Object.entries(W.BILDER[p.kids ? 'kids' : 'gross']), gruppen = p.kids ? [['', B]] : [['Musik', B.slice(0, 8)], ['Pico', B.slice(8)]];
   d.innerHTML = `${kopf('Profil bearbeiten', true)}<form class="fam-form" data-form="profil"><div class="fam-inhalt">
     <div class="fam-kopf"><span class="fam-bild gross w-${id}">${rund(p.bildwahl)}</span><label>Name<input name="name" value="${p.eigen ? esc(p.name) : ''}" placeholder="${VORGABE(id)}" maxlength="20" autocomplete="off" spellcheck="false" enterkeyhint="done"></label></div>
     <dl class="fam-werte"><div><dt>Diese Woche</dt><dd>${w.min} Min.</dd></div><div><dt>Übungstage</dt><dd>${w.tage}</dd></div><div><dt>Letzter Stand</dt><dd>${z ? esc(z.split(',')[0]) : 'Noch nichts'}</dd></div></dl>
-    <fieldset><legend>Profilbild</legend><div class="fam-bilder">${Object.entries(B).map(([k, t]) => `<label><input type="radio" name="bild" value="${k}" aria-label="${t}"${k === p.bildwahl ? ' checked' : ''}><span>${rund(k)}<i>${svg(I.haken, 16)}</i></span></label>`).join('')}</div></fieldset>
+    <fieldset><legend>Profilbild</legend>${gruppen.map(([titel, l]) => `${titel ? `<p class="fam-gruppe">${titel}</p>` : ''}<div class="fam-bilder">${l.map(([k, t]) => `<label><input type="radio" name="bild" value="${k}" aria-label="${t}"${k === p.bildwahl ? ' checked' : ''}><span>${rund(k)}<i>${svg(I.haken, 16)}</i></span></label>`).join('')}</div>`).join('')}</fieldset>
     ${p.kids ? `<fieldset><legend>Lernweg</legend><div class="fam-wege">${[['klein', 'Klein', 'Kurze, einfache Lieder für den Anfang'], ['gross', 'Groß', 'Mit Takt, Akkorden, beiden Händen und Noten']].map(([k, t, s]) => `<label><input type="radio" name="weg" value="${k}"${k === weg ? ' checked' : ''}><span><b>${t}</b><small>${s}</small></span></label>`).join('')}</div><p class="fam-hinweis">Sterne und Sticker bleiben beim Wechsel erhalten.</p></fieldset>` : ''}
     </div><footer><p class="wer-meld" role="status"></p><button class="wer-tat">Speichern</button></footer></form>`;
   d.scrollTop = 0;
@@ -88,7 +88,7 @@ d.addEventListener('submit', async (e) => {
   }
   if (f.dataset.form === 'profil') {
     const id = person, kids = W.LEUTE[id].kids, weg = kids && f.elements.weg.value !== wegVon(id) ? { [id]: f.elements.weg.value } : {};
-    const gut = W.setzeFamilie({ namen: { [id]: f.elements.name.value }, bild: { [id]: f.elements.bild.value }, weg });
+    const gut = W.setzeFamilie({ namen: { [id]: f.elements.name.value }, bild: f.elements.bild.value ? { [id]: f.elements.bild.value } : {}, weg });
     if (!gut) { m.textContent = 'Das Speichern hat nicht geklappt. Der Speicher auf diesem Gerät ist voll oder gesperrt.'; return; }
     geaendert = true; karten(); inhalt('profile'); $(`[data-person=${id}]`).focus();
     const info = $('.wer-meld'); info.textContent = konto() ? 'Speichert …' : 'Gespeichert, auf diesem Gerät.'; if (!konto()) return;
