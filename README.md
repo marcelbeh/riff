@@ -53,6 +53,9 @@ Lokal: `python3 -m http.server 8000` im Projektordner, dann `http://localhost:80
 | `js/eigen.js` | eigenen Backing-Track oder eigene Tab als Paket auf dem Gerät einspielen |
 | `pianova/` | Keyboard-Bereich, eigenständig: Kurse, Songs, Übungen, Studio mit fallenden Tönen. Teilt nur `riff.practice` und die Sicherung mit PLAY 01 |
 | `pianova/js/band.js`, `songs3.js` | Begleitband (Schlagzeug, Bass, Fläche, im Browser erzeugt) und ganze Songs mit Teilen; nur Akkorde und Ablauf, keine Melodien oder Texte |
+| `pianova/js/beispiel.js`, `haende.js`, `haende-modell.js` | „Beispiel ansehen“ (nur Erwachsene): 3D-Hände spielen Aufgaben aus Kursen und Fingerübungen vor. `haende.js` berechnet die Bewegung aus Noten und Fingersatz, geladen wird erst beim Antippen |
+| `vendor/three/` | three.js 0.170 (MIT), auf das Nötige verkleinert, mit esbuild gebaut |
+| `tools/haende.py` | Test: Beispiele mit Händen, Fingerkuppen auf den Tasten, Kids ohne Knopf, Lernstand unverändert |
 | `pianova/js/songs4.js` | Lieder mit Melodie, linker Hand und Band; nur gemeinfreie Melodien und eigene Stücke |
 | `wer.html`, `wer.css`, `js/wer.js` | Profile: Auswahlseite, Profilknopf, Zuordnung der Stände |
 | `tools/profile.py` | Test: Stände getrennt, Sicherung vollständig |

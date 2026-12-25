@@ -522,3 +522,20 @@ html.kids body:has(.full)::before,html.kids body:has(.full)::after{filter:bright
 .hin .geraetknopf>i{flex:none;width:54px;height:50px;display:grid;place-items:center;color:var(--kupfer-hell)}.hin .geraetknopf>span{flex:1}.hin .geraetknopf b{display:block;font-size:18px;font-weight:650;line-height:1.25}.hin .geraetknopf small{display:block;margin-top:2px;font-size:var(--text-m);line-height:1.35;color:var(--schrift-3)}
 .m-kids .geraetknopf{margin-top:14px;padding:14px 24px;border-radius:24px}.m-kids .geraetknopf .kst{width:64px;height:64px;flex:none;margin-inline:10px}.m-kids .geraetknopf .kt{flex:1;min-width:0}.m-kids .geraetknopf b{display:block;font-size:21px;line-height:1.2}.m-kids .geraetknopf p{margin-top:3px;color:var(--dim);font-size:var(--text-l)}
 @media(max-width:760px){.hin .geraetknopf{width:100%}.m-kids .geraetknopf{gap:14px;padding:12px 16px}.m-kids .geraetknopf .kst{margin-inline:0}.m-kids .geraetknopf b{font-size:19px}}
+
+/* Beispiel mit Händen (beispiel.js), nur Erwachsene */
+.bsp{width:100%;max-width:none;height:100dvh;max-height:none;margin:0;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);background:var(--grund);color:var(--schrift);overflow:hidden}
+.bsp[open]{display:flex;flex-direction:column}.bsp [hidden]{display:none!important}
+.bsp header{flex:none;display:flex;align-items:center;gap:12px;padding:10px 12px 6px 18px}.bsp header .ttl{flex:1;min-width:0}.bsp header h1{font-size:20px}.bsp header p{color:var(--schrift-3);font-size:var(--text-m)}
+.bsp-bild{position:relative;flex:1;min-height:150px;overflow:hidden;touch-action:none;cursor:grab}.bsp-bild canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.bsp-lade{position:absolute;inset:0;display:grid;place-items:center;color:var(--schrift-3)}
+.bsp-nr{position:absolute;left:0;top:0;width:22px;height:22px;margin:-11px;border-radius:50%;display:grid;place-items:center;font-size:13px;font-weight:700;background:#0B0B0FCC;color:var(--schrift);pointer-events:none}
+.bsp-nr.r.an{background:var(--violett-hell);color:var(--schrift-dunkel)}.bsp-nr.l.an{background:var(--kupfer-hell);color:var(--schrift-dunkel)}
+.bsp-unten{flex:none;width:100%;max-width:1100px;margin:0 auto;padding:8px 16px 14px;display:grid;gap:10px}
+.bsp-text{min-height:2.7em;font-size:17px;line-height:1.35;font-weight:600;display:flex;align-items:center}
+.bsp-lauf{display:flex;align-items:center;gap:12px}.bsp-lauf input{flex:1;min-width:0;height:44px;margin:0;accent-color:var(--kupfer)}.bsp-lauf .box{height:46px}.bsp-play{flex:none;width:48px;height:48px}
+.bsp-wahl{display:flex;flex-wrap:wrap;gap:8px}.bsp-wahl .seg{flex:1 1 270px;height:48px}.bsp-wahl .seg button{flex:1;padding:0 6px;height:40px}
+.bsp-du{width:100%}
+@media(max-height:520px) and (orientation:landscape){.bsp[open]{display:grid;grid-template:auto 1fr/1fr minmax(290px,42%)}.bsp header{grid-column:1/-1;padding:4px 12px}.bsp header p{display:none}.bsp-unten{padding:4px 12px 8px;gap:6px;overflow:auto;align-content:start}.bsp-wahl .seg{flex-basis:100%;height:44px}.bsp-wahl .seg button{height:36px}.bsp-text{font-size:15px}}
+.bsp .bsp-text{color:var(--schrift)}
+@media(max-width:760px){.studio .tools:has(.bsp-auf) :is(.hand,.nt){order:2}.studio .tools .bsp-auf{order:1;padding:0 12px}}

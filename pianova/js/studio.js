@@ -20,6 +20,7 @@ P.studio = (root, song, opt = {}) => {
       <div class="box seg mode" role="group" aria-label="Spielweise"><button data-f="0">Warten</button><button data-f="1">Im Takt</button></div>
       ${avail === 'b' ? `<div class="box seg hand" role="group" aria-label="Welche Hand übst du?"><button data-h="l">Links</button><button data-h="r">Rechts</button><button data-h="b">Beide</button></div>` : ''}
       <div class="box nt"><span>Noten</span><button class="sw" role="switch" aria-label="Noten"></button></div>
+      ${opt.haende && !P.kids ? `<button class="box bsp-auf" aria-label="${opt.blind ? 'Lösung' : 'Beispiel'} mit Händen ansehen">Hände</button>` : ''}
     </div>
     <canvas class="sheet" aria-label="Noten, rechte Hand violett, linke Hand kupfer" role="img"></canvas>
     <div class="fall"><canvas aria-hidden="true"></canvas><div class="over"></div></div><div class="glow"></div><div class="keys"></div>
@@ -228,6 +229,7 @@ P.studio = (root, song, opt = {}) => {
     else if (b.closest('.nt')) { if (lite) st.sheet = !st.sheet; else if (!st.sheet) st.sheet = true; else if (!st.blind) st.blind = true; else { st.sheet = false; st.blind = false; } marks(); ui(); requestAnimationFrame(kick); }
     else if (b.closest('.band')) { if (b.classList.contains('sw')) { P.s.band = !P.s.band; P.save(); if (!P.s.band) P.band.stop(); else if (st.run) P.band.at(st.pos, st.pos); else if (!st.flow) P.toast('Die Band spielt beim Vorspielen und bei „Im Takt“ mit.'); ui(); } else bandSheet(); }
     else if (b.closest('.loop')) { if (b.classList.contains('sw')) { st.loop = !st.loop; reset(); } else pickLoop(); }
+    else if (b.classList.contains('bsp-auf')) beispiel();
     else if (b.classList.contains('demo')) demo();
     else if (b.classList.contains('play')) toggle();
     else if (b.classList.contains('again')) reset();
@@ -252,6 +254,11 @@ P.studio = (root, song, opt = {}) => {
     const p = keep || st, gi = st.flow ? 0 : p.gi; if (st.done || (st.flow ? !tat : !gi) || gi >= groups.length) return null;
     return { t: opt.title || song.title, wo: st.flow ? 'im Takt, von vorn' : 'ab Takt ' + barAt(groups[gi].b + .02), d: { gi, ok: st.flow ? 0 : p.ok, miss: st.flow ? 0 : p.miss, slip: !st.flow && !!p.slip, echt: st.flow ? 0 : st.echt.size, hand: st.hand, bpm: st.bpm, flow: st.flow, sheet: st.sheet, loop: st.loop, la: st.la, lb: st.lb } };
   }
+  // Beispiel mit zwei Händen in 3D: wird erst beim Antippen geladen (beispiel.js). Laufendes hält an, die Stelle bei „Warten“ bleibt
+  function beispiel(jetzt) {
+    if (P.kids) return; halte(); const s = { title: opt.title || song.title, sub: opt.sub, notes: song.notes.map(({ h, m, b, d, f }) => ({ h, m, b, d, f })), end: song.end, bpm: st.bpm, flat: song.flat, hand: st.hand, lebt: () => !dead };
+    import('./beispiel.js').then((B) => { if (!dead) B.oeffne(s, jetzt); }).catch(() => P.toast('Das Beispiel ließ sich nicht laden. Prüf kurz die Verbindung.'));
+  }
   const halte = () => { if (st.run === 'demo') endDemo(); else if (st.run) reset(); };
   const ro = new ResizeObserver(() => { foot.b = 0; requestAnimationFrame(() => { if (!dead) { draw(); foot(); } }); }); ro.observe($('.fall'));
   P.input.handler = input; P.input.changed = () => { if (!dead) ui(); };
@@ -260,5 +267,5 @@ P.studio = (root, song, opt = {}) => {
   if (alt && !st.flow && st.gi > 0) for (let i = 0; i < Math.min(st.gi, alt.echt == null ? st.gi : +alt.echt || 0); i++) st.echt.add(i);
   // Anteil des Stücks, der wirklich auf dem Keyboard gespielt wurde (USB oder Mikrofon), für die Sterne der Kinder
   const echt = () => (st.flow ? (st.echt.size + st.tipp.size ? st.echt.size / (st.echt.size + st.tipp.size) : P.input.src === 'touch' ? 0 : 1) : st.echt.size / Math.max(1, groups.length));
-  return { stop, toggle, st, over, kb, input, punkt, halte, echt };
+  return { stop, toggle, beispiel, st, over, kb, input, punkt, halte, echt };
 };
