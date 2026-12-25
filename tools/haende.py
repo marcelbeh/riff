@@ -28,7 +28,7 @@ ALLE = """async () => {
   const E = await import(new URL('js/haende.js', location.href).href); await new E.Hand(1, 0xffffff, 0xffffff).laden();
   let toene = 0, aufgaben = 0, weit = [0], ruck = [0];
   for (const k of P.KURSE) for (const l of k.lessons) for (const s of l.steps) {
-    if (!(s.r || s.l || s.song)) continue; aufgaben++; const o = s.song ? P.song(s.song) : P.build({ r: s.r, l: s.l });  P.build(o);
+    if (!(s.r || s.l || s.song)) continue; aufgaben++; const o = s.song ? P.fassung(P.song(s.song), s.griffe ? 'griffe' : 'original') : P.build({ r: s.r, l: s.l });  P.build(o);
     for (const h of ['r', 'l']) { const n = o.notes.filter((x) => x.h === h); if (!n.length) continue; if (n.some((x) => !(x.f >= 1 && x.f <= 5))) weit = [99, l.title, 'ohne Finger'];
       const Q = E.plane(n, h === 'r' ? 1 : -1), p = E.pruefe(Q); toene += p.length; if (p[0][0] > weit[0]) weit = [p[0][0], l.title, s.h, h, ...p[0]]; if (p.some((x) => x[4] > 2 || x[5] < .8)) weit = [98, l.title, s.h, h];
       let v = null; for (let t = -1; t < o.end + .5; t += .02) { const w = E.pose(Q, t).w; if (v) w.forEach((x, f) => x.forEach((y, j) => { const d = Math.abs(y - v[f][j]); if (!(d < 9)) ruck = [9, l.title]; if (d > ruck[0]) ruck = [d, l.title, s.h, h, t, f + 1]; })); v = w; } }

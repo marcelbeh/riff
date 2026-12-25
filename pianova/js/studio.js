@@ -15,6 +15,7 @@ P.studio = (root, song, opt = {}) => {
     <div class="tools">
       <div class="box tempo" role="group" aria-label="Tempo"><span>Tempo</span><button data-t="-5" aria-label="Langsamer">−</button><b></b><button data-t="5" aria-label="Schneller">+</button></div>
       ${lite ? '' : `<div class="box loop"><button class="lb" aria-label="Takte für die Wiederholung wählen"></button><button class="sw" role="switch" aria-label="Loop an"></button></div>`}
+      ${opt.links ? `<button class="box links" aria-haspopup="dialog"><span>${opt.links.name}</span><b>${opt.links.wert}</b></button>` : ''}
       ${mitBand ? `<div class="box band"><button class="bb" aria-label="Band einstellen">Band</button><button class="sw" role="switch" aria-label="Band"></button></div>` : ''}
       <i class="gap"></i>
       <div class="box seg mode" role="group" aria-label="Spielweise"><button data-f="0">Warten</button><button data-f="1">Im Takt</button></div>
@@ -89,9 +90,11 @@ P.studio = (root, song, opt = {}) => {
     else if (groups[st.gi] && st.slips >= 2) groups[st.gi].n.forEach((n) => { m[n.m] = { h: n.h, f: n.f, done: st.hit.has(n.m) }; });
     kb.mark(m);
   }
+  // Mit Griffen links heißt es „links C, rechts E“ statt einer langen Reihe von Tönen
+  const griffText = (L) => { const l = L.filter((n) => n.h === 'l'); if (!song.griffe || l.length < 3) return ''; const c = song.chords.filter((x) => x.b <= l[0].b + .01).pop(), r = L.filter((n) => n.h === 'r'); return c ? `links ${P.chordName(c.n)}${r.length ? ', rechts ' + r.map((n) => P.name(n.m, song.flat)).join(' und ') : ''}` : ''; };
   let mk = '';
   function status() {
-    const e = $('.stat'), L = need(), nm = opt.noNames ? (L.length > 1 ? 'die Noten' : 'die Note') : L.map((n) => P.name(n.m, song.flat) + (opt.kids ? ' ' + P.TIER(n.m)[1] : '')).join(' und ');
+    const e = $('.stat'), L = need(), nm = opt.noNames ? (L.length > 1 ? 'die Noten' : 'die Note') : griffText(L) || L.map((n) => P.name(n.m, song.flat) + (opt.kids ? ' ' + P.TIER(n.m)[1] : '')).join(' und ');
     e.classList.toggle('warn', st.wrong != null && !st.run);
     const ak = opt.lead && song.chords && song.chords.length && groups[st.gi] ? song.chords.filter((c) => c.b <= groups[st.gi].b + .01).pop() : null;
     e.textContent = P.input.hinweis && !st.done && st.run !== 'demo' ? P.input.hinweis : ak && !st.done && !st.run && st.wrong == null ? 'Greif ' + P.chordName(ak.n) + ', in jeder Lage' : st.done ? 'Geschafft!' : st.run === 'demo' ? 'Hör zu und schau auf die Tasten' : st.run === 'flow' ? (st.pos < st.from ? 'Gleich geht’s los' : 'Spiel mit') : st.flow ? 'Bereit? Drück auf Start' : st.wrong != null ? P.oktave(st.wrong, L.map((n) => n.m)) || 'Das war ' + (opt.kids && !P.isWhite(st.wrong) ? 'eine schwarze Taste' : P.name(st.wrong, song.flat)) + '. Spiel ' + nm + '.' : L.length ? 'Ich warte auf ' + nm : '';
@@ -228,6 +231,7 @@ P.studio = (root, song, opt = {}) => {
     else if (b.dataset.h) handWahl(b.dataset.h);
     else if (b.closest('.nt')) { if (lite) st.sheet = !st.sheet; else if (!st.sheet) st.sheet = true; else if (!st.blind) st.blind = true; else { st.sheet = false; st.blind = false; } marks(); ui(); requestAnimationFrame(kick); }
     else if (b.closest('.band')) { if (b.classList.contains('sw')) { P.s.band = !P.s.band; P.save(); if (!P.s.band) P.band.stop(); else if (st.run) P.band.at(st.pos, st.pos); else if (!st.flow) P.toast('Die Band spielt beim Vorspielen und bei „Im Takt“ mit.'); ui(); } else bandSheet(); }
+    else if (b.classList.contains('links')) { halte(); opt.links.waehle(barAt(st.pos + .01)); }
     else if (b.closest('.loop')) { if (b.classList.contains('sw')) { st.loop = !st.loop; reset(); } else pickLoop(); }
     else if (b.classList.contains('bsp-auf')) beispiel();
     else if (b.classList.contains('demo')) demo();
@@ -252,7 +256,7 @@ P.studio = (root, song, opt = {}) => {
   // Zum Fortsetzen: „Warten“ geht mit den bisherigen Treffern weiter, „Im Takt“ beginnt die Runde neu mit denselben Einstellungen
   function punkt() {
     const p = keep || st, gi = st.flow ? 0 : p.gi; if (st.done || (st.flow ? !tat : !gi) || gi >= groups.length) return null;
-    return { t: opt.title || song.title, wo: st.flow ? 'im Takt, von vorn' : 'ab Takt ' + barAt(groups[gi].b + .02), d: { gi, ok: st.flow ? 0 : p.ok, miss: st.flow ? 0 : p.miss, slip: !st.flow && !!p.slip, echt: st.flow ? 0 : st.echt.size, hand: st.hand, bpm: st.bpm, flow: st.flow, sheet: st.sheet, loop: st.loop, la: st.la, lb: st.lb } };
+    return { t: opt.title || song.title, wo: st.flow ? 'im Takt, von vorn' : 'ab Takt ' + barAt(groups[gi].b + .02), d: { gi, ok: st.flow ? 0 : p.ok, miss: st.flow ? 0 : p.miss, slip: !st.flow && !!p.slip, echt: st.flow ? 0 : st.echt.size, hand: st.hand, bpm: st.bpm, flow: st.flow, sheet: st.sheet, loop: st.loop, la: st.la, lb: st.lb, griffe: !!song.griffe } };
   }
   // Beispiel mit zwei Händen in 3D: wird erst beim Antippen geladen (beispiel.js). Laufendes hält an, die Stelle bei „Warten“ bleibt
   function beispiel(jetzt) {

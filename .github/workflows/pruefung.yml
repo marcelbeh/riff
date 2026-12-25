@@ -47,6 +47,8 @@ jobs:
           python3 tools/aussprache.py
       - name: Kleiner Lernweg
         run: python3 tools/leniweg.py http://localhost:8123/riff/
+      - name: Griffe links, Melodie rechts
+        run: python3 tools/griffe.py http://localhost:8123/riff/
       - name: Beispiele mit Händen
         run: python3 tools/haende.py http://localhost:8123/riff/
       - name: Lektion zur Haltung

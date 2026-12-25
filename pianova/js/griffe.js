@@ -1,0 +1,32 @@
+// Spielen wie am Keyboard: links Akkordgriffe, rechts die Melodie. Die Griffe entstehen aus den Akkorden des Songs (song.chords).
+// Alle Griffe liegen eng beieinander und unter dem Split-Punkt des EZ-310 (Taste 54), also im Bereich der Begleitautomatik.
+// Es sind nur Dur, Moll und Septakkorde in Lagen, die „Multi“ am EZ-310 auch als Umkehrung erkennt. Ton:Finger, von unten nach oben.
+(() => {
+  const G = {
+    C: 'G2+C3+E3/521', G: 'G2+B2+D3/531', F: 'A2+C3+F3/531', Am: 'A2+C3+E3/531', Dm: 'A2+D3+F3/521', Em: 'G2+B2+E3/531',
+    D: 'F#2+A2+D3/531', E: 'G#2+B2+E3/531', Gm: 'G2+Bb2+D3/531', Bb: 'Bb2+D3+F3/531', G7: 'G2+B2+D3+F3/5321', B7: 'F#2+A2+B2+D#3/5321'
+  };
+  // Stücke, deren linke Hand der Komponist geschrieben hat oder die selbst das Thema sind. Sie bleiben, wie sie sind.
+  const EIGENE_LINKE = ['elise', 'elise-ganz', 'mond', 'enter', 'berg', 'turca', 'schwan', 'abend'];
+  P.GRIFFE_L = G;
+  // Zeile für Kurse: griffZeile('C:4 G:4') → 'G2+C3+E3:4/521|G2+B2+D3:4/531'
+  P.griffZeile = (t) => t.split(/\s+/).filter(Boolean).map((x) => { const [n, d] = x.split(':'); if (n === '-') return x; const [a, f] = G[n].split('/'); return `${a}:${d || 4}/${f}`; }).join(' ');
+  P.griffToene = (n) => P.line(G[n], 'l').notes.map((x) => ({ h: 'l', m: x.m, f: x.f }));
+  // Wie kann dieser Song gespielt werden? melodie = Melodie rechts, begleitung = nur Akkorde, '' = keine Wahl
+  P.spielart = (s) => { if (!s || s.own || P.kids) return ''; P.build(s); if (!s.chords.length || EIGENE_LINKE.includes(s.id) || s.chords.some((c) => !G[c.n])) return ''; if (P.melodie(s)) return 'melodie'; return s.beats === 4 || s.beats === 3 ? 'begleitung' : ''; };
+  // Griffe links: einer je Akkord, bei langen Akkorden in jedem Takt neu
+  const griffe = (s) => {
+    const out = []; s.chords.forEach((c, i) => {
+      const ende = s.chords[i + 1] ? s.chords[i + 1].b : s.end; let b = c.b;
+      while (b < ende - .01) { const takt = b < s.pick - .01 ? s.pick : s.pick + (Math.floor((b - s.pick) / s.beats + 1e-6) + 1) * s.beats, e = Math.min(ende, takt); P.griffToene(c.n).forEach((n) => out.push({ ...n, b, d: e - b })); b = e; }
+    }); return out;
+  };
+  // Fassung des Songs: art = 'griffe' (links Akkorde) oder 'original'. Gleiche id, also gleicher Lernstand
+  P.fassung = (s, art) => {
+    P.build(s); const w = P.spielart(s); if (art !== 'griffe' || !w) return s;
+    if (!s.mitGriffen) { const r = w === 'melodie' ? s.notes.filter((n) => n.h === 'r').map(({ h, m, b, d, f }) => ({ h, m, b, d, f })) : []; s.mitGriffen = { ...s, griffe: true, mitGriffen: undefined, notes: [...r, ...griffe(s)].sort((a, c) => a.b - c.b || a.m - c.m) }; }
+    return s.mitGriffen;
+  };
+  // Voreinstellung: Lieder mit Melodie links mit Griffen. Lieder nur für rechts (Stufe 1) erst, wenn der erste Griffwechsel mit Melodie geschafft ist (k3)
+  P.artVon = (s) => { const w = P.spielart(s); if (!w) return 'original'; if (w === 'begleitung') return P.s.nurlinks ? 'griffe' : 'original'; return P.s.griffe !== false && (P.hands(s) === 'b' || P.s.lessons.k3) ? 'griffe' : 'original'; };
+})();

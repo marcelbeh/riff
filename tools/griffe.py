@@ -1,0 +1,117 @@
+#!/usr/bin/env python3
+"""PLAY 01: Test für „Spielen wie am Keyboard“: links Akkordgriffe, rechts Melodie.
+
+  python3 tools/griffe.py [Basis-URL]      Standard: http://localhost:8123/riff/
+
+Prüft jeden Griff und jedes Lied: richtige Akkordtöne, Lage unter dem Split-Punkt des EZ-310, spielbare Finger, kurze Wege,
+kein Zusammenstoß mit der rechten Hand, je Takt mindestens ein Griff. Dazu Schalter, Lernstand und Fortsetzen.
+"""
+import asyncio
+import json
+import os
+import sys
+
+from playwright.async_api import async_playwright
+
+BASE = (sys.argv[1] if len(sys.argv) > 1 else 'http://localhost:8123/riff/').rstrip('/') + '/'
+K = BASE + 'pianova/'
+FEHLER = []
+
+
+def ok(bed, text, mehr=''):
+    print(('OK   ' if bed else 'FEHL ') + text + (f'   [{str(mehr)[:600]}]' if not bed else ''))
+    if not bed:
+        FEHLER.append(text)
+
+
+GRIFFE = """() => { const S = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 }, out = [];
+  for (const n of Object.keys(P.GRIFFE_L)) { const q = /^([A-G])([#b]?)(m)?(7)?$/.exec(n), r = (S[q[1]] + (q[2] === '#' ? 1 : q[2] === 'b' ? 11 : 0)) % 12, soll = [0, q[3] ? 3 : 4, 7, ...(q[4] ? [10] : [])].map((x) => (x + r) % 12).sort((a, b) => a - b).join();
+    const t = P.griffToene(n), m = t.map((x) => x.m), f = t.map((x) => x.f), ist = [...new Set(m.map((x) => x % 12))].sort((a, b) => a - b).join();
+    if (ist !== soll) out.push(n + ': Töne ' + ist + ' statt ' + soll); if (Math.min(...m) < 41 || Math.max(...m) > 53) out.push(n + ': Lage'); if (Math.max(...m) - Math.min(...m) > 10) out.push(n + ': zu weit');
+    if (f.some((x, i) => i && x >= f[i - 1]) || f[0] !== 5 || f[f.length - 1] !== 1) out.push(n + ': Finger ' + f); if (!P.isWhite(m[m.length - 1]) && !['B7'].includes(n)) out.push(n + ': Daumen auf schwarzer Taste'); }
+  return out; }"""
+
+LIEDER = """() => { const out = [], n = { melodie: 0, begleitung: 0, '': 0 };
+  for (const s of P.SONGS) { const w = P.spielart(s); n[w]++; if (!w) continue; const g = P.fassung(s, 'griffe'), l = g.notes.filter((x) => x.h === 'l'), r = g.notes.filter((x) => x.h === 'r');
+    if (g.id !== s.id || g.end !== s.end) out.push(s.id + ': Kopf'); if ((w === 'melodie') !== r.length > 0) out.push(s.id + ': rechte Hand');
+    if (w === 'melodie' && r.length !== s.notes.filter((x) => x.h === 'r').length) out.push(s.id + ': Melodie verändert');
+    const nT = Math.round((s.end - s.pick) / s.beats); for (let t = 0; t < nT; t++) { const b = s.pick + t * s.beats; if (b < s.end - .01 && !l.some((x) => Math.abs(x.b - b) < .01)) out.push(s.id + ': Takt ' + (t + 1) + ' ohne Griff auf der Eins'); }
+    for (const x of l) { if (x.b + x.d > s.end + .01) out.push(s.id + ': Griff zu lang'); if (r.some((y) => y.m <= x.m && y.b < x.b + x.d - .01 && y.b + y.d > x.b + .01)) { out.push(s.id + ': Hände stoßen zusammen bei ' + x.b); break; } }
+    // Lange Melodietöne auf betonter Zeit müssen zum Griff passen: höchstens Septime, Sexte, None oder Vorhalt über einem Ton Abstand, keine kleine None
+    for (const y of r) { if (y.d < 2) continue; const c = l.filter((x) => Math.abs(x.b - y.b) < .01); if (c.some((x) => (y.m - x.m) % 12 === 1)) out.push(s.id + ': harte Reibung bei ' + y.b); }
+    const G = []; l.forEach((x) => { const p = G[G.length - 1]; if (p && p.b === x.b) p.m.push(x.m); else G.push({ b: x.b, m: [x.m] }); }); G.forEach((x, i) => { if (i && Math.max(...x.m.map((m, j) => Math.abs(m - (G[i - 1].m[j] ?? m)))) > 7) out.push(s.id + ': Sprung bei ' + x.b); }); }
+  return { out, n }; }"""
+
+
+async def main():
+    async with async_playwright() as p:
+        kw = {'executable_path': os.environ['CHROME']} if os.environ.get('CHROME') else {}
+        b = await p.chromium.launch(**kw)
+        ctx = await b.new_context(viewport={'width': 1180, 'height': 820})
+        await ctx.add_init_script("localStorage.getItem('play01.eingabe') || localStorage.setItem('play01.eingabe', 'touch')")
+        pg = await ctx.new_page()
+        pg.on('pageerror', lambda e: FEHLER.append(f'JavaScript-Fehler: {e}') or print('FEHL JavaScript', e))
+        J = pg.evaluate
+
+        async def waehle(wer, wo):
+            await pg.goto(BASE + 'wer.html'); await pg.click(f'[data-wer={wer}]'); await pg.wait_for_timeout(700); await pg.goto(K + wo); await pg.wait_for_timeout(600)
+
+        async def seite(h):
+            await pg.goto(K + '#start'); await pg.goto(K + h); await pg.wait_for_timeout(500)
+
+        await waehle('caro', '#start')
+        r = await J(GRIFFE); ok(not r, 'Jeder Griff: richtige Töne, Lage, Spannweite und Finger', r)
+        r = await J(LIEDER); ok(not r['out'], 'Alle Lieder: Griffe je Takt, Melodie unverändert, Hände getrennt, keine Reibung', r['out']); print('     ', json.dumps(r['n']))
+        ok(r['n']['melodie'] >= 35, 'Mindestens 35 Lieder mit Melodie haben Griffe links', r['n'])
+
+        # Schalter: voreingestellt Akkorde, umschalten auf Bass und zurück, gleicher Lernstand
+        await seite('#song-haenschen')
+        L = "P.input.want.filter((m) => m < 55).length"
+        ok('Akkorde' in await pg.inner_text('.links') and await J(L) == 3, 'Hänschen klein: links kommt ein Griff mit drei Tönen')
+        ok('links C' in await pg.inner_text('.stat') and 'rechts G' in await pg.inner_text('.stat'), 'Hinweis nennt den Akkord statt aller Töne', await pg.inner_text('.stat'))
+        await J("async () => { for (let i = 0; i < 6; i++) { P.input.want.slice().forEach((m) => { P.input.emit(m, true, 'touch'); P.input.emit(m, false, 'touch'); }); await new Promise((r) => setTimeout(r, 40)); } }")
+        await pg.goto(K + '#songs'); await pg.wait_for_timeout(400)
+        pk = await J("P.s.punkt && P.s.punkt.d.griffe"); await pg.goto(K + '#song-haenschen'); await pg.wait_for_timeout(500)
+        ok(pk is True and 'Akkorde' in await pg.inner_text('.links'), 'Angefangene Runde geht in derselben Fassung weiter', pk)
+        await pg.click('.links'); await pg.wait_for_timeout(200); await pg.click('[data-art=original]'); await pg.wait_for_timeout(400)
+        ok('Bass' in await pg.inner_text('.links') and await J("P.s.griffe") is False, 'Umschalten auf Bass wirkt und wird gemerkt')
+        await seite('#song-jingle'); ok('Bass' in await pg.inner_text('.links'), 'Die Wahl gilt auch im nächsten Lied')
+        await pg.click('.links'); await pg.wait_for_timeout(200); await pg.click('[data-art=griffe]'); await pg.wait_for_timeout(400)
+        ok('Akkorde' in await pg.inner_text('.links') and await J("P.s.griffe") is True, 'Zurück auf Akkorde')
+        await J("() => { const w = P.s.songs; w.jingle = { b: 90, done: P.day() }; P.save(); }"); await seite('#songs')
+        ok(await J("P.s.songs.jingle.done === P.day() && !Object.keys(P.s.songs).some((k) => k.includes('griff'))"), 'Lernstand bleibt je Lied einer')
+        # Alte angefangene Runde (vor dieser Version) ohne Angabe: bleibt beim Bass
+        await J("() => { P.s.punkt = { h: '#song-stille', t: 'Stille Nacht', wo: 'ab Takt 3', d: { gi: 4, ok: 4, miss: 0, slip: false, hand: 'b', bpm: 75, flow: false, sheet: false, loop: false, la: 1, lb: 4 }, at: Date.now() }; P.save(); }")
+        await pg.goto(K + '#song-stille'); await pg.wait_for_timeout(500)
+        ok('Bass' in await pg.inner_text('.links') and await J("document.querySelector('.bar').textContent.includes('Takt 3') || !document.querySelector('.bar').textContent.includes('Takt 1 ')"), 'Früher angefangene Runde geht unverändert weiter')
+
+        # Stufe 1 bleibt für eine Hand, bis der Kurs so weit ist. Klavierstücke haben keinen Schalter, Begleitungen den für die Griffhand
+        await J("() => { P.s.punkt = null; delete P.s.lessons.k3; P.save(); }"); await seite('#song-lamm'); ok('aus' in await pg.inner_text('.links'), 'Stufe 1 beginnt nur mit der rechten Hand')
+        await J("() => { P.s.lessons.k3 = P.day(); P.save(); }"); await seite('#song-lamm'); ok('Akkorde' in await pg.inner_text('.links') and await pg.locator('.hand').count() == 1, 'Nach Lektion k3 kommen auch dort Griffe dazu')
+        await seite('#song-elise'); ok(await pg.locator('.links').count() == 0, '„Für Elise“ bleibt ein Klavierstück')
+        await seite('#song-vier'); ok('rechts' in await pg.inner_text('.links'), 'Begleitungen beginnen mit Akkorden rechts')
+        await pg.click('.links'); await pg.wait_for_timeout(200); await pg.click('[data-art=griffe]'); await pg.wait_for_timeout(400)
+        ok('links' in await pg.inner_text('.links') and await J(L) == 3 and await J("P.input.want.length") == 3, 'Begleitung nur mit Griffen links')
+
+        # Vorspielen mit Band und „Im Takt“ laufen in der neuen Fassung
+        await seite('#song-ode'); await J("() => { P.s.band = true; window.__t = []; const t = P.audio.tone; P.audio.tone = (m, ...r) => { window.__t.push(m); return t(m, ...r); }; }")
+        await pg.click('.demo'); await pg.wait_for_timeout(2600); t = await J("window.__t"); await pg.click('.demo')
+        ok(all(x in t for x in (43, 48, 52, 64)), 'Vorspielen: Griff und Melodie klingen zusammen', t)
+        ok(await J("P.band.fits(P.fassung(P.song('ode'), 'griffe'))"), 'Die Band begleitet auch die Fassung mit Griffen')
+
+        # Kurs: jede Lektion lässt sich durchspielen
+        for i in range(1, 9):
+            await J("() => { P.s.punkt = null; P.save(); }"); await seite(f'#lektion-k{i}')
+            fertig = await J("""async () => { const w = (ms) => new Promise((r) => setTimeout(r, ms)); for (let i = 0; i < 2500; i++) { if (document.querySelector('.fin')) return true;
+                const x = document.querySelector('[data-next]:not([hidden]), [data-x=g], [data-x=n]'); if (x) { x.click(); await w(30); const m = document.querySelector('.mode [data-f="0"]'); if (m && document.querySelector('.mode [data-f="1"][aria-pressed=true]')) m.click(); continue; }
+                const n = P.input.want.slice(); if (!n.length) { await w(60); continue; } n.forEach((m) => { P.input.emit(m, true, 'touch'); P.input.emit(m, false, 'touch'); }); await w(4); } return false; }""")
+            ok(fertig and await J(f"!!P.s.lessons.k{i}"), f'Lektion k{i} bis zum Ende gespielt')
+        await seite('#uebung-griffel'); ok(await J("P.input.want.length") == 3 and await J("Math.max(...P.input.want)") < 54, 'Übung „Griffe links“ fragt Griffe im Akkordbereich')
+        ok(await J("P.input.want.every((m) => document.querySelector('.keys [data-m=\"' + m + '\"]'))"), 'Alle Tasten der Übung sind zu sehen')
+
+        # Kinder: nichts verändert
+        await waehle('emma', '#start'); ok(await J("P.SONGS.every((s) => !P.spielart(s))"), 'Kinderbereich ohne neue Griffe')
+        await b.close()
+    print('\nAlles in Ordnung.' if not FEHLER else f'\n{len(FEHLER)} Fehler: ' + '; '.join(FEHLER)); sys.exit(1 if FEHLER else 0)
+
+asyncio.run(main())
