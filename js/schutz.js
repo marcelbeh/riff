@@ -10,7 +10,9 @@
   const MEINS = /^(riff|pianova)\./, BEHALTEN = 6;
   // Diese Einträge müssen ein lesbares Objekt sein
   const STAND = /^(pianova\.(v1|kids|leni|caro)|pianova\.song\..+|riff\.(school|hals|ohr|licks|practice|practice\.art|bootcamp|sound|notiz|mess))$/;
-  const BEREICH = { 'pianova.v1': 'Marcels Keyboard', 'pianova.caro': 'Caros Keyboard', 'pianova.kids': 'Emmas Bereich', 'pianova.leni': 'Lenis Bereich', 'riff.practice': 'Marcels Übungszeit', 'riff.practice.art': 'Marcels Übungszeit', 'riff.school': 'Gitarrenschule', 'riff.mess': 'Marcels Messwerte' };
+  const BEREICH = { 'pianova.v1': 'Keyboard von {marcel}', 'pianova.caro': 'Keyboard von {caro}', 'pianova.kids': 'Bereich von {emma}', 'pianova.leni': 'Bereich von {leni}', 'riff.practice': 'Übungszeit an der Gitarre', 'riff.practice.art': 'Übungszeit an der Gitarre', 'riff.school': 'Gitarrenschule', 'riff.mess': 'Messwerte an der Gitarre' };
+  // Die Namen kommen aus js/wer.js, das nach diesem Skript läuft
+  const bereich = (k) => BEREICH[k] && BEREICH[k].replace(/\{(\w+)\}/, (_, id) => { const p = window.WER && window.WER.LEUTE[id]; return p ? p.name.replace(/[&<>"]/g, '') : 'einem Profil'; });
   const lies = (t) => { try { const x = JSON.parse(t); return x && typeof x === 'object' ? x : null; } catch (e) { return null; } };
   const abbild = () => { const r = {}; for (let i = 0; i < lager.length; i++) { const k = lager.key(i); if (MEINS.test(k)) r[k] = lager.getItem(k); } return r; };
 
@@ -90,7 +92,7 @@
 
   /* ---------- Beim Start ---------- */
   const jetzt = abbild(), kaputt = Object.keys(jetzt).filter((k) => STAND.test(k) && !lies(jetzt[k]));
-  const namen = (l) => [...new Set(l.map((k) => BEREICH[k] || (k.startsWith('pianova.song.') ? 'eigene Songs' : 'Gitarre')))].join(', ');
+  const namen = (l) => [...new Set(l.map((k) => bereich(k) || (k.startsWith('pianova.song.') ? 'eigene Songs' : 'Gitarre')))].join(', ');
   if (kaputt.length) {
     S.halt = S.zu = true;
     S.liste().then((alle) => {

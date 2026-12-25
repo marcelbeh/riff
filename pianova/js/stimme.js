@@ -8,6 +8,13 @@
   P.saetze = (t) => t.replace(/\s+/g, ' ').trim().split(/(?<=[.!?…]) |(?<=,) (?=jetzt )/).filter(Boolean);
   const hol = (f, art) => fetch('stimme/' + f).then((r) => { if (!r.ok) throw new Error(f); return r[art](); });
   P.stimmeLaden = () => paket || (paket = Promise.all([hol('pico.json', 'json'), hol('pico.bin', 'arrayBuffer')]).then(([ix, daten]) => { if (ix.bytes !== daten.byteLength) throw new Error('Stimme passt nicht zum Verzeichnis'); return { ix: ix.saetze, daten }; }).catch(() => { paket = null; return null; }));
+  // Begrüßungen mit Namen: { Satz: MP3 in Base64 }, verschlüsselt (AES-GCM, die ersten 12 Bytes sind der IV). Ohne Schlüssel aus dem Familienkonto bleibt es bei der Stimme des Geräts
+  let eigene = null;
+  const eigeneLaden = () => {
+    const s = ((window.WER && window.WER.familie ? window.WER.familie().stimme.familie : 0) || [])[0]; if (!s) return Promise.resolve({});
+    const b64 = (t) => Uint8Array.from(atob(t), (c) => c.charCodeAt(0));
+    return eigene || (eigene = hol('familie.bin', 'arrayBuffer').then(async (d) => { const k = await crypto.subtle.importKey('raw', b64(s), 'AES-GCM', false, ['decrypt']), o = JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: d.slice(0, 12) }, k, d.slice(12)))); return Object.fromEntries(Object.entries(o).map(([satz, m]) => [satz, b64(m).buffer])); }).catch(() => { eigene = null; return {}; }));
+  };
   const ende = (nr) => { if (nr !== lauf) return; clearTimeout(timer); quellen = []; if (P.input.deaf === 'stimme') P.input.deaf = false; };
   P.still = () => { ende(lauf); lauf++; quellen.forEach((q) => { try { q.onended = null; q.stop(); } catch (e) { /* schon zu Ende */ } }); quellen = []; if (typeof speechSynthesis !== 'undefined') speechSynthesis.cancel(); };
   const melde = (text, quelle) => document.dispatchEvent(new CustomEvent('picosagt', { detail: { text, quelle } }));
@@ -29,9 +36,9 @@
     if (!P.s.vorlesen || !t) return;
     P.still(); const nr = lauf, r = P.audio.raum(); if (!P.input.deaf) P.input.deaf = 'stimme'; timer = setTimeout(() => ende(nr), 12000);
     try {
-      const p = await P.stimmeLaden(), satz = P.saetze(t), l = satz.map((s) => p && p.ix[s]); if (nr !== lauf) return;
+      const p = await P.stimmeLaden(), satz = P.saetze(t), fehlt = p && satz.some((s) => !p.ix[s]), eig = fehlt ? await eigeneLaden() : {}, l = satz.map((s) => p && (p.ix[s] || eig[s])); if (nr !== lauf) return;
       if (!r || !p || l.some((x) => !x)) { clearTimeout(timer); geraet(t, nr); return; }
-      const bufs = await Promise.all(l.map(([ab, len]) => lies(r.c, p.daten.slice(ab, ab + len)))); if (nr !== lauf) return;
+      const bufs = await Promise.all(l.map((x) => lies(r.c, x instanceof ArrayBuffer ? x.slice(0) : p.daten.slice(x[0], x[0] + x[1])))); if (nr !== lauf) return;
       // Ohne Berührung darf der Browser noch keinen Ton abspielen. Dann lieber schweigen als später dazwischenreden
       if (r.c.state !== 'running') await Promise.race([r.c.resume(), new Promise((ja) => setTimeout(ja, 500))]).catch(() => {}); if (nr !== lauf) return;
       if (r.c.state !== 'running') { ende(nr); return; }

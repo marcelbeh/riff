@@ -139,7 +139,7 @@ const wire = (root, redraw, attr, change) => root.querySelectorAll(`[data-${attr
 const flip = (a, v) => (a.includes(v) ? a.filter((y) => y !== v) : [...a, v]);
 
 // ---------- Startseite ----------
-const wer = () => window.WER.name;
+const wer = () => (window.WER.eigen ? window.WER.name : '');
 // Repertoire: Abschnitte, die im Originaltempo sitzen und seit einer Woche nicht gespielt wurden, kommen zum Auffrischen
 function repertoire(songs) {
   const out = [];

@@ -91,7 +91,7 @@
   ];
   const ALLE = [...GROSS, ...KLEIN.filter((x) => !GROSS.some((y) => y.id === x.id))], WIE = Object.fromEntries(KLEIN.filter((x) => x.wie).map((x) => [x.id, x.wie]));
   // Welcher Weg gilt: Profil 4 startet auf dem kleinen, alle anderen auf dem großen. Umschalten unter „Für Eltern“ (kid.weg)
-  const klein = () => { const w = (P.s.kid || {}).weg; return w === 'klein' || w === 'gross' ? w === 'klein' : P.wer === 'leni'; };
+  const klein = () => { const w = (window.WER.weg && window.WER.weg(P.wer)) || (P.s.kid || {}).weg; return w === 'klein' || w === 'gross' ? w === 'klein' : P.wer === 'leni'; };
   const aufWeg = (l) => l.filter((x) => !x.frei && !x.fest);
   let ST, WEG; const wegSetzen = () => { ST = klein() ? KLEIN : GROSS; WEG = aufWeg(ST); document.documentElement.classList.toggle('kleinerweg', P.kids && klein()); }; wegSetzen();
 
@@ -158,15 +158,15 @@
     finden: [null, 'Töne auf dem Keyboard finden'], echo: [null, 'nach Gehör spielen'], noten: [null, 'Noten lesen']
   };
   const lern = (x) => { if (x.neu) return { neu: x.neu, kann: x.kann }; const a = NEU[x.id]; return { neu: a ? a[0] : null, kann: a ? a[1] : x.frei ? '„' + x.t + '“ spielen' : null }; };
-  // Alles, was Pico sagen kann, für die Aufnahmen (tools/stimme.py) und den Test, dass keine fehlt
+  // Alles, was Pico sagen kann, für die Aufnahmen (tools/stimme.py) und den Test, dass keine fehlt. Begrüßungen mit Namen liegen verschlüsselt in stimme/familie.bin, der Schlüssel im Familienkonto
   P.sprechtexte = () => {
-    const T = P.PICO_TEXTE, aus = new Set(), namen = Object.values(window.WER.LEUTE).filter((x) => x.kids).map((x) => x.name), titel = [...aufWeg(GROSS), ...aufWeg(KLEIN)].map((x) => x.t);
+    const T = P.PICO_TEXTE, aus = new Set(), namen = [''], titel = [...aufWeg(GROSS), ...aufWeg(KLEIN)].map((x) => x.t);
     const toene = Array.from({ length: 12 }, (_, i) => 60 + i).map((m) => ({ ton: P.name(m), tier: P.TIER(m)[0] || P.name(m), wo: T.lage[m % 12] }));
     const f = P.pico.fuell, zahl = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
     ['begruessung_neu', 'begruessung_zurueck', 'begruessung_pause', 'begruessung_viel', 'begruessung_schatz', 'ohne_keyboard', 'lektion_start', 'lektion_neu', 'lektion_takt', 'schwierig', 'hilfe_warten', 'hilfe_takt', 'hilfe_echo', 'hilfe_ton', 'ende_3', 'ende_2', 'ende_1', 'ende_0', 'besser', 'allein', 'dran', 'leichter', 'ende_tippen', 'station_geschafft', 'spiel_3', 'spiel_gut', 'spiel_0', 'spiel_tippen', 'tipps'].forEach((k) => T[k].forEach((x) => P.saetze(x).forEach((s) => {
       (/\{ton\}|\{wo\}/.test(s) ? toene : /\{lied\}/.test(s) ? titel.map((lied) => ({ lied })) : /\{n\}/.test(s) ? zahl(3, aufWeg(GROSS).length).map((n) => ({ n })) : /\{name\}/.test(s) ? namen.map((n) => ({ name: n })) : /\{alt\}|\{jetzt\}/.test(s) ? zahl(0, 10).map((n) => ({ alt: n, jetzt: n })) : [{}]).forEach((c) => aus.add(f(s, c)));
     })));
-    ['Guten Morgen', 'Hallo', 'Guten Abend'].forEach((g) => namen.forEach((n) => aus.add(`${g} ${n}!`)));
+    ['Guten Morgen', 'Hallo', 'Guten Abend'].forEach((g) => namen.forEach((n) => aus.add(`${g}${n}!`)));
     Object.values(FESTE).forEach((x) => [x.g, x.da, x.nach].forEach((s) => s && aus.add(s)));
     [...GROSS, ...KLEIN].forEach((x) => { const n = lern(x).neu; if (n) aus.add(n); });
     toene.forEach((c) => { aus.add(`Finde das ${c.ton}.`); aus.add(`Das ist ein ${c.ton}.`); if (c.tier !== c.ton) aus.add(P.tierSatz(`${c.ton} wie ${c.tier}.`)); });
@@ -222,7 +222,7 @@
     /* ---------- Start mit Schatzkarte ---------- */
     let wahlWelt = null;
     function start() {
-      const f = P.fest(), nx = naechste(), n = fertig(), ziel = P.s.punkt && ST.find((x) => '#k-lied-' + x.id === P.s.punkt.h), pk = P.s.punkt && /^#k-lied-/.test(P.s.punkt.h) && (!ziel || (ziel.fest && !offen(ziel))) ? null : P.s.punkt, name = (P.s.name || '').trim();
+      const f = P.fest(), nx = naechste(), n = fertig(), ziel = P.s.punkt && ST.find((x) => '#k-lied-' + x.id === P.s.punkt.h), pk = P.s.punkt && /^#k-lied-/.test(P.s.punkt.h) && (!ziel || (ziel.fest && !offen(ziel))) ? null : P.s.punkt, name = window.WER.eigen ? window.WER.name : '';
       const h = new Date().getHours(), gruss = (h < 11 ? 'Guten Morgen' : h >= 18 ? 'Guten Abend' : 'Hallo') + (name ? ' ' + P.esc(name) : '') + '!';
       // Begrüßung nach Lage: neu, zurück, nach längerer Pause, viel geschafft, Schatz, Special der Jahreszeit
       const heute = P.day(), tage = Object.keys(P.s.days).filter((d) => d < heute && P.s.days[d] >= 30).sort(), letzter = tage[tage.length - 1];
@@ -506,7 +506,7 @@
         <h3>Farben und Tiere</h3><p>Jeder Ton hat eine Farbe und ein Tier: ${[60, 62, 64, 65, 67, 69, 71].map((x) => `<span class="ktier" style="--kc:${P.KC(x)}">${P.name(x)} ${P.TIER(x)[1]} ${P.TIER(x)[0]}</span>`).join(' ')}. Es sind dieselben Tiere wie auf euren Aufklebern für die Tasten. Das H heißt hier überall B, die schwarze Taste links daneben Ais.</p>
         <h3>Was das EZ-310 selbst kann</h3><ul><li><b>Leuchttasten:</b> Mit USB-Kabel steuert PLAY 01 sie selbst. Für die eingebauten Lieder und „Keys to Success“ zeigt das EZ-310 die Tasten auch ohne App an. Gut als Abwechslung.</li><li><b>Duo-Modus:</b> Teilt die Tastatur in zwei Hälften. So könnt ihr nebeneinander spielen, jeder in seiner Hälfte.</li></ul><p><a href="handbuch.html">Alles dazu im Handbuch zum EZ-310</a></p></section>`);
       P.sicherungWire(m); P.holenZeile(m);
-      m.onclick = (e) => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.weg) { K().weg = b.dataset.weg; wahlWelt = null; P.save(); wegSetzen(); eltern(); const n = document.querySelector(`[data-weg=${b.dataset.weg}]`); if (n) n.focus(); return; } if (b.dataset.k === 'licht') { P.s.licht = P.s.licht === false; b.setAttribute('aria-checked', P.s.licht); P.save(); } else if (b.dataset.k === 'vorlesen') { P.s.vorlesen = !P.s.vorlesen; b.setAttribute('aria-checked', P.s.vorlesen); P.save(); if (P.s.vorlesen) P.sag('Ich lese vor.'); } else if (b.dataset.k === 'offen') { K().offen = !K().offen; b.setAttribute('aria-checked', K().offen); P.save(); } else if ('in' in b.dataset) P.inputSheet(eltern); else if ('reset' in b.dataset) P.resetFragen(eltern); };
+      m.onclick = (e) => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.weg) { K().weg = b.dataset.weg; if (window.WER.setzeFamilie) window.WER.setzeFamilie({ weg: { [P.wer]: b.dataset.weg } }); wahlWelt = null; P.save(); wegSetzen(); eltern(); const n = document.querySelector(`[data-weg=${b.dataset.weg}]`); if (n) n.focus(); return; } if (b.dataset.k === 'licht') { P.s.licht = P.s.licht === false; b.setAttribute('aria-checked', P.s.licht); P.save(); } else if (b.dataset.k === 'vorlesen') { P.s.vorlesen = !P.s.vorlesen; b.setAttribute('aria-checked', P.s.vorlesen); P.save(); if (P.s.vorlesen) P.sag('Ich lese vor.'); } else if (b.dataset.k === 'offen') { K().offen = !K().offen; b.setAttribute('aria-checked', K().offen); P.save(); } else if ('in' in b.dataset) P.inputSheet(eltern); else if ('reset' in b.dataset) P.resetFragen(eltern); };
     }
 
     const V = { start, weltkarte, lieder, spiele, sticker, eltern, 'k-frei': frei };

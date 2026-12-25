@@ -97,3 +97,11 @@ html:not(.kids) .wer-dlg{border-radius:var(--radius-karte)}html:not(.kids) .wer-
 .wer-wahl.ruhig .wer-karte{animation:none}
 /* Schmale Karten: letzter Stand kleiner und mit Umbruch, damit nichts abgeschnitten wird */
 @media(max-width:620px){.wer-wahl .wer-zuletzt{font-size:12px;white-space:normal}}
+/* Familie verwalten */
+.wer-konto{max-height:calc(100dvh - 32px);overflow:auto;overscroll-behavior:contain}.wer-konto header{position:sticky;top:-18px;z-index:1;margin:-18px -18px 12px;padding:14px 18px 10px;background:var(--flaeche-1)}
+.wer-konto section+section{margin-top:22px;padding-top:18px;border-top:1px solid rgba(245,242,237,.14)}.wer-konto h3{margin:0 0 6px;font-size:18px;font-weight:650;color:#F5F2ED}
+.fam-rechnen span{font-size:24px;font-weight:650;color:#F5F2ED}
+.fam-p{display:grid;gap:10px;min-width:0;margin:0;padding:12px 14px 14px;border:1px solid rgba(245,242,237,.16);border-radius:12px}.fam-p legend{padding:0 6px;font-size:15px;font-weight:600;color:#F5F2ED}
+.wer-konto select{width:100%;box-sizing:border-box;min-height:50px;padding:0 12px;border:1px solid rgba(245,242,237,.2);border-radius:12px;background:#0B0B0F;color:#F5F2ED;font:17px/1.2 "DM Sans",system-ui,sans-serif}.wer-konto select:focus-visible{outline:3px solid #F0C3A3;outline-offset:2px}
+.wer-konto .fam-info{margin-top:12px}
+@media(max-width:760px){.wer-konto header{top:-16px;margin:-16px -16px 12px;padding:12px 16px 10px}}

@@ -18,6 +18,7 @@ FEHLER = []
 
 # Ein Gerät, wie es vor den Profilen aussah: Marcel übt beides, Emma war im Kids-Modus
 ALT = {
+    'play01.familie': {'namen': {'marcel': ['Marcel', 1], 'caro': ['Caro', 1], 'emma': ['Emma', 1], 'leni': ['Leni', 1]}, 'weg': {}, 'stimme': {}},
     'riff.practice': {'2026-12-20': 1200, '2026-12-21': 900}, 'riff.practice.art': {'2026-12-20': {'song': 700, 'keyboard': 500}},
     'riff.school': {'u1': {'step': 3, 'quiz': True, 'at': 5}},
     'pianova.v1': {'name': 'Marcel', 'names': 'int', 'days': {'2026-12-20': 500}, 'sec': 500, 'lessons': {'n1': '2026-12-20'}, 'songs': {'ode1': {'done': '2026-12-20', 'best': 90}}, 'drills': {}, 'fav': ['ode1'], 'ach': {'lektion': '2026-12-20'}, 'own': [], 'last': None, 'run10': 0},
@@ -110,10 +111,10 @@ async def leni(b):
     c3, leer = await geraet(b); await leer.goto(BASE + 'wer.html'); await leer.evaluate(restore, json.dumps(alt)); ok(not await stand(leer, LENI) and await stand(leer, EMMA), 'Ältere Sicherung legt keinen Stand für Leni an'); await c3.close()
     # Schutz: beschädigter und fehlender Stand
     await neu.evaluate("SCHUTZ.kopie('Test')"); gut = await stand(neu, LENI); await neu.evaluate("localStorage.setItem('pianova.leni', '{kaputt')"); await neu.reload(); await neu.wait_for_selector('#schutz button')
-    ok('Lenis Bereich' in await neu.inner_text('#schutz') and 'Emmas' not in await neu.inner_text('#schutz'), 'Schutz: beschädigter Stand von Leni wird erkannt')
+    ok('Bereich von Leni' in await neu.inner_text('#schutz') and 'Emma' not in await neu.inner_text('#schutz'), 'Schutz: beschädigter Stand von Leni wird erkannt')
     await neu.click('#schutz button'); await neu.wait_for_timeout(1500); ok(await stand(neu, LENI) == gut, 'Schutz: Lenis Stand kommt aus der Schutzkopie zurück')
     await neu.evaluate("const k = JSON.parse(localStorage['pianova.leni']); k.kid.stars = {}; localStorage['pianova.leni'] = JSON.stringify(k)"); await neu.reload(); await neu.wait_for_timeout(700)
-    ok('Lenis Bereich' in (await neu.inner_text('#schutz') if await neu.query_selector('#schutz') else ''), 'Schutz: fehlende Sterne von Leni werden gemeldet')
+    ok('Bereich von Leni' in (await neu.inner_text('#schutz') if await neu.query_selector('#schutz') else ''), 'Schutz: fehlende Sterne von Leni werden gemeldet')
     await c2.close(); await ctx.close()
 
 

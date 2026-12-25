@@ -64,3 +64,4 @@ jobs:
           (node tools/online-server.mjs server/online-stand.sql >/dev/null 2>&1 &)
           sleep 8
           python3 tools/online.py http://localhost:8123/riff/
+          python3 tools/familie.py http://localhost:8123/riff/

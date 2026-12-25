@@ -116,7 +116,7 @@ P.geo = (lo, hi) => {
 const mem = {};
 const ls = { get(k) { try { return localStorage.getItem(k); } catch (e) { return mem[k] || null; } }, set(k, v) { mem[k] = v; try { localStorage.setItem(k, v); return true; } catch (e) { return false; } }, del(k) { delete mem[k]; try { localStorage.removeItem(k); } catch (e) { /* egal */ } } };
 // Wer spielt, legt js/wer.js vor diesem Skript fest. Jede Person hat ihren eigenen Speicher, er steht bis zum Neuladen fest.
-const WER = window.WER || { id: 'marcel', name: 'Marcel', stand: 'pianova.v1' };
+const WER = window.WER || { id: 'marcel', name: 'Profil 1', stand: 'pianova.v1' };
 P.wer = WER.id; P.kids = !!WER.kids; document.documentElement.classList.toggle('kids', P.kids); document.documentElement.classList.toggle('kidsmode', P.kids);
 if (WER.halt) { ls.set = () => true; ls.del = () => {}; } // Seite wird gerade verlassen: nichts mehr schreiben
 const KEY = WER.stand;

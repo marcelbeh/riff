@@ -7,6 +7,7 @@
 import asyncio
 import json
 import os
+import re
 import sys
 import urllib.request
 
@@ -41,11 +42,18 @@ async def geraet(b, daten=None, an=True, wer='familie@test.de'):
     return pg
 
 
+async def rechne(pg):
+    """Die Rechenaufgabe vor „Familie verwalten“ lösen"""
+    x, y = re.findall(r'\d+', await pg.inner_text('.fam-rechnen span'))
+    await pg.fill('[name=ergebnis]', str(int(x) * int(y))); await pg.press('[name=ergebnis]', 'Enter')
+    await pg.wait_for_selector('.fam-p')
+
+
 async def anmelden(pg, wer='familie@test.de', pw='geheim'):
-    await pg.click('.wer-wolke')
+    await pg.click('.wer-wolke'); await rechne(pg)
     await pg.fill('input[name=email]', wer)
     await pg.fill('input[name=passwort]', pw)
-    await pg.click('.wer-konto form button')
+    await pg.click('[data-form=anmelden] button')
     if pw == 'geheim':
         await pg.wait_for_selector('[data-weg]')
         await pg.click('.wer-konto .wer-zu')
@@ -95,8 +103,8 @@ async def main():
         x = await geraet(b, IPAD, an=False); x.on('request', lambda r: n.append(r.url) if '8200' in r.url else None)
         await waehle(x, 'caro'); await geben(x)
         ok(not n and not srv('/_sql', 'select * from public.staende'), 'Ohne Konto geht nichts ins Netz')
-        await x.goto(BASE + 'wer.html'); await anmelden(x, pw='falsch'); await x.wait_for_function("document.querySelector('.wer-meld').textContent")
-        ok('stimmt nicht' in await x.inner_text('.wer-meld'), 'Falsches Passwort wird verständlich gemeldet')
+        await x.goto(BASE + 'wer.html'); await anmelden(x, pw='falsch'); await x.wait_for_function("document.querySelector('[data-form=anmelden] .wer-meld').textContent")
+        ok('stimmt nicht' in await x.inner_text('[data-form=anmelden] .wer-meld'), 'Falsches Passwort wird verständlich gemeldet')
         await x.context.close()
 
         # Zwei Geräte
@@ -224,7 +232,7 @@ async def main():
         r = await f.evaluate("""async () => { const k = JSON.parse(localStorage.getItem('play01.konto')), h = { Authorization: 'Bearer ' + k.zugang }, u = 'http://localhost:8200/rest/v1/';
           const an = await fetch(u + 'staende?select=bereich'), v = await (await fetch(u + 'verlauf?select=bereich,fassung', { headers: h })).json(), p = await (await fetch(u + "staende?bereich=eq.pianova.v1&fassung=eq.1", { method: 'PATCH', headers: h, body: JSON.stringify({ daten: {}, schub: 'x' }) })).json(); return [an.status, v.length, p.length]; }""")
         ok(r == [403, 0, 0], 'Datenbank: ohne Konto kein Zugriff, fremdes Konto liest und ändert nichts', r)
-        await i.goto(BASE + 'wer.html#konto'); await i.click('[data-weg]'); await i.wait_for_selector('.wer-konto form')
+        await i.goto(BASE + 'wer.html#konto'); await rechne(i); await i.click('[data-weg]'); await i.wait_for_selector('[data-form=anmelden]')
         ok((await lies(i, 'pianova.caro'))['lessons'].get('n1') == '2026-12-24' and await lies(i, 'play01.konto') is None, 'Abmelden: Stände bleiben auf dem Gerät')
         # Gitarre von vorn: gilt auch auf dem anderen Gerät, das Keyboard bleibt samt Übungszeit
         srv('/_sql', 'delete from public.staende'); srv('/_sql', 'delete from public.verlauf')
@@ -240,4 +248,6 @@ async def main():
     print('\nOnline-Speicher in Ordnung.' if not FEHLER else f'\n{len(FEHLER)} Fehler: ' + '; '.join(FEHLER))
     sys.exit(1 if FEHLER else 0)
 
-asyncio.run(main())
+
+if __name__ == '__main__':
+    asyncio.run(main())

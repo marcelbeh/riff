@@ -36,7 +36,12 @@ const heute = (x, y) => { const o = (h) => (tagText(obj(h).d) ? { d: h.d, ok: Ob
 // Häkchen im Gitarrenplan gelten nur für heute: vom selben Tag zusammen, ältere aus der Datei zählen nicht
 const datum = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 const haken = (x, y) => { const t = datum(), l = (o) => (Array.isArray(obj(o)[t]) ? obj(o)[t] : []).map(String).filter(okKey), neu = l(y); return neu.length ? { ...obj(x), [t]: [...new Set([...l(x), ...neu])] } : obj(x); };
+// Familie verwalten: je Angabe zählt die spätere. stimme.familie: Schlüssel zu Picos Begrüßungen mit Namen (pianova/stimme/familie.bin)
+const angabe = (x, gut) => (Array.isArray(x) && typeof x[0] === 'string' && gut(x[0]) ? [x[0], num(x[1])] : null);
+const angaben = (p, q, gut) => Object.fromEntries(keys(p, q).map((k) => { const a = angabe(obj(p)[k], gut), b = angabe(obj(q)[k], gut); return [k, !a ? b : !b ? a : b[1] > a[1] || (b[1] === a[1] && b[0] > a[0]) ? b : a]; }).filter(([, v]) => v));
+export const FAMILIE = 'play01.familie';
 export const MERGE = {
+  [FAMILIE]: (a, b) => { const p = obj(a), q = obj(b); return { namen: angaben(p.namen, q.namen, (n) => n.length <= 20 && !/[<>&"]/.test(n)), weg: angaben(p.weg, q.weg, (w) => w === 'klein' || w === 'gross'), stimme: angaben(p.stimme, q.stimme, (s) => /^[A-Za-z0-9+/]{43}=$/.test(s)) }; },
   // Profil 1 am Keyboard: Lektionen, Bestwerte und Erfolge zusammenführen, Einstellungen vom eigenen Gerät behalten
   'pianova.v1': (a, b) => {
     const p = obj(a), q = obj(b); const date = (x, y) => [x, y].filter((d) => /^\d{4}-\d\d-\d\d$/.test(d)).sort()[0]; const list = (x) => (Array.isArray(x) ? x : []);

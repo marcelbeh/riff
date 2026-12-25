@@ -100,5 +100,5 @@ const dialog = (titel, text, knopf, tun) => {
   d.addEventListener('cancel', (e) => { if (d.dataset.laeuft) e.preventDefault(); });
   document.body.append(d); d.showModal(); d.querySelector('[data-nein]').focus();
 };
-export const fragen = () => dialog('Gitarre wirklich von vorn?', ['Kurse, Prüfungen, Licks, sichere Tempi und deine Übungszeit an der Gitarre beginnen bei null, mit Online-Speicher auch auf euren anderen Geräten.', 'Songs, Passagen, Sounds und Notizen bleiben. Dein Keyboard, Caro, Emma und Leni sind nicht betroffen.', 'Auf diesem Gerät kannst du das 30 Tage lang rückgängig machen.'], 'Zurücksetzen', gitarreZurueck);
+export const fragen = () => dialog('Gitarre wirklich von vorn?', ['Kurse, Prüfungen, Licks, sichere Tempi und deine Übungszeit an der Gitarre beginnen bei null, mit Online-Speicher auch auf euren anderen Geräten.', 'Songs, Passagen, Sounds und Notizen bleiben. Dein Keyboard und die anderen Profile sind nicht betroffen.', 'Auf diesem Gerät kannst du das 30 Tage lang rückgängig machen.'], 'Zurücksetzen', gitarreZurueck);
 export const holenFragen = (kopie) => dialog('Stand zurückholen?', [`Dein Stand an der Gitarre vom ${window.SCHUTZ.wann(kopie.at)} kommt zurück. Was du seitdem geübt hast, bleibt erhalten.`], 'Zurückholen', gitarreHolen);

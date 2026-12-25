@@ -6,10 +6,10 @@
   const PAUSE = 10 * 60 * 1000; // so lange darf die App im Hintergrund sein, ohne neu zu fragen
   const skript = document.currentScript, ORT = skript.dataset.ort, ROOT = new URL('../', skript.src).href;
   const LEUTE = {
-    marcel: { name: 'Marcel', sub: 'Gitarre und Keyboard', instr: ['gitarre', 'keyboard'], stand: 'pianova.v1', bild: 'assets/images/profil-marcel.webp' },
-    caro: { name: 'Caro', sub: 'Keyboard', instr: ['keyboard'], stand: 'pianova.caro', bild: 'assets/images/profil-caro.webp' },
-    emma: { name: 'Emma', sub: 'Spielen mit Pico', instr: ['keyboard'], kids: true, stand: 'pianova.kids', bild: 'assets/images/profil-emma.webp' },
-    leni: { name: 'Leni', sub: 'Spielen mit Pico', instr: ['keyboard'], kids: true, stand: 'pianova.leni', bild: 'assets/images/profil-leni.webp' }
+    marcel: { name: 'Profil 1', sub: 'Gitarre und Keyboard', instr: ['gitarre', 'keyboard'], stand: 'pianova.v1', bild: 'assets/images/profil-marcel.webp' },
+    caro: { name: 'Profil 2', sub: 'Keyboard', instr: ['keyboard'], stand: 'pianova.caro', bild: 'assets/images/profil-caro.webp' },
+    emma: { name: 'Profil 3', sub: 'Spielen mit Pico', instr: ['keyboard'], kids: true, stand: 'pianova.kids', bild: 'assets/images/profil-emma.webp' },
+    leni: { name: 'Profil 4', sub: 'Spielen mit Pico', instr: ['keyboard'], kids: true, stand: 'pianova.leni', bild: 'assets/images/profil-leni.webp' }
   };
   const get = (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } };
   const set = (k, v) => { try { localStorage.setItem(k, v); return true; } catch (e) { return false; } };
@@ -25,8 +25,39 @@
   const speicher = get('play01.test') !== null || set('play01.test', '1') ? kurz.set('play01.test', '1') : false;
   const kennt = (id) => Object.prototype.hasOwnProperty.call(LEUTE, id || '');
   const gewaehlt = kennt(kurz.get('play01.wer')) ? kurz.get('play01.wer') : null;
+  // Namen und Lernwege legt „Familie verwalten“ fest (js/online-konto.js). Sie stehen nie im Code, nur auf dem Gerät und im Familienkonto:
+  // play01.familie = { namen: { id: [Name, Zeit] }, weg: { id: ['klein' oder 'gross', Zeit] }, stimme: { familie: [Schlüssel zu Picos Begrüßungen mit Namen, Zeit] } }
+  const FAMILIE = 'play01.familie', VORGABE = Object.fromEntries(Object.keys(LEUTE).map((id) => [id, LEUTE[id].name]));
+  const objekt = (t) => { try { const x = JSON.parse(t); return x && typeof x === 'object' && !Array.isArray(x) ? x : {}; } catch (e) { return {}; } };
+  const sauber = (t) => String(t == null ? '' : t).replace(/[^\p{L}\p{M}\p{N} .’'-]/gu, '').replace(/\s+/g, ' ').trim().slice(0, 20).trim();
+  const familie = () => { const f = objekt(get(FAMILIE)), o = (x) => (x && typeof x === 'object' && !Array.isArray(x) ? x : {}); return { namen: o(f.namen), weg: o(f.weg), stimme: o(f.stimme) }; };
+  const ladeNamen = () => {
+    const f = familie();
+    Object.keys(LEUTE).forEach((id) => {
+      let n = sauber((f.namen[id] || [])[0]);
+      if (!f.namen[id]) n = sauber(objekt(get(LEUTE[id].stand)).name); // früher stand der Name im Lernstand, er gilt weiter
+      LEUTE[id].eigen = !!n && !/^Profil \d$/.test(n); LEUTE[id].name = LEUTE[id].eigen ? n : VORGABE[id];
+    });
+  };
+  ladeNamen();
+  // Auf „Wer spielt?“ übernimmt die Familie die Namen aus den Lernständen, damit sie auch auf die anderen Geräte kommen
+  if (ORT === 'wahl' && !(window.SCHUTZ && window.SCHUTZ.halt)) {
+    const f = familie(), neu = Object.keys(LEUTE).filter((id) => !f.namen[id] && LEUTE[id].eigen);
+    if (neu.length) { neu.forEach((id) => { f.namen[id] = [LEUTE[id].name, 1]; }); set(FAMILIE, JSON.stringify(f)); }
+  }
+
   const W = window.WER = { LEUTE, ort: ORT, id: gewaehlt || 'marcel', halt: false, root: ROOT };
   Object.assign(W, LEUTE[W.id]);
+  W.sauber = sauber; W.familie = familie;
+  W.ladeNamen = () => { ladeNamen(); Object.assign(W, LEUTE[W.id]); };
+  W.weg = (id) => { const w = (familie().weg[id] || [])[0]; return w === 'klein' || w === 'gross' ? w : ''; };
+  // namen und weg: { id: Wert }. Gespeichert wird nur, was sich ändert, jede Angabe mit ihrer Zeit
+  W.setzeFamilie = ({ namen = {}, weg = {} }) => {
+    const f = familie(), at = Date.now();
+    Object.entries(namen).forEach(([id, n]) => { const x = sauber(n); if (kennt(id) && x !== (LEUTE[id].eigen ? LEUTE[id].name : '')) f.namen[id] = [x, at]; });
+    Object.entries(weg).forEach(([id, w]) => { if (kennt(id) && LEUTE[id].kids && W.weg(id) !== w) f.weg[id] = [w, at]; });
+    const gut = set(FAMILIE, JSON.stringify(f)); W.ladeNamen(); return gut;
+  };
 
   const pfad = () => location.href.split('?')[0].split('#')[0].replace(/index\.html$/, '').slice(ROOT.length) + location.hash;
   const geh = (rel) => { // auch neu laden, wenn sich nur der Teil hinter # ändert: der Stand gehört zur Person
@@ -85,7 +116,7 @@
     const wann = s.at ? `Zuletzt abgeglichen: ${new Date(s.at).toLocaleString('de-DE', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' })} Uhr.` : 'Noch nicht abgeglichen.';
     return s.art === 'ok' || !s.art ? wann : s.art === 'wartet' ? `Auf einem anderen Gerät wurde auch geübt. Beides kommt beim nächsten Profilwechsel zusammen. ${wann}` : s.art === 'netz' ? `Gerade nicht erreichbar. Du kannst normal weiterüben. ${wann}` : `Der letzte Abgleich hat nicht geklappt. Auf diesem Gerät ist alles gespeichert. ${wann}`;
   };
-  W.onlineHtml = (klasse) => `<p class="wer-online-text" role="status">${W.onlineText()}</p><button type="button" class="${klasse}" data-online>${lies('play01.konto') ? 'Verwalten' : 'Einrichten'}</button>`;
+  W.onlineHtml = (klasse) => `<p class="wer-online-text" role="status">${W.onlineText()}</p><button type="button" class="${klasse}" data-online>Familie verwalten</button>`;
   addEventListener('play01-online', () => document.querySelectorAll('.wer-online-text').forEach((e) => { e.textContent = W.onlineText(); }));
 
   /* ---------- Auswahl und Profilknopf ---------- */
@@ -103,12 +134,12 @@
     return (diff >= 7 ? wann : wann + ' ' + verb) + wo;
   };
   const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-  const karte = (id, klein) => { const p = LEUTE[id]; return `<button type="button" class="wer-karte w-${id}" data-wer="${id}"${klein && id === W.id ? ' aria-current="true"' : ''}><span class="wer-bild" aria-hidden="true"><img src="${ROOT + p.bild}" alt="" decoding="async"></span><span class="wer-text"><b>${p.name}</b><small>${p.sub}</small>${klein ? '' : (() => { const z = zuletzt(id); return z ? `<small class="wer-zuletzt">${esc(z)}</small>` : ''; })()}</span>${klein && id === W.id ? '<svg class="wer-da" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>' : ''}</button>`; };
+  const karte = (id, klein) => { const p = LEUTE[id]; return `<button type="button" class="wer-karte w-${id}" data-wer="${id}"${klein && id === W.id ? ' aria-current="true"' : ''}><span class="wer-bild" aria-hidden="true"><img src="${ROOT + p.bild}" alt="" decoding="async"></span><span class="wer-text"><b>${esc(p.name)}</b><small>${p.sub}</small>${klein ? '' : (() => { const z = zuletzt(id); return z ? `<small class="wer-zuletzt">${esc(z)}</small>` : ''; })()}</span>${klein && id === W.id ? '<svg class="wer-da" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>' : ''}</button>`; };
   W.karten = (klein) => Object.keys(LEUTE).map((id) => karte(id, klein)).join('');
-  W.knopf = () => `<button type="button" class="wer-knopf" data-werauf aria-haspopup="dialog" aria-label="Profil ${W.name}, wechseln"><span class="wer-bild w-${W.id}" aria-hidden="true"><img src="${ROOT + W.bild}" alt=""></span><b>${W.name}</b><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>`;
+  W.knopf = () => `<button type="button" class="wer-knopf" data-werauf aria-haspopup="dialog" aria-label="Profil ${esc(W.name)}, wechseln"><span class="wer-bild w-${W.id}" aria-hidden="true"><img src="${ROOT + W.bild}" alt=""></span><b>${esc(W.name)}</b><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>`;
   // Klein im Kopf einer Übung: nur das Bild
   // Im Kids-Bereich ohne Bild: Das Bild der Kinder ist Pico, und Pico steht dort schon als Hilfe-Knopf
-  W.mini = () => `<button type="button" class="wer-mini${W.kids ? ' wer-mini-tuer' : ''}" data-werauf aria-haspopup="dialog" aria-label="${W.name}, Profil wechseln">${W.kids ? '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4H6v16h8M10 12h11M17 8l4 4-4 4"/></svg>' : `<span class="wer-bild w-${W.id}" aria-hidden="true"><img src="${ROOT + W.bild}" alt=""></span>`}</button>`;
+  W.mini = () => `<button type="button" class="wer-mini${W.kids ? ' wer-mini-tuer' : ''}" data-werauf aria-haspopup="dialog" aria-label="${esc(W.name)}, Profil wechseln">${W.kids ? '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4H6v16h8M10 12h11M17 8l4 4-4 4"/></svg>' : `<span class="wer-bild w-${W.id}" aria-hidden="true"><img src="${ROOT + W.bild}" alt=""></span>`}</button>`;
   // Die App kann hier eintragen, wie sie eine laufende Übung anhält (sagt, ob eine Stelle gespeichert wurde) und fortsetzt
   W.halte = null; W.weiter = null;
   let dlg = null;

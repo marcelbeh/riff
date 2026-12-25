@@ -16,6 +16,7 @@ from playwright.async_api import async_playwright
 BASE = (sys.argv[1] if len(sys.argv) > 1 else 'http://localhost:8123/riff/').rstrip('/') + '/'
 ALT = sys.argv[2].rstrip('/') + '/' if len(sys.argv) > 2 else BASE
 FEHLER = []
+FAMILIE = {'play01.familie': {'namen': {'marcel': ['Marcel', 1], 'caro': ['Caro', 1], 'emma': ['Emma', 1], 'leni': ['Leni', 1]}, 'weg': {}, 'stimme': {}}}
 STAND = {
     'riff.practice': {'2026-12-20': 1200, '2026-12-21': 900}, 'riff.practice.art': {'2026-12-20': {'song': 700, 'keyboard': 500}},
     'riff.school': {'u1': {'step': 3, 'quiz': True, 'at': 5}, 'u2': {'step': 1}}, 'riff.hals': {'toene': [3, 2, 0, 0, 0]}, 'riff.licks': {'l1': True}, 'riff.notiz': {'text': 'Bending üben', 'at': 7},
@@ -69,7 +70,7 @@ async def main():
             await pg.goto('about:blank'); await pg.goto(url); await pg.wait_for_timeout(ms)
 
         # 1. Update: mit der alten Version benutzen, dann die neue öffnen
-        ctx, pg = await geraet(STAND, ALT)
+        ctx, pg = await geraet({**STAND, **FAMILIE}, ALT)
         for u in ['#/home', 'pianova/#start']:
             await auf(pg, ALT + u)
         await pg.evaluate("""(p) => new Promise((ja) => { const q = indexedDB.open('riff'); q.onsuccess = () => { const t = q.result.transaction('songs', 'readwrite'), s = t.objectStore('songs'); s.put({ id: 'sdiabr', title: 'x', tracks: [], passages: p }); t.oncomplete = () => { q.result.close(); ja(); }; }; })""", PASSAGEN)
@@ -157,7 +158,7 @@ async def main():
 
         # 10. Leeres Gerät und privates Fenster starten normal
         c6, q = await geraet(); await auf(q, BASE, 1500)
-        ok('Hallo Marcel' in await q.inner_text('body') and await q.evaluate("new Promise((ja) => { const r = indexedDB.open('riff'); r.onsuccess = () => ja([...r.result.objectStoreNames].join()); })") == 'files,songs', 'Neues Gerät startet normal'); await c6.close()
+        ok('Hallo!' in await q.inner_text('body') and await q.evaluate("new Promise((ja) => { const r = indexedDB.open('riff'); r.onsuccess = () => ja([...r.result.objectStoreNames].join()); })") == 'files,songs', 'Neues Gerät startet normal'); await c6.close()
         c7, q = await geraet(); await q.add_init_script("Object.defineProperty(window, 'localStorage', { get() { throw new Error('gesperrt'); } })"); await auf(q, BASE + 'pianova/#start')
         ok('Hallo' in await q.inner_text('body'), 'Ohne Speicher startet das Keyboard trotzdem'); await c7.close()
         await b.close()
