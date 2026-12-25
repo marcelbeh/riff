@@ -95,7 +95,7 @@ P.fingers = (notes, h) => {
     if (c.length === 1) { run.push(c[0]); return; }
     flush(); if (c.every((n) => n.f)) return;
     const a = [...c].sort((x, y) => (x.m - y.m) * s), sp = Math.abs(a[a.length - 1].m - a[0].m);
-    const set = a.length === 2 ? (sp <= 4 ? [1, 3] : [1, 5]) : a.length === 3 ? (Math.abs(a[1].m - a[0].m) <= 3 && sp >= 8 ? [1, 2, 5] : [1, 3, 5]) : a.length === 4 ? [1, 2, 3, 5] : [1, 2, 3, 4, 5];
+    const set = a.length === 2 ? (sp <= 4 ? [1, 3] : [1, 5]) : a.length === 3 ? ((Math.abs(a[1].m - a[0].m) <= 3 && sp >= 8) || Math.abs(a[2].m - a[1].m) >= 5 ? [1, 2, 5] : [1, 3, 5]) : a.length === 4 ? [1, 2, 3, 5] : [1, 2, 3, 4, 5];
     a.forEach((n, i) => { n.f = set[i] || 0; });
   });
   flush();

@@ -15,6 +15,14 @@
   const SB = 'C/C/Am/Am/F/G/C/C', Z = 'Am/F/C/G', LV = 'C G/Am F/C G/F C', LR = 'Am G/F C/C G/F C', V = 'F/G/C/Am', FV = 'C Em/Am G', FR = 'F C/G', FG = 'C F/C G/Am F/C G', SV = 'Am7/F/C/Csus2', SR = 'F/C Csus2/F/C Csus2/G/G/C F/C Csus2',
     // The Scientist in F-Dur: Ablauf nach eigenem Notenblatt (Akkordfolge und Teile), Muster von PLAY 01
     OV = 'Dm7/Bb/F/Fsus2', OR = 'Bb/Bb/F/Fsus2/Bb/Bb/F/C Fsus2/C/C', OZ = 'F/Bb/F/F/Dm7/Bb/F/Fsus2', OS = 'Dm7/Bb/F/F';
+  // Slow Dancing in a Burning Room: Kurzfassung wie im Gitarrenteil (dort Takt 2 bis 35 plus Schlussakkord), nur Akkordfolge. Zweiter Akkord im Takt auf der „Zwei und“
+  const zweiUnd = (o, teile) => {
+    const r = [], l = [], ch = [], parts = []; let b = 0;
+    teile.forEach(([n, e, takte]) => { const p = { n, e, b }; takte.split('/').forEach((t) => { const a = t.trim().split(/\s+/), d = a.length > 1 ? [1.5, 2.5] : [4]; r.push(a.map((c, i) => pat(CH[c], [d[i]])).join(' ')); l.push(a.map((c, i) => pat(BS[c], [d[i]])).join(' ')); a.forEach((c, i) => ch.push(c + ':' + d[i])); b += 4; }); p.end = b; parts.push(p); });
+    return { cat: 'm', ...o, r: r.join('|'), l: l.join('|'), ch: ch.join(' '), parts };
+  };
+  P.SONGS.push(zweiUnd({ id: 'g-slowdancing', neu: 169, links: true, title: 'Slow Dancing in a Burning Room, Kurzfassung', by: 'Am, F, C, G, Dm', st: 3, bpm: 67, band: 'ballade', fit: [['Slow Dancing in a Burning Room', 'John Mayer', 4]] },
+    [['Intro', 1, mal('Am/F C', 6)], ['Rhythmusteil', 2, 'G/Am F/G/Am Dm/Am/F C'], ['Lead-Teil', 1, mal('Am/F C', 2)], ['Bridge', 2, 'Dm Am/Am Dm/Dm Am/G Dm/Dm Am/G F'], ['Letzter Teil', 2, mal('Am/F C', 3)], ['Schluss', 2, 'Am']]));
   P.SONGS.push(
     bau({ id: 'g-stand', title: 'Stand by Me, ganzer Song', by: 'C, Am, F, G', st: 3, bpm: 110, band: 'soul', fit: [['Stand by Me', 'Ben E. King', -3]] }, [['Intro', 1, SB, 'ganz'], ['Strophe 1', 1, SB, 'ganz'], ['Refrain 1', 2, SB, 'halb'], ['Strophe 2', 1, SB, 'ganz'], ['Refrain 2', 2, SB, 'halb'], ['Schluss', 2, 'C', 'ganz']]),
     bau({ id: 'g-zombie', title: 'Zombie, ganzer Song', by: 'Am, F, C, G', st: 3, bpm: 80, band: 'rock', fit: [['Zombie', 'The Cranberries', -5]] }, [['Intro', 1, Z, 'ganz'], ['Strophe 1', 1, mal(Z, 2), 'halb'], ['Refrain 1', 2, mal(Z, 2), 'viertel', 'halb'], ['Zwischenspiel', 1, Z, 'ganz'], ['Strophe 2', 1, mal(Z, 2), 'halb'], ['Refrain 2', 2, mal(Z, 2), 'viertel', 'halb'], ['Schluss', 2, 'Am', 'ganz']]),

@@ -93,6 +93,11 @@ async def main():
         await pg.click('.links'); await pg.wait_for_timeout(200); await pg.click('[data-art=griffe]'); await pg.wait_for_timeout(400)
         ok('links' in await pg.inner_text('.links') and await J(L) == 3 and await J("P.input.want.length") == 3, 'Begleitung nur mit Griffen links')
 
+        await J("() => { P.s.nurlinks = false; P.save(); }"); await seite('#song-g-slowdancing')
+        r = await J("(() => { const s = P.song('g-slowdancing'), g = P.fassung(s, 'griffe'); return { takte: s.end / 4, teile: s.parts.map((p) => p.n + ':' + (p.end - p.b) / 4).join(), zu: [...new Set(g.notes.filter((n) => n.b % 4).map((n) => n.b % 4))].join(), band: P.band.fits(g), weiss: g.notes.every((n) => P.isWhite(n.m)) }; })()")
+        ok(r == {'takte': 35, 'teile': 'Intro:12,Rhythmusteil:6,Lead-Teil:4,Bridge:6,Letzter Teil:6,Schluss:1', 'zu': '1.5', 'band': True, 'weiss': True} and 'links' in await pg.inner_text('.links') and await J(L) == 3, 'Slow Dancing: Ablauf, Wechsel auf der „Zwei und“, Griffe links', r)
+        ok(await J("['scientist', 'g-scientist', 'g-scientist-f'].every((id) => P.spielart(P.song(id)) === 'begleitung')"), 'The Scientist hat Griffe links')
+
         # Vorspielen mit Band und „Im Takt“ laufen in der neuen Fassung
         await seite('#song-ode'); await J("() => { P.s.band = true; window.__t = []; const t = P.audio.tone; P.audio.tone = (m, ...r) => { window.__t.push(m); return t(m, ...r); }; }")
         await pg.click('.demo'); await pg.wait_for_timeout(2600); t = await J("window.__t"); await pg.click('.demo')
