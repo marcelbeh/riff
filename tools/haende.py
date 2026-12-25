@@ -112,7 +112,8 @@ async def main():
         ok(await J("P.input.want.join()") == '65', 'Danach zählt die Eingabe wieder', await J("P.input.want.join()"))
         await q.click('.bsp-auf')
         await bereit()
-        await q.click('.bsp .x')
+        # Sofort beim Schließen, nicht erst mit dem nächsten Bild: sonst ginge auf langsamen Geräten der erste Ton verloren
+        ok(await J("() => { document.querySelector('.bsp .x').click(); return !!P.input.handler; }"), 'Nach dem Schließen zählt sofort wieder jede Taste')
         await q.wait_for_timeout(200)
         ok(await J("P.input.want.join()") == '65' and await J('!!P.input.handler'), 'Knopf „Hände“ mitten in der Aufgabe: Die Stelle bleibt')
         # Zurück im Browser, während das Beispiel offen ist: Die neue Ansicht behält ihre Eingabe

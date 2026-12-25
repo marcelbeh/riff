@@ -19,7 +19,7 @@ function fenster() {
       <div class="bsp-wahl">${seg('hand', 'Hand', [['l', 'Links'], ['b', 'Beide'], ['r', 'Rechts']])}${seg('sicht', 'Ansicht', [['oben', 'Von oben'], ['seite', 'Seite'], ['vorn', 'Von vorn']])}${seg('tempo', 'Tempo', [['0.25', 'Zeitlupe'], ['0.5', 'Langsam'], ['1', 'Normal']])}</div>
       <button class="btn bsp-du">Jetzt du</button></div>`;
   document.body.append(D); $ = (q) => D.querySelector(q); box = $('.bsp-bild');
-  $('.x').onclick = () => D.close(); D.onclose = zu; $('.bsp-du').onclick = () => { const f = offen && offen.jetzt; D.close(); if (f) f(); };
+  $('.x').onclick = schliesse; D.onclose = () => { if (!D.open) zu(); }; $('.bsp-du').onclick = () => { const f = offen && offen.jetzt; schliesse(); if (f) f(); };
   $('.bsp-play').onclick = () => { st.an = !st.an; ui(); };
   $('.bsp-ton').onclick = () => { st.ton = !st.ton; ui(); };
   $('.bsp-lauf input').oninput = (e) => { st.an = false; st.t = e.target.value / 1000 * ges(); ui(); };
@@ -28,7 +28,7 @@ function fenster() {
   let zx = null; box.onpointerdown = (e) => { zx = e.clientX; box.setPointerCapture(e.pointerId); }; box.onpointermove = (e) => { if (zx === null) return; st.dreh -= (e.clientX - zx) * .006; zx = e.clientX; neu = true; }; box.onpointerup = box.onpointercancel = () => { zx = null; };
   D.onkeydown = (e) => { if (e.key === ' ' && e.target.tagName !== 'BUTTON') { e.preventDefault(); $('.bsp-play').click(); } };
   document.addEventListener('visibilitychange', () => { if (document.hidden && offen) { st.an = false; ui(); } });
-  addEventListener('hashchange', () => { if (D.open) D.close(); });
+  addEventListener('hashchange', schliesse);
 }
 const ui = () => {
   $('.bsp-play').innerHTML = P.ic(st.an ? 'pause' : 'start', 26); $('.bsp-play').setAttribute('aria-label', st.an ? 'Anhalten' : 'Abspielen'); $('.bsp-ton').innerHTML = P.ic('ton', 20) + (st.ton ? 'Ton an' : 'Ton aus'); $('.bsp-ton').setAttribute('aria-pressed', st.ton);
@@ -130,6 +130,8 @@ function zu() {
   // Hat inzwischen eine andere Ansicht übernommen, bleibt deren Eingabe
   if (halt) { if (!P.input.handler && halt.lebt()) P.input.handler = halt.h; if (P.input.deaf === 'beispiel') P.input.deaf = halt.d; halt = null; }
 }
+// Das Ereignis „close“ kommt auf langsamen Geräten spät. Die Eingabe soll sofort wieder zählen, deshalb zuerst aufräumen
+function schliesse() { if (!D.open) return; zu(); D.close(); }
 // s: { title, sub, notes, end, bpm, flat, hand }, jetzt: was „Jetzt du“ auslöst
 export async function oeffne(s, jetzt) {
   if (P.kids) return; if (!D) fenster(); if (D.open) return;
@@ -140,7 +142,7 @@ export async function oeffne(s, jetzt) {
   try {
     if (!H) { bau = bau || aufbau(); await bau; $('.bsp-lade').hidden = true; }
     if (offen !== ich) return; lade(s); ui(); mass(); alt = performance.now(); raf = requestAnimationFrame(lauf);
-  } catch (e) { bau = null; console.warn('Beispiel', e); if (D.open) D.close(); P.toast('Das Beispiel lässt sich auf diesem Gerät gerade nicht zeigen. „Vorspielen“ geht weiterhin.'); }
+  } catch (e) { bau = null; console.warn('Beispiel', e); schliesse(); P.toast('Das Beispiel lässt sich auf diesem Gerät gerade nicht zeigen. „Vorspielen“ geht weiterhin.'); }
 }
 // Nur für den Test tools/haende.py
 export const test = { st, plan: () => plan, bereit: () => !!H && !!offen && !!stueck, zeige(t) { st.an = false; st.t = t + VOR; ui(); kamera(1); zeichne(); } };
