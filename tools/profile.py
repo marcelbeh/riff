@@ -112,7 +112,8 @@ async def leni(b):
     # Schutz: beschädigter und fehlender Stand
     await neu.evaluate("SCHUTZ.kopie('Test')"); gut = await stand(neu, LENI); await neu.evaluate("localStorage.setItem('pianova.leni', '{kaputt')"); await neu.reload(); await neu.wait_for_selector('#schutz button')
     ok('Bereich von Leni' in await neu.inner_text('#schutz') and 'Emma' not in await neu.inner_text('#schutz'), 'Schutz: beschädigter Stand von Leni wird erkannt')
-    await neu.click('#schutz button'); await neu.wait_for_timeout(1500); ok(await stand(neu, LENI) == gut, 'Schutz: Lenis Stand kommt aus der Schutzkopie zurück')
+    async with neu.expect_navigation(): await neu.click('#schutz button')  # erst nach dem Neuladen ist das Zurückholen fertig
+    await neu.wait_for_timeout(500); ok(await stand(neu, LENI) == gut, 'Schutz: Lenis Stand kommt aus der Schutzkopie zurück')
     await neu.evaluate("const k = JSON.parse(localStorage['pianova.leni']); k.kid.stars = {}; localStorage['pianova.leni'] = JSON.stringify(k)"); await neu.reload()
     try: await neu.wait_for_selector('#schutz button', timeout=15000)  # die Warnung kommt nach dem Vergleich mit der Schutzkopie, auf langsamen Rechnern später
     except Exception: pass
