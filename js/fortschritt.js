@@ -19,7 +19,7 @@ const sv = (d, s = 30, fill) => `<svg width="${s}" height="${s}" viewBox="0 0 24
 const IC = { uhr: sv('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'), feuer: sv('<path d="M12 2c1 4 6 6 6 12a6 6 0 01-12 0c0-3 2-4 2.500-7 1.500 1 2 2 2 3.500C12 8 12.500 5 12 2z"/>', 30, 1), bars: sv('<path d="M5 20v-7M10 20V9M15 20V4M20 20v-9"/>') };
 const ZEI = { play: '<path d="M8 5v14l11-7z"/>', welle: '<path d="M2 12c2.5-5 4.500-5 6.500 0s4 5 6.500 0 4.500-5 6.500 0"/>', bend: '<path d="M5 20c7 0 9-6 9-15"/><path d="M10 8.500l4-4 4 4"/>', note: '<path d="M9 18V6l11-2v12"/><circle cx="6.500" cy="18" r="2.500"/><circle cx="17.500" cy="16" r="2.500"/>', blitz: '<path d="M13 2L4 14h7l-1 8 9-12h-7z"/>', stern: '<path d="M12 3l2.800 6 6.500.700-4.900 4.400 1.400 6.500L12 17.200 6.200 20.600l1.400-6.500L2.700 9.700 9.200 9z"/>' };
 const CHEV = sv('<path d="M9 6l6 6-6 6"/>', 22);
-const tagKurz = (d) => { const [y, m, t] = String(d).split('-'); return t ? `${+t}.${+m}.` : d; };
+const tagKurz = (d) => { const [, m, t] = String(d).split('-'); return t ? `${+t}.${+m}.` : d; };
 const day = (t) => new Date(t).toLocaleDateString('de-DE', { day: 'numeric', month: 'long' });
 
 // Verlauf: Bending-Treffer je Woche und Prüfungen im ersten Versuch

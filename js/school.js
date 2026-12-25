@@ -9,7 +9,7 @@ import * as mess from './messung.js';
 import { halsCard, halsLink } from './hals.js';
 import { ohrLink } from './ohr.js';
 import { urlaub, setUrlaub } from './urlaub.js';
-import { dayMin, setDay, schoolMin, daySeg } from './plan.js';
+import { dayMin, setDay, schoolMin } from './plan.js';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const pick = (a) => a[Math.floor(Math.random() * a.length)];

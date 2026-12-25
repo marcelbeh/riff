@@ -432,10 +432,10 @@
       ctx.app.innerHTML = '<div class="full"></div>'; const root = ctx.app.firstElementChild;
       root.innerHTML = `<div class="studio lite info kids kspiel kfrei"><header class="shead"><button class="back" aria-label="Zurück zum Start">${I('zurueck', 22)}</button><div class="ttl"><h1>🎹 Frei spielen</h1><p class="cnt">Keine Aufgabe, keine Sterne</p></div><div class="stat" role="status"></div><button class="inp" aria-label="Eingabe wählen"></button>${window.WER ? WER.mini() : ''}</header><div class="stage"><div class="card say ask"><div class="kpico">${pico('hallo')}<p>Hier darfst du einfach ausprobieren. Spiel, was dir einfällt! Ich sage dir, welcher Ton das war.</p></div><div class="kfreiton" hidden></div></div></div><div class="glow"></div><div class="keys"></div></div>`;
       const kb = P.kbd(root.querySelector('.keys'), 60, 72, true); P.kidKeys(kb, true);
-      const ton = root.querySelector('.kfreiton'); let n = 0;
+      const ton = root.querySelector('.kfreiton');
       if (!K().entdeckt) { K().entdeckt = 1; P.save(); }
       const h = ({ m, on, src }) => {
-        if (on && (src === 'touch' || (src === 'midi' && P.s.echo))) P.audio.tone(m, 1); kb.press(m, on); if (!on) return; P.practised(); n++;
+        if (on && (src === 'touch' || (src === 'midi' && P.s.echo))) P.audio.tone(m, 1); kb.press(m, on); if (!on) return; P.practised();
         const [tier, emo] = P.TIER(m); ton.hidden = false; ton.style.setProperty('--kc', P.KC(m)); ton.innerHTML = `<em>${emo || '🎵'}</em><b>${P.tastenName(m)}</b>${tier ? `<small>${tier}</small>` : ''}`; ton.classList.remove('hops'); void ton.offsetWidth; ton.classList.add('hops');
       };
       const stop = () => { if (P.input.handler === h) { P.input.handler = null; P.input.want = []; P.input.size = 0; } P.save(); };

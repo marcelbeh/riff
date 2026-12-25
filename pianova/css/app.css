@@ -1,7 +1,7 @@
 /* Keyboard-Bereich von PLAY 01: gemeinsame Werte aus tokens.css (wird vorher geladen), Schriften aus vendor/fonts. Orange = linke Hand, Pink = rechte Hand */
 @font-face{font-family:"DM Sans";font-weight:100 1000;font-display:swap;src:url(../../vendor/fonts/dm-sans-latin-ext-wght-normal.woff2) format("woff2");unicode-range:U+0100-02BA,U+1E00-1E9F,U+20A0-20AB}
 @font-face{font-family:"DM Sans";font-weight:100 1000;font-display:swap;src:url(../../vendor/fonts/dm-sans-latin-wght-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215}
-:root{color-scheme:dark;--serif:"DM Sans",system-ui,sans-serif;--hair:var(--linie-12);--card:var(--flaeche-1);--line:var(--flaeche-1);--ink:var(--schrift);--dim:var(--schrift-3);--or:var(--kupfer-hell);--or2:var(--kupfer-hell);--r:var(--violett);--l:var(--kupfer-hell);--ende:0}
+:root{color-scheme:dark;--serif:"DM Sans",system-ui,sans-serif;--hair:var(--linie-12);--card:var(--flaeche-1);--line:var(--flaeche-1);--ink:var(--schrift);--dim:var(--schrift-3);--or:var(--kupfer-hell);--or2:var(--kupfer-hell);--r:var(--violett);--l:var(--kupfer-hell)}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 "DM Sans",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
@@ -170,7 +170,6 @@ nav .pill{display:contents}
 /* ---------- Kids-Modus ---------- */
 .modus button{flex:1;min-height:44px;border-radius:var(--radius);font-size:var(--text-m);font-weight:600;color:var(--schrift-2)}
 .modus [aria-pressed=true]{background:var(--aktiv);color:var(--schrift);box-shadow:0 0 0 1px rgba(214,140,190,.3) inset}
-.khi h1{font-size:46px;line-height:1.05}.khi p{margin-top:8px;font-size:19px;color:var(--dim)}
 .kst{flex:none;width:64px;height:64px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:var(--titel-l);line-height:1;background:radial-gradient(circle at 35% 30%,var(--kids-punkt),var(--kids-punkt-2));box-shadow:var(--kante);color:var(--or)}
 .kgo{display:flex;align-items:center;gap:var(--abstand-5);padding:22px 24px;margin-top:24px;border-radius:24px;background:var(--flaeche);box-shadow:var(--glow)}
 .kgo .kst{width:84px;height:84px;font-size:46px}
@@ -184,12 +183,7 @@ nav .pill{display:contents}
 .karte li>a,.karte li>span{display:flex;flex-direction:column;align-items:center;gap:var(--abstand-2);text-align:center;padding:8px 4px;border-radius:18px}
 .karte li>a:hover{background:#1A1620}
 .karte li:not(:last-child)::after{content:"";position:absolute;top:44px;left:calc(50% + 40px);width:calc(100% - 66px);border-top:3px dotted #4A3A4E;z-index:-1}
-.karte li:nth-child(4n)::after{display:none}
-.kpunkt{width:76px;height:76px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:38px;line-height:1;background:radial-gradient(circle at 35% 30%,var(--kids-punkt),var(--kids-punkt-2));box-shadow:var(--kante)}
-.karte .jetzt .kpunkt{background:var(--brand);box-shadow:var(--glow);outline:3px solid rgba(232,144,90,.35);outline-offset:4px}
-.karte .zu .kpunkt{color:#5B5262;background:var(--kids-punkt-zu)}
-.karte .kname b{display:block;font-size:var(--text-m);line-height:1.25}.karte .kname small{color:var(--dim);font-size:var(--text-xs)}.karte .zu b{color:#77707E}
-.kschatz .kpunkt{background:var(--kids-punkt-zu);filter:grayscale(1);opacity:.5}.kschatz.auf .kpunkt{filter:none;opacity:1;background:radial-gradient(circle,#4A3A1E,var(--kids-punkt-2))}
+.karte li:nth-child(4n)::after{display:none}.karte .zu b{color:#77707E}
 .kmini{margin-top:36px}.kmini .card{display:flex;align-items:center;gap:var(--abstand-4);border-radius:20px}.kmini b{font-size:20px}.kmini p{color:var(--dim);margin-top:2px}
 .klist{gap:var(--abstand-3)}.kli{display:flex;align-items:center;gap:var(--abstand-4);padding:14px 18px;border-radius:20px}.kli>span:nth-child(2){flex:1;min-width:0}.kli b{font-size:var(--text-xl)}.kli p{color:var(--dim);font-size:var(--text-m);margin-top:2px}.kli.zu{opacity:.55}
 .kalbum{list-style:none;margin:20px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:14px}
@@ -207,13 +201,12 @@ nav .pill{display:contents}
 .kids .kbd span{display:flex;flex-direction:column;align-items:center;gap:2px;line-height:1}.kids .kbd span b{font-size:var(--text-xl)}.kids .kbd span em{font-style:normal;font-size:clamp(14px,2.2vw,22px)}
 .kres .ksterne{margin-bottom:10px}.kres .ksterne i:not(.on){color:var(--kids-stern-leer)}
 .kneu{display:flex;align-items:center;justify-content:center;gap:var(--abstand-3);margin:14px auto 4px;padding:10px 18px;width:max-content;max-width:100%;border-radius:var(--radius-rund);background:var(--flaeche);box-shadow:var(--glow)}.kneu span{font-size:var(--titel-l);line-height:1}.kneu b{font-size:var(--text-xl)}
-.lnk{margin-top:12px;color:var(--or);font-weight:600;text-decoration:underline;min-height:44px}
 .kspiel .ask{text-align:center;max-width:560px}.kspiel .ask p{font-size:21px;margin-top:8px}.kspiel .ask h2{font-size:30px}
 .kn{width:132px;height:132px;margin:0 auto 6px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(circle at 35% 30%,color-mix(in srgb,var(--kc) 60%,#fff 0%),color-mix(in srgb,var(--kc) 55%,var(--grund)));box-shadow:0 0 0 4px color-mix(in srgb,var(--kc) 35%,transparent)}
 .kn em{font-style:normal;font-size:52px;line-height:1}.kn b{font-size:40px;line-height:1;color:var(--schrift-dunkel);margin-top:2px}
 @media(max-width:1000px){.karte{grid-template-columns:repeat(3,minmax(0,1fr))}.karte li:nth-child(n)::after{display:block}.karte li:nth-child(3n)::after{display:none}}
-@media(max-width:760px){.kidsmode .gear{display:none}.khi h1{font-size:36px}.kgo{gap:14px;padding:16px}.kgo .kst{width:64px;height:64px;font-size:36px}.kgo b{font-size:21px}.kplay{display:none}}
-@media(max-width:620px){.karte{grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 10px}.karte li:nth-child(n)::after{display:block}.karte li:nth-child(2n)::after{display:none}.kpunkt{width:68px;height:68px;font-size:var(--titel-l)}.kalbum{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.kalbum li span{font-size:38px}}
+@media(max-width:760px){.kidsmode .gear{display:none}.kgo{gap:14px;padding:16px}.kgo .kst{width:64px;height:64px;font-size:36px}.kgo b{font-size:21px}.kplay{display:none}}
+@media(max-width:620px){.karte{grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 10px}.karte li:nth-child(n)::after{display:block}.karte li:nth-child(2n)::after{display:none}.kalbum{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.kalbum li span{font-size:38px}}
 
 /* Pico, der Klavier-Coach */
 .kfips{display:flex;align-items:center;gap:var(--abstand-2)}
@@ -295,7 +288,6 @@ span.wk-icon{background:linear-gradient(150deg,rgba(139,92,246,.35),rgba(216,137
 .wk-it{flex:1;min-width:0}.wk-it h2{font-size:28px}.wk-it p{margin-top:4px;color:var(--schrift-2);font-size:17px;line-height:1.4}
 .wk-fs{display:flex;align-items:center;gap:var(--abstand-3);margin-top:10px}.wk-fs span{font-weight:700;font-size:var(--text-m)}.wk-fs i{flex:1;max-width:280px;height:10px;border-radius:99px;background:var(--ton-2);position:relative;overflow:hidden}.wk-fs i::after{content:"";position:absolute;inset:0 auto 0 0;width:var(--p);background:linear-gradient(90deg,var(--violett),var(--magenta));border-radius:inherit}.wk-fs small{color:var(--dim);font-size:var(--text-m);white-space:nowrap}
 .wk-los{flex:none;min-height:56px;padding:0 26px;border-radius:var(--radius-rund);font-size:19px;display:inline-flex;align-items:center;gap:10px;background:linear-gradient(100deg,var(--kupfer-hell),#B8653A);color:#1A0F0A;box-shadow:0 8px 24px rgba(216,137,90,.3)}
-.wk-los2{flex:none}
 .wk-zu{flex:none;display:inline-flex;flex-direction:column;align-items:flex-end;gap:2px;color:var(--kids-siegel-zu);font-weight:600;text-align:right}.wk-zu svg{display:inline}.wk-zu small{color:var(--dim);font-weight:500}
 .wk-leiste{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:var(--abstand-2)}
 .wk-leiste button,.wk-mini{position:relative;display:flex;flex-direction:column;align-items:center;gap:var(--abstand-1);padding:10px 6px;border-radius:18px;text-align:center}
@@ -331,7 +323,7 @@ html:not(.kids) .week .b:not(.zero):not(.is-today),html:not(.kids) .wk .on:not(.
 html:not(.kids) .week .b.is-today,html:not(.kids) .wk .today i{background:var(--kupfer)}
 html:not(.kids) .inp.ok{border-color:var(--kupfer);color:var(--kupfer-schrift-3)}
 html:not(.kids) .wk-fs i::after{background:var(--kupfer)}
-html:not(.kids) .hero img,html:not(.kids) .bc-hero img,html:not(.kids) .ph-hero img{filter:saturate(.55)}
+html:not(.kids) .hero img,html:not(.kids) .bc-hero img{filter:saturate(.55)}
 /* v97 Noten-Detektiv */
 .kspiel .kbrd{width:min(520px,100%);height:min(190px,26vh)}.knote{margin:8px 0 0;font-size:20px;line-height:1.35}.knote b{font-size:24px}
 /* v98 Kids: Entdecken, Erfolg, Wahl, Könnerbuch */

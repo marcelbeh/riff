@@ -1,7 +1,7 @@
 // PLAY 01 – persönliches Gitarren-Übungsstudio · Designsprache „Midnight Studio“
 import * as db from './db.js';
 import { Engine, wav } from './audio.js';
-import { totalBars, position, formatTime, barToTime } from './grid.js';
+import { position, formatTime, barToTime } from './grid.js';
 import * as stats from './stats.js';
 import { INSTR, WERK } from './instrument.js';
 import { MicPitch, BendTracker, freqToMidi, noteName } from './pitch.js';
@@ -26,7 +26,7 @@ import { punkt } from './instrument.js';
 import { passagenMischen } from './abgleich.js';
 import { fragen as zurueckFragen, angebot, holenFragen } from './zurueck.js';
 
-export const APP_VERSION = '169';
+export const APP_VERSION = '170';
 const app = document.getElementById('app');
 const engine = new Engine();
 let cleanup = null;
@@ -141,7 +141,7 @@ async function go() {
   if (page === 'frei' && parts[1]) {
     const res = await unlock(parts[1]);
     history.replaceState(null, '', '#/studio');
-    if (res === 'ok' && extraKey() && packKey()) { toast('Freigeschaltet. Solo und PLAY-01-Band werden geladen …'); seedPack().then((c) => { if (c && !engine.playing && location.hash.startsWith('#/song/')) { toast('Solo und Hillier-Track sind eingestellt.'); route(); } }); location.replace('#/song/sdiabr-solo/ueben'); return; }
+    if (res === 'ok' && extraKey() && packKey()) { toast('Freigeschaltet. Solo und PLAY-01-Band werden geladen …'); seedPack().then((c) => { if (c && !engine.playing && location.hash.startsWith('#/song/')) { toast('Solo und PLAY-01-Band sind eingestellt.'); route(); } }); location.replace('#/song/sdiabr-solo/ueben'); return; }
     if (res === 'ok') { toast('Freigeschaltet. Tabs und Tracks werden geladen …'); location.replace('#/song/sdiabr/ueben'); return; }
     toast(res === 'netz' ? 'Keine Verbindung. Öffne den Link gleich noch einmal.' : 'Der Freischalt-Link ist unvollständig.');
     page = 'studio';
@@ -574,7 +574,7 @@ async function renderSettings(main, songs) {
   };
   if (packKey()) main.querySelector('#copyKey').onclick = async () => { try { await navigator.clipboard.writeText(unlockLink()); toast('Link kopiert. Öffne ihn auf dem anderen Gerät.'); } catch (e) { prompt('Link kopieren:', unlockLink()); } };
   else unlockForm(main.querySelector('#ulBox'), () => renderSettings(main, songs));
-  if (main.querySelector('#ulBox2')) unlockForm(main.querySelector('#ulBox2'), () => { toast('Solo und Hillier-Track sind eingestellt.'); location.hash = '#/song/sdiabr-solo/ueben'; }, 'Code für Solo-Fragmente und Hillier-Track', 'Einmal pro Gerät. Beides wird danach automatisch geladen.');
+  if (main.querySelector('#ulBox2')) unlockForm(main.querySelector('#ulBox2'), () => { toast('Solo und PLAY-01-Band sind eingestellt.'); location.hash = '#/song/sdiabr-solo/ueben'; }, 'Code für Solo-Fragmente und Hillier-Track', 'Einmal pro Gerät. Beides wird danach automatisch geladen.');
   if (location.hash.includes('code=1') && main.querySelector('.unlock input')) setTimeout(() => { const el = main.querySelector('.unlock input'); if (el) { el.scrollIntoView({ block: 'center' }); el.focus(); } }, 100);
   main.querySelectorAll('[data-ton]').forEach((b) => {
     b.onclick = () => {

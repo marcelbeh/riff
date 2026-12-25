@@ -2,7 +2,7 @@
 // Der Mensch ist ein fertiges Modell (Microsoft Rocketbox, MIT), figur(p) stellt seine Knochen aus wenigen Zahlen: Tastenhöhe, Abstand, Rücken, Kopf, Schultern, Handgelenk.
 import * as T from '../../vendor/three/three-haende.min.js';
 import MENSCH from './figur-modell.js';
-import { Hand, X, B, TIEF, istW, loese, mix } from './haende.js';
+import { Hand, X, B, istW, loese, mix } from './haende.js';
 
 export const V = (x, y, z) => new T.Vector3(x, y, z);
 const BG = Object.getPrototypeOf(T.LatheGeometry), AX = V(1, 0, 0), AY = V(0, 1, 0);
@@ -47,7 +47,7 @@ class Mensch {
   dreh(n, d) { const { k, q0 } = this.b[n]; k.parent.updateWorldMatrix(true, false); k.quaternion.copy(k.parent.getWorldQuaternion(new T.Quaternion()).invert().multiply(d.clone().multiply(q0))); }
   neige(n, w) { this.dreh(n, new T.Quaternion().setFromAxisAngle(AX, -w)); this.w = w; }
   // Becken so setzen, dass die Hüftgelenke an der Stelle h liegen
-  start(h) { const { k, p0 } = this.b.Pelvis; k.parent.updateWorldMatrix(true, false); k.position.copy(k.parent.worldToLocal(h.clone())); }
+  start(h) { const { k } = this.b.Pelvis; k.parent.updateWorldMatrix(true, false); k.position.copy(k.parent.worldToLocal(h.clone())); }
   schulter(n, s, w) { this.dreh(n + ' Clavicle', new T.Quaternion().setFromAxisAngle(V(0, 0, 1), s * w).multiply(new T.Quaternion().setFromAxisAngle(AX, -this.w * 0))); }
   // Zwei Knochen auf ein Ziel ausrichten, pol zeigt, wohin das Gelenk dazwischen knickt. Gibt das Gelenk zurück
   zwei(a, b, c, ziel, pol) {

@@ -61,7 +61,7 @@ function bild(t) {
 }
 const auf = (p) => { const q = p.clone().project(cam); return [(q.x + 1) / 2 * box.clientWidth, (1 - q.y) / 2 * box.clientHeight]; };
 function marken() {
-  const W = box.clientWidth, H = box.clientHeight, L = [], belegt = []; let s = '';
+  const W = box.clientWidth, H = box.clientHeight, belegt = []; let s = '';
   const f = st.tab === 'stand' ? passt() !== 0 : st.wahl !== 'ok', farbe = f ? '#e39a6c' : '#b79dff';
   const zug = (P) => { s += `<polyline points="${P.map((p) => auf(p).map((v) => v.toFixed(1)).join()).join(' ')}" fill="none" stroke="${farbe}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="1 7"/>`; };
   if (st.tab !== 'haende') zug([A.schulter, A.ellbogen, A.gelenk].map((p) => p)); else zug([A.ellbogen, A.gelenk, A.knoechel].map((p) => p));

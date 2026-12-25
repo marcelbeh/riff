@@ -14,14 +14,6 @@ const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '
 const KEY = 'riff.bootcamp';
 export const SDIABR = 'sdiabr';
 
-export const PHASES = [
-  { nr: 1, title: 'Fundament', sub: 'Ton, Stimmung, Bending mit Zielton', goals: ['Pentatonik Box 1 auswendig', 'Full-Bend trifft G♯ (±10 Cent)', 'Stimmen und Pegel vor jeder Aufnahme'], song: 'Intro · Takte 15–23' },
-  { nr: 2, title: 'Rhythmus & Chuck', sub: 'Groove der Strophe, lückenlose Wechsel', goals: ['Strophe 1 bei 60 BPM', 'Chuck auf 2 und 4, satt und stumm', 'Wechsel Strophe → Refrain ohne Lücke'], song: 'Strophe und Refrain · Takte 24–37' },
-  { nr: 3, title: 'Lead-Sprache', sub: 'Bendings, Vibrato, Fall-Bends', goals: ['Full-Bend halten mit Vibrato', 'Fall-Bend aus dem 14. Bund', 'Licks in Box 1 und 2 verbinden'], song: 'Solo und Bridge · Takte 56–67' },
-  { nr: 4, title: 'Der ganze Song', sub: 'Alles am Stück, mit Dynamik', goals: ['Durchlauf im Originaltempo 67', 'Leise Strophe, laute Soli', 'Aufnahme mit Coach-Feedback'], song: 'Zero2Hero komplett · 132 Takte' },
-  { nr: 5, title: 'Take 2 & Solo', sub: 'Die zwei schweren Versionen', goals: ['Take 2 Takt für Takt sauber', 'Solo: jedes Bending auf Tonhöhe', 'Beides am Stück zum Band-Track'], song: 'Slow Dancing · Take 2 und Solo' }
-];
-
 // Der komplette Song (Tab-Fassung „Zero2Hero“, eigene Taktzählung; die Schule nutzt die Kurzfassung mit 35 Takten): Abschnitte mit erstem und letztem Takt
 export const ZERO = 'sdiabr-zero';
 const PARTS = [['Live-Intro', 1, 14], ['Intro', 15, 23], ['Strophe 1', 24, 31], ['Refrain 1', 32, 37], ['Break', 38, 41], ['Strophe 2', 42, 49], ['Refrain 2', 50, 55], ['Solo', 56, 59], ['Bridge', 60, 67], ['Outro live', 68, 98], ['2. Gitarre: Intro, Break', 99, 103], ['2. Gitarre: Outro', 104, 132]];
@@ -221,10 +213,3 @@ export function renderAbschnitte(main) {
   wire(main, redraw, 'known', (x, v) => { x.bars = { ...x.bars, [x.part]: Math.max(0, Math.min(size(PARTS[x.part]), (x.bars[x.part] || 0) + Number(v))) }; });
 }
 
-// ---------- Meilensteine (auf der Seite Fortschritt) ----------
-export function milestones(root) {
-  const s = load();
-  const all = PHASES.flatMap((p, i) => p.goals.map((x, j) => ({ x, i, j, on: (s.goals[`p${i}`] || []).includes(j) })));
-  root.innerHTML = `<div class="label">Meilensteine <b>${all.filter((g) => g.on).length} von ${all.length}</b></div><div class="ms">${all.map((g) => `<button data-bcg="${g.i}:${g.j}" aria-pressed="${g.on}"><span>${g.on ? check : ''}</span>${esc(g.x)}</button>`).join('')}</div>`;
-  wire(root, () => milestones(root), 'bcg', (x, v) => { const [p, j] = v.split(':').map(Number); x.goals[`p${p}`] = flip(x.goals[`p${p}`] || [], j); });
-}

@@ -8,7 +8,6 @@ export function noteName(midi) {
 }
 
 export function freqToMidi(f, a4 = 440) { return 69 + 12 * Math.log2(f / a4); }
-export function midiToFreq(m, a4 = 440) { return a4 * 2 ** ((m - 69) / 12); }
 
 // YIN: liefert {freq, clarity, rms} oder null bei Stille/Rauschen
 export function yin(buf, sampleRate, scratch, { threshold = 0.15, minF = 65, maxF = 1400, minRms = 0.006 } = {}) {

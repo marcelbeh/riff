@@ -41,12 +41,6 @@ export function uid() {
 }
 
 // Datei als ArrayBuffer speichern (robuster als Blob in älterem Safari).
-export async function saveFile(file) {
-  const id = uid();
-  const data = await file.arrayBuffer();
-  await put('files', { id, name: file.name, type: file.type, data });
-  return id;
-}
 
 export async function requestPersistence() {
   try {

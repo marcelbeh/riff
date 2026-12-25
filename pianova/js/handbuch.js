@@ -193,7 +193,7 @@ const br=t=>t.replace('/','/<wbr>').replace('.&D','.&<wbr>D');
 
 /* Navigation */
 const NAV=[['start','start','Start','Start'],['knoepfe','knopf','Knöpfe','Knöpfe'],['leuchttasten','licht','Leuchttasten','Leuchten'],['keys','stufen','Keys to Success','Schritte'],['songbook','buch','Songbook','Songs'],['duo','duo','Duo-Modus','Duo']];
-let ort='start',uhr=[],aufraeumen=()=>{};const spaeter=(f,ms)=>uhr.push(setTimeout(f,ms)),stopp=()=>{uhr.forEach(clearTimeout);uhr=[]};
+let ort='start',uhr=[];const spaeter=(f,ms)=>uhr.push(setTimeout(f,ms)),stopp=()=>{uhr.forEach(clearTimeout);uhr=[]};
 const pico=(b,t)=>`<div class="pico nurk"><img src="bilder/pico-${b}.webp" alt="" width="440" height="440"><p>${t}</p></div>`;
 const klapp=(i,t,inn,offen)=>`<details${offen?' open':''}><summary>${ic(i)}<span>${t}</span>${ic('pfeil')}</summary><div class="in">${inn}</div></details>`;
 const offenH=t=>`<div class="offen">${ic('info')}<p><b>Nicht verifiziert:</b> ${t}</p></div>`;

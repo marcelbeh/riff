@@ -16,9 +16,6 @@ export function mapTime(time, fromTrack, toTrack, beatsPerBar) {
   return barToTime(timeToBar(time, fromTrack, beatsPerBar), toTrack, beatsPerBar);
 }
 
-export function totalBars(duration, track, beatsPerBar) {
-  return Math.max(1, Math.floor(timeToBar(duration, track, beatsPerBar) - 1e-6));
-}
 
 export function wrapLoop(pos, loopStart, loopEnd) {
   if (loopEnd > loopStart && pos >= loopEnd) return loopStart + ((pos - loopStart) % (loopEnd - loopStart));
@@ -47,12 +44,6 @@ export function position(time, track, beatsPerBar) {
 }
 
 // „Intro_70bpm.mp3“, „Song 65 BPM.wav“, „bpm-80.m4a“ → Zahl
-export function bpmFromName(name) {
-  const m = name.match(/(\d{2,3})\s*[-_ ]?\s*bpm/i) || name.match(/bpm\s*[-_ ]?\s*(\d{2,3})/i);
-  if (!m) return null;
-  const v = Number(m[1]);
-  return v >= 30 && v <= 300 ? v : null;
-}
 
 export function formatTime(sec) {
   if (!isFinite(sec) || sec < 0) sec = 0;
