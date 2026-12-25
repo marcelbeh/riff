@@ -189,6 +189,9 @@ HOEREN = """async (basis) => {
   for (let a = 60; a <= 72; a++) for (const d of [-4, -3, -2, -1, 1, 2, 3, 4]) { r.abaN++; if (lauf([[a, .3, .6], [a + d, .8, .5]], [[a], [a + d], [a]], 2).g > 2) r.aba++; if (lauf([[a, .3, .55], [a + d, .8, .55], [a, 1.3, .5]], [[a], [a + d], [a]], 2.2).g === 3) r.abaGut++; }
   for (const A of [[60, 64, 67], [59, 62, 67], [57, 60, 64], [60, 65, 69], [48, 52, 55], [48, 64], [64, 67], [55, 59, 65]]) { r.akkordN++; r.akkord += lauf(A.map((m, i) => [m, .3 + i * .012, 1]), [A], 1.6).g; A.forEach((w) => { r.fehltN++; r.fehlt += lauf(A.filter((m) => m !== w).map((m, i) => [m, .3 + i * .012, 1]), [A], 1.6).g; }); }
   for (let m = 60; m <= 72; m++) { r.gleichN += 4; r.gleich += lauf([0, 1, 2, 3].map((i) => [m, .3 + i * .4, .28]), [[m], [m], [m], [m]], 2.4).g; r.haltenN++; if (lauf([[m, .3, 2]], [[m], [m]], 2.4).g > 1) r.halten++; }
+  // Griffe links (griffe.js): drei tiefe Töne eng beieinander, allein und mit Melodieton. Fehlt ein Ton, geht es nicht weiter
+  r.griff = r.griffN = r.griffFehlt = r.griffFehltN = 0; const paare = new Map(); P.SONGS.forEach((x) => { if (P.spielart(x) !== 'melodie') return; const g = new Map(); P.fassung(x, 'griffe').notes.forEach((n) => { const k = n.b.toFixed(3); g.set(k, [...(g.get(k) || []), n.m]); }); g.forEach((v) => { v = [...new Set(v)].sort((x, y) => x - y); if (v.length > 2) paare.set(v.join(), v); }); });
+  for (const A of paare.values()) { r.griffN++; r.griff += lauf(A.map((m, i) => [m, .3 + i * .012, 1.2]), [A], 1.7).g; A.forEach((w) => { if (A.some((o) => o < w && [12, 19, 24, 28, 31, 36].includes(w - o))) return; r.griffFehltN++; r.griffFehlt += lauf(A.filter((m) => m !== w).map((m, i) => [m, .3 + i * .012, 1.2]), [A], 1.7).g; }); }
   // Schwacher Grundton: Raum oder Mikrofon schlucken ihn. Oktave darüber darf trotzdem nicht durchgehen
   const filter = (m) => { const f = 440 * Math.pow(2, (m - 69) / 12), w = 2 * Math.PI * f / SR, q = Math.sin(w) / 6, c = Math.cos(w); return (x) => { let y = x; for (let z = 0; z < 2; z++) { const o = new Float32Array(y.length); let x1 = 0, x2 = 0, y1 = 0, y2 = 0; const a0 = 1 + q; for (let i = 0; i < y.length; i++) { const v = (y[i] - 2 * c * x1 + x2 + 2 * c * y1 - (1 - q) * y2) / a0; x2 = x1; x1 = y[i]; y2 = y1; y1 = v; o[i] = v; } y = o; } return y; }; };
   r.duenn = r.duennN = r.duennOkt = 0; for (let m = 60; m <= 72; m++) { const roh = ton(m), g = filter(m)(roh); lager[m] = roh.map((v, i) => v * .06 + g[i] * .94); r.duennN++; r.duenn += lauf([[m, .3, 1]], [[m]], 1.4).g; lager[m] = roh; r.duennOkt += lauf([[m + 12, .3, 1]], [[m]], 1.4).g; }
@@ -215,6 +218,8 @@ async def hoeren(b):
     ok(r['abaGut'] >= r['abaN'] * .95, 'Mikrofon: gebunden A-B-A wirklich gespielt: wird erkannt')
     ok(r['akkord'] == r['akkordN'], 'Mikrofon: ganze Akkorde werden erkannt')
     ok(r['fehlt'] <= 1, 'Mikrofon: fehlt ein Ton im Akkord, geht es nicht weiter')
+    ok(r['griffN'] > 30 and r['griff'] >= r['griffN'] * .9, 'Mikrofon: Griffe links mit Melodie werden erkannt')
+    ok(r['griffFehlt'] <= r['griffFehltN'] * .04, 'Mikrofon: fehlt im Griff ein Ton, geht es nicht weiter')
     ok(r['duenn'] == r['duennN'] and r['duennOkt'] == 0, 'Mikrofon: Ton mit schwachem Grundton wird erkannt, Oktave darüber nicht')
     ok(r['redeFalsch'] == 0 and r['redeFalschTaste'] == 0, 'Pico spricht: Seine Stimme und falsche Tasten geben nichts frei')
     ok(r['rede'] >= r['redeN'] * .9, 'Pico spricht: Der richtige Ton zählt sofort')

@@ -11,15 +11,17 @@ P.hear = (() => {
     for (let i = 0; i < F / 2; i++) mag[i] = Math.sqrt(re[i] * re[i] + im[i] * im[i]) * 4 / N;
     return mag;
   };
+  // So nah (in Rasterschritten, rund 15 Hz) lassen sich zwei Teiltöne nicht trennen. In tiefen Griffen liegen die Grundtöne nur etwa 25 Hz auseinander
+  const BREIT = 5;
   let sr = 48000, S = mag; // S = Spektrum, in dem gerade gesucht wird
   const hz = (m) => 440 * Math.pow(2, (m - 69) / 12);
   const at = (f) => { const b = f * F / sr, r = Math.max(1, b * .012), lo = Math.max(1, Math.round(b - r)), hi = Math.min(F / 2 - 1, Math.round(b + r)); let v = 0; for (let i = lo; i <= hi; i++) if (S[i] > v) v = S[i]; return v; };
   const energy = (m) => { const f = hz(m); return m < 57 ? at(f) * .5 + at(2 * f) + at(3 * f) * .8 + at(4 * f) * .5 : at(f) + at(2 * f) * .5 + at(3 * f) * .3; };
-  // Ragt der stärkste Teilton aus seiner Umgebung heraus? Rauschen und Stimmen tun das nicht
-  const klar = (m) => {
+  // Ragt der stärkste Teilton aus seiner Umgebung heraus? Rauschen und Stimmen tun das nicht. Mitverlangte Töne (andere) zählen nicht zur Umgebung
+  const klar = (m, andere = []) => {
     const f = hz(m); let k = 1, v = 0; for (let i = 1; i <= 3; i++) { const e = at(i * f); if (e > v) { v = e; k = i; } }
-    const b = k * f * F / sr, w = Math.max(14, b * .05), lo = Math.max(1, Math.round(b - w)), hi = Math.min(F / 2 - 1, Math.round(b + w)); let s = 0; for (let i = lo; i <= hi; i++) s += S[i];
-    return v > 2.6 * s / (hi - lo + 1);
+    const b = k * f * F / sr, w = Math.max(14, b * .05), lo = Math.max(1, Math.round(b - w)), hi = Math.min(F / 2 - 1, Math.round(b + w)); let s = 0, n = 0; for (let i = lo; i <= hi; i++) { const x = i * sr / F; if (Math.abs(i - b) > BREIT && andere.some((o) => { const q = Math.round(x / hz(o)); return q >= 1 && Math.abs(x - q * hz(o)) < BREIT * sr / F; })) continue; s += S[i]; n++; }
+    return v > 2.6 * s / n;
   };
   const nah = (x, y) => Math.abs(x / y - 1) < .022;
   // Teiltöne von m, die kein anderer verlangter Ton auch hat. Nur sie beweisen, dass m selbst klingt. Höhere Teiltöne sind dafür zu schwach
@@ -32,11 +34,11 @@ P.hear = (() => {
     const a = [0, 1, 2, 3, 4, 5].map((k) => (k ? at(k * f) : 0));
     // Schwacher Grundton (Raum, Lautsprecher, Mikrofon): Der 3. und 5. Teilton beweisen, dass es nicht die Oktave darüber ist
     const duenn = m >= 57 && a[1] < .12 * a[2]; if (duenn && Math.max(a[3], a[5]) < G.duenn * a[2]) return 0;
-    if (!klar(m)) return 0;
+    if (!klar(m, andere)) return 0;
     // Eine Oktave höher gespielt: Dann fehlen die ungeraden Teiltöne
     if (Math.max(a[1], a[3], a[5]) < .16 * Math.max(a[2], a[4])) return 0;
     // Tiefer gespielt (Oktave, Duodezime, Quinte): Dann klingen Teiltöne zwischen denen von m, die kein verlangter Ton erklärt
-    const body = m < 57 || duenn ? Math.max(a[1], a[2]) : a[1], fremd = (x) => !andere.some((o) => { const q = x / hz(o), n = Math.round(q); return n >= 1 && nah(q, n); });
+    const body = m < 57 || duenn ? Math.max(a[1], a[2]) : a[1], fremd = (x) => !andere.some((o) => { const n = Math.round(x / hz(o)); return n >= 1 && Math.abs(x - n * hz(o)) < Math.max(.022 * n * hz(o), BREIT * sr / F); });
     const stark = (x, g) => x > 60 && fremd(x) && at(x) > g * body;
     if (stark(.5 * f, G.okt) || stark(1.5 * f, G.okt) || stark(2.5 * f, G.okt)) return 0;
     if (stark(f * 2 / 3, G.quint) || stark(f * 4 / 3, G.quint)) return 0;
@@ -77,8 +79,9 @@ P.hear = (() => {
       if (rede) return this.trotzRede(voll, refVoll, t, want, size); this.probe = this.redeFuer = null;
       for (const m of want) {
         const last = this.acc.get(m) ?? -1e9; if (t - last < .16 || last >= this.start && frisch) continue;
-        S = voll; if (!klar(m)) continue;
-        const andere = size > 1 ? this.gruppe.filter((o) => o !== m) : [], ganz = voll.e[m]; let ja = false;
+        const andere = size > 1 ? this.gruppe.filter((o) => o !== m) : [];
+        S = voll; if (!klar(m, andere)) continue;
+        const ganz = voll.e[m]; let ja = false;
         // Weg 1: neuer Anschlag, und der Ton ist seitdem dazugekommen
         if (frisch) { const r = gegen(this.vor), e = r > refVoll * .06 ? present(m, r, andere) : 0; ja = e > ganz * G.neu; }
         // Weg 2: Der Ton selbst steigt deutlich an, auch wenn ein anderer noch laut klingt
