@@ -116,22 +116,22 @@ P.studio = (root, song, opt = {}) => {
   /* ---------- Zeichnen ---------- */
   function draw() {
     const { c, w, h } = P.fit(cvF), g = kb.g, pb = P.clamp(h / 5.2, 44, 110), pos = drawPos; c.clearRect(0, 0, w, h);
-    for (let m = lo; m <= hi; m++) { const k = g.k[m]; if (!k.white) continue; c.fillStyle = k.i % 7 ? '#121118' : '#2C2534'; c.fillRect(Math.round(k.x * w), 0, 1, h); }
+    for (let m = lo; m <= hi; m++) { const k = g.k[m]; if (!k.white) continue; c.fillStyle = k.i % 7 ? THEMA.farbe('bahn') : THEMA.farbe('bahn-c'); c.fillRect(Math.round(k.x * w), 0, 1, h); }
     const top = pos + h / pb; c.textAlign = 'center'; c.textBaseline = 'alphabetic';
-    c.strokeStyle = '#1B1722'; c.lineWidth = 1; for (let i = 0; i <= nBars; i++) { const b = barPos(i + 1); if (b > top || b < pos - 1) continue; const y = Math.round(h - (b - pos) * pb) + .5; c.beginPath(); c.moveTo(0, y); c.lineTo(w, y); c.stroke(); }
+    c.strokeStyle = THEMA.farbe('bahn-takt'); c.lineWidth = 1; for (let i = 0; i <= nBars; i++) { const b = barPos(i + 1); if (b > top || b < pos - 1) continue; const y = Math.round(h - (b - pos) * pb) + .5; c.beginPath(); c.moveTo(0, y); c.lineTo(w, y); c.stroke(); }
     if (!blind()) for (const n of song.notes) {
       if (n.b > top) break; if (n.b + n.d < pos || !vis(n)) continue; if (st.loop && (n.b < st.from - .01 || n.b >= st.to - .01)) continue;
       const own = vis(n); if (!st.run && own && n.b < pos - .06 && groups[st.gi]) continue;
       const k = g.k[n.m]; if (!k) continue; const pad = k.white ? k.w * w * .1 : 1, x = k.x * w + pad, bw = k.w * w - 2 * pad, y1 = h - (n.b - pos) * pb, y0 = y1 - Math.max(12, n.d * pb - 5), col = kc(n) || P.COL[n.h];
       c.globalAlpha = !own ? .28 : n.s === 'miss' ? .3 : 1;
       if (own && (Math.abs(n.b - pos) < .06 || n.s === 'ok')) { c.shadowColor = col; c.shadowBlur = 22; }
-      c.fillStyle = k.white || opt.kids ? col : n.h === 'r' ? '#5530AE' : '#8A5228'; c.beginPath(); c.roundRect(x, y0, bw, y1 - y0, Math.min(9, bw / 3)); c.fill(); c.shadowBlur = 0;
-      if (y1 - y0 > 20 && bw > 15 && own) { c.fillStyle = k.white ? '#0F0E14' : '#F5F2ED'; c.font = '800 ' + (bw > 30 ? 18 : 12) + 'px "DM Sans", sans-serif'; c.fillText(P.name(n.m, song.flat), x + bw / 2, Math.min(y1, h) - 7); }
+      c.fillStyle = k.white || opt.kids ? col : n.h === 'r' ? THEMA.farbe('note-r-tief') : THEMA.farbe('note-l-tief'); c.beginPath(); c.roundRect(x, y0, bw, y1 - y0, Math.min(9, bw / 3)); c.fill(); c.shadowBlur = 0;
+      if (y1 - y0 > 20 && bw > 15 && own) { c.fillStyle = k.white ? THEMA.farbe(opt.kids ? 'note-schrift-kids' : 'note-schrift') : THEMA.farbe('immer-hell'); c.font = '800 ' + (bw > 30 ? 18 : 12) + 'px "DM Sans", sans-serif'; c.fillText(P.name(n.m, song.flat), x + bw / 2, Math.min(y1, h) - 7); }
       c.globalAlpha = 1;
     }
-    if (song.chords && song.chords.length) { c.textAlign = 'right'; song.chords.forEach((e) => { if (e.b > top || e.b < pos - .05) return; const y = Math.max(20, h - (e.b - pos) * pb - 8), t = P.chordName(e.n); c.font = '700 17px "DM Sans", sans-serif'; const tw = c.measureText(t).width; c.fillStyle = '#231D2AE6'; c.beginPath(); c.roundRect(w - tw - 26, y - 18, tw + 18, 26, 8); c.fill(); c.fillStyle = '#F5F2ED'; c.fillText(t, w - 17, y); }); }
-    if (teile.length) { c.textAlign = 'left'; c.font = '700 15px "DM Sans", sans-serif'; teile.forEach((e) => { if (e.b > top || e.b < pos - .05) return; const y = Math.max(20, h - (e.b - pos) * pb - 8), tw = c.measureText(e.n).width; c.fillStyle = '#D8895A'; c.beginPath(); c.roundRect(8, y - 18, tw + 18, 26, 8); c.fill(); c.fillStyle = '#0F0B12'; c.fillText(e.n, 17, y); }); }
-    if (blind() && !st.done && !over.firstChild) { c.textAlign = 'center'; c.fillStyle = '#A3A7B2'; c.font = '600 18px "DM Sans", sans-serif'; c.fillText('Lies die Noten oben', w / 2, h / 2); }
+    if (song.chords && song.chords.length) { c.textAlign = 'right'; song.chords.forEach((e) => { if (e.b > top || e.b < pos - .05) return; const y = Math.max(20, h - (e.b - pos) * pb - 8), t = P.chordName(e.n); c.font = '700 17px "DM Sans", sans-serif'; const tw = c.measureText(t).width; c.fillStyle = THEMA.farbe('akkord-grund'); c.beginPath(); c.roundRect(w - tw - 26, y - 18, tw + 18, 26, 8); c.fill(); c.fillStyle = THEMA.farbe('schrift'); c.fillText(t, w - 17, y); }); }
+    if (teile.length) { c.textAlign = 'left'; c.font = '700 15px "DM Sans", sans-serif'; teile.forEach((e) => { if (e.b > top || e.b < pos - .05) return; const y = Math.max(20, h - (e.b - pos) * pb - 8), tw = c.measureText(e.n).width; c.fillStyle = THEMA.farbe('kupfer-hell'); c.beginPath(); c.roundRect(8, y - 18, tw + 18, 26, 8); c.fill(); c.fillStyle = THEMA.farbe('schrift-dunkel'); c.fillText(e.n, 17, y); }); }
+    if (blind() && !st.done && !over.firstChild) { c.textAlign = 'center'; c.fillStyle = THEMA.farbe('schrift-3'); c.font = '600 18px "DM Sans", sans-serif'; c.fillText('Lies die Noten oben', w / 2, h / 2); }
     if (st.sheet) P.sheet.draw(cvS, song, drawPos, { hand: st.hand, fingers: !opt.noNames, names: !opt.noNames });
   }
   function kick() { if (!raf && !dead) { last = performance.now(); raf = requestAnimationFrame(tick); } }

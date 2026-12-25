@@ -18,10 +18,12 @@
 <link rel="preload" href="assets/images/play01-logo.webp" as="image">
 <!-- Schützt die Lernstände. Muss vor allen anderen Skripten stehen. -->
 <script src="js/schutz.js"></script>
+<!-- Hell oder dunkel. Muss vor den CSS-Dateien stehen. -->
+<script src="js/thema.js"></script>
 <link rel="stylesheet" href="tokens.css">
 <link rel="stylesheet" href="styles.css">
 <link rel="stylesheet" href="wer.css">
-<style>html { background: #0B0B0F; }</style>
+<style>html { background: var(--grund, #0B0B0F); }</style>
 <!-- Legt fest, wer spielt. Muss vor allen anderen Skripten stehen. Ohne aktuelle Auswahl geht es zu wer.html -->
 <script src="js/wer.js" data-ort="gitarre"></script>
 </head>
@@ -38,7 +40,7 @@ setTimeout(function again() {
   var n = 9;
   try { n = Number(sessionStorage.getItem('start')) || 0; sessionStorage.setItem('start', n + 1); } catch (e) {}
   if (n < 5) { location.reload(); return; }
-  box.innerHTML = '<div style="padding:30vh 24px 0;text-align:center;color:#F5F2ED;font:18px/1.5 sans-serif">PLAY 01 konnte nicht starten.<br><button onclick="sessionStorage.removeItem(\'start\');location.reload()" style="margin-top:20px;min-height:48px;padding:0 24px;border:0;border-radius:12px;background:#D8895A;color:#0F0B12;font:600 16px sans-serif">Neu laden</button></div>';
+  box.innerHTML = '<div style="padding:30vh 24px 0;text-align:center;color:var(--schrift,#F5F2ED);font:18px/1.5 sans-serif">PLAY 01 konnte nicht starten.<br><button onclick="sessionStorage.removeItem(\'start\');location.reload()" style="margin-top:20px;min-height:48px;padding:0 24px;border:0;border-radius:12px;background:var(--kupfer-hell,#D8895A);color:var(--schrift-dunkel,#0F0B12);font:600 16px sans-serif">Neu laden</button></div>';
 }, 6000);
 </script>
 <script type="module">if (!SCHUTZ.halt && !WER.halt) { import('./js/app.js'); import('./js/online.js'); }</script>

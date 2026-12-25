@@ -67,7 +67,7 @@ function marken() {
   if (st.tab !== 'haende') zug([A.schulter, A.ellbogen, A.gelenk].map((p) => p)); else zug([A.ellbogen, A.gelenk, A.knoechel].map((p) => p));
   pins.forEach(([wo, , , dx, dy], i) => { const el = $('.hal-pins').children[i], [x, y] = auf(A[wo]), b = el.offsetWidth, h = el.offsetHeight, vz = Math.sin(ka.w) < 0 ? -1 : 1, g = W < 520 ? .72 : 1.15; let px = Math.min(W - b - 8, Math.max(8, x + dx * vz * g - b / 2)), py = Math.min(H - h - 8, Math.max(62, y + dy * g - h / 2));
     for (const q of belegt) if (Math.abs(px - q[0]) < (b + q[2]) / 2 + 40 && Math.abs(py - q[1]) < h + 4) py = Math.min(H - h - 8, q[1] + h + 6); belegt.push([px, py, b]);
-    el.style.transform = `translate(${px}px,${py}px)`; s += `<line x1="${x}" y1="${y}" x2="${px + b / 2}" y2="${py + h / 2}" stroke="#f5f2ed" stroke-opacity=".7" stroke-width="1.5"/><circle cx="${x}" cy="${y}" r="5" fill="${farbe}" stroke="#15131a" stroke-width="2"/>`; });
+    el.style.transform = `translate(${px}px,${py}px)`; s += `<line x1="${x}" y1="${y}" x2="${px + b / 2}" y2="${py + h / 2}" stroke="var(--pin-linie)" stroke-opacity=".7" stroke-width="1.5"/><circle cx="${x}" cy="${y}" r="5" fill="${farbe}" stroke="#15131a" stroke-width="2"/>`; });
   $('.hal-linie').innerHTML = s;
 }
 const passt = () => (st.h > .79 ? 1 : st.h < .695 ? -1 : 0);

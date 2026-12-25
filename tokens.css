@@ -74,10 +74,177 @@
   --profil-emma: #C05CD0;
 
   /* Linien: Warmweiß mit Deckkraft */
-  --linie-06: rgba(245, 242, 237, .06);
-  --linie-10: rgba(245, 242, 237, .10);
-  --linie-12: rgba(245, 242, 237, .12);
-  --linie-34: rgba(245, 242, 237, .34);
+  --linie-06: rgba(var(--hauch-rgb), .06);
+  --linie-10: rgba(var(--hauch-rgb), .10);
+  --linie-12: rgba(var(--hauch-rgb), .12);
+  --linie-34: rgba(var(--hauch-rgb), .34);
+
+  /* Einzelne Flächen, die je nach Darstellung wechseln. Gitarre, Keyboard, Kids, Profile. hb-: Handbuch */
+  --hauch-rgb: 245, 242, 237;
+  --schimmer-rgb: 255, 255, 255;
+  --schatten-rgb: 0, 0, 0;
+  --schatten-staerke: 1;
+  --deck-leiste: rgba(9, 8, 13, .96);
+  --vorhang: rgba(0, 0, 0, .55);
+  --rate-ok: #B6C4A9;
+  --deck-mini-studio: rgba(29, 34, 38, .97);
+  --deck-mini: rgba(21, 21, 25, .97);
+  --bund-punkt: #2E2B29;
+  --bund-punkt-ziel: #4C4A58;
+  --leiste-1: #0D0B12;
+  --leiste-hover: rgba(213, 199, 169, .05);
+  --grund-0: rgba(11, 11, 15, 0);
+  --tempo-sicher: #3A2530;
+  --deck-knopf: rgba(9, 8, 13, .8);
+  --deck-knopf-2: rgba(9, 8, 13, .86);
+  --tab-linie: #7F8490;
+  --kachel-marke: rgba(11, 11, 15, .45);
+  --stern-leer: rgba(156, 163, 175, .35);
+  --blende: rgba(5, 5, 5, .88);
+  --hallo-ende: #F4C5A2;
+  --go-klein: #EADFE0;
+  --leiste-2: #150D1A;
+  --kachel-grund-alt: #1E1722;
+  --kachel-grund: #17131B;
+  --raum-g3: #09070C;
+  --raum-g1: #150F1D;
+  --raum-g2: #0E0A13;
+  --raum-vignette: rgba(3, 2, 6, .72);
+  --raum-vignette-k: rgba(3,2,7,.74);
+  --glas-licht: rgba(255, 255, 255, .045), rgba(255, 255, 255, .012);
+  --glas: rgba(22, 18, 28, .64);
+  --glas-kante: rgba(255, 255, 255, .06);
+  --glas-licht-2: rgba(255, 255, 255, .04), rgba(255, 255, 255, .01);
+  --glas-jetzt: rgba(46, 34, 58, .58);
+  --glas-leiste: rgba(11, 9, 15, .8);
+  --grund-0k: #0B0B0F00;
+  --an-schrift: #fff;
+  --bild-leer: #1E1826;
+  --stufe-schleier: #0B0B0FB3;
+  --punkt-war: #6E4530;
+  --kids-karte-licht: rgba(74,34,84,.30),rgba(40,22,40,.14) 60%,rgba(21,21,25,0);
+  --kids-aktiv: linear-gradient(100deg,#B4551F,#7E3040 55%,#4F2063);
+  --nav-aktiv: linear-gradient(100deg,#9A4722,#6B2C3C 52%,#43204F);
+  --nav-unten: linear-gradient(100deg,#100B10,#150D1A);
+  --karte-hover: #1A1620;
+  --weg-punkte: #4A3A4E;
+  --zu-schrift: #77707E;
+  --sticker-grund: #121016;
+  --sticker-schrift: #6E6875;
+  --eingabe-grund: #0F0E13;
+  --blase-spitze: #22192B;
+  --pico-grund: #1F1826;
+  --sag-grund: rgba(34,26,43,.94);
+  --leiste-wahl: #1D1624;
+  --zu-name: #9A93A1;
+  --mini-grund: #141118;
+  --insel-grund: #1A1420;
+  --kuerzel: #7D7F88;
+  --kuerzel-taste: #C9CCD3;
+  --hilfe-schrift: #0E0D12;
+  --raum-k3: #09070D;
+  --raum-k1: #170F22;
+  --raum-k2: #0F0A16;
+  --glas-k: rgba(22,17,30,.64);
+  --glas-jetzt-k: rgba(48,34,64,.58);
+  --glas-leiste-k: rgba(11,9,16,.8);
+  --glas-leiste-k2: rgba(11,9,16,.55);
+  --kids-schleier: rgba(11,8,20,.58);
+  --kids-schleier-2: rgba(11,8,20,.58);
+  --kids-himmel: #270B54 0%,#270B54 55%,#3D0E68 85%,#4B1273 100%;
+  --kids-dimm: brightness(.45);
+  --frage-grund: #1B1A22;
+  --ask-grund: #18141C;
+  --marke-h: #DDD6CE;
+  --marke-h-kids: #EFD5E5;
+  --geraet-glas: rgba(22,17,30,.42);
+  --buehne-3d: #4a4159,#26212f 62%,#17151d;
+  --pin-grund: #0F0E14E6;
+  --sicht-grund: #0F0E14CC;
+  --sicht-an: #3A3546;
+  --rechts-voll: #7C4DE0;
+  --immer-hell: #F5F2ED;
+  --hb-bg: #0B0B0F;
+  --hb-f1: #151519;
+  --hb-f2: #1D1A25;
+  --hb-f3: #2B2736;
+  --hb-t: #F5F2ED;
+  --hb-t2: #C9C4C0;
+  --hb-t3: #A3A7B2;
+  --hb-ku: #C4834F;
+  --hb-kh: #F0C3A3;
+  --hb-v: #8B5CF6;
+  --hb-vh: #B79CFA;
+  --hb-vf: #231A3B;
+  --hb-gold: #E3BE5C;
+  --hb-ok: #79B562;
+  --hb-leiste: #0F0D15;
+  --hb-nav: linear-gradient(90deg,#33235C,#231A3B);
+  --hb-nav-schrift: #fff;
+  --hb-kopf: rgba(11,11,15,.94);
+  --hb-kids-schleier: linear-gradient(rgba(11,11,15,.62),rgba(11,11,15,.72) 55%,#0B0B0F);
+  --hb-kupfer-f: #33211A;
+  --hb-wahl: linear-gradient(165deg,#3A2869,#1D1730 70%);
+  --hb-wahl-2: linear-gradient(165deg,#3A2869,#1D1730 75%);
+  --hb-buehne: #2A1E4C,#13101C 70%;
+  --hb-gut: #CFE9C2;
+  --hb-knapp: #F2DDA0;
+  --hb-weg: #6e7280;
+  --hb-taste: linear-gradient(180deg,#3E3A47,#2A2730);
+  --hb-taste-kante: #0a090d;
+  --hb-offen: #2A2113;
+  --hb-offen-t: #EBD9AE;
+  --hb-pico: #2B2140;
+  --hb-teil-ok: #1A2219;
+  --hb-fort: #312C3D;
+  --hb-stern: #4A4452;
+  --hb-regler: #4A3A45 0 60%,#3E5C36 60%;
+  --hb-raster: #211D2A;
+  --hb-kts: #5B3A26;
+  --hb-drei: #40307A;
+  --hb-leicht: #233020;
+  --hb-herz: #E98BA8;
+  --hb-tipp: linear-gradient(165deg,#33235C,#191424);
+  --hb-dialog: #121018;
+  --hb-ring: #5D5666;
+  --hb-rot: #FF9AA0;
+  --hb-blau: #8EC8F7;
+  --hb-auf-kh: #0B0B0F;
+  --liste-grund: #1D1C22;
+  --wahl-violett: rgba(108,44,168,.34);
+  --wahl-kupfer: rgba(184,100,45,.3);
+
+  --kids-mischung: normal;
+  --kids-himmel-schleier: rgba(11,8,20,.58);
+  --sterne-grund: #1B1520;
+  --zu-filter: saturate(.35) brightness(.7);
+  --welt-knopf-ende: #B8653A;
+  --welt-knopf-schrift: #1A0F0A;
+  --hb-pult: #F3EFE8,#E2DCD1;
+  /* Hals-Trainer und Hör-Training */
+  --hals-toene: #E8A05C; --hals-toene-tief: #8F5526;
+  --hals-abstaende: #D8895A; --hals-abstaende-tief: #84482A;
+  --hals-dreiklaenge: #C9708A; --hals-dreiklaenge-tief: #7D3F55;
+  --hals-tonleitern: #C264D6; --hals-tonleitern-tief: #74307F;
+  --hals-arpeggios: #8B5CF6; --hals-arpeggios-tief: #5530AE;
+  --hoeren-tief: #6D3FC0;
+  --hb-auf-ku: #160D08;
+
+  /* Notenbild und fallende Töne (Canvas, über THEMA.farbe) */
+  --note-r: #8B5CF6;
+  --note-l: #D8895A;
+  --note-r-tief: #5530AE;
+  --note-l-tief: #8A5228;
+  --note-linie: #53515F;
+  --note-jetzt: #D8895A29;
+  --note-schrift: #0F0E14;
+  --note-schrift-kids: #0F0E14;
+  --bahn: #121118;
+  --bahn-c: #2C2534;
+  --bahn-takt: #1B1722;
+  --akkord-grund: #231D2AE6;
+  --pin-linie: #f5f2ed;
+  --schutz-grund: rgba(5, 5, 8, .92);
 
   /* Radien */
   --radius: 10px;            /* Knöpfe, Felder */
@@ -120,4 +287,199 @@
   --sb: env(safe-area-inset-bottom, 0px);
   --sl: env(safe-area-inset-left, 0px);
   --sr: env(safe-area-inset-right, 0px);
+}
+
+/* Helle Darstellung (js/thema.js setzt data-thema am html-Element). Dieselben Namen, nur andere Farben:
+   Creme und Elfenbein als Grund, Aubergine als Schrift, dunkleres Kupfer und Violett, damit beides auf hellem Grund lesbar bleibt. */
+:root[data-thema="hell"] {
+  color-scheme: light;
+  --grund: #F7F0E4; --grund-leiste: #F4EADC; --grund-tief: #EFE4D3; --grund-blatt: #FBF6EC; --flaeche-1: #FFFBF4; --flaeche-2: #F4EADD; --flaeche-3: #EBDDD0; --flaeche-hover: #F5EADC; --rand-haken: #927F84; --spur-leer: #E0D2C6; --ton-1: #F2E7DB; --ton-2: #E5D8CB; --ton-3: #A6939A;
+  --schrift: #2A1B28; --schrift-2: #43323F; --schrift-3: #5C4B56; --schrift-4: #6A5963; --schrift-ruhig: #55444F; --schrift-dunkel: #FFFBF4;
+  --kupfer: #A35821; --kupfer-rgb: 176, 104, 52; --kupfer-hell: #985220; --kupfer-tief: #9A5A24; --kupfer-hover: #7E4419; --kupfer-schrift: #8A4C20; --kupfer-schrift-2: #93501F; --kupfer-schrift-3: #8A4C20; --kupfer-flaeche: #F8E6D6;
+  --violett: #7440E2; --violett-hell: #6C3BD6; --violett-schrift: #6636CC; --violett-schrift-2: #5A2CBD; --magenta: #B03A9C;
+  --tab-notenhals: #6A5963; --tab-saite: #B7A6A4; --tab-wahl: #E8D3DF; --buehne: #FBF4EA;
+  --fehler: #C2303C; --erfolg: #47752F; --erfolg-schrift: #365C22;
+  --kids-gold: #C98F1B; --kids-gold-2: #C8861E; --kids-orange: #C4682B; --kids-stern-leer: #D9C9C6; --kids-punkt: #E6D5E6; --kids-punkt-2: #FBF1EC; --kids-punkt-zu: #F3E9E0; --kids-blase: #FFF7EC; --kids-schrift: #3A2937; --kids-siegel: #EFE2F3; --kids-siegel-zu: #6B4FA6;
+  --profil-caro: #7258D8; --profil-emma: #A93FBA;
+  --hauch-rgb: 74, 44, 58;
+  --schimmer-rgb: 74, 44, 58;
+  --schatten-rgb: 104, 66, 44;
+  --schatten-staerke: .42;
+  --deck-leiste: rgba(249, 242, 231, .96);
+  --vorhang: rgba(66, 42, 52, .4);
+  --rate-ok: #4C6A34;
+  --deck-mini-studio: rgba(255, 251, 244, .97);
+  --deck-mini: rgba(255, 251, 244, .97);
+  --bund-punkt: #DCCDBC;
+  --bund-punkt-ziel: #C9B7A8;
+  --leiste-1: #F6EDDF;
+  --leiste-hover: rgba(120, 72, 48, .07);
+  --grund-0: rgba(247, 240, 228, 0);
+  --tempo-sicher: #F3DCCB;
+  --deck-knopf: rgba(255, 251, 244, .86);
+  --deck-knopf-2: rgba(255, 251, 244, .9);
+  --tab-linie: #A08F92;
+  --kachel-marke: rgba(255, 251, 244, .72);
+  --stern-leer: rgba(120, 98, 104, .32);
+  --blende: rgba(247, 240, 228, .95);
+  --hallo-ende: #8A4FC0;
+  --go-klein: #F3E4E0;
+  --leiste-2: #F0E2DA;
+  --kachel-grund-alt: #FFF6EA;
+  --kachel-grund: #FFF8EE;
+  --raum-g3: #F3E7D8;
+  --raum-g1: #F9F1E7;
+  --raum-g2: #F7EFE3;
+  --raum-vignette: rgba(214, 180, 148, .26);
+  --raum-vignette-k: rgba(204, 178, 196, .28);
+  --glas-licht: rgba(255, 255, 255, .7), rgba(255, 255, 255, .25);
+  --glas: rgba(255, 249, 240, .74);
+  --glas-kante: rgba(255, 255, 255, .9);
+  --glas-licht-2: rgba(255, 255, 255, .5), rgba(255, 255, 255, .1);
+  --glas-jetzt: rgba(238, 222, 226, .8);
+  --glas-leiste: rgba(249, 242, 231, .88);
+  --grund-0k: rgba(247, 240, 228, 0);
+  --an-schrift: var(--schrift);
+  --bild-leer: #EFE3D8;
+  --stufe-schleier: rgba(247, 240, 228, .78);
+  --punkt-war: #DDB48F;
+  --kids-karte-licht: rgba(232, 200, 240, .5), rgba(250, 218, 196, .28) 60%, rgba(255, 251, 244, 0);
+  --kids-aktiv: linear-gradient(100deg, #F8CFAB, #EFBECB 55%, #D8BEF2);
+  --nav-aktiv: linear-gradient(100deg, #F8CFAB, #EFBECB 52%, #D8BEF2);
+  --nav-unten: linear-gradient(100deg, #F9F1E6, #F3E7E4);
+  --karte-hover: #F6EBDD;
+  --weg-punkte: #CDB6BE;
+  --zu-schrift: #75646C;
+  --sticker-grund: #FBF4E9;
+  --sticker-schrift: #75646C;
+  --eingabe-grund: #FFFDF8;
+  --blase-spitze: #FFF7EC;
+  --pico-grund: #FFF7EC;
+  --sag-grund: rgba(255, 248, 238, .95);
+  --leiste-wahl: #F1E2EE;
+  --zu-name: #5C4B56;
+  --mini-grund: #FFF9F0;
+  --insel-grund: #F4E7F3;
+  --kuerzel: #75646C;
+  --kuerzel-taste: #43323F;
+  --hilfe-schrift: #FFFBF4;
+  --raum-k3: #F2E6DC;
+  --raum-k1: #F6EDF4;
+  --raum-k2: #F7EFE6;
+  --glas-k: rgba(255, 249, 243, .74);
+  --glas-jetzt-k: rgba(234, 221, 240, .8);
+  --glas-leiste-k: rgba(249, 242, 233, .88);
+  --glas-leiste-k2: rgba(249, 242, 233, 0);
+  --kids-schleier: #DAC6EA;
+  --kids-schleier-2: #F6DDD2;
+  --kids-himmel: #EBD6EC 0%, #F1DBE0 45%, #F6E3D8 80%, #F8EADD 100%;
+  --kids-dimm: opacity(.55);
+  --frage-grund: #FFFBF4;
+  --ask-grund: #FBF3EA;
+  --marke-h: #EFE3D4;
+  --marke-h-kids: #F6DDEC;
+  --geraet-glas: rgba(255, 249, 243, .6);
+  --buehne-3d: #FBF1E6, #E6D6DC 62%, #D3C0CE;
+  --pin-grund: rgba(255, 251, 244, .94);
+  --sicht-grund: rgba(255, 251, 244, .86);
+  --sicht-an: #E6D8E6;
+  --rechts-voll: #6D3FD8;
+  --immer-hell: #FFFBF4;
+  --hb-bg: #F7F0E4;
+  --hb-f1: #FFFBF4;
+  --hb-f2: #F6ECDF;
+  --hb-f3: #EBDDD3;
+  --hb-t: #2A1B28;
+  --hb-t2: #55444F;
+  --hb-t3: #5C4B56;
+  --hb-ku: #9C5B2A;
+  --hb-kh: #8A4C20;
+  --hb-v: #7440E2;
+  --hb-vh: #6636CC;
+  --hb-vf: #EBE0FA;
+  --hb-gold: #8E6612;
+  --hb-ok: #47752F;
+  --hb-leiste: #F4EADC;
+  --hb-nav: linear-gradient(90deg, #DCCBF8, #EBE0FA);
+  --hb-nav-schrift: #2A1B28;
+  --hb-kopf: rgba(247, 240, 228, .94);
+  --hb-kids-schleier: linear-gradient(#DAC6EA, #F3DDDA 60%, #F7F0E4 99%);
+  --hb-kupfer-f: #F8E3D0;
+  --hb-wahl: linear-gradient(165deg, #E0D0FB, #F6EFFC 70%);
+  --hb-wahl-2: linear-gradient(165deg, #E0D0FB, #F6EFFC 75%);
+  --hb-buehne: #EADDFB, #FBF5F2 70%;
+  --hb-gut: #365C22;
+  --hb-knapp: #73510A;
+  --hb-weg: #75646C;
+  --hb-taste: linear-gradient(180deg, #FFFDF9, #EFE4D7);
+  --hb-taste-kante: #C9B8AC;
+  --hb-offen: #FBEFCF;
+  --hb-offen-t: #66490C;
+  --hb-pico: #F0E6FB;
+  --hb-teil-ok: #EBF3E1;
+  --hb-fort: #E3D6D8;
+  --hb-stern: #CBBBC0;
+  --hb-regler: #DDC9C6 0 60%, #A9C795 60%;
+  --hb-raster: #EFE4DC;
+  --hb-kts: #F2CFAF;
+  --hb-drei: #D5C3F8;
+  --hb-leicht: #E4F0D8;
+  --hb-herz: #C23F6A;
+  --hb-tipp: linear-gradient(165deg, #E3D5FB, #FBF6F6);
+  --hb-dialog: #FBF6EC;
+  --hb-ring: #A8949C;
+  --hb-rot: #B21D34;
+  --hb-blau: #175A8C;
+  --hb-auf-kh: #FFFBF4;
+  --liste-grund: #F6EDDF;
+  --wahl-violett: rgba(150, 92, 222, .26);
+  --wahl-kupfer: rgba(226, 146, 88, .3);
+  --note-r: #7C4DE8;
+  --note-l: #C06A33;
+  --note-r-tief: #4F2BA8;
+  --note-l-tief: #7E4419;
+  --note-linie: #A8979C;
+  --note-jetzt: #C06A3326;
+  --note-schrift: #FFFBF4;
+  --note-schrift-kids: #0F0E14;
+  --bahn: #EFE4D8;
+  --bahn-c: #D9C7C6;
+  --bahn-takt: #E6D8CC;
+  --akkord-grund: #FFFDF8E6;
+  --pin-linie: #55444F;
+  --schutz-grund: rgba(247, 240, 228, .95);
+  --kids-mischung: screen;
+  --kids-himmel-schleier: transparent;
+  --sterne-grund: #FFF7EC;
+  --zu-filter: saturate(.3) brightness(1.25) opacity(.62);
+  --welt-knopf-ende: #8E4A1E;
+  --welt-knopf-schrift: #FFFBF4;
+  --hb-pult: #FFFDF8,#EDE4D6;
+  --hals-toene: #A2601A; --hals-toene-tief: #C98A4E;
+  --hals-abstaende: #A5531F; --hals-abstaende-tief: #C27A50;
+  --hals-dreiklaenge: #A23F60; --hals-dreiklaenge-tief: #C0708A;
+  --hals-tonleitern: #9238A8; --hals-tonleitern-tief: #B06CC2;
+  --hals-arpeggios: #7440E2; --hals-arpeggios-tief: #8E68E0;
+  --hoeren-tief: #8E68E0;
+  --hb-auf-ku: #FFFBF4;
+}
+/* Logo: gleiche Zeichnung, weiße Buchstaben in Aubergine */
+[data-thema="hell"] img[src$="play01-logo.webp"] { content: url(assets/images/play01-logo-hell.webp); }
+[data-thema="hell"] img[src$="play01-quer.webp"] { content: url(assets/images/play01-quer-hell.webp); }
+@media (max-width: 760px) { [data-thema="hell"] picture > img.logo { content: url(assets/images/play01-quer-hell.webp); } }
+/* Abdunkeln hinter Dialogen. Feste Werte, weil ältere Browser Variablen dort nicht kennen */
+[data-thema="hell"] dialog::backdrop { background: rgba(66, 42, 52, .42); }
+/* Streifen hinter der Uhrzeit, falls iOS sie weiß auf die Seite legt. Sonst 0 px hoch */
+@media (display-mode: standalone) { html[data-thema="hell"]::after { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); background: #2A1B28; z-index: 2147483647; pointer-events: none; } }
+/* Bereiche, die auch in der hellen Darstellung dunkel sind, behalten dort die dunklen Farbnamen: Tasten, Weltkarte, Gehäuse im Handbuch */
+[data-thema="hell"] .kbd { --schrift-dunkel: #0F0B12; --buehne: #0C0B11; --r: #8B5CF6; --l: #D8895A; }
+[data-thema="hell"] .wk-karte { --hauch-rgb: 245, 242, 237; }
+[data-thema="hell"] .wk-lab { --schrift: #F5F2ED; color: var(--schrift); --kids-siegel: #2A2030; --kids-siegel-zu: #B9A8D8; --kids-gold: #E3BE5C; }
+[data-thema="hell"] .geraet { --kh: #F0C3A3; --vh: #B79CFA; --gold: #E3BE5C; }
+[data-thema="hell"] .kn { --schrift-dunkel: #0F0B12; }
+/* Startfotos laufen in Flieder und Kupferrosa aus. Ohne diese Zwischentöne würde der Übergang von Schwarz nach Creme grau */
+html[data-thema="hell"] .main-home .bc-hero .bc-pic::after, html[data-thema="hell"]:not(.kids) .m-start .hero .pic::after { content: ""; display: block; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(90deg, #DDBFE9 4%, rgba(205, 160, 226, .62) 18%, rgba(190, 130, 214, 0) 46%), linear-gradient(0deg, #EFCFC4 0, rgba(226, 160, 150, .5) 16%, rgba(214, 140, 130, 0) 38%); }
+@media (max-width: 1000px) {
+  html[data-thema="hell"] .main-home .bc-hero .bc-pic { position: relative; }
+  html[data-thema="hell"] .main-home .bc-hero .bc-pic::after, html[data-thema="hell"]:not(.kids) .m-start .hero .pic::after { background: linear-gradient(180deg, #E3CBEC 0, rgba(205, 160, 226, 0) 26%), linear-gradient(0deg, #F2D8CE 0, rgba(226, 160, 160, .5) 14%, rgba(214, 140, 130, 0) 36%); }
 }

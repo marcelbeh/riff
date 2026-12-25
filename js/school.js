@@ -109,7 +109,7 @@ export function board(el, { frets: [from, to], dots = [], tap = false, strings, 
       }
     }
   }
-  svg += '<g class="fb-layer"></g><defs><marker id="arr" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#D8895A"/></marker></defs></svg>';
+  svg += '<g class="fb-layer"></g><defs><marker id="arr" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--kupfer-hell)"/></marker></defs></svg>';
   el.innerHTML = svg;
   const layer = el.querySelector('.fb-layer');
   const items = [];
