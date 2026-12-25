@@ -58,6 +58,7 @@ async def main():
         await J("Math.random = () => .6; P.gesagt = []; const s = P.sag; P.sag = (t) => { P.gesagt.push(t); return s(t); }")
         await q.click('[data-go]')
         ok('Auf deinem Aufkleber steht ein H. Such den Hasen!' in await q.inner_text('.ask'), 'Erstes B: Aufkleber wird erklärt')
+        ok('🐰' in await q.inner_text('.keys [data-m="71"]'), 'Erstes B auf dem Bildschirm: Der Hase ist auf der Taste zu sehen')
         for m in (60, 62):
             await J("(m) => { P.input.emit(m, true, 'touch'); P.input.emit(m, false, 'touch'); }", m)
         ok('Such den Hasen!' in await q.inner_text('.pw-blase p'), 'Hilfe beim B: Such den Hasen')
@@ -66,6 +67,13 @@ async def main():
         await J("Math.random = () => .6")
         await q.click('[data-go]')
         x = await q.inner_text('.ask')
+        ok('🐰' not in await q.inner_text('.keys'), 'Danach muss die Taste wieder selbst gefunden werden')
+        for m in (60, 62):
+            await J("(m) => { P.input.emit(m, true, 'touch'); P.input.emit(m, false, 'touch'); }", m)
+        ok('🐰' in await q.inner_text('.keys [data-m="71"]') and await q.locator('.keys em').count() == 1, 'Als Hilfe erscheint der Hase wieder, nur auf dieser Taste')
+        await J("let i = 0; Math.random = () => [.1, .3][i++ % 2]; P.input.emit(71, true, 'touch')")  # fester Wert würde die Auswahl ohne Wiederholung endlos laufen lassen
+        await q.wait_for_timeout(1300)
+        ok('🐰' not in await q.inner_text('.keys'), 'Nächste Runde ohne Hasen auf den Tasten')
         ok('Aufkleber' not in x and 'B mit dem Hasen' in x, 'Danach nur noch: B mit dem Hasen', x)
 
         # Erwachsene

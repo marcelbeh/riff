@@ -368,9 +368,11 @@
       const want = () => { if (echo) { P.input.want = [q[hit]]; } else { P.input.want = [q - 12, q, q + 12]; } P.input.size = 1; };
       const zeigName = () => { const e = ask.querySelector('.knote'); if (!e) return; const [tier, emo] = P.TIER(q); e.hidden = false; e.innerHTML = `${emo} Das ist ein <b>${P.name(q)}</b>, ${P.tierSatz(`${P.name(q)} wie ${tier}`)}.`; P.sag('Das ist ein ' + P.name(q) + '.'); };
       const zeig = (list) => { const mk = {}; list.forEach((m) => { mk[m] = { h: 'r', c: P.KC(m) }; }); kb.mark(mk); };
+      // „Such den Hasen!“: Auf den Tasten stehen in diesem Spiel keine Tiere. Damit der Hase auch auf dem Bildschirm zu finden ist, zeigt ihn die B-Taste, solange Pico davon spricht
+      const hase = (an) => { if (echo || kl) return; [71].forEach((m) => { if (kb.keys[m]) kb.keys[m].lastChild.innerHTML = an ? `<b>${P.tastenName(m)}</b><em>${P.TIER(m)[1]}</em>` : ''; }); };
       const vorspielen = () => { lock = true; P.input.deaf = true; kb.mark({}); stat.textContent = 'Hör gut zu'; q.forEach((m, i) => { later(() => { P.audio.tone(m, .55); zeig([m]); }, 300 + i * 650); later(() => kb.mark({}), 300 + i * 650 + 450); }); later(() => { P.input.deaf = false; lock = false; hit = 0; stat.textContent = 'Jetzt du!'; want(); }, 300 + q.length * 650 + 200); };
       const runde = () => {
-        if (n === N) { ende(); return; } n++; slips = 0; hit = 0; gezeigt = false; ask.classList.remove('k3'); kb.mark({}); root.querySelector('.cnt').textContent = 'Runde ' + n + ' von ' + N;
+        if (n === N) { ende(); return; } n++; slips = 0; hit = 0; gezeigt = false; ask.classList.remove('k3'); kb.mark({}); hase(false); root.querySelector('.cnt').textContent = 'Runde ' + n + ' von ' + N;
         if (echo) {
           const len = kl ? (n <= 3 ? 2 : 3) : n <= Math.ceil(N * .35) ? 2 : n <= Math.ceil(N * .75) ? 3 : 4; q = []; for (let i = 0; i < len; i++) q.push(rnd(pool, q[i - 1]));
           ask.innerHTML = `<p>Der Papagei spielt ${len} Töne. Spiel sie nach.</p><div class="found">${q.map(() => '<i></i>').join('')}</div><div class="row"><button class="btn2" data-hear>${I('ton', 22)}Noch mal hören</button></div>`;
@@ -382,7 +384,7 @@
           requestAnimationFrame(() => P.sheet.board(ask.querySelector('canvas'), [q], false, 'r'));
           if (n === 1) P.sag('Schau dir die Note an. Welche Taste ist das?'); want();
         } else {
-          q = rnd(pool, q); const [tier, emo] = P.TIER(q), nm = P.name(q), hb = P.istB(q) && !K().hb; if (hb) { K().hb = 1; P.save(); } lock = false; stat.textContent = '';
+          q = rnd(pool, q); const [tier, emo] = P.TIER(q), nm = P.name(q), hb = P.istB(q) && !K().hb; if (hb) { K().hb = 1; P.save(); if (P.input.src === 'touch') hase(true); } lock = false; stat.textContent = '';
           ask.innerHTML = `<div class="kn" style="--kc:${P.KC(q)}"><em>${emo}</em><b>${P.tastenName(q)}</b></div><p>Finde das ${nm}${hb ? '. ' + HB : (tier ? P.tierSatz(`, ${nm} wie ${tier}`) : '') + '.'}</p>`;
           P.sag('Finde das ' + nm + '.' + (hb ? ' ' + HB : tier ? P.tierSatz(' ' + nm + ' wie ' + tier + '.') : '')); want();
         }
@@ -391,7 +393,7 @@
         if (on && (src === 'touch' || (src === 'midi' && P.s.echo))) P.audio.tone(m, 1);
         if (!on) { kb.press(m, false); return; } P.practised(); if (lock) { kb.press(m, true); return; } if (src === 'touch') tippt = true;
         const soll = echo ? q[hit] : q, gut = pc(m) === pc(soll) && (!noten || pc(soll) !== 0 || (soll === 72 ? m >= 66 : m < 66)); kb.press(m, true, !gut);
-        if (!gut) { slips++; serie = 0; fehler++; if (slips === 2 && !echo && !gezeigt && !kl) { gezeigt = true; hilfen++; } if (!echo && slips === HILF) coach.react('repeated_trouble', { m: q }, { force: true, ms: 5200 }); else if (slips === 1) coach.react('incorrect_note'); if (echo) { stat.textContent = 'Fast! Hör noch mal.'; ask.querySelectorAll('.found i').forEach((e) => { e.className = ''; }); later(vorspielen, 700); lock = true; } else { stat.textContent = (P.isWhite(m) ? 'Das war ' + P.name(m) : 'Das war eine schwarze Taste') + '. Such weiter.'; if (slips >= HILF) { zeig([q]); if (noten) zeigName(); } } return; }
+        if (!gut) { slips++; serie = 0; fehler++; if (slips === 2 && !echo && !gezeigt && !kl) { gezeigt = true; hilfen++; } if (!echo && slips === HILF) coach.react('repeated_trouble', { m: q }, { force: true, ms: 5200 }); else if (slips === 1) coach.react('incorrect_note'); if (echo) { stat.textContent = 'Fast! Hör noch mal.'; ask.querySelectorAll('.found i').forEach((e) => { e.className = ''; }); later(vorspielen, 700); lock = true; } else { stat.textContent = (P.isWhite(m) ? 'Das war ' + P.name(m) : 'Das war eine schwarze Taste') + '. Such weiter.'; if (slips >= HILF) { zeig([q]); if (P.istB(q)) hase(true); if (noten) zeigName(); } } return; }
         if (echo) { ask.querySelectorAll('.found i')[hit].className = 'on'; hit++; if (hit < q.length) { want(); return; } }
         lock = true; if (tippt) tipp++; tippt = false; if (!slips) { ok++; serie++; if (erster) { erster = false; coach.react('correct_note'); } else if (serie === 4 || serie === 7) coach.react('success_streak', { n: serie }, { force: true }); } stat.textContent = slips ? 'Richtig!' : 'Super, gleich gefunden!'; zeig(echo ? [m] : [q]); later(runde, 1000);
       };
