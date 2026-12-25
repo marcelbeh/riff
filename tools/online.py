@@ -50,13 +50,13 @@ async def rechne(pg):
 
 
 async def anmelden(pg, wer='familie@test.de', pw='geheim'):
-    await pg.click('.wer-wolke'); await rechne(pg)
+    await pg.click('.wer-wolke'); await rechne(pg); await pg.click('[data-reiter=konto]')
     await pg.fill('input[name=email]', wer)
     await pg.fill('input[name=passwort]', pw)
     await pg.click('[data-form=anmelden] button')
     if pw == 'geheim':
         await pg.wait_for_selector('[data-weg]')
-        await pg.click('.wer-konto .wer-zu')
+        await pg.click('.fam .wer-zu')
 
 
 async def waehle(pg, wer):
@@ -232,7 +232,7 @@ async def main():
         r = await f.evaluate("""async () => { const k = JSON.parse(localStorage.getItem('play01.konto')), h = { Authorization: 'Bearer ' + k.zugang }, u = 'http://localhost:8200/rest/v1/';
           const an = await fetch(u + 'staende?select=bereich'), v = await (await fetch(u + 'verlauf?select=bereich,fassung', { headers: h })).json(), p = await (await fetch(u + "staende?bereich=eq.pianova.v1&fassung=eq.1", { method: 'PATCH', headers: h, body: JSON.stringify({ daten: {}, schub: 'x' }) })).json(); return [an.status, v.length, p.length]; }""")
         ok(r == [403, 0, 0], 'Datenbank: ohne Konto kein Zugriff, fremdes Konto liest und ändert nichts', r)
-        await i.goto(BASE + 'wer.html#konto'); await rechne(i); await i.click('[data-weg]'); await i.wait_for_selector('[data-form=anmelden]')
+        await i.goto(BASE + 'wer.html#konto'); await rechne(i); await i.click('[data-reiter=konto]'); await i.click('[data-weg]'); await i.wait_for_selector('[data-form=anmelden]')
         ok((await lies(i, 'pianova.caro'))['lessons'].get('n1') == '2026-12-24' and await lies(i, 'play01.konto') is None, 'Abmelden: Stände bleiben auf dem Gerät')
         # Gitarre von vorn: gilt auch auf dem anderen Gerät, das Keyboard bleibt samt Übungszeit
         srv('/_sql', 'delete from public.staende'); srv('/_sql', 'delete from public.verlauf')

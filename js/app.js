@@ -26,7 +26,7 @@ import { punkt } from './instrument.js';
 import { passagenMischen } from './abgleich.js';
 import { fragen as zurueckFragen, angebot, holenFragen } from './zurueck.js';
 
-export const APP_VERSION = '160';
+export const APP_VERSION = '161';
 const app = document.getElementById('app');
 const engine = new Engine();
 let cleanup = null;
@@ -186,11 +186,11 @@ async function showShell(page, render) {
     <div class="shell">
       <nav class="sidebar" aria-label="Hauptnavigation">
         <a class="brand" href="#/home" aria-label="${FULL_NAME}">${logo()}</a>
-        ${WERK}
+        ${WERK()}
         ${INSTR}
         ${groups.map(([g, items]) => `<div class="nav-group"><span>${g}</span>${items.map(([k, n, ic]) => `<a class="nav" href="#/${k}" ${cur(k)}>${ic}${n}</a>`).join('')}</div>`).join('')}
       </nav>
-      ${`<header class="mtop">${WERK}${INSTR}<a class="round mgear" href="#/einstellungen" aria-label="Einstellungen"${page === 'einstellungen' ? ' aria-current="page"' : ''}>${I.gear}</a></header>`}
+      ${`<header class="mtop">${WERK()}${INSTR}<a class="round mgear" href="#/einstellungen" aria-label="Einstellungen"${page === 'einstellungen' ? ' aria-current="page"' : ''}>${I.gear}</a></header>`}
       <main class="main ${page === 'home' ? 'main-home' : ''}" id="main"></main>
       <nav class="tabbar" aria-label="Hauptnavigation">${tabs.map(([k, n, ic]) => `<a class="${k === 'studio' ? 'studio-link' : ''}" href="#/${k}" ${k === 'pentatonik' && at === 'tools' ? 'aria-current="page"' : cur(k)}><span>${ic}</span>${n}</a>`).join('')}</nav>
     </div>`;

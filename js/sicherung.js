@@ -41,7 +41,7 @@ const angabe = (x, gut) => (Array.isArray(x) && typeof x[0] === 'string' && gut(
 const angaben = (p, q, gut) => Object.fromEntries(keys(p, q).map((k) => { const a = angabe(obj(p)[k], gut), b = angabe(obj(q)[k], gut); return [k, !a ? b : !b ? a : b[1] > a[1] || (b[1] === a[1] && b[0] > a[0]) ? b : a]; }).filter(([, v]) => v));
 export const FAMILIE = 'play01.familie';
 export const MERGE = {
-  [FAMILIE]: (a, b) => { const p = obj(a), q = obj(b); return { namen: angaben(p.namen, q.namen, (n) => n.length <= 20 && !/[<>&"]/.test(n)), weg: angaben(p.weg, q.weg, (w) => w === 'klein' || w === 'gross'), stimme: angaben(p.stimme, q.stimme, (s) => /^[A-Za-z0-9+/]{43}=$/.test(s)) }; },
+  [FAMILIE]: (a, b) => { const p = obj(a), q = obj(b); return { namen: angaben(p.namen, q.namen, (n) => n.length <= 20 && !/[<>&"]/.test(n)), weg: angaben(p.weg, q.weg, (w) => w === 'klein' || w === 'gross'), bild: angaben(p.bild, q.bild, (x) => /^[a-z]{2,16}$/.test(x)), stimme: angaben(p.stimme, q.stimme, (s) => /^[A-Za-z0-9+/]{43}=$/.test(s)) }; },
   // Profil 1 am Keyboard: Lektionen, Bestwerte und Erfolge zusammenführen, Einstellungen vom eigenen Gerät behalten
   'pianova.v1': (a, b) => {
     const p = obj(a), q = obj(b); const date = (x, y) => [x, y].filter((d) => /^\d{4}-\d\d-\d\d$/.test(d)).sort()[0]; const list = (x) => (Array.isArray(x) ? x : []);

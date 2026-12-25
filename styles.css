@@ -1419,7 +1419,7 @@ body::before{background:var(--bg)}
 .bk-s:not(:empty) { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--line); }
 .bk-s p { margin: 0 0 12px; }
 /* v102 Profile: Profilknopf oben, auf dem iPhone links in der Kopfzeile */
-.sidebar .wer-knopf + .instr { margin-top: -10px; }
+.sidebar .wer-zeile + .instr { margin-top: -10px; }
 @media (max-width: 760px) {
   .mtop .instr { margin-left: auto; }
   .instr-top { left: 16px; right: 70px; width: auto; display: flex; align-items: center; gap: 10px; }

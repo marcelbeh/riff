@@ -18,7 +18,7 @@
   const NAV = P.kids ? KNAV : [['Üben', [['start', 'Start', 'haus'], ['kurse', 'Kurse'], ['songs', 'Songs', 'play'], ['uebungen', 'Trainieren']]], ['Mehr', [['fortschritt', 'Fortschritt'], ['handbuch', 'Handbuch', 'kurse'], ['einstellungen', 'Einstellungen']]]];
   // Profilknopf und, nur wer beide Instrumente spielt, der Schalter
   const WR = window.WER;
-  const swt = () => (WR ? WR.knopf() : '') + (P.beide ? '<div class="instr" role="group" aria-label="Instrument"><a href="../">Gitarre</a><span aria-current="true">Keyboard</span></div>' : '');
+  const swt = () => (WR ? WR.zeile() : '') + (P.beide ? '<div class="instr" role="group" aria-label="Instrument"><a href="../">Gitarre</a><span aria-current="true">Keyboard</span></div>' : '');
   let live = null;
   const shell = (cur, html) => {
     app.innerHTML = `<div class="shell"><aside class="${P.beide ? 'mit-instr' : ''}"><a class="brand" href="#start" aria-label="PLAY 01, Keyboard">${logo()}</a>${swt()}<nav aria-label="Hauptmenü">${NAV.map(([g, l]) => `<div class="grp"><span>${g}</span>${l.map(([k, t, i]) => `<a href="${k === 'handbuch' ? 'handbuch.html' : '#' + k}" class="n-${k}"${k === cur ? ' aria-current="page"' : ''}>${k === 'songs' && !P.kids ? `<i class="pill">${I(i || k, 20)}</i>` : I(i || k, 20)}<span>${t}</span></a>`).join('')}</div>`).join('')}</nav><a class="gear" href="#${P.kids ? 'eltern' : 'einstellungen'}" aria-label="${P.kids ? 'Für Eltern' : 'Einstellungen'}">${I('einstellungen', 22)}</a></aside><main class="m-${cur}">${html}</main></div>`;

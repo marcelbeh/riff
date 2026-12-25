@@ -167,7 +167,7 @@ export function renderHeute(main, songs) {
     </div>
     <div class="bc-pic" aria-hidden="true"></div>
     <a class="round bc-gear" href="#/einstellungen" aria-label="Einstellungen">${gear}</a>
-    <div class="instr-top">${WERK}${INSTR}</div>
+    <div class="instr-top">${WERK()}${INSTR}</div>
   </section>
   <div class="bc-body">
   <div class="bc-grid">

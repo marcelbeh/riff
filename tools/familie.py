@@ -49,20 +49,47 @@ async def main():
         ok(await karten(i) == ['Papa', 'Profil 2', 'Mia', 'Profil 4'], 'Update: bisherige Namen bleiben ohne Zutun', await karten(i))
         await waehle(i, 'emma'); ok('Mia' in await i.inner_text('.kblase') and await i.evaluate('P.s.kid.stars.takt1') == 2, 'Update: Pico begrüßt mit Namen, Sterne sind da')
 
-        # Namen und Lernweg ändern
-        await i.goto(BASE + 'wer.html'); await i.click('.wer-wolke'); await rechne(i)
-        ok([await i.input_value(f'[name=name-{n}]') for n in ('marcel', 'caro', 'emma', 'leni')] == ['Papa', '', 'Mia', ''] and await i.input_value('[name=weg-emma]') == 'gross' and await i.input_value('[name=weg-leni]') == 'klein', 'Felder zeigen den aktuellen Stand')
-        await i.fill('[name=name-caro]', 'Mama'); await i.fill('[name=name-leni]', ' <b>Zoë</b> "x" '); await i.select_option('[name=weg-leni]', 'gross'); await bild(i, '2-familie')
-        await i.click('[data-form=profile] button'); await i.wait_for_function("document.querySelector('[data-form=profile] .wer-meld').textContent.startsWith('Gespeichert, auch')")
+        # Namen, Bild und Lernweg ändern
+        await i.goto(BASE + 'wer.html'); await i.click('.wer-wolke'); await rechne(i); await bild(i, '2-familie')
+        ok(await i.locator('.fam-p b').all_inner_texts() == ['Papa', 'Profil 2', 'Mia', 'Profil 4'], 'Liste zeigt alle Profile')
+        ok(await i.evaluate("Promise.all(Object.values(WER.BILDER).flatMap((l) => Object.keys(l)).flatMap((k) => [k + '-k']).map((k) => fetch('assets/profil/' + k + '.webp').then((r) => r.ok))).then((l) => l.length === 16 && l.every(Boolean))"), 'Alle 16 Profilbilder sind da')
+
+        async def aendern(pg, wer, name=None, wahl=None, weg=None):
+            await pg.click(f'[data-person={wer}]')
+            if name is not None:
+                await pg.fill('[data-form=profil] [name=name]', name)
+            for n, v in (('bild', wahl), ('weg', weg)):
+                if v:
+                    await pg.check(f'[name={n}][value={v}]')
+        await i.click('[data-person=leni]'); ok(await i.is_checked('[name=bild][value=herz]') and await i.is_checked('[name=weg][value=klein]') and await i.input_value('[name=name]') == '' and await i.locator('[name=bild]').count() == 8, 'Profil zeigt den aktuellen Stand')
+        await i.click('[data-zurueck]'); await aendern(i, 'caro', 'Mama', 'klavier'); ok(await i.locator('[name=weg]').count() == 0, 'Erwachsene haben keinen Lernweg'); await bild(i, '2b-erwachsen')
+        GUT = "document.querySelector('.fam .wer-meld').textContent.startsWith('Gespeichert, auch')"
+        await i.click('[data-form=profil] .wer-tat'); await i.wait_for_function(GUT)
+        await aendern(i, 'leni', ' <b>Zoë</b> "x" ', 'jubel', 'gross'); await i.click('[data-form=profil] .wer-tat'); await i.wait_for_function(GUT)
         ok(await karten(i) == ['Papa', 'Mama', 'Mia', 'bZoëb x'], 'Namen stehen sofort auf den Karten, Sonderzeichen sind entfernt', await karten(i))
-        await i.fill('[name=name-leni]', 'Zoë'); await i.click('[data-form=profile] button'); await i.wait_for_function("document.querySelector('[data-form=profile] .wer-meld').textContent.startsWith('Gespeichert, auch')")
+        await aendern(i, 'leni', 'Zoë'); await bild(i, '2c-kind'); await i.click('[data-form=profil] .wer-tat'); await i.wait_for_function(GUT)
+        ok(await i.get_attribute('#wahl .w-leni img', 'src') == BASE + 'assets/profil/jubel.webp' and await i.get_attribute('#wahl .w-emma img', 'src') == BASE + 'assets/images/profil-emma.webp', 'Neues Bild auf der Karte, die anderen bleiben')
+        await i.click('[data-reiter=konto]'); await bild(i, '2d-konto'); await i.click('[data-reiter=daten]'); await bild(i, '2e-daten')
         await i.click('.wer-zu'); await i.wait_for_timeout(300); await bild(i, '3-karten')
         await waehle(i, 'leni'); ok('Zoë' in await i.inner_text('.kblase') and await i.evaluate("P.s.name === 'Zoë' && P.sprechtexte().length > 400"), 'Neuer Name steht in der Begrüßung')
         await i.goto(BASE + 'pianova/#eltern'); await i.wait_for_selector('.kweg'); ok(await i.get_attribute('[data-weg=gross]', 'aria-pressed') == 'true', 'Lernweg gilt im Kinderbereich'); await i.locator('.online').scroll_into_view_if_needed(); await bild(i, '4-eltern')
 
+        # Wolke im Profil: nur bei Erwachsenen, alles bleibt an Ort und Stelle
+        ok(await i.locator('.wer-wolke').count() == 0, 'Kinder sehen keine Wolke')
+        for wer, seite in (('marcel', '#/home'), ('caro', 'pianova/#start')):
+            await waehle(i, wer); ok(await i.locator('.wer-wolke:visible').count() == 1, f'Wolke sichtbar im Profil ({wer})'); await bild(i, '5-' + wer)
+        await i.evaluate("P.practised(); P.s.days['2026-12-20'] = 77; P.save()"); vor = await i.evaluate("JSON.stringify(P.s.days)")
+        await i.click('.wer-wolke:visible'); await i.wait_for_selector('.fam-rechnen'); ok('/pianova/' in i.url, 'Bereich öffnet sich im Profil'); await rechne(i)
+        await aendern(i, 'caro', 'Mami', 'strat'); await i.click('[data-form=profil] .wer-tat'); await i.wait_for_function(GUT); await i.click('.fam .wer-zu'); await i.wait_for_timeout(1500)
+        ok('Mami' in await i.inner_text('.wer-knopf:visible') and 'Hallo Mami' in await i.inner_text('body') and 'strat-k' in await i.get_attribute('.wer-knopf img', 'src') and '#start' in i.url, 'Name und Bild sind im Profil sofort neu')
+        ok(await i.evaluate("JSON.stringify(P.s.days)") == vor, 'Übungszeit bleibt dabei erhalten'); await i.wait_for_timeout(300)
+        await i.click('.wer-wolke:visible'); await rechne(i); await i.click('[data-reiter=konto]'); await i.click('[data-jetzt]'); await i.wait_for_function("document.querySelector('[data-jetzt]') && !document.querySelector('[data-jetzt]').disabled"); ok('Zuletzt abgeglichen' in await i.inner_text('.fam .wer-online-text'), 'Abgleich aus dem Profil', await i.inner_text('.fam .wer-online-text'))
+        await i.click('.fam .wer-zu'); await i.wait_for_timeout(200); await i.click('.wer-wolke:visible'); await rechne(i); await i.click('[data-reiter=daten]'); await i.click('[data-einspielen]'); await i.wait_for_url('**/wer.html#konto'); ok(True, 'Einspielen führt zu „Wer spielt?“')
+        l = await geraet(b, an=False); await waehle(l, 'marcel'); await l.click('.wer-wolke:visible'); await rechne(l); await l.click('[data-reiter=konto]'); await l.fill('[name=email]', 'familie@test.de'); await l.fill('[name=passwort]', 'geheim'); await l.click('[data-form=anmelden] .wer-tat'); await l.wait_for_url('**/wer.html#konto'); await l.wait_for_function("document.querySelector('#wahl b').textContent === 'Papa'"); ok(True, 'Anmelden aus dem Profil gleicht alles ab')
+
         # Zweites Gerät: alles kommt an
         a = await geraet(b); await ruhe(a)
-        ok(await karten(a) == ['Papa', 'Mama', 'Mia', 'Zoë'], 'Zweites Gerät: Namen sind nach dem Anmelden da', await karten(a))
+        ok(await karten(a) == ['Papa', 'Mami', 'Mia', 'Zoë'], 'Zweites Gerät: Namen sind nach dem Anmelden da', await karten(a)); ok('strat' in await a.get_attribute('#wahl .w-caro img', 'src'), 'Zweites Gerät: Bild ist da')
         await waehle(a, 'leni'); await a.goto(BASE + 'pianova/#eltern'); await a.wait_for_selector('.kweg'); ok(await a.get_attribute('[data-weg=gross]', 'aria-pressed') == 'true', 'Zweites Gerät: Lernweg ist da')
         await a.click('[data-weg=klein]'); await a.wait_for_timeout(200); await a.evaluate('ONLINE.geben()'); await ruhe(i); ok(await i.evaluate("WER.weg('leni')") == 'klein', 'Lernweg aus „Für Eltern“ kommt zurück')
         ok((await lies(a, 'pianova.kids'))['kid']['stars'] == {'takt1': 2}, 'Sterne sind auf dem zweiten Gerät')
@@ -81,7 +108,7 @@ async def main():
 
         # Sicherung enthält die Namen, Abmelden lässt sie auf dem Gerät
         d = await a.evaluate("async () => (await import(WER.root + 'js/sicherung.js')).collect()"); ok(d['ls']['play01.familie']['namen']['emma'][0] == 'Mia', 'Sicherung enthält die Namen')
-        n = await geraet(b, an=False); await n.evaluate("async (d) => (await import(WER.root + 'js/sicherung.js')).restore(d)", d); await n.reload(); ok(await karten(n) == ['Papa', 'Mama', 'Mia', 'Zoë'], 'Sicherung bringt die Namen auf ein neues Gerät')
+        n = await geraet(b, an=False); await n.evaluate("async (d) => (await import(WER.root + 'js/sicherung.js')).restore(d)", d); await n.reload(); ok(await karten(n) == ['Papa', 'Mami', 'Mia', 'Zoë'], 'Sicherung bringt die Namen auf ein neues Gerät')
         f = await geraet(b, wer='fremd@test.de'); await ruhe(f); ok(await karten(f) == ['Profil 1', 'Profil 2', 'Profil 3', 'Profil 4'], 'Fremdes Konto sieht keine Namen')
         await b.close()
     print('\nFamilie verwalten in Ordnung.' if not FEHLER else f'\n{len(FEHLER)} Fehler: ' + '; '.join(FEHLER)); sys.exit(1 if FEHLER else 0)
