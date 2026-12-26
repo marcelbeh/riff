@@ -20,6 +20,8 @@ P.name = (m, flat) => {
   if (P.s && P.s.names === 'de') return n === 'B' ? 'H' : n;
   return n;
 };
+// Name eines Tons im Stück: Das geschriebene Vorzeichen gilt (Es in c-Moll, Fis in D-Dur), sonst die Tonart des Stücks
+P.nameVon = (n, song) => P.name(n.m, n.be ?? song.flat);
 P.istB = (m) => ((m % 12) + 12) % 12 === 11;
 P.hz = (t = 'H') => `<small class="hz" aria-hidden="true">${t}</small>`;
 P.tastenName = (m) => P.name(m) + (P.istB(m) ? P.hz(P.name(m) === 'H' ? 'B' : 'H') : '');
@@ -38,7 +40,7 @@ P.line = (txt, h) => {
       const q = n.match(/^([A-G])([#b]?)(\d?)$/);
       if (!q) throw new Error('Ton: ' + n);
       if (q[3]) o = +q[3];
-      out.push({ h, m: 12 * (o + 1) + SEMI[q[1]] + (q[2] === '#' ? 1 : q[2] === 'b' ? -1 : 0), b, d, f: x[3] ? +(x[3][i] || 0) : 0 });
+      out.push({ h, m: 12 * (o + 1) + SEMI[q[1]] + (q[2] === '#' ? 1 : q[2] === 'b' ? -1 : 0), b, d, f: x[3] ? +(x[3][i] || 0) : 0, be: q[2] ? q[2] === 'b' : undefined });
     });
     b += d;
   });
@@ -124,7 +126,7 @@ const WER = window.WER || { id: 'marcel', name: 'Profil 1', stand: 'pianova.v1' 
 P.wer = WER.id; P.kids = !!WER.kids; document.documentElement.classList.toggle('kids', P.kids); document.documentElement.classList.toggle('kidsmode', P.kids);
 if (WER.halt) { ls.set = () => true; ls.del = () => {}; } // Seite wird gerade verlassen: nichts mehr schreiben
 const KEY = WER.stand;
-const fresh = () => ({ name: WER.name, names: P.kids ? 'de' : 'int', vorlesen: true, licht: true, kid: { stars: {}, games: {}, neu: {} }, keyNames: true, metro: true, other: true, band: true, bandVol: 1, kopf: false, echo: false, griffe: true, nurlinks: false, days: {}, sec: 0, lessons: {}, songs: {}, drills: {}, fav: [], ach: {}, own: [], last: null, punkt: null, run10: 0, plan: 20, heute: null, wdh: {} });
+const fresh = () => ({ name: WER.name, names: P.kids ? 'de' : 'int', vorlesen: true, licht: true, kid: { stars: {}, games: {}, neu: {} }, keyNames: true, metro: true, other: true, band: true, bandVol: 1, kopf: false, echo: false, griffe: true, akkrechts: false, days: {}, sec: 0, lessons: {}, songs: {}, drills: {}, fav: [], ach: {}, own: [], last: null, punkt: null, run10: 0, plan: 20, heute: null, wdh: {} });
 P.frisch = fresh;
 let stand = ls.get(KEY); // was dieses Fenster zuletzt gelesen oder geschrieben hat
 let saved = null; try { saved = JSON.parse(stand || 'null'); } catch (e) { /* neu anfangen */ }

@@ -93,7 +93,7 @@ function kamera(k) {
 }
 
 /* ---------- Hinweis unter dem Bild ---------- */
-const FI = ['Daumen', 'Zeigefinger', 'Mittelfinger', 'Ringfinger', 'kleine Finger'], DEN = (f) => (f === 4 ? 'kleinen Finger' : FI[f]), name = (m) => P.name(m, stueck.flat);
+const FI = ['Daumen', 'Zeigefinger', 'Mittelfinger', 'Ringfinger', 'kleine Finger'], DEN = (f) => (f === 4 ? 'kleinen Finger' : FI[f]), name = (m) => P.name(m, (stueck.notes.find((n) => n.m === m && n.be !== undefined) || {}).be ?? stueck.flat);
 function hinweis(t) {
   if (t < 0) return 'Gleich geht es los. Schau auf die Zahlen an den Fingern.';
   const zwei = zeigt.length > 1, wer = (h) => (zwei ? (h === 'r' ? 'Rechts: ' : 'Links: ') : '');
