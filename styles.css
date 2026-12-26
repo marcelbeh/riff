@@ -1219,3 +1219,6 @@ body:has(.main-home) .tabbar { background: var(--glas-leiste); -webkit-backdrop-
 .fo-verlauf .vl-bars b { font-size: 12px; font-weight: 600; min-height: 15px; }
 .fo-verlauf .vl-bars span { font-size: 12px; color: var(--schrift-ruhig, #A3A7B2); }
 .fo-verlauf .vl-satz { margin-top: 12px; color: var(--schrift-ruhig, #A3A7B2); }
+/* Theorie kompakt */
+.ln-formen { display: flex; flex-wrap: wrap; gap: 8px; } .ln-formen .btn { min-height: 44px; } .ln-formen .btn[aria-pressed="true"] { border-color: var(--amber); color: var(--ivory); font-weight: 700; }
+.ln-form { margin: 0; color: var(--muted); font-size: var(--text-m); }

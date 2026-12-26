@@ -5,6 +5,7 @@ import { noteName } from './pitch.js';
 import { Guitar } from './synth.js';
 import { mountPhrase } from './phrase.js';
 import { runExam } from './exam.js';
+import { KOMPAKT, FORMEN } from './kompakt.js';
 import * as mess from './messung.js';
 import { halsCard, halsLink } from './hals.js';
 import { ohrLink } from './ohr.js';
@@ -25,10 +26,13 @@ export const progress = {
 };
 const order = STAGES.flatMap((s) => s.lessons); // Bonus steht am Ende
 const core = STAGES.filter((s) => !s.bonus).flatMap((s) => s.lessons);
-const W = {
+const SCHULE = {
   steps: ['Entdecken', 'Üben', 'Quiz', 'Mission'], blocks: ['Lernen', 'Superkraft holen'],
   skip: 'Kenne ich schon: zum Quiz', drill: 'Jetzt du', toQuiz: 'Zum Mini-Quiz', quiz: 'Mini-Quiz', exam: 'Deine Mission', toExam: 'Weiter zur Mission', done: 'Superkraft freigeschaltet'
 };
+// „Theorie kompakt“: eigener Kurs, zählt nicht zur Gitarrenschule und kommt ohne Spielelemente aus
+const RUHIG = { ...SCHULE, steps: ['Verstehen', 'Üben', 'Prüfen', 'Anwenden'], blocks: ['Lernen', 'Sicher werden'], skip: 'Kann ich schon: gleich prüfen', toQuiz: 'Weiter zum Prüfen', quiz: 'Verstanden?', exam: 'Anwenden', toExam: 'Weiter zum Anwenden', done: 'Einheit geschafft' };
+const istKompakt = (id) => KOMPAKT.lessons.includes(id);
 // ---------- Zeiten ----------
 // Richtwerte in Minuten für einen Durchgang: Entdecken und Quiz sind Theorie, Üben und Mission sind Praxis
 const EXAM_MIN = { 't-ueben': 15, 's-intro': 5, 's-lead': 5, 's-ganz': 10 };
@@ -56,6 +60,7 @@ export function nextLesson() {
   const id = order.find((x) => !passed(all[x]));
   return id ? { id, ...LESSONS[id] } : null;
 }
+const nextKompakt = (all = progress.all()) => { const id = KOMPAKT.lessons.find((x) => !passed(all[x])); return id ? { id, ...LESSONS[id] } : null; };
 // Für die Startseite: heute bestandene Einheit, sonst eine zum Auffrischen
 const sameDay = (t) => t && new Date(t).toDateString() === new Date().toDateString();
 const full = (id) => ({ id, ...LESSONS[id] });
@@ -70,7 +75,7 @@ export function schoolCount() { const all = progress.all(); return { n: core.fil
 // Wiederholen: bestandene Einheiten ab vier Tagen. Zuerst die schwachen (Fehlversuche in der Prüfung, Quiz nicht voll), dann die älteste
 const schwach = (id, p) => mess.schwaeche(id) + (p.qs != null && p.qs < 100 ? 1 : 0);
 function refresh(all) {
-  return order.filter((id) => passed(all[id]) && Date.now() - (all[id].at || 0) > 4 * DAY).sort((a, b) => schwach(b, all[b]) - schwach(a, all[a]) || (all[a].at || 0) - (all[b].at || 0))[0];
+  return [...order, ...KOMPAKT.lessons].filter((id) => passed(all[id]) && Date.now() - (all[id].at || 0) > 4 * DAY).sort((a, b) => schwach(b, all[b]) - schwach(a, all[a]) || (all[a].at || 0) - (all[b].at || 0))[0];
 }
 
 // ---------- Griffbrett ----------
@@ -206,16 +211,19 @@ export function renderSchool(main, _songs, toHals) {
     ${re ? `<a class="sc-re" href="#/schule/${re}"><span><b>Zum Aufwärmen wiederholen:</b> ${esc(LESSONS[re].title)}</span><span>Öffnen</span></a>` : ''}
     ${halsCard()}
     ${ohrLink()}
-    <div class="sc-caps">${STAGES.map((s, k) => {
+    <section class="sc-extra" aria-label="Theorie kompakt"><div class="sc-caps">${cap(KOMPAKT)}</div></section>
+    <div class="sc-caps">${STAGES.map(cap).join('')}</div>
+  </div>`;
+  function cap(s, k) {
+      const now = s.ruhig ? nextKompakt(all) : nx; const list = s.ruhig ? s.lessons : order;
       const ok = s.lessons.filter((id) => passed(all[id])).length; const full = ok === s.lessons.length;
-      return `<details class="sc-cap ${full ? 'ok' : ''}" data-id="${s.id}" ${opened.includes(s.id) || (nx && s.lessons.includes(nx.id)) ? 'open' : ''}>
-      <summary><span class="sc-nr">${full ? CHECK : s.bonus ? '+' : k + 1}</span><span class="sc-ct"><b>${esc(s.title)}</b><small>${esc(s.sub)}</small></span><span class="sc-cn">${ok} von ${s.lessons.length}<br>${dur(r5(sum(s.lessons)))}</span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary>
+      return `<details class="sc-cap ${full ? 'ok' : ''}" data-id="${s.id}" ${opened.includes(s.id) || (!s.ruhig && nx && s.lessons.includes(nx.id)) || (s.ruhig && ok && !full) ? 'open' : ''}>
+      <summary><span class="sc-nr">${full ? CHECK : s.ruhig ? 'T' : s.bonus ? '+' : k + 1}</span><span class="sc-ct"><b>${esc(s.title)}</b><small>${esc(s.sub)}</small></span><span class="sc-cn">${ok} von ${s.lessons.length}<br>${dur(r5(sum(s.lessons)))}</span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary>
       <div class="sc-list">${s.lessons.map((id) => {
         const L = LESSONS[id]; const p = all[id] || {}; const done = passed(p);
-        return `<a class="sc-row ${done ? 'ok' : ''} ${nx && nx.id === id ? 'now' : ''}" href="#/schule/${id}"><span class="sc-nr">${done ? CHECK : order.indexOf(id) + 1}</span><span class="sc-tx"><b>${esc(L.title)}</b><span>${esc(done ? L.power : L.goal)}</span></span><span class="sc-st"><b>${timeOf(id).all} Min.</b><i class="${p.quiz ? 'ok' : ''}">Quiz</i><i class="${p.exam ? 'ok' : ''}">Mission</i></span></a>`;
+        return `<a class="sc-row ${done ? 'ok' : ''} ${now && now.id === id ? 'now' : ''}" href="#/schule/${id}"><span class="sc-nr">${done ? CHECK : list.indexOf(id) + 1}</span><span class="sc-tx"><b>${esc(L.title)}</b><span>${esc(done && L.power ? L.power : L.goal)}</span></span><span class="sc-st"><b>${timeOf(id).all} Min.</b><i class="${p.quiz ? 'ok' : ''}">${s.ruhig ? 'Prüfen' : 'Quiz'}</i><i class="${p.exam ? 'ok' : ''}">${s.ruhig ? 'Anwenden' : 'Mission'}</i></span></a>`;
       }).join('')}${(s.skills || []).map(halsLink).join('')}</div></details>`;
-    }).join('')}</div>
-  </div>`;
+  }
   if (away) main.querySelector('#urOff').onclick = () => { setUrlaub(false); renderSchool(main, _songs, toHals); };
   if (toHals) requestAnimationFrame(() => main.querySelector('.hs-card').scrollIntoView());
   main.querySelectorAll('[data-day]').forEach((b) => { b.onclick = () => { setDay(b.dataset.day); main.querySelectorAll('[data-day]').forEach((x) => x.setAttribute('aria-pressed', String(x === b))); main.querySelector('#plan').innerHTML = planText(rest, Number(b.dataset.day)); }; });
@@ -228,6 +236,7 @@ export function renderLesson(main, id, { getCtx }) {
   const L = LESSONS[id];
   if (!L) { location.replace('#/schule'); return () => {}; }
   const T = timeOf(id);
+  const ruhig = istKompakt(id); const W = ruhig ? RUHIG : SCHULE;
   const guitar = new Guitar(getCtx);
   let off = null; // räumt den aktuellen Schritt auf
   const saved = progress.get(id);
@@ -246,7 +255,7 @@ export function renderLesson(main, id, { getCtx }) {
     const btn = (k) => `<button data-go="${k}" class="${is(k) ? 'ok' : ''}" ${k === si ? 'aria-current="step"' : ''}><span>${is(k) ? CHECK : k + 1}</span><em>${W.steps[k]}<small>${away && k % 2 ? 'Zu Hause' : `${T.parts[k]} Min.`}</small></em></button>`;
     main.innerHTML = `<div class="wrap lesson">
       <div class="lesson-top"><a class="round" href="#/schule" aria-label="Zur Übersicht"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a>
-        <div><h1 class="lesson-title">${esc(L.title)}</h1><div class="lesson-goal">${esc(L.goal)}</div><div class="lesson-time">${away ? `Urlaubsmodus: etwa ${T.theorie} Minuten Theorie. Üben und Mission warten zu Hause.` : `Etwa ${T.all} Minuten: ${T.theorie} Theorie, ${T.praxis} Praxis`}</div></div></div>
+        <div><h1 class="lesson-title">${esc(L.title)}</h1><div class="lesson-goal">${esc(L.goal)}</div><div class="lesson-time">${away ? `Urlaubsmodus: etwa ${T.theorie} Minuten Theorie. ${W.steps[1]} und ${W.steps[3]} warten zu Hause.` : `Etwa ${T.all} Minuten: ${T.theorie} Theorie, ${T.praxis} Praxis`}</div></div></div>
       <div class="sc-steps"><div role="group" aria-label="Lerneinheit"><small>${W.blocks[0]}</small>${btn(0)}${btn(1)}</div><div role="group" aria-label="Prüfungseinheit"><small>${W.blocks[1]}</small>${btn(2)}${btn(3)}</div></div>
       <div class="lesson-kind ${si % 2 ? 'praxis' : ''}"><b>${KIND[si]}</b> ${['Verstehen, worum es geht', 'Mit der Gitarre festigen', 'Prüfen, ob es sitzt', 'Auf der Gitarre zeigen'][si]}</div>
       <section class="card station" id="st"></section></div>`;
@@ -265,13 +274,15 @@ export function renderLesson(main, id, { getCtx }) {
       box.innerHTML = `<div class="ln"><div class="ln-dots" role="img" aria-label="Schritt ${k + 1} von ${L.learn.length}">${L.learn.map((_, i) => `<i class="${i <= k ? 'on' : ''}"></i>`).join('')}</div>
         <p class="ln-say">${s.say}</p>
         ${s.play ? '<button class="btn" id="lp">▶ Anhören</button>' : ''}
-        ${s.board ? '<div class="fb-wrap" id="fb"></div>' : ''}</div>
+        ${s.formen ? `<div class="ln-formen" role="group" aria-label="Form wählen">${FORMEN.map((f, i) => `<button class="btn" data-form="${i}" aria-pressed="${!i}">${f.n}-Form</button>`).join('')}</div>` : ''}
+        ${s.board || s.formen ? '<div class="fb-wrap" id="fb"></div>' : ''}${s.formen ? '<p class="ln-form" id="fsay" role="status"></p>' : ''}</div>
         <div class="lesson-nav"><button class="btn" id="bk" ${k ? '' : 'hidden'}>Zurück</button>${k ? '' : `<button class="btn" id="skip">${W.skip}</button>`}<button class="btn amber" id="nx">${last ? (away ? W.toQuiz : W.drill) : 'Weiter'}</button></div>`;
       let b = null;
       if (s.board) {
         b = board(box.querySelector('#fb'), { frets: s.board.frets, dots: s.board.dots });
         b.items.forEach((it) => { it.g.onclick = () => { guitar.play(it.d.bend ? { bends: [[it.midi, it.d.bend === '¼' ? 0.5 : 2]] } : { seq: [it.midi], gap: 1.4 }); b.pulse(it); }; });
       }
+      if (s.formen) formen(box);
       const lp = box.querySelector('#lp');
       if (lp) lp.onclick = () => guitar.play(s.play, (i) => {
         if (!b) return;
@@ -286,13 +297,28 @@ export function renderLesson(main, id, { getCtx }) {
     show();
   }
 
+  // Ein Akkord über den ganzen Hals: alle Töne blass, die gewählte Form leuchtet und klingt
+  function formen(box) {
+    const alle = [1, 2, 3, 4, 5, 6].flatMap((s) => Array.from({ length: 13 }, (_, f) => ({ s, f, c: 'ghost' }))).filter((d) => [4, 8, 11].includes(posMidi(d.s, d.f) % 12));
+    const zeig = (i, ton) => {
+      const F = FORMEN[i]; const da = (d) => F.dots.some((x) => x.s === d.s && x.f === d.f);
+      const b = board(box.querySelector('#fb'), { frets: [0, 12], dots: [...alle.filter((d) => !da(d)), ...F.dots] });
+      box.querySelectorAll('[data-form]').forEach((x) => x.setAttribute('aria-pressed', String(Number(x.dataset.form) === i)));
+      box.querySelector('#fsay').textContent = `${F.n}-Form: ${F.say}`;
+      if (ton) guitar.play(F.play);
+      return b;
+    };
+    box.querySelectorAll('[data-form]').forEach((x) => { x.onclick = () => zeig(Number(x.dataset.form), true); });
+    zeig(0, false);
+  }
+
   // ----- Lernen 2 · Üben -----
   function drill(box) {
     const D = L.drill;
     box.innerHTML = `<dl class="wie"><div><dt>Was</dt><dd>${esc(D.was)}</dd></div><div><dt>Wie</dt><dd>${esc(D.wie)}</dd></div><div><dt>Warum</dt><dd>${esc(D.warum)}</dd></div></dl>
       <div id="ph"></div>
       <p class="dr-hint">Erst anhören, dann im Wechsel, dann allein. Nach drei sauberen Durchgängen geht es eine Tempostufe weiter. Bleib ruhig mehrere Tage auf einer Stufe.</p>
-      <div class="dr-two"><div><b>Häufiger Fehler</b><p>${esc(D.fehler)}</p></div><div><b>Hausaufgabe</b><p>${esc(D.aufgabe)}</p></div></div>
+      <div class="dr-two"><div><b>Häufiger Fehler</b><p>${esc(D.fehler)}</p></div><div><b>${ruhig ? 'In deinen Songs' : 'Hausaufgabe'}</b><p>${esc(D.aufgabe)}</p></div></div>
       <div class="lesson-nav"><button class="btn" id="bk">Zurück</button><button class="btn amber" id="nx">${W.toQuiz}</button></div>`;
     const ph = mountPhrase(box.querySelector('#ph'), D.bars, { guitar, tempi: D.tempi, ladder: true, onReady: () => go(1), onStep: () => progress.set(id, { drill: true }) });
     off = () => ph.destroy();
@@ -310,7 +336,7 @@ export function renderLesson(main, id, { getCtx }) {
     };
     const next = () => { k++; if (k < L.quiz.length) show(); else finish(); };
     function verdict(ok, why) {
-      if (ok) { score++; guitar.ding(); }
+      if (ok) { score++; if (!ruhig) guitar.ding(); }
       const w = box.querySelector('#why');
       w.innerHTML = `<b>${ok ? pick(['Genau.', 'Richtig.', 'Stimmt.']) : 'Nicht ganz.'}</b> ${esc(why)}`;
       const n = box.querySelector('#qn');
@@ -361,8 +387,8 @@ export function renderLesson(main, id, { getCtx }) {
       const before = passed(progress.get(id));
       progress.set(id, { qs: Math.round((score / L.quiz.length) * 100) }); if (ok) progress.set(id, { quiz: true, qAt: Date.now(), ...(before ? { at: Date.now() } : {}) });
       if (ok && away) {
-        const nt = theoryOpen()[0];
-        result(box, { ok, title: 'Theorie geschafft', lines: [[`${score} von ${L.quiz.length} richtig`, true], ...(before ? [] : [['Die Mission wartet zu Hause auf dich', false]])] }, { again: () => { k = 0; score = 0; show(); }, next: nt ? [`Weiter: ${nt.title}`, () => { location.hash = `#/schule/${nt.id}`; }] : ['Zur Übersicht', () => { location.hash = '#/schule'; }], back: ['', null], tip: '' });
+        const nt = ruhig ? KOMPAKT.lessons.filter((x) => !progress.get(x).quiz).map(full)[0] : theoryOpen()[0];
+        result(box, { ok, title: 'Theorie geschafft', lines: [[`${score} von ${L.quiz.length} richtig`, true], ...(before ? [] : [[ruhig ? 'Das Anwenden wartet zu Hause auf dich' : 'Die Mission wartet zu Hause auf dich', false]])] }, { again: () => { k = 0; score = 0; show(); }, next: nt ? [`Weiter: ${nt.title}`, () => { location.hash = `#/schule/${nt.id}`; }] : ['Zur Übersicht', () => { location.hash = '#/schule'; }], back: ['', null], tip: '' });
         return;
       }
       result(box, { ok, lines: [[`${score} von ${L.quiz.length} richtig`, ok]] }, { again: () => { k = 0; score = 0; show(); }, next: [W.toExam, () => go(3)], back: ['Noch einmal nachlesen', () => go(0)], tip: `Das ist normal. Lies die Schritte unter „${W.steps[0]}“ noch einmal in Ruhe, dann klappt es.` });
@@ -391,8 +417,8 @@ export function renderLesson(main, id, { getCtx }) {
       const p = progress.get(id);
       const all = passed(p);
       if (res.ok) main.querySelectorAll('[data-go]').forEach((b) => { if (b.dataset.go !== '2') { b.classList.add('ok'); b.firstElementChild.innerHTML = CHECK; } });
-      if (all && res.ok) confetti();
-      const nx = nextLesson();
+      if (all && res.ok && !ruhig) confetti();
+      const nx = ruhig ? nextKompakt() : nextLesson();
       const forward = !p.quiz ? [`Noch offen: ${W.steps[2]}`, () => go(2)] : nx ? [`Nächste Einheit: ${nx.title}`, () => { location.hash = `#/schule/${nx.id}`; }] : ['Zur Übersicht', () => { location.hash = '#/schule'; }];
       result(box, { ...res, title: res.ok && all ? W.done : res.title, lines: res.ok && all && L.power ? [[L.power, true], ...res.lines] : res.lines }, { again: () => draw(), next: forward, back: ['Zurück zur Übung', () => go(1)], link: res.ok && L.link, tip: X.bars ? 'Das ist normal. Geh eine Tempostufe zurück, spiel drei ruhige Durchgänge und versuch es dann noch einmal.' : 'Das ist normal. Mach eine kurze Pause und üb noch ein paar Minuten ohne Prüfung.' });
     }

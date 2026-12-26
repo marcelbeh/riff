@@ -6,6 +6,7 @@ Web-App, für den Mac optimiert, auch für iPad und iPhone. Design „PLAY 01“
 
 - **Heute:** Startseite mit einem Tagesplan (10 Minuten bis 2 Stunden, mit Pausen-Timer) aus Hals-Trainer, Gitarrenschule, Song und Lick.
 - **Gitarrenschule:** der eine Lernweg, 36 Einheiten in acht Kapiteln, dazu der Hals-Trainer.
+- **Theorie kompakt:** eigener Kurs mit acht kurzen Einheiten samt CAGED für Leute, die Songs spielen, aber keine Theorie kennen. Zählt getrennt von der Gitarrenschule, bewusst ohne Superkräfte und Konfetti.
 - **Fünf Tabs:** Andy Hillier (Kurzfassung, mit eigener PLAY-01-Band als Backing-Track), Take 2 (Hedberg), Solo, iSlash (Rhythmusgitarre) und Zero2Hero (kompletter Song), umschaltbar im Practice Studio. Alle Tabs und Tracks liegen verschlüsselt in `content/pack/` (AES-GCM) und werden einmal pro Gerät per Freischalt-Link geöffnet (`js/pack.js`).
 - **Interaktive Tab:** PLAY 01 zeichnet Bundzahlen, Rhythmus, Akkorde, Anschlag und Spieltechniken im eigenen Stil. Läuft mit dem Backing-Track mit, Note antippen = hinspringen, über Takte ziehen = Loop, Mitspiel-Gitarre per Regler.
 - **Tempo-Leiter:** fünf saubere Durchgänge in Folge, dann wechselt PLAY 01 zur nächsten Tempo-Version.
@@ -43,6 +44,7 @@ Lokal: `python3 -m http.server 8000` im Projektordner, dann `http://localhost:80
 | `tools/daten.py` | Test: Update verändert keinen Stand, Sicherungen kommen vollständig zurück |
 | `js/sicherung.js` | Sicherung als Datei, Einspielen, Zusammenführen |
 | `js/lessons.js`, `js/theorie.js` | Lehrplan und Inhalte der Gitarrenschule (36 Einheiten, 8 Kapitel) |
+| `js/kompakt.js` | Kurs „Theorie kompakt“ mit CAGED: Inhalte und die fünf Formen |
 | `js/hals.js` | Hals-Trainer: Spiel fürs ganze Griffbrett mit Erklärung vor jedem Töne-Level, Teil der Gitarrenschule |
 | `js/school.js` | Übersicht und Ablauf der Gitarrenschule |
 | `js/sound.js` | Werkzeuge: Sound |
@@ -58,6 +60,7 @@ Lokal: `python3 -m http.server 8000` im Projektordner, dann `http://localhost:80
 | `tools/haende.py` | Test: Beispiele mit Händen, Fingerkuppen auf den Tasten, Kids ohne Knopf, Lernstand unverändert |
 | `pianova/js/songs4.js` | Lieder mit Melodie, linker Hand und Band; nur gemeinfreie Melodien und eigene Stücke |
 | `wer.html`, `wer.css`, `js/wer.js` | Profile: Auswahlseite, Profilknopf, Zuordnung der Stände |
+| `tools/kompakt.py` | Test: Kurs „Theorie kompakt“, Griffe rechnerisch geprüft, Ablauf ohne Spielelemente |
 | `tools/profile.py` | Test: Stände getrennt, Sicherung vollständig |
 | `tools/fenster.py` | Test: dieselbe Person in zwei Fenstern, kein Fortschritt geht verloren |
 | `tools/unterbrechung.py` | Test: Übungen gehen nach Wechsel oder Schließen an derselben Stelle weiter |

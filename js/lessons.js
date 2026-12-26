@@ -4,6 +4,7 @@
 // Saiten wie in Tabs: 1 = hohe e-Saite … 6 = tiefe E-Saite. Töne als MIDI-Nummern (E2 = 40).
 import { phrase, song } from './phrase.js';
 import { THEORIE_LESSONS } from './theorie.js';
+import { KOMPAKT_LESSONS } from './kompakt.js';
 
 export const OPEN = { 1: 64, 2: 59, 3: 55, 4: 50, 5: 45, 6: 40 };
 // Ein Weg vom ersten Ton bis zum ganzen Song. skills = passende Spiele im Hals-Trainer, bonus = freiwillig.
@@ -342,4 +343,4 @@ const SONG_LESSONS = {
   }
 };
 
-export const LESSONS = { ...THEORIE_LESSONS, ...SONG_LESSONS };
+export const LESSONS = { ...THEORIE_LESSONS, ...KOMPAKT_LESSONS, ...SONG_LESSONS };
