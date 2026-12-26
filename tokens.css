@@ -481,6 +481,16 @@
    Weitere helle Bilder hier eintragen und in sw.js (SHELL) ergänzen */
 [data-thema="hell"] img[src$="bilder/hero.webp"] { content: url(pianova/bilder/hero-hell.webp); }
 [data-thema="hell"] img[src$="worldmap-background.webp"] { content: url(pianova/assets/worldmap/worldmap-background-hell.webp); }
+[data-thema="hell"] img[src$="songcover-720.webp"] { content: url(assets/images/songcover-720-hell.webp); }
+[data-thema="hell"] img[src$="sound-amp-720.webp"] { content: url(assets/images/sound-amp-720-hell.webp); }
+[data-thema="hell"] img[src$="sound-amp.webp"] { content: url(assets/images/sound-amp-hell.webp); }
+[data-thema="hell"] img[src$="technik-metronom-720.webp"] { content: url(assets/images/technik-metronom-720-hell.webp); }
+[data-thema="hell"] img[src$="bilder/pop-640.webp"] { content: url(pianova/bilder/pop-640-hell.webp); }
+[data-thema="hell"] img[src$="bilder/klassiker-640.webp"] { content: url(pianova/bilder/klassiker-640-hell.webp); }
+[data-thema="hell"] img[src$="bilder/eigene-640.webp"] { content: url(pianova/bilder/eigene-640-hell.webp); }
+[data-thema="hell"] img[src$="bilder/kurse-640.webp"] { content: url(pianova/bilder/kurse-640-hell.webp); }
+[data-thema="hell"] img[src$="bilder/songs-640.webp"] { content: url(pianova/bilder/songs-640-hell.webp); }
+[data-thema="hell"] img[src$="bilder/uebungen-640.webp"] { content: url(pianova/bilder/uebungen-640-hell.webp); }
 html[data-thema="hell"] .bc .bc-hero .bc-pic, html[data-thema="hell"] .main-home .bc-hero .bc-pic { background-image: url(assets/images/hero-riff-hell.webp); }
 html.kids[data-thema="hell"] body::after { background-image: linear-gradient(180deg, var(--kids-schleier), var(--kids-schleier-2)), url(pianova/bilder/kids-magical-background-hell.webp); }
 [data-thema="hell"] [data-p="k"] #wrap::before, [data-thema="hell"][data-p="k"] #wrap::before { background-image: var(--hb-kids-schleier), url(pianova/bilder/kids-magical-background-hell.webp); }
@@ -494,3 +504,5 @@ html.kids[data-thema="hell"] :is(.hd p, .wk-kopf p, .wk-zur, .ksec small, .sec s
 [data-thema="hell"] .kli.zu { opacity: .74; }
 /* Tablet hochkant: Menü ohne eigene Fläche in der Seitenleiste */
 @media (min-width: 761px) { html[data-thema="hell"]:not(.kids) body:has(.m-start) nav { background: none; } }
+/* Songkacheln: auf hellen Fotos kräftigerer Verlauf hinter der weißen Schrift */
+[data-thema="hell"] .cats img + span { background: linear-gradient(rgba(36, 22, 34, 0), rgba(36, 22, 34, .62) 46%, rgba(36, 22, 34, .9)); }

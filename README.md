@@ -67,6 +67,15 @@ Lokal: `python3 -m http.server 8000` im Projektordner, dann `http://localhost:80
 | `js/db.js` | lokaler Speicher (IndexedDB) |
 | `sw.js` | Service Worker für Offline-Betrieb |
 
+## Versionen
+
+Sichtbar ist die Version (2.1 oder 2.1.1), für die Technik zählt daneben der Build (182) stur hoch.
+
+- **Vorn** (3.0): großer Umbruch. **Mitte** (2.2): neue Funktion oder Verbesserung. **Hinten** (2.1.1): nur Fehler behoben.
+- Auf Zweigen gibt es keine Versionsnummer, nur `python3 tools/release.py bump` für den Build.
+- Die Version entsteht direkt vor dem Livestellen: `python3 tools/release.py version gross|neu|fehler`. Sie steht am Ende der ersten Zeile der Commit-Nachricht, z. B. `(2.1, Build 182)`, und als Marke `v2.1` auf GitHub.
+- Bis Build 178 hieß die Version wie der Build (1.78). Mit 2.0 beginnt die neue Zählung.
+
 ## Voraussetzungen an die Backing-Tracks
 
 Alle Tempo-Versionen eines Songs haben dasselbe Arrangement und ein festes Tempo. Dann reichen pro Track zwei Werte (Tempo und Beginn von Takt 1), um jede Stelle in jede Version umzurechnen.

@@ -128,7 +128,9 @@ async def main():
         await q.evaluate("THEMA.setze('dunkel')")
         ok(await q.evaluate(bild) != hell, 'Noten zeichnen beim Wechsel neu')
         # Eigene helle Bilder: jede Seite zeigt je nach Darstellung ihre Fassung
-        for wer, wo, wahl, teil in [('marcel', '#/home', '.bc-pic', 'hero-riff'), ('caro', 'pianova/#start', '.hero .pic img', 'bilder/hero'), ('emma', 'pianova/#start', 'body::after', 'kids-magical-background'), ('emma', 'pianova/#weltkarte', 'img.wk-bg', 'worldmap-background')]:
+        for wer, wo, wahl, teil in [('marcel', '#/home', '.bc-pic', 'hero-riff'), ('caro', 'pianova/#start', '.hero .pic img', 'bilder/hero'), ('emma', 'pianova/#start', 'body::after', 'kids-magical-background'), ('emma', 'pianova/#weltkarte', 'img.wk-bg', 'worldmap-background'),
+                                     *[('marcel', '#/home', f'.bc-mods img[src*="{n}"]', n + '-720') for n in ('songcover', 'sound-amp', 'technik-metronom')], ('marcel', '#/sound', '.sd-img', 'sound-amp'),
+                                     *[('caro', 'pianova/#start', f'.tile img[src*="{n}"]', f'bilder/{n}-640') for n in ('kurse', 'songs', 'uebungen')], *[('caro', 'pianova/#songs', f'.cats img[src*="{n}"]', f'bilder/{n}-640') for n in ('songs', 'pop', 'klassiker', 'eigene')]]:
             await geh(q, wer, wo)
             zeigt = "async ([w, d]) => { THEMA.setze(d); await new Promise((ja) => setTimeout(ja, 100)); const [s, p] = w.split('::'), e = document.querySelector(s), c = getComputedStyle(e, p ? '::' + p : null), t = c.backgroundImage + (/^url/.test(c.content) ? c.content : e.src || ''); return t; }"
             h, d = await q.evaluate(zeigt, [wahl, 'hell']), await q.evaluate(zeigt, [wahl, 'dunkel'])
