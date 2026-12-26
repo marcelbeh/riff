@@ -26,7 +26,7 @@ import { punkt } from './instrument.js';
 import { passagenMischen } from './abgleich.js';
 import { fragen as zurueckFragen, angebot, holenFragen } from './zurueck.js';
 
-export const APP_VERSION = '186'; // Build, zählt nur für die Technik
+export const APP_VERSION = '187'; // Build, zählt nur für die Technik
 export const APP_NAME = '2.5.1'; // Version, die man sieht (vergibt tools/release.py beim Livestellen)
 const app = document.getElementById('app');
 const engine = new Engine();
