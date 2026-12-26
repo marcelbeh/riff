@@ -68,6 +68,7 @@ async def warten(b):
     await e('__n(84); __f(84)')
     ok('2 Oktaven zu hoch' in await e(STAT), 'Zwei Oktaven zu hoch', await e(STAT))
     await e('__n(60)')
+    await pg.wait_for_timeout(80)  # die App wartet 40 ms auf eine falsche Taste
     ok(await e(GI) == 1 and await e(DN) == [60], 'Richtige Note: genau ein Schritt, Taste leuchtet')
     await pg.wait_for_timeout(1500)
     ok(await e(GI) == 1 and await e(DN) == [60], 'Gehaltene Note zählt einmal und bleibt sichtbar gedrückt')
@@ -86,6 +87,7 @@ async def warten(b):
     await pg.evaluate('__n(60); __n(64)')
     z = await pg.evaluate(GI)
     await pg.evaluate('__n(67)')
+    await pg.wait_for_timeout(80)  # die App wartet 40 ms auf eine falsche Taste
     ok(z == 0 and await pg.evaluate(GI) == 1 and await pg.evaluate(DN) == [60, 64, 67], 'Akkord: erst mit allen Tönen weiter')
     # Falsche Töne zählen nie: Ein Griff gilt erst, wenn genau seine Tasten gedrückt sind
     pg = await neu(b, noten='C4+E4+G4 D4')
@@ -93,6 +95,25 @@ async def warten(b):
     ok(await pg.evaluate(GI) == 0 and 'Lass F' in await pg.evaluate(STAT), 'Griff mit einer Taste zu viel: zählt nicht, klarer Hinweis', await pg.evaluate(STAT))
     await pg.evaluate('__f(65)')
     ok(await pg.evaluate(GI) == 1, 'Falsche Taste losgelassen: Griff zählt')
+    # Die falsche Taste kommt einen Moment nach dem letzten richtigen Ton: Das gehört noch zum selben Griff
+    for noten, tasten, zuviel in (('C3+E3+G3 C3+E3+G3', [48, 52, 55], 57), ('C4 E4', [60], 62)):
+        pg = await neu(b, noten=noten)
+        r = await pg.evaluate("async ([t, z]) => { t.forEach((m) => __n(m)); await new Promise((r) => setTimeout(r, 5)); __n(z); await new Promise((r) => setTimeout(r, 120)); return [S.st.gi, S.st.miss, document.querySelector('.stat').textContent]; }", [tasten, zuviel])
+        ok(r[0] == 0 and r[1] == 1 and 'Lass' in r[2], f'{noten}: falsche Taste 5 ms nach dem letzten richtigen Ton, zählt nicht', r)
+        await pg.evaluate('(z) => __f(z)', zuviel)
+        ok(await pg.evaluate(GI) == 1 and await pg.evaluate('S.st.miss') == 1 and not await pg.evaluate('S.st.slip'), f'{noten}: losgelassen, weiter ohne Fehler beim nächsten Griff', await pg.evaluate(STAT))
+    pg = await neu(b, noten='C4+E4+G4 D4+F4 E4')
+    ok(await pg.evaluate('[60, 64, 67, 62, 65].forEach((m) => __n(m)), S.st.gi') >= 1, 'Nächster Griff kommt sofort: der erste zählt gleich')
+    await pg.wait_for_timeout(120)
+    ok(await pg.evaluate(GI) == 2 and await pg.evaluate('S.st.miss') == 0, 'Schnell gespielte Griffe zählen ohne Fehler', await pg.evaluate(STAT))
+    pg = await neu(b, noten='C4 D4')
+    ok(await pg.evaluate("__n(60), document.querySelector('.again').click(), new Promise((r) => setTimeout(() => r(S.st.gi), 120))") == 0, '„Von vorn“ direkt nach dem Ton: bleibt am Anfang')
+    # Hinweis auf die falsche Taste bleibt, solange sie gedrückt ist
+    pg = await neu(b, noten='C3+E3+G3 D4')
+    await pg.evaluate('__n(48); __n(53); __n(55)')
+    ok('Das war F' in await pg.evaluate(STAT) and 'Spiel E' in await pg.evaluate(STAT), 'F statt E: Hinweis bleibt nach dem nächsten richtigen Ton', await pg.evaluate(STAT))
+    await pg.evaluate('__f(53)')
+    ok(await pg.evaluate(STAT) == 'Ich warte auf E', 'F losgelassen: Hinweis ist weg', await pg.evaluate(STAT))
     for spiel, soll, text in (([60, 62, 64, 65], lambda p: p == 100, 'Im Takt: genau richtig gespielt gibt 100 %'), ('alle', lambda p: p < 40, 'Im Takt: alle Tasten drücken bringt nichts'), ([60, 61, 64, 65], lambda p: p == 75, 'Im Takt: eine Taste daneben kostet genau einen Ton')):
         pg = await neu(b, noten='C4 D4 E4 F4', opt='{ flow: true, onDone: (p) => { window.__pct = p; } }')
         await pg.click('.play')
