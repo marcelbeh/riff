@@ -87,6 +87,17 @@ async def warten(b):
     z = await pg.evaluate(GI)
     await pg.evaluate('__n(67)')
     ok(z == 0 and await pg.evaluate(GI) == 1 and await pg.evaluate(DN) == [60, 64, 67], 'Akkord: erst mit allen Tönen weiter')
+    # Falsche Töne zählen nie: Ein Griff gilt erst, wenn genau seine Tasten gedrückt sind
+    pg = await neu(b, noten='C4+E4+G4 D4')
+    await pg.evaluate('__n(60); __n(64); __n(65); __n(67)')
+    ok(await pg.evaluate(GI) == 0 and 'Lass F' in await pg.evaluate(STAT), 'Griff mit einer Taste zu viel: zählt nicht, klarer Hinweis', await pg.evaluate(STAT))
+    await pg.evaluate('__f(65)')
+    ok(await pg.evaluate(GI) == 1, 'Falsche Taste losgelassen: Griff zählt')
+    for spiel, soll, text in (([60, 62, 64, 65], lambda p: p == 100, 'Im Takt: genau richtig gespielt gibt 100 %'), ('alle', lambda p: p < 40, 'Im Takt: alle Tasten drücken bringt nichts'), ([60, 61, 64, 65], lambda p: p == 75, 'Im Takt: eine Taste daneben kostet genau einen Ton')):
+        pg = await neu(b, noten='C4 D4 E4 F4', opt='{ flow: true, onDone: (p) => { window.__pct = p; } }')
+        await pg.click('.play')
+        p = await pg.evaluate("""async (spiel) => { let i = 0; for (let k = 0; k < 1200 && window.__pct == null; k++) { const p = S.st.pos; if (spiel === 'alle') { if (k % 12 === 0) for (let m = 58; m < 74; m++) { __n(m); __f(m); } } else if (i < 4 && p >= i) { __n(spiel[i]); __f(spiel[i]); i++; } await new Promise((r) => setTimeout(r, 15)); } return window.__pct; }""", spiel)
+        ok(p is not None and soll(p), text, p)
     pg = await neu(b, noten=' '.join(['C4 D4 E4 F4'] * 50))
     await pg.evaluate("(async () => { for (let i = 0; i < 199; i++) { const m = [60, 62, 64, 65][i % 4]; __n(m); __f(m); if (i % 4 === 3) await new Promise((r) => setTimeout(r, 5)); } })()")
     ok(await pg.evaluate(GI) == 199, '199 Töne schnell gespielt: alle gezählt', await pg.evaluate(GI))
@@ -192,6 +203,13 @@ HOEREN = """async (basis) => {
   // Griffe links (griffe.js): drei tiefe Töne eng beieinander, allein und mit Melodieton. Fehlt ein Ton, geht es nicht weiter
   r.griff = r.griffN = r.griffFehlt = r.griffFehltN = 0; const paare = new Map(); P.SONGS.forEach((x) => { if (P.spielart(x) !== 'melodie') return; const g = new Map(); P.fassung(x, 'griffe').notes.forEach((n) => { const k = n.b.toFixed(3); g.set(k, [...(g.get(k) || []), n.m]); }); g.forEach((v) => { v = [...new Set(v)].sort((x, y) => x - y); if (v.length > 2) paare.set(v.join(), v); }); });
   for (const A of paare.values()) { r.griffN++; r.griff += lauf(A.map((m, i) => [m, .3 + i * .012, 1.2]), [A], 1.7).g; A.forEach((w) => { if (A.some((o) => o < w && [12, 19, 24, 28, 31, 36].includes(w - o))) return; r.griffFehltN++; r.griffFehlt += lauf(A.filter((m) => m !== w).map((m, i) => [m, .3 + i * .012, 1.2]), [A], 1.7).g; }); }
+  // Falscher Griff: eine Taste daneben oder eine Taste zu viel. Gezählt wird, wie oft er trotzdem durchgeht, und ob die App die falsche Taste richtig benennt
+  r.daneben = r.danebenN = r.zuviel = r.zuvielN = r.benannt = r.falschBenannt = r.richtigGemeldet = 0; const verwandt = [12, 19, 24, 28, 31, 34, 36];
+  for (let g = 0; g < 12; g++) for (const [q, iv] of [[0, [0, 4, 7]], [1, [0, 3, 7]]]) for (const A of [iv.map((i) => 60 + g + i), iv.map((i) => 42 + ((g + i) % 12)).sort((x, y) => x - y)]) {
+    const hau = (T) => lauf(T.map((m, i) => [m, .3 + i * .012, 1.1]), [A], 1.5); r.richtigGemeldet += hau(A).falsch.length;
+    A.forEach((w, i) => { const n = w + [-1, 1, 2][(i + g) % 3]; if (A.includes(n)) return; r.danebenN++; const x = hau(A.map((m) => (m === w ? n : m))); r.daneben += x.g; if (x.falsch.includes(n)) r.benannt++; else if (x.falsch.some((f) => (f - n) % 12)) r.falschBenannt++; });
+    for (let n = A[0] - 2 + (g + q) % 2; n <= A[2] + 3; n += 2) if (!A.includes(n) && !A.some((a) => verwandt.includes(Math.abs(a - n)))) { r.zuvielN++; r.zuviel += hau([...A, n]).g; }
+  }
   // Leises Mikrofon (iPad ohne Verstärkung): ein Dreizehntel der Lautstärke, Einzeltöne und Griffe
   r.leise = r.leiseN = 0; const voll = { ...lager }; for (const m in lager) lager[m] = lager[m].map((v) => v * .08); for (let m = 55; m <= 79; m++) if (!lager[m]) lager[m] = ton(m).map((v) => v * .08);
   for (let m = 55; m <= 79; m++) { r.leiseN++; r.leise += lauf([[m, .3, 1]], [[m]], 1.4).g; } for (const A of paare.values()) { r.leiseN++; r.leise += lauf(A.map((m, i) => [m, .3 + i * .012, 1.2]), [A], 1.7).g; }
@@ -222,6 +240,9 @@ async def hoeren(b):
     ok(r['abaGut'] >= r['abaN'] * .95, 'Mikrofon: gebunden A-B-A wirklich gespielt: wird erkannt')
     ok(r['akkord'] == r['akkordN'], 'Mikrofon: ganze Akkorde werden erkannt')
     ok(r['fehlt'] <= 1, 'Mikrofon: fehlt ein Ton im Akkord, geht es nicht weiter')
+    ok(r['daneben'] == 0, 'Mikrofon: Griff mit einer Taste daneben zählt nie')
+    ok(r['zuviel'] <= r['zuvielN'] * .15, 'Mikrofon: Griff mit einer Taste zu viel zählt nur selten (vorher fast jeder zweite)')
+    ok(r['richtigGemeldet'] == 0 and r['falschBenannt'] <= 2, 'Mikrofon: richtige Griffe werden nie als falsch gemeldet, falsche Tasten richtig benannt')
     ok(r['griffN'] > 30 and r['griff'] >= r['griffN'] * .9, 'Mikrofon: Griffe links mit Melodie werden erkannt')
     ok(r['leise'] >= r['leiseN'] * .9, 'Mikrofon: auch sehr leise Töne und Griffe werden erkannt')
     ok(r['griffFehlt'] <= r['griffFehltN'] * .04, 'Mikrofon: fehlt im Griff ein Ton, geht es nicht weiter')

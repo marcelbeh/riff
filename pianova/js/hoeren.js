@@ -51,9 +51,38 @@ P.hear = (() => {
     }
     return e;
   };
+  /* Gegenprobe: Welche Tasten erklären den neuen Klang? Er wird in alle Tasten von C2 bis G#6 gleichzeitig zerlegt, nicht nur in die erwarteten.
+     Braucht es dafür eine Taste, die niemand verlangt hat, dann wurde daneben gegriffen oder eine Taste zu viel gedrückt.
+     KLANG: Stärke der ersten 14 Teiltöne für jede vierte Taste ab C2, gemessen an den Aufnahmen „Salamander Grand Piano“ von Alexander Holm (CC BY). */
+  const KLANG = '24 79 29 21 18 10 9 1 5 5 7 3 12 6|67 50 29 19 18 12 11 1 5 4 6 3 6 5|78 41 33 13 13 11 10 1 3 5 4 3 3 5|83 41 27 8 6 7 6 1 3 3 2 2 1 2|55 57 36 21 11 9 16 1 6 3 3 4 1 1|46 73 18 26 14 11 15 3 7 3 2 3 0 1|63 73 10 13 11 5 8 2 2 2 0 1 0 0|79 55 15 10 6 4 10 2 0 1 0 0 0 0|92 30 11 7 4 5 5 1 0 0 0 0 0 0|94 18 21 7 10 7 1 0 0 0 0 0 0 0|98 12 7 4 5 1 0 0 0 0 0 0 0 0|99 10 2 1 0 0 0 0 0 0 0 0 0 0|97 22 1 0 0 0 0 0 0 0 0 0 0 0|99 6 0 0 0 0 0 0 0 0 0 0 0 0|100 2 0 0 0 0 0 0 0 0 0 0 0 0'.split('|').map((z) => z.split(' ').map(Number));
+  const VON = 36, BIS = 92, HOCH = .6, SCHRITT = 2, vorlagen = new Map();
+  const teil = (m, k) => k * hz(m) * Math.sqrt(1 + 2e-4 * k * k); // Saiten sind steif: hohe Teiltöne liegen etwas über dem glatten Vielfachen
+  // Kurz nach dem Anschlag füllt der Ton erst einen Teil des Fensters, seine Gipfel sind dann breiter. Deshalb eigene Vorlagen je Alter
+  const vorlage = (alter) => {
+    const n0 = Math.min(N, Math.max(2048, Math.round(alter * sr / 1024) * 1024)), key = sr + ':' + n0; if (vorlagen.has(key)) return vorlagen.get(key);
+    const form = new Float32Array(61); for (let d = -30; d <= 30; d++) { let a = 0, b = 0; const w = 2 * Math.PI * d / F; for (let i = N - n0; i < N; i += 4) { a += win[i] * Math.cos(w * i); b += win[i] * Math.sin(w * i); } form[d + 30] = Math.sqrt(a * a + b * b); }
+    const mitte = form[30], b0 = Math.round(70 * F / sr), nb = Math.floor((Math.round(2800 * F / sr) - b0) / SCHRITT) + 1, V = [];
+    for (let m = VON; m <= BIS; m++) {
+      const v = new Float32Array(nb), q = (m - VON) / 4, z = Math.min(KLANG.length - 2, q | 0);
+      for (let k = 1; k <= 14; k++) { const c = teil(m, k) * F / sr, a = KLANG[z][k - 1] * (1 - q + z) + KLANG[z + 1][k - 1] * (q - z); for (let j = Math.max(0, Math.ceil((c - 28 - b0) / SCHRITT)); j < nb && b0 + j * SCHRITT <= c + 28; j++) { const y = b0 + j * SCHRITT - c + 30, y0 = Math.min(59, y | 0), l = a * (form[y0] * (1 - y + y0) + form[y0 + 1] * (y - y0)) / mitte; v[j] += l * l; } }
+      let s = 0; for (let j = 0; j < nb; j++) { v[j] = Math.pow(v[j], HOCH / 2); s += v[j] * v[j]; } s = Math.sqrt(s) || 1; for (let j = 0; j < nb; j++) v[j] /= s; V.push(v);
+    }
+    const paar = V.map(() => new Float32Array(V.length)); for (let a = 0; a < V.length; a++) for (let b = a; b < V.length; b++) { let s = 0; for (let j = 0; j < nb; j++) s += V[a][j] * V[b][j]; paar[a][b] = paar[b][a] = s; }
+    const r = { V, paar, b0, nb }; vorlagen.set(key, r); return r;
+  };
+  // Wie stark klingt jede Taste? Kleinste Abweichung ohne negative Stärken, Taste für Taste verbessert
+  const zerlege = (alter) => {
+    const { V, paar, b0, nb } = vorlage(alter), y = new Float32Array(nb), M = V.length, c = new Float32Array(M), h = new Float32Array(M); let max = 0;
+    for (let j = 0; j < nb; j++) { const i = b0 + j * SCHRITT, x = Math.max(S[i - 1], S[i], S[i + 1]); y[j] = x; if (x > max) max = x; } if (!max) return h; for (let j = 0; j < nb; j++) y[j] = Math.pow(y[j] / max, HOCH);
+    for (let a = 0; a < M; a++) { let s = 0; for (let j = 0; j < nb; j++) s += V[a][j] * y[j]; c[a] = h[a] = s; }
+    for (let q = 0; q < 40; q++) for (let a = 0; a < M; a++) { let r = c[a] - .02; const g = paar[a]; for (let b = 0; b < M; b++) if (b !== a) r -= g[b] * h[b]; h[a] = r > 0 ? r : 0; }
+    return h;
+  };
+  // Oktave, Duodezime und so weiter: Diese Töne stecken als Teiltöne in jedem Klavierton. Sie beweisen keine zweite Taste
+  const steckt = (a, b) => [12, 19, 24, 28, 31, 34, 36].includes(Math.abs(a - b));
   const HS = 1.6;
   const REDE = 5; // so viele Messungen (je 45 ms) muss ein Ton stehen, während Pico spricht
-  const G = { okt: .14, quint: .55, akk: .08, neu: .3, anstieg: 2.2, sprung: 1.7, duenn: .22, ruhig: .007 };
+  const G = { okt: .14, quint: .55, akk: .08, neu: .3, anstieg: 2.2, sprung: 1.7, duenn: .22, ruhig: .007, klarweg: .2, fremd: .3, fremdTief: .36, allein: .42, locker: 1.3, warte: .19, wenig: .1, ober: .02, rest: .6, schmier: .8, genug: .3, nachbar: .15, sicher: .8 };
   // Tonhöhe des Gipfels nahe f, genauer als das Raster
   const gipfel = (f) => { const b = f * F / sr, w = Math.max(3, b * .035), lo = Math.max(2, Math.round(b - w)), hi = Math.round(b + w); let p = lo; for (let i = lo; i <= hi; i++) if (S[i] > S[p]) p = i; const x = S[p - 1], y = S[p], z = S[p + 1], q = x - 2 * y + z; return (p + (q ? .5 * (x - z) / q : 0)) * sr / F; };
   // Steht der Ton still? Ein Klavierton tut das, eine Stimme gleitet
@@ -72,7 +101,9 @@ P.hear = (() => {
       const now = rms(x, N - 1024, N), letzter = this.lv.length ? this.lv[this.lv.length - 1][1] : 0; const h = hell(x, N - 1024, N); this.lv.push([t, now, h]); while (this.lv[0][0] < t - .16) this.lv.shift();
       const tief = Math.min(...this.lv.map((q) => q[1])), hoch = this.lv.map((q) => q[2]), hTief = Math.min(...hoch), hs = h > HS * this.lv[0][2] && h > this.floor * .02, steigt = now > this.floor && (now > this.lv[0][1] * 1.3 || hs) && this.lv.length > 1;
       spectrum(x); const voll = Float32Array.from(mag);
-      if (steigt && (!this.steigt || (t - this.start > .12 && (now > 1.3 * letzter && now > 1.3 * tief || h > HS * hoch[hoch.length - 2] && h > HS * hTief)))) { this.start = t; this.vor = this.alt[Math.max(0, this.alt.length - 2)] || null; this.candN = 0; }
+      // Nachzügler und Schwebungen in einem noch offenen Griff sind kein neuer Anschlag
+      const offen = size > 1 && this.start > this.used && t - this.start > .05 && t - this.start < .3 && this.seit < this.start;
+      if (steigt && !offen && (!this.steigt || (t - this.start > .12 && (now > 1.3 * letzter && now > 1.3 * tief || h > HS * hoch[hoch.length - 2] && h > HS * hTief)))) { this.start = t; this.vor = this.alt[Math.max(0, this.alt.length - 2)] || null; this.candN = 0; this.anschlaege = (this.anschlaege || 0) + 1; }
       if (steigt) this.on = t; this.steigt = steigt;
       this.alt.push(voll); voll.t = t; if (this.alt.length > 7) this.alt.shift();
       if (now < this.floor * .6) { this.candN = 0; this.cand = 0; return out; }
@@ -80,7 +111,7 @@ P.hear = (() => {
       const frisch = t - this.start < .55 && this.start > this.used, diff = this.diff = this.diff || new Float32Array(F / 2);
       const gegen = (vor) => { if (vor) for (let i = 0; i < F / 2; i++) diff[i] = Math.max(0, voll[i] - vor[i]); else diff.set(voll); S = diff; let r = 0; for (let m = 36; m <= 96; m++) { const e = energy(m); if (e > r) r = e; } return r; };
       S = voll; let refVoll = 0; voll.e = new Float32Array(97); for (let m = 36; m <= 96; m++) { const e = voll.e[m] = energy(m); if (e > refVoll) refVoll = e; }
-      if (size > 1) { if (!this.gruppe || this.gruppe.length !== size || !want.every((m) => this.gruppe.includes(m))) { this.gruppe = want.slice(); this.seit = t; } } else this.gruppe = null;
+      if (size > 1) { if (!this.gruppe || this.gruppe.length !== size || !want.every((m) => this.gruppe.includes(m))) { this.gruppe = want.slice(); this.seit = t; this.anschlaege = 0; } } else this.gruppe = null;
       if (rede) return this.trotzRede(voll, refVoll, t, want, size); this.probe = this.redeFuer = null;
       for (const m of want) {
         const last = this.acc.get(m) ?? -1e9; if (t - last < .16 || last >= this.start && frisch) continue;
@@ -101,7 +132,9 @@ P.hear = (() => {
           const r = gegen(this.vor), p = passt(m); let best = 0; for (let o = Math.max(36, m - 12); o <= Math.min(96, m + 12); o++) if (o !== m) best = Math.max(best, passt(o));
           if (r > refVoll * .04 && energy(m) > .25 * r && p > 1.15 * best) { ja = true; }
         }
-        if (ja && m >= 57 && frisch && this.falscher(m, andere, gegen(this.vor))) ja = false;
+        // Weg 5: Die Zerlegung zeigt genau die verlangten Tasten und sonst keine. Hilft bei tiefen Griffen, deren Teiltöne ineinanderlaufen
+        if (!ja && size > 1 && frisch && t - this.start >= G.warte && !andere.some((o) => o < m && steckt(o, m)) && gegen(this.vor) > refVoll * .1 && this.zerlegt(this.gruppe, gegen, t, voll).h[m - VON] > G.genug * this.zer.max) ja = true;
+        if (ja && !this.sauber(m, size > 1 ? this.gruppe : [m], gegen, t, voll)) ja = false;
         if (ja) { this.acc.set(m, t); out.push(m); }
       }
       // Griff: Alle anderen Töne kamen mit diesem Anschlag, nur einer ist unsicher. Dann reicht, dass er mitklingt und kein Nachbar stärker ist.
@@ -111,7 +144,9 @@ P.hear = (() => {
         const m = want.find((x) => !out.includes(x)), andere = this.gruppe.filter((o) => o !== m);
         if (andere.every((o) => (this.acc.get(o) ?? -1e9) >= (nochmal ? this.seit : this.start))) {
           const nahe = (x) => andere.some((o) => { const n = Math.round(x / hz(o)); return n >= 1 && Math.abs(x - n * hz(o)) < Math.max(.022 * x, BREIT * sr / F); }), r = gegen(this.vor), e = energy(m), frei = [1, 2, 3, 4, 5].filter((k) => !nahe(k * hz(m))), eigen = Math.max(0, ...frei.map((k) => at(k * hz(m)))), rest = Math.max(...andere.map((o) => at(hz(o)) + at(2 * hz(o)))); let nb = 0; for (const d of [-2, -1, 1, 2]) if (!nahe(hz(m + d))) nb = Math.max(nb, energy(m + d));
-          if ((!frei.length || eigen > .1 * rest) && e > .08 * r && e > .9 * nb && !(m >= 57 && this.falscher(m, andere))) { this.acc.set(m, t); out.push(m); }
+          // Der Ton gehörte schon zum Griff davor: Er kommt kaum neu dazu. Dann reicht, dass er jetzt im ganzen Klang deutlich da ist
+          if (t - (this.acc.get(m) ?? -1e9) < 4 && t - this.start >= G.warte) { S = voll; const h = zerlege(1); let hm = 0; for (const o of this.gruppe) hm = Math.max(hm, h[o - VON]); gegen(this.vor); if (h[m - VON] > G.genug * hm && h[m - VON] > Math.max(h[m - VON - 1], h[m - VON + 1]) && this.sauber(m, this.gruppe, gegen, t, voll, true)) { this.acc.set(m, t); out.push(m); } }
+          if (!out.includes(m) && (!frei.length || eigen > .1 * rest) && e > .08 * r && e > .9 * nb && this.sauber(m, this.gruppe, gegen, t, voll)) { this.acc.set(m, t); out.push(m); }
         }
       }
       // Alle verlangten Töne da: Dieser Anschlag ist verbraucht
@@ -123,13 +158,30 @@ P.hear = (() => {
         const oberton = [...this.acc].some(([o, z]) => { const q = hz(best) / hz(o), n = Math.round(q); return t - z < 4 && n >= 2 && n <= 8 && nah(q, n); }); // gehört zu einem Ton, der noch klingt
         if (best && !oberton && this.candN === 4 && !want.includes(best) && this.told !== this.start && t - (this.acc.get(best) ?? -1e9) > .9 && !want.some((m) => energy(m) > .6 * be && (m - best) % 12)) { this.told = this.start; this.used = t; this.acc.set(best, t); out.push(best); }
       }
+      // Griff mit einer falschen Taste: sagen, welche es war. Nur wenn es über drei Messungen eindeutig ist
+      if (listenAll && this.gruppe && !out.length && frisch && t - this.start >= G.warte && this.told !== this.start) {
+        const x = this.zerlegt(this.gruppe, gegen, t, voll);
+        if (x.fremd > G.sicher && x.wer === this.cand) this.candN++; else { this.cand = x.fremd > G.sicher ? x.wer : 0; this.candN = 1; }
+        if (this.cand && this.candN === 3) { this.told = this.start; out.push(this.cand); }
+      }
       S = mag; return out;
     }
-    // Klingt neben m ein neuer Ton, den niemand verlangt hat und der deutlich stärker ist? Dann wurde daneben gegriffen
-    falscher(m, andere) {
-      const alle = [m, ...andere], e = at(hz(m)); this.acc.forEach((z, o) => { if (this.start - z < 4) alle.push(o); }); // was eben noch klang, ist nicht neu gegriffen
-      for (let o = Math.max(57, m - 12); o <= m + 12; o++) { const f = hz(o); if (alle.includes(o) || alle.some((a) => { const q = f / hz(a), n = Math.round(q); return n >= 1 && n <= 8 && nah(q, n); })) continue; if (at(f) > .6 * e && at(f) > 1.5 * Math.max(at(hz(o - 1)), at(hz(o + 1))) && klar(o, alle)) return true; }
-      return false;
+    // Gehört alles, was seit dem Anschlag klingt, zu den verlangten Tönen? Eindeutig: sofort. Im Zweifel hört die App bis G.warte weiter zu und entscheidet dann
+    sauber(m, gruppe, gegen, t, voll, war = false) {
+      const x = this.zerlegt(gruppe, gegen, t, voll), alt = t - this.start; const unter = gruppe.filter((o) => o < m && steckt(o, m)), nah = unter.some((o) => m - o < 24);
+      // Steckt m als Teilton in einem tieferen Ton? Ab zwei Oktaven Abstand lässt sich trotzdem hören, ob die Taste gespielt wurde. Darunter klingt beides gleich
+      if (!war && !nah && x.h[m - VON] < (unter.length ? (this.anschlaege > 2 ? 0 : G.ober) : G.wenig) * x.max) return false;
+      const grenze = gruppe.length < 2 ? G.allein : (Math.min(...gruppe) < 57 ? G.fremdTief : G.fremd) * (this.anschlaege > 4 ? 2 : this.anschlaege > 2 ? G.locker : 1);
+      // Klingt eine Nachbartaste stärker als m selbst, wurde sie gespielt. Das gilt auch, wenn sie als Teilton in einem anderen Ton stecken könnte
+      if (!war) for (const d of [-2, -1, 1, 2]) { const v = x.h[m + d - VON] || 0, st = gruppe.some((o) => o !== m && steckt(o, m + d)); if (!gruppe.includes(m + d) && v > G.nachbar * x.max && v > (st ? 2 : 1) * x.h[m - VON] && !(st && this.anschlaege > 2)) return false; }
+      return x.fremd < G.klarweg || (alt >= G.warte && x.fremd < grenze);
+    }
+    zerlegt(gruppe, gegen, t, voll) {
+      const k = gruppe.join(), z = this.zer; if (z && z.voll === voll && z.k === k) return z;
+      const vorher = S; gegen(this.vor); const h = zerlege(t - this.start + .02); S = vorher;
+      const unten = Math.min(...gruppe) - 15, oben = Math.min(86, Math.max(...gruppe) + 15); /* weiter weg greift niemand aus Versehen, dort liegt nur Rauschen */ let max = 1e-6, fremd = 0, wer = 0; for (const m of gruppe) max = Math.max(max, h[m - VON] || 0);
+      for (let m = VON; m <= BIS; m++) { const eben = this.acc.get(m) ?? -1e9, v = h[m - VON] * (eben < this.start && this.start - eben < 4 ? G.rest : 1) * (m < 52 && gruppe.some((o) => Math.abs(o - m) === 1) ? G.schmier : 1); /* klingt vom letzten Griff nach */ if (v > fremd && m > unten && m < oben && !gruppe.includes(m) && !gruppe.some((o) => steckt(o, m))) { fremd = v; wer = m; } }
+      return this.zer = { voll, k, h, max, fremd: fremd / max, wer };
     }
     trotzRede(voll, ref, t, want, size) {
       // Nur ein Ton, der seit der Aufgabe lauter geworden ist: Ein noch klingender alter Ton zählt nicht
