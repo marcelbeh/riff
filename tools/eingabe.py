@@ -201,7 +201,7 @@ async def sterne(b):
     r = await lied('midi', False)
     ok(r[0] == 3, 'Ganzes Lied auf dem Keyboard: Sterne', r)
     r = await lied('midi', True)
-    ok(r[0] == 0 and 'ganze Lied' in r[1], 'Vorgesprungen und nur den Schluss gespielt: kein Stern', r)
+    ok(r[0] == 0 and 'von vorn bis hinten' in r[1], 'Vorgesprungen und nur den Schluss gespielt: kein Stern', r)
     r = await lied('touch', False)
     ok(r[0] == 0 and 'Sterne gibt es' in r[1], 'Auf dem Bildschirm getippt, obwohl MIDI gewählt ist: kein Stern', r)
 
