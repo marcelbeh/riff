@@ -97,7 +97,7 @@ P.studio = (root, song, opt = {}) => {
     const e = $('.stat'), L = need(), nm = opt.noNames ? (L.length > 1 ? 'die Noten' : 'die Note') : griffText(L) || L.map((n) => P.nameVon(n, song) + (opt.kids && opt.tiere !== false ? ' ' + P.TIER(n.m)[1] : '')).join(' und ');
     e.classList.toggle('warn', st.wrong != null && !st.run);
     const ak = opt.lead && song.chords && song.chords.length && groups[st.gi] ? song.chords.filter((c) => c.b <= groups[st.gi].b + .01).pop() : null;
-    e.textContent = P.input.hinweis && !st.done && st.run !== 'demo' ? P.input.hinweis : ak && !st.done && !st.run && st.wrong == null ? 'Greif ' + P.chordName(ak.n) + ', in jeder Lage' : st.done ? 'Geschafft!' : st.run === 'demo' ? 'Hör zu und schau auf die Tasten' : st.run === 'flow' ? (st.pos < st.from ? 'Gleich geht’s los' : 'Spiel mit') : st.flow ? 'Bereit? Drück auf Start' : st.wrong != null ? P.oktave(st.wrong, L.map((n) => n.m)) || 'Das war ' + (opt.kids && !P.isWhite(st.wrong) ? 'eine schwarze Taste' : P.name(st.wrong, song.flat)) + '. Spiel ' + nm + '.' : L.length ? 'Ich warte auf ' + nm : st.haelt.size && !st.run ? 'Fast! Lass ' + [...st.haelt].map((x) => (opt.kids && !P.isWhite(x) ? 'die schwarze Taste' : P.name(x, song.flat))).join(' und ') + ' wieder los.' : '';
+    e.textContent = P.input.hinweis && !st.done && st.run !== 'demo' ? P.input.hinweis : ak && !st.done && !st.run && st.wrong == null ? 'Greif ' + P.chordName(ak.n) + ', in jeder Lage' : st.done ? 'Geschafft!' : st.run === 'demo' ? 'Hör zu und schau auf die Tasten' : st.run === 'flow' ? (st.pos < st.from ? 'Gleich geht’s los' : 'Spiel mit') : st.flow ? 'Bereit? Drück auf Start' : st.wrong != null && L.length ? P.oktave(st.wrong, L.map((n) => n.m)) || 'Das war ' + (opt.kids && !P.isWhite(st.wrong) ? 'eine schwarze Taste' : P.name(st.wrong, song.flat)) + '. Spiel ' + nm + '.' : L.length ? 'Ich warte auf ' + nm : st.haelt.size && !st.run ? 'Fast! Lass ' + [...st.haelt].map((x) => (opt.kids && !P.isWhite(x) ? 'die schwarze Taste' : P.name(x, song.flat))).join(' und ') + ' wieder los.' : '';
   }
   function ui() {
     $('.tempo b').textContent = st.bpm;
@@ -162,9 +162,18 @@ P.studio = (root, song, opt = {}) => {
   }
 
   /* ---------- Spielen ---------- */
+  // USB: Nach dem letzten richtigen Ton kurz warten. Kommt gleich danach noch eine falsche Taste, gehörte sie zum selben Griff
+  const NACHZUG = 40; let offen = null;
+  const passt = (g, m) => g.n.some((x) => (opt.lead ? (x.m - m) % 12 === 0 : x.m === m));
+  const komplett = (g) => !!g && !st.haelt.size && g.n.every((x) => st.hit.has(x.m));
+  function werten() { const o = offen; offen = null; if (!o) return; clearTimeout(o.t); if (!st.run && !st.flow && !st.done && groups[st.gi] === o.g && komplett(o.g)) geschafft(o.g, 'midi'); }
   function input({ m, on, src }) {
     if (src === 'touch' && on) P.audio.tone(m, 1.1); if (src === 'midi' && on && P.s.echo) P.audio.tone(m, 1.1);
-    if (!on) { kb.press(m, false); if (st.haelt.delete(m) && !st.haelt.size && !st.run && !st.flow && !st.done) { const g = groups[st.gi]; if (g && st.hit.size && g.n.every((x) => st.hit.has(x.m))) geschafft(g, src); else status(); } return; }
+    if (!on) {
+      kb.press(m, false); if (offen && passt(offen.g, m)) werten();
+      if (st.haelt.delete(m) && !st.run && !st.flow && !st.done) { const g = groups[st.gi]; if (st.hit.size && komplett(g)) geschafft(g, src); else { if (st.wrong === m && st.danach) st.wrong = [...st.haelt].pop() ?? null; status(); } }
+      return;
+    }
     if (over.classList.contains('block')) { kb.press(m, true); return; }
     if (st.run === 'demo') { if (src !== 'mic') kb.press(m, true); return; }
     P.practised(); tat = true;
@@ -177,19 +186,21 @@ P.studio = (root, song, opt = {}) => {
       }
       kb.press(m, true, !best); marks(); return;
     }
+    // Gehört die Taste schon zum nächsten Griff, ist der vorige fertig
+    if (offen) { const nx = groups[st.gi + 1] || (st.loop && groups[0]); if (nx && passt(nx, m) && !passt(offen.g, m)) werten(); }
     if (st.flow || st.done) { kb.press(m, true); return; }
     const g = groups[st.gi]; if (!g) return;
     const n = g.n.find((x) => (opt.lead ? (x.m - m) % 12 === 0 && !st.hit.has(x.m) : x.m === m));
-    if (!n) { if (st.hit.has(m) || (opt.lead && g.n.some((x) => (x.m - m) % 12 === 0))) { kb.press(m, true); return; } kb.press(m, true, true); if (src !== 'mic') st.haelt.add(m); st.wrong = m; st.slips = (st.slips || 0) + 1; if (!st.slip) { st.slip = true; st.miss++; fehler(g.b); P.right(false); } ev('incorrect_note', { m, slips: st.slips, want: g.n.filter((x) => !st.hit.has(x.m)).map((x) => x.m) }); status(); marks(); return; }
-    kb.press(m, true); st.hit.add(n.m); st.wrong = null; if (src === 'touch') st.tippt = true;
+    if (!n) { if (st.hit.has(m) || (opt.lead && g.n.some((x) => (x.m - m) % 12 === 0))) { kb.press(m, true); return; } kb.press(m, true, true); if (src !== 'mic') st.haelt.add(m); st.wrong = m; st.danach = false; st.slips = (st.slips || 0) + 1; if (!st.slip) { st.slip = true; st.miss++; fehler(g.b); P.right(false); } ev('incorrect_note', { m, slips: st.slips, want: g.n.filter((x) => !st.hit.has(x.m)).map((x) => x.m) }); status(); marks(); return; }
+    kb.press(m, true); st.hit.add(n.m); st.wrong = [...st.haelt].pop() ?? null; st.danach = true; /* der Hinweis bleibt, solange die falsche Taste gedrückt ist */ if (src === 'touch') st.tippt = true;
     // Ein Griff gilt erst, wenn genau seine Tasten gedrückt sind. Eine falsche Taste muss vorher los
-    if (g.n.every((x) => st.hit.has(x.m)) && !st.haelt.size) { geschafft(g, src); return; }
+    if (komplett(g)) { if (src !== 'midi') geschafft(g, src); else { if (offen) clearTimeout(offen.t); offen = { g, t: later(werten, NACHZUG) }; } return; }
     status(); marks(); expect(); kick();
   }
   function geschafft(g, src) {
     (st.tippt ? st.tipp : st.echt).add(st.gi); st.tippt = false; g.n.forEach((x) => { x.s = 'ok'; }); if (!st.slip) { st.ok++; P.right(true); } ev('correct_note', { clean: !st.slip });
     if (P.s.other && st.hand !== 'b' && src !== 'mic' && P.input.src !== 'mic') { const nx = groups[st.gi + 1], e = nx ? nx.b : st.to; song.notes.forEach((x) => { if (!mine(x) && x.b >= g.b - .06 && x.b < e - .06) later(() => P.audio.tone(x.m, x.d * 60 / st.bpm, .45), Math.max(0, (x.b - g.b) * 60000 / st.bpm)); }); }
-    st.hit = new Set(); st.slip = false; st.slips = 0; st.gi++;
+    st.hit = new Set(); st.wrong = null; st.slip = false; st.slips = 0; st.gi++;
     if (st.gi >= groups.length) { if (st.loop) { groups.forEach((q) => q.n.forEach((x) => { delete x.s; })); st.gi = 0; st.pos = groups[0].b; drawPos = st.pos - .4; } else { st.pos = st.to; finish(st.ok / Math.max(1, groups.length)); return; } } else st.pos = groups[st.gi].b;
     if (!lite && song.id) remember();
     status(); marks(); expect(); kick();
