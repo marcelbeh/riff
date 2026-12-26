@@ -65,6 +65,12 @@ async def main():
             await q.click(f'.hal-wahl [data-k={w}]')
             W[w] = await J(f"async () => {MODUL}.sofort()")
             ok(await q.locator('.hal-pin').count() >= 2 and (await q.locator('.hal-pin.f').count() > 0) == (w != 'ok'), f'Sitzen, {w}: Hinweise am Bild')
+            schief = {}
+            for s, g in (await J(f"async () => {MODUL}.gelenke()")).items():
+                for n, von, bis in (('ellbogen', 25, 130), ('knie', 60, 115), ('handgelenk', 0, 50), ('luecke', 0, 6), ('fuss', .09, .11), ('ellbogenHinten', .02, .3), ('knieVorn', .1, .4), ('knieAussen', 0, .04)):
+                    if not von <= g[n] <= bis:
+                        schief[s + ' ' + n] = round(g[n], 3)
+            ok(not schief, f'Sitzen, {w}: Gelenke sitzen und beugen richtig', schief)
             await foto(f'sitzen-{w}')
         ok(abs(W['ok']) < 6 and W['hoch'] > W['ok'] + 10, 'Unterarm: richtig waagerecht, zu hoch steigt an', W)
         for i, v in enumerate(['seite', 'vorn']):
@@ -127,7 +133,7 @@ async def main():
         # Offline
         await auf('caro', '#kurse')
         await J("navigator.serviceWorker.ready.then(() => 1)")
-        await q.wait_for_function("async () => { for (const k of await caches.keys()) if (await (await caches.open(k)).match(new URL('js/figur-modell.js', location.href).href)) return true; return false; }")
+        await q.wait_for_function("async () => { for (const k of await caches.keys()) if (await (await caches.open(k)).match(new URL('js/figur.js', location.href).href)) return true; return false; }")
         await ctx.set_offline(True)
         await q.reload()
         await q.wait_for_function('window.P && P.s')

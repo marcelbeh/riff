@@ -1,6 +1,6 @@
 // Lektion „Gut sitzen, locker spielen“ (Kurs g, Schrittart „haltung“): drehbare Person am Keyboard mit X-Ständer und allgemeine Tipps.
 // Wird erst geladen, wenn die Lektion offen ist. Die Bühne entsteht einmal und zieht danach von Schritt zu Schritt um. Gespeichert wird nichts.
-import { Buehne, T, V, mix, MITTE } from './figur.js';
+import { Buehne, T, V, mix, MITTE, gelenke } from './figur.js';
 
 const ruhig = matchMedia('(prefers-reduced-motion:reduce)');
 const OK = { hoehe: .735, abstand: 0, lehn: .05, rund: .04, kopf: .10, blick: .30, schulter: 0, knick: 0, flach: 0, ellbogen: 0, fuss: 0 };
@@ -39,8 +39,8 @@ function buehne() {
   ren = new T.WebGLRenderer({ antialias: true, alpha: true }); ren.setPixelRatio(Math.min(devicePixelRatio, 2)); ren.shadowMap.enabled = true; ren.shadowMap.type = T.PCFSoftShadowMap; ren.toneMapping = T.ACESFilmicToneMapping; ren.toneMappingExposure = 1.12;
   const c = ren.domElement; c.setAttribute('role', 'img'); c.setAttribute('aria-label', 'Person am Keyboard auf einem X-Ständer'); c.addEventListener('webglcontextrestored', () => zeige());
   sz = new T.Scene(); cam = new T.PerspectiveCamera(26, 1, .05, 20); sz.add(new T.HemisphereLight(0xf4efff, 0x6a5248, 2.5));
-  const li = new T.DirectionalLight(0xfff1e2, 2.5); li.position.set(1.7, 2.7, -1.3); li.target.position.set(0, .6, .1); li.castShadow = true; li.shadow.mapSize.set(2048, 2048); Object.assign(li.shadow.camera, { left: -1.2, right: 1.2, top: 1.2, bottom: -1.2, near: .5, far: 6 }); li.shadow.bias = -.0005; li.shadow.normalBias = .012; li.shadow.radius = 4; sz.add(li, li.target);
-  const rand = new T.DirectionalLight(0xd8a5ff, 1.1); rand.position.set(.6, 1.4, 2.4); sz.add(rand);
+  const li = new T.DirectionalLight(0xfff1e2, 2.5); li.position.set(2.1, 2.7, -.55); li.target.position.set(0, .6, .1); li.castShadow = true; li.shadow.mapSize.set(2048, 2048); Object.assign(li.shadow.camera, { left: -1.2, right: 1.2, top: 1.2, bottom: -1.2, near: .5, far: 6 }); li.shadow.bias = -.0005; li.shadow.normalBias = .012; li.shadow.radius = 4; sz.add(li, li.target);
+  const rand = new T.DirectionalLight(0xd9d0ff, .7); rand.position.set(.6, 1.4, 2.4); sz.add(rand);
   const boden = new T.Mesh(new T.LatheGeometry([[0, 0], [1.12, 0], [1.14, -.012], [1.12, -.03]].map((a) => new T.Vector2(...a)), 90), new T.MeshStandardMaterial({ color: 0x37333f, roughness: .9, side: T.DoubleSide })); boden.position.set(MITTE, 0, .12); boden.receiveShadow = true; sz.add(boden);
   bu = new Buehne(); return bu.bauen(sz).then(() => { bereit = true; });
 }
@@ -80,7 +80,7 @@ function ui(neu = true) {
   gruppe('.hal-sicht', Object.entries(SICHT).map(([k, v]) => [k, v[0]]), st.sicht, (k) => { st.sicht = k; st.dreh = 0; ui(false); });
   $('.hal-wahl').hidden = !W; if (W) { const x = $('.hal-wahl').scrollLeft; gruppe('.hal-wahl', Object.entries(W).map(([k, v]) => [k, v[0]]), st.wahl, (k) => { st.wahl = k; ui(); }); $('.hal-wahl').scrollLeft = x; }
   if (neu) {
-    $('.hal-sag').innerHTML = W ? W[st.wahl][3] : `<div class="card hal-hoehe"><div><label for="hal-h">Höhe der Tasten</label><output for="hal-h"></output></div><input id="hal-h" type="range" min="64" max="88" step=".5" value="${st.h * 100}"><b class="hal-urteil" role="status"></b><p>Beispiel: 1,75 m große Person, Bank 44 cm hoch. Bei dir zählt der Unterarm, nicht die Zahl.</p></div>` + STAND;
+    $('.hal-sag').innerHTML = W ? W[st.wahl][3] : `<div class="card hal-hoehe"><div><label for="hal-h">Höhe der Tasten</label><output for="hal-h"></output></div><input id="hal-h" type="range" min="64" max="88" step=".5" value="${st.h * 100}"><b class="hal-urteil" role="status"></b><p>Beispiel: 1,80 m große Person, Bank 44 cm hoch. Bei dir zählt der Unterarm, nicht die Zahl.</p></div>` + STAND;
     if (!W) $('#hal-h').oninput = (e) => { st.h = e.target.value / 100; von = zu = soll(); zeige(); };
     pins = W ? W[st.wahl][2] : [['kreuz', 'Sperre eingerastet', 0, 70, 46]]; $('.hal-pins').innerHTML = pins.map((p) => `<span class="hal-pin${p[2] ? ' f' : ''}">${p[1]}</span>`).join(''); von = { ...ist }; zu = soll(); t0 = performance.now();
   }
@@ -98,4 +98,4 @@ export function schritt(host, thema) {
   return { stop() { ro.disconnect(); if (D === ich) { D = null; cancelAnimationFrame(raf); raf = 0; } } };
 }
 // Nur für den Test tools/haltung.py
-export const test = { st, ui, bereit: () => bereit && !!D && !$('.hal-lade'), sofort() { von = zu; Object.assign(ist, zu); t0 = -1e6; ka = null; bild(1e9); return bu.winkel; } };
+export const test = { st, ui, bereit: () => bereit && !!D && !$('.hal-lade'), sofort() { von = zu; Object.assign(ist, zu); t0 = -1e6; ka = null; bild(1e9); return bu.winkel; }, gelenke: () => gelenke(bu) };

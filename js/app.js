@@ -26,7 +26,7 @@ import { punkt } from './instrument.js';
 import { passagenMischen } from './abgleich.js';
 import { fragen as zurueckFragen, angebot, holenFragen } from './zurueck.js';
 
-export const APP_VERSION = '175'; // angezeigt als 1.75
+export const APP_VERSION = '177'; // angezeigt als 1.77
 const app = document.getElementById('app');
 const engine = new Engine();
 let cleanup = null;
