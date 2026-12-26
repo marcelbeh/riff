@@ -117,6 +117,7 @@ async def leni(b):
     await neu.evaluate("const k = JSON.parse(localStorage['pianova.leni']); k.kid.stars = {}; localStorage['pianova.leni'] = JSON.stringify(k)"); await neu.reload()
     try: await neu.wait_for_selector('#schutz button', timeout=15000)  # die Warnung kommt nach dem Vergleich mit der Schutzkopie, auf langsamen Rechnern später
     except Exception: pass
+    print('DIAG gut', gut); print('DIAG jetzt', await stand(neu, LENI)); print('DIAG', await neu.evaluate("(async () => { const l = await SCHUTZ.liste(); return JSON.stringify({ zeit: Date(), url: location.href, zu: SCHUTZ.zu, halt: SCHUTZ.halt, n: l.map((k) => [k.at, k.grund, k.ls['pianova.leni']]), dlg: !!document.getElementById('schutz') }); })()"))
     ok('Bereich von Leni' in (await neu.inner_text('#schutz') if await neu.query_selector('#schutz') else ''), 'Schutz: fehlende Sterne von Leni werden gemeldet')
     await c2.close(); await ctx.close()
 
