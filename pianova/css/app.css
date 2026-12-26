@@ -69,7 +69,7 @@ dialog{border:0;padding:16px;background:none;color:inherit;width:min(520px,100%)
 .ins{display:grid;gap:10px}.ins button{display:flex;align-items:center;gap:var(--abstand-4);text-align:left;padding:14px 16px;border-radius:14px;background:var(--ton-1);border:2px solid transparent}.ins [aria-pressed=true]{border-color:var(--or)}.ins small{display:block;font-size:var(--text-m)}.msg{margin-top:14px;min-height:44px;color:var(--ink)}
 .stps{display:grid;gap:10px;margin-bottom:16px}.stp{display:flex;align-items:center;gap:var(--abstand-2);font-size:var(--text-xl)}.stp span{flex:1}.stp b{width:44px;text-align:center;font-size:var(--titel-s)}.stp button{width:52px;height:48px;border-radius:12px;background:var(--ton-1);font-size:24px}
 .fld{display:grid;gap:6px;margin-bottom:14px}.fld input{width:100%}.trs{max-height:40dvh;overflow:auto}.tr{display:flex;align-items:center;gap:var(--abstand-3);padding:8px 0;border-top:1px solid var(--ton-1)}.tr span{flex:1}.tr small{display:block}.tr select{width:190px}.dl .hint{margin:12px 0}
-#toast{position:fixed;left:50%;top:18px;transform:translate(-50%,-90px);max-width:calc(100vw - 32px);padding:14px 20px;border-radius:14px;background:var(--kupfer-flaeche);border:1px solid var(--or);font-weight:600;transition:transform .25s;z-index:9;pointer-events:none}#toast.on{transform:translate(-50%,0)}
+#toast{position:fixed;left:50%;top:18px;transform:translate(-50%,calc(-90px - var(--st)));max-width:calc(100vw - 32px);padding:14px 20px;border-radius:14px;background:var(--kupfer-flaeche);border:1px solid var(--or);font-weight:600;transition:transform .25s;z-index:9;pointer-events:none}#toast.on{transform:translate(-50%,0)}
 
 /* Studio */
 .full{height:100dvh;overflow:hidden}

@@ -16,7 +16,7 @@
     const hell = T.wahl === 'hell' || (T.wahl === 'system' && geraet.matches), neu = hell ? 'hell' : 'dunkel', wechsel = html.dataset.thema !== neu;
     T.hell = hell; html.dataset.thema = neu; farben = {};
     meta('theme-color', hell ? '#F7F0E4' : '#0B0B0F');
-    // Als App auf dem Home-Bildschirm: dunkle Uhrzeit auf hellem Grund. iOS liest das nur beim Start, bis dahin hilft der Streifen in tokens.css
+    // Als App auf dem Home-Bildschirm: dunkle Uhrzeit auf hellem Grund. iOS liest das nur beim Start
     meta('apple-mobile-web-app-status-bar-style', hell ? 'default' : 'black-translucent');
     knoepfe();
     if (wechsel) dispatchEvent(new Event('thema'));

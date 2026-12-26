@@ -469,8 +469,6 @@
 @media (max-width: 760px) { [data-thema="hell"] picture > img.logo { content: url(assets/images/play01-quer-hell.webp); } }
 /* Abdunkeln hinter Dialogen. Feste Werte, weil ältere Browser Variablen dort nicht kennen */
 [data-thema="hell"] dialog::backdrop { background: rgba(66, 42, 52, .42); }
-/* Streifen hinter der Uhrzeit, falls iOS sie weiß auf die Seite legt. Sonst 0 px hoch */
-@media (display-mode: standalone) { html[data-thema="hell"]::after { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); background: #2A1B28; z-index: 2147483647; pointer-events: none; } }
 /* Bereiche, die auch in der hellen Darstellung dunkel sind, behalten dort die dunklen Farbnamen: Tasten, Weltkarte, Gehäuse im Handbuch */
 [data-thema="hell"] .kbd { --schrift-dunkel: #0F0B12; --buehne: #0C0B11; --r: #8B5CF6; --l: #D8895A; }
 [data-thema="hell"] .wk-karte { --hauch-rgb: 245, 242, 237; }
@@ -507,3 +505,6 @@ html.kids[data-thema="hell"] :is(.hd p, .wk-kopf p, .wk-zur, .ksec small, .sec s
 @media (min-width: 761px) { html[data-thema="hell"]:not(.kids) body:has(.m-start) nav { background: none; } }
 /* Songkacheln: auf hellen Fotos kräftigerer Verlauf hinter der weißen Schrift */
 [data-thema="hell"] .cats img + span { background: linear-gradient(rgba(36, 22, 34, 0), rgba(36, 22, 34, .62) 46%, rgba(36, 22, 34, .9)); }
+/* Kinder, beim Spielen: ruhiger Kopf bis unter die Uhrzeit statt Blätter hinter dem Titel. Der Schatten füllt nur die Ränder am Gerät */
+html.kids[data-thema="hell"] .studio.kids > .tools { background: var(--grund); }
+html.kids[data-thema="hell"] .studio.kids > .shead { background: var(--grund); box-shadow: 0 calc(-1 * var(--st)) 0 var(--grund), calc(-1 * var(--sl)) calc(-1 * var(--st)) 0 var(--grund), var(--sr) calc(-1 * var(--st)) 0 var(--grund); }
