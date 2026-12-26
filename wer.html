@@ -39,7 +39,7 @@ document.getElementById('wahl').innerHTML = WER.karten();
 addEventListener('keydown', function (e) { if (document.querySelector('dialog[open]')) return; var id = Object.keys(WER.LEUTE)[Number(e.key) - 1]; if (id && !e.metaKey && !e.ctrlKey && !e.altKey && !e.repeat) WER.waehle(id); });
 // Zurück aus dem Zwischenspeicher: neu zeichnen, damit die Karten zum aktuellen Stand passen
 addEventListener('pageshow', function (e) { if (e.persisted) location.reload(); });
-if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function () {});
+import('./js/offline.js').then(function (m) { m.einschalten(); }, function () {});
 </script>
 </body>
 </html>

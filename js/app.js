@@ -16,7 +16,8 @@ import { renderHeute, renderAbschnitte, markPause, upNext, SDIABR } from './boot
 import { mountTimer, resting } from './timer.js';
 import { logo, FULL_NAME } from './logo.js';
 import { loadSong } from './phrase.js';
-import { VERSIONS, packKey, extraKey, seedExtra, unlockLink, unlock, seedPack } from './pack.js';
+import { VERSIONS, packKey, extraKey, seedExtra, unlockLink, unlock, seedPack, offen } from './pack.js';
+import { zeige as offlineZeige } from './offline.js';
 import { renderPenta } from './penta.js';
 import { renderSound, toolTabs } from './sound.js';
 import { Guitar } from './synth.js';
@@ -26,7 +27,7 @@ import { punkt } from './instrument.js';
 import { passagenMischen } from './abgleich.js';
 import { fragen as zurueckFragen, angebot, holenFragen } from './zurueck.js';
 
-export const APP_VERSION = '187'; // Build, zählt nur für die Technik
+export const APP_VERSION = '188'; // Build, zählt nur für die Technik
 export const APP_NAME = '2.6'; // Version, die man sieht (vergibt tools/release.py beim Livestellen)
 const app = document.getElementById('app');
 const engine = new Engine();
@@ -543,6 +544,7 @@ async function renderSettings(main, songs) {
     <div><div class="label" style="margin:0 4px 6px">Freischalten: geschützte Tabs und Tracks</div>
       <div class="set-group" id="ulBox">${packKey() ? '<div class="set-row"><span class="nm">Link für deine anderen Geräte</span><button class="btn soft" id="copyKey">Kopieren</button></div>' : ''}</div>${packKey() && !extraKey() ? '<div class="set-group" id="ulBox2" style="margin-top:8px"></div>' : ''}</div>
     <div><div class="label" style="margin:0 4px 6px">Online-Speicher</div><div class="set-group bk">${WER.onlineHtml('btn')}</div></div>
+    <div><div class="label" style="margin:0 4px 6px">Offline</div><div class="set-group bk" id="offline"></div></div>
     <div id="sicherung"><div class="label" style="margin:0 4px 6px">Datensicherung</div>
       <div class="set-group bk">
         <p>Sichere die Stände aller vier Profile als Datei, zum Beispiel in iCloud Drive. Auf einem anderen Gerät eingespielt, wird jede Person nur mit sich selbst zusammengeführt. Es geht nichts verloren.</p>
@@ -569,6 +571,7 @@ async function renderSettings(main, songs) {
     el.innerHTML = `<p class="muted">Automatische Schutzkopie auf diesem Gerät: ${window.SCHUTZ.wann(k.at)}. Sie schützt vor Fehlern in der App, ersetzt aber keine Datei an einem anderen Ort.</p><button class="btn soft">Schutzkopie zurückholen</button>`;
     el.querySelector('button').onclick = (e) => { if (e.target.dataset.sicher) { e.target.disabled = true; stats.flush(); window.SCHUTZ.hole(k); } else { e.target.dataset.sicher = 1; e.target.textContent = 'Jetzt zusammenführen? Neueres bleibt erhalten'; } };
   });
+  offlineZeige(main.querySelector('#offline'), 'btn', { frei: !!packKey(), fehlt: offen, laden: seedPack });
   main.querySelector('#bkSave').onclick = async () => { stats.flush(); try { await save(); info('Gesichert. Leg die Datei an einem Ort ab, den du wiederfindest.'); } catch (e) { if (e.name !== 'AbortError') info('Das Sichern hat nicht geklappt. Versuch es noch einmal.'); } };
   main.querySelector('#zurueckKnopf').onclick = zurueckFragen;
   angebot('gitarre').then((k) => { const el = main.querySelector('#holenBox'); if (!el || !k) return; el.innerHTML = `<p class="muted">Zurückgesetzt am ${window.SCHUTZ.wann(k.at)}. Der Stand davor ist noch auf diesem Gerät.</p><button class="btn soft" id="holenKnopf">Rückgängig machen</button>`; el.querySelector('button').onclick = () => holenFragen(k); });
