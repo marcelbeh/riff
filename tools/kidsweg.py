@@ -24,8 +24,8 @@ window.__n = (m) => { const f = M.inputs.get('a').onmidimessage; if (f) f({ data
 # Mikrofon: Der Strom kommt aus einem eigenen Tonausgang, in den Klavieraufnahmen gespielt werden
 MIKRO = """(() => { let c, z; const NM = { C: 0, 'D#': 3, 'F#': 6, A: 9 }, L = {}, roh = {};
 // Kein echter Tonstrom: Die Aufnahmen gehen direkt an den Eingang der Erkennung. So läuft es auch in Safari-Technik ohne Mikrofon
-if (!navigator.mediaDevices) Object.defineProperty(navigator, 'mediaDevices', { value: {} });
-Object.defineProperty(navigator.mediaDevices, 'getUserMedia', { configurable: true, value: async () => ({ getTracks: () => [{ readyState: 'live', stop() {} }] }) });
+const falsch = window.__md = { getUserMedia: async () => ({ getTracks: () => [{ readyState: 'live', stop() {} }] }), addEventListener() {} };
+Object.defineProperty(Navigator.prototype, 'mediaDevices', { configurable: true, get: () => falsch });
 (window.BaseAudioContext && 'createMediaStreamSource' in BaseAudioContext.prototype ? BaseAudioContext : AudioContext).prototype.createMediaStreamSource = function () { c = this; z = this.createGain(); return z; };
 window.__lade = async (basis) => { for (const o of [2, 3, 4, 5]) for (const n in NM) { const r = await fetch(basis + encodeURIComponent(n) + o + 'v8.ogg'); if (!r.ok) return false; roh[12 * (o + 1) + NM[n]] = await r.arrayBuffer(); } return true; };
 window.__bereit = async () => { let max = 0; for (const m in roh) { const b = await new Promise((f, g) => c.decodeAudioData(roh[m], f, g)), d = b.getChannelData(0); let p = 0; for (const x of d) p = Math.max(p, Math.abs(x)); let s = 0; while (Math.abs(d[s]) < p * .06) s++; max = Math.max(max, p); L[m] = { b, s: Math.max(0, s - 240) / b.sampleRate }; } window.__v = .15 / max; };
@@ -61,7 +61,7 @@ async def weg(b, wer, sterne, name, groesse):
     await pg.evaluate("(s) => { Object.assign(P.s.kid.stars, s); P.save(); }", sterne); await pg.reload(); await pg.wait_for_timeout(900); await pg.evaluate(HAKEN)
     if QUELLE == 'mikro':
         if not await pg.evaluate("(b) => __lade(b)", BASE + 'node_modules/@audio-samples/piano-velocity8/audio/'): ok(False, 'Klavieraufnahmen fehlen'); return
-        r = await pg.evaluate("P.input.mic().then(async (r) => { await __bereit(); return [r.ok, r.msg, P.audio.ctx().state].join(' '); })"); print(f'     {name}: Mikrofon {r}')
+        r = await pg.evaluate("P.input.mic().then(async (r) => { if (r.ok) await __bereit(); return [r.ok, r.msg, P.audio.ctx().state].join(' '); })"); print(f'     {name}: Mikrofon {r}')
     else: await pg.evaluate("P.input.midi()")
     gesehen, griffe, nach = [], 0, 0
     for _ in range(40):

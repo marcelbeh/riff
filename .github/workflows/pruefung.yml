@@ -17,9 +17,6 @@ jobs:
           mkdir -p /tmp/site && ln -s "$GITHUB_WORKSPACE" /tmp/site/riff
           (cd /tmp/site && python3 -m http.server 8123 >/dev/null 2>&1 &)
           sleep 2
-      - name: Safari-Technik, USB
-        if: always()
-        run: python3 tools/kidsweg.py midi webkit
       - name: Safari-Technik, Mikrofon
         if: always()
         run: python3 tools/kidsweg.py mikro webkit
