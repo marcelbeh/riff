@@ -370,9 +370,9 @@
   --glas-jetzt-k: rgba(234, 221, 240, .8);
   --glas-leiste-k: rgba(249, 242, 233, .88);
   --glas-leiste-k2: rgba(249, 242, 233, 0);
-  --kids-schleier: #DAC6EA;
-  --kids-schleier-2: #F6DDD2;
-  --kids-himmel: #EBD6EC 0%, #F1DBE0 45%, #F6E3D8 80%, #F8EADD 100%;
+  --kids-schleier: rgba(251, 244, 249, .64);
+  --kids-schleier-2: rgba(253, 244, 236, .54);
+  --kids-himmel: #F3E6F1 0%, #F6E9EC 45%, #F9EEE6 80%, #FAF1E6 100%;
   --kids-dimm: opacity(.55);
   --frage-grund: #FFFBF4;
   --ask-grund: #FBF3EA;
@@ -403,7 +403,7 @@
   --hb-nav: linear-gradient(90deg, #DCCBF8, #EBE0FA);
   --hb-nav-schrift: #2A1B28;
   --hb-kopf: rgba(247, 240, 228, .94);
-  --hb-kids-schleier: linear-gradient(#DAC6EA, #F3DDDA 60%, #F7F0E4 99%);
+  --hb-kids-schleier: linear-gradient(rgba(251, 244, 249, .64), rgba(250, 242, 240, .66) 55%, #F7F0E4 99%);
   --hb-kupfer-f: #F8E3D0;
   --hb-wahl: linear-gradient(165deg, #E0D0FB, #F6EFFC 70%);
   --hb-wahl-2: linear-gradient(165deg, #E0D0FB, #F6EFFC 75%);
@@ -448,7 +448,7 @@
   --akkord-grund: #FFFDF8E6;
   --pin-linie: #55444F;
   --schutz-grund: rgba(247, 240, 228, .95);
-  --kids-mischung: screen;
+  --kids-mischung: normal;
   --kids-himmel-schleier: transparent;
   --sterne-grund: #FFF7EC;
   --zu-filter: saturate(.3) brightness(1.25) opacity(.62);
@@ -477,9 +477,20 @@
 [data-thema="hell"] .wk-lab { --schrift: #F5F2ED; color: var(--schrift); --kids-siegel: #2A2030; --kids-siegel-zu: #B9A8D8; --kids-gold: #E3BE5C; }
 [data-thema="hell"] .geraet { --kh: #F0C3A3; --vh: #B79CFA; --gold: #E3BE5C; }
 [data-thema="hell"] .kn { --schrift-dunkel: #0F0B12; }
-/* Startfotos laufen in Flieder und Kupferrosa aus. Ohne diese Zwischentöne würde der Übergang von Schwarz nach Creme grau */
-html[data-thema="hell"] .main-home .bc-hero .bc-pic::after, html[data-thema="hell"]:not(.kids) .m-start .hero .pic::after { content: ""; display: block; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(90deg, #DDBFE9 4%, rgba(205, 160, 226, .62) 18%, rgba(190, 130, 214, 0) 46%), linear-gradient(0deg, #EFCFC4 0, rgba(226, 160, 150, .5) 16%, rgba(214, 140, 130, 0) 38%); }
-@media (max-width: 1000px) {
-  html[data-thema="hell"] .main-home .bc-hero .bc-pic { position: relative; }
-  html[data-thema="hell"] .main-home .bc-hero .bc-pic::after, html[data-thema="hell"]:not(.kids) .m-start .hero .pic::after { background: linear-gradient(180deg, #E3CBEC 0, rgba(205, 160, 226, 0) 26%), linear-gradient(0deg, #F2D8CE 0, rgba(226, 160, 160, .5) 14%, rgba(214, 140, 130, 0) 36%); }
-}
+/* Eigene helle Bilder. Aufbau und Seitenverhältnis wie die dunklen, deshalb bleiben Ausschnitt und Lage gleich.
+   Weitere helle Bilder hier eintragen und in sw.js (SHELL) ergänzen */
+[data-thema="hell"] img[src$="bilder/hero.webp"] { content: url(pianova/bilder/hero-hell.webp); }
+[data-thema="hell"] img[src$="worldmap-background.webp"] { content: url(pianova/assets/worldmap/worldmap-background-hell.webp); }
+html[data-thema="hell"] .bc .bc-hero .bc-pic, html[data-thema="hell"] .main-home .bc-hero .bc-pic { background-image: url(assets/images/hero-riff-hell.webp); }
+html.kids[data-thema="hell"] body::after { background-image: linear-gradient(180deg, var(--kids-schleier), var(--kids-schleier-2)), url(pianova/bilder/kids-magical-background-hell.webp); }
+[data-thema="hell"] [data-p="k"] #wrap::before, [data-thema="hell"][data-p="k"] #wrap::before { background-image: var(--hb-kids-schleier), url(pianova/bilder/kids-magical-background-hell.webp); }
+/* Weltkarte bei Tag: Randabdunklung nur angedeutet, gesperrte Inseln blass statt schwarz */
+[data-thema="hell"] .wk-karte:has(img.wk-bg)::after { background: linear-gradient(180deg, rgba(74, 44, 58, 0) 70%, rgba(74, 44, 58, .16)); }
+[data-thema="hell"] .wk-insel.zu .wk-ibild { filter: saturate(.3) brightness(.95) opacity(.8) drop-shadow(0 14px 18px rgba(60, 50, 90, .3)); }
+/* Schrift direkt auf dem Kinderbild kräftiger, links unter der Begrüßung etwas Creme über dem Foto */
+html.kids[data-thema="hell"] :is(.hd p, .wk-kopf p, .wk-zur, .ksec small, .sec small, .wk-fs small, .wk-mehr) { color: var(--schrift-2); }
+@media (min-width: 1001px) { html[data-thema="hell"] .main-home .bc-hero .bc-pic::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(90deg, rgba(249, 241, 233, .9) 6%, rgba(249, 241, 233, .55) 20%, rgba(249, 241, 233, 0) 36%); } }
+/* Gesperrte Aufgaben auch auf Hell lesbar */
+[data-thema="hell"] .kli.zu { opacity: .74; }
+/* Tablet hochkant: Menü ohne eigene Fläche in der Seitenleiste */
+@media (min-width: 761px) { html[data-thema="hell"]:not(.kids) body:has(.m-start) nav { background: none; } }

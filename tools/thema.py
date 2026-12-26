@@ -127,6 +127,12 @@ async def main():
         hell = await q.evaluate(bild)
         await q.evaluate("THEMA.setze('dunkel')")
         ok(await q.evaluate(bild) != hell, 'Noten zeichnen beim Wechsel neu')
+        # Eigene helle Bilder: jede Seite zeigt je nach Darstellung ihre Fassung
+        for wer, wo, wahl, teil in [('marcel', '#/home', '.bc-pic', 'hero-riff'), ('caro', 'pianova/#start', '.hero .pic img', 'bilder/hero'), ('emma', 'pianova/#start', 'body::after', 'kids-magical-background'), ('emma', 'pianova/#weltkarte', 'img.wk-bg', 'worldmap-background')]:
+            await geh(q, wer, wo)
+            zeigt = "async ([w, d]) => { THEMA.setze(d); await new Promise((ja) => setTimeout(ja, 100)); const [s, p] = w.split('::'), e = document.querySelector(s), c = getComputedStyle(e, p ? '::' + p : null), t = c.backgroundImage + (/^url/.test(c.content) ? c.content : e.src || ''); return t; }"
+            h, d = await q.evaluate(zeigt, [wahl, 'hell']), await q.evaluate(zeigt, [wahl, 'dunkel'])
+            ok(teil + '-hell.webp' in h and teil + '.webp' in d and '-hell' not in d, f'Bild {teil}: hell und dunkel', [h[-160:], d[-160:]])
         await c.close()
         c, q = await neu('light')
         await q.evaluate("THEMA.setze('dunkel')")
