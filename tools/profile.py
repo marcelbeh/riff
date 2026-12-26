@@ -118,6 +118,13 @@ async def leni(b):
     try: await neu.wait_for_selector('#schutz button', timeout=15000)  # die Warnung kommt nach dem Vergleich mit der Schutzkopie, auf langsamen Rechnern später
     except Exception: pass
     ok('Bereich von Leni' in (await neu.inner_text('#schutz') if await neu.query_selector('#schutz') else ''), 'Schutz: fehlende Sterne von Leni werden gemeldet')
+    # Namen kommen aus wer.js. Lädt es langsam, muss die Warnung warten (ohne Service Worker, sonst käme die Datei aus dem Offline-Speicher)
+    async def spaet(r): await asyncio.sleep(.8); await r.continue_()
+    c4, lahm = await geraet(b, service_workers='block'); await lahm.goto(BASE + 'wer.html')
+    await lahm.evaluate("(t) => { localStorage['pianova.leni'] = t; return SCHUTZ.kopie('Test'); }", gut['pianova.leni'])
+    await lahm.evaluate("const k = JSON.parse(localStorage['pianova.leni']); k.kid.stars = {}; localStorage['pianova.leni'] = JSON.stringify(k)")
+    await lahm.route('**/js/wer.js', spaet); await lahm.reload(); await lahm.wait_for_selector('#schutz button', timeout=15000); text = await lahm.inner_text('#schutz')
+    ok('Bereich von' in text and 'einem Profil' not in text, 'Schutz: Warnung nennt die Person, auch wenn die Namen später laden'); await c4.close()
     await c2.close(); await ctx.close()
 
 
