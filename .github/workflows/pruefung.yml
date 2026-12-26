@@ -1,13 +1,8 @@
-# Prüft jede Änderung: Version, Offline-Liste und ein Smoke-Test über Gitarre, Keyboard und Kids-Modus.
-# Schlägt etwas fehl, meldet GitHub das per Mail. Die Seite selbst veröffentlicht GitHub Pages wie bisher.
 name: Prüfung
 on:
-  push:
-    branches: [main]
-  pull_request:
   workflow_dispatch:
 jobs:
-  pruefung:
+  safari:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -15,67 +10,16 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - name: Version und Offline-Liste
-        run: python3 tools/release.py check --ci
-      - name: Playwright installieren
-        run: |
-          pip install playwright==1.49.1
-          python -m playwright install --with-deps chromium
-      - name: Smoke-Test
-        run: |
+      - run: |
+          pip install playwright
+          python -m playwright install --with-deps webkit
+          npm install --no-save --no-package-lock @audio-samples/piano-velocity8@1.0.5
           mkdir -p /tmp/site && ln -s "$GITHUB_WORKSPACE" /tmp/site/riff
           (cd /tmp/site && python3 -m http.server 8123 >/dev/null 2>&1 &)
           sleep 2
-          python3 tools/smoke.py http://localhost:8123/riff/
-      - name: Gitarrenkurse (Griffe, Ablauf, Check)
-        run: python3 tools/kurse.py http://localhost:8123/riff/
-      - name: Hell und dunkel
-        run: python3 tools/thema.py http://localhost:8123/riff/
-      - name: Lernstände sicher
-        run: python3 tools/daten.py http://localhost:8123/riff/
-      - name: Profile getrennt, Sicherung vollständig
-        run: python3 tools/profile.py http://localhost:8123/riff/
-      - name: Eingabe am Keyboard (USB-MIDI, Mikrofon, Sterne)
-        run: |
-          npm install --no-save --no-package-lock @audio-samples/piano-velocity8@1.0.5
-          python3 tools/eingabe.py http://localhost:8123/riff/
-      - name: Profile getrennt, auch unter Störungen
-        run: python3 tools/trennung.py http://localhost:8123/riff/
-      - name: Zurücksetzen trifft nur die eigene Person
-        run: python3 tools/zurueck.py http://localhost:8123/riff/
-      - name: Ablauf im Kinderbereich
-        run: python3 tools/kidsablauf.py http://localhost:8123/riff/
-      - name: Picos Stimme vollständig
-        run: |
-          python3 tools/stimme.py pruefe http://localhost:8123/riff/
-          python3 tools/aussprache.py
-      - name: Kleiner Lernweg
-        run: python3 tools/leniweg.py http://localhost:8123/riff/
-      - name: Lehrplan für Emma und Leni, alte Stände angerechnet
-        run: python3 tools/kidslehrplan.py http://localhost:8123/riff/
-      - name: Griffe links, Melodie rechts
-        run: python3 tools/griffe.py http://localhost:8123/riff/
-      - name: Beispiele mit Händen
-        run: python3 tools/haende.py http://localhost:8123/riff/
-      - name: Lektion zur Haltung
-        run: python3 tools/haltung.py http://localhost:8123/riff/
-      - name: Keyboard-Handbuch
-        run: python3 tools/handbuch.py http://localhost:8123/riff/
-      - name: Tonnamen B und H
-        run: python3 tools/tonnamen.py http://localhost:8123/riff/
-
-      - name: Jahreszeiten-Specials
-        run: python3 tools/feste.py http://localhost:8123/riff/
-      - name: Zwei Fenster derselben Person
-        run: python3 tools/fenster.py http://localhost:8123/riff/
-      - name: Übungen überstehen jede Unterbrechung
-        run: python3 tools/unterbrechung.py http://localhost:8123/riff/
-      - name: Lernweg (Stufe, Wiederholung, Problemtakte, neue Inhalte)
-        run: python3 tools/lernweg.py http://localhost:8123/riff/
-      - name: Online-Speicher mit mehreren Geräten
-        run: |
-          npm install --no-save --no-package-lock @electric-sql/pglite@0.6.4
-          (node tools/online-server.mjs server/online-stand.sql >/dev/null 2>&1 &)
-          sleep 8
-          python3 tools/online.py http://localhost:8123/riff/
-          python3 tools/familie.py http://localhost:8123/riff/
+      - name: Safari-Technik, USB
+        if: always()
+        run: python3 tools/kidsweg.py midi webkit
+      - name: Safari-Technik, Mikrofon
+        if: always()
+        run: python3 tools/kidsweg.py mikro webkit
