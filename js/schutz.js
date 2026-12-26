@@ -93,9 +93,12 @@
   /* ---------- Beim Start ---------- */
   const jetzt = abbild(), kaputt = Object.keys(jetzt).filter((k) => STAND.test(k) && !lies(jetzt[k]));
   const namen = (l) => [...new Set(l.map((k) => bereich(k) || (k.startsWith('pianova.song.') ? 'eigene Songs' : 'Gitarre')))].join(', ');
+  // Die Namen der Personen kommen aus wer.js, das erst nach dieser Datei lädt. Meldungen warten deshalb, bis die Seite gelesen ist
+  const geladen = new Promise((ja) => { if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', ja); else ja(); });
   if (kaputt.length) {
     S.halt = S.zu = true;
-    S.liste().then((alle) => {
+    S.liste().then(async (alle) => {
+      await geladen;
       const gut = alle.find((k) => kaputt.every((n) => lies(k.ls[n]))) || alle.find((k) => kaputt.some((n) => lies(k.ls[n])));
       const ohne = async (d) => { if (!d.dataset.sicher) { d.dataset.sicher = 1; zeige('Wirklich ohne diesen Stand weiter?', `${namen(kaputt)} beginnt dann bei null. Die beschädigten Daten bleiben als Kopie auf dem Gerät.`, [['Zurück', () => location.reload()], ['Ohne diesen Stand weiter', async () => { if (!await S.kopie('beschädigt', jetzt)) throw new Error('Kopie'); S.zu = false; kaputt.forEach((k) => rohWeg.call(lager, k)); await S.kopie('Neubeginn'); S.zu = true; location.reload(); }]]); } };
       zeige('Ein Lernstand lässt sich nicht lesen', `Betroffen: ${namen(kaputt)}. PLAY 01 hat angehalten und nichts überschrieben. ${gut ? `Es gibt eine Schutzkopie von ${wann(gut.at)}.` : 'Eine Schutzkopie gibt es dafür noch nicht. Spiel nach dem Weitermachen deine Sicherungsdatei ein.'}`, [
@@ -110,7 +113,7 @@
     const alle = await S.liste(), letzte = alle.find((k) => k.grund !== 'beschädigt');
     if (letzte) {
       const weg = S.fehlt(letzte.ls, jetzt);
-      if (weg.length) { zeige('Es fehlen Daten', `Gegenüber der Schutzkopie von ${wann(letzte.at)} fehlt etwas: ${namen(weg)}. Beim Zurückholen bleibt alles Neuere erhalten.`, [['Zurückholen', () => S.hole(letzte)], ['So lassen', async (d) => { await S.kopie('so gelassen'); d.remove(); }]]); return; }
+      if (weg.length) { await geladen; zeige('Es fehlen Daten', `Gegenüber der Schutzkopie von ${wann(letzte.at)} fehlt etwas: ${namen(weg)}. Beim Zurückholen bleibt alles Neuere erhalten.`, [['Zurückholen', () => S.hole(letzte)], ['So lassen', async (d) => { await S.kopie('so gelassen'); d.remove(); }]]); return; }
     }
     if (Object.keys(jetzt).length && (!letzte || tag(letzte.at) !== tag(Date.now()))) await S.kopie(letzte ? 'täglich' : 'erster Start', jetzt);
   })().catch(() => {});
