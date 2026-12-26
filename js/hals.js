@@ -58,8 +58,8 @@ function wayTo(s, f) {
   return `Auf der ${name}-Saite kommt ${t} direkt nach ${p}. ${p} ${at(y)}. ${f - y === 1 ? `${p} und ${t} kleben aneinander: ein Bund weiter.` : 'Von dort zwei Bünde weiter.'}`;
 }
 
-// Welche Einheit der Schule erklärt, was das Spiel abfragt
-const BASIS = { toene: ['t-saiten', 't-halbtoene', 't-wegweiser'], abstaende: ['t-intervalle'], dreiklaenge: ['t-farben'], tonleitern: ['box'], arpeggios: ['t-arpeggio'] };
+// Welche Einheit der Kurse erklärt, was das Spiel abfragt
+const BASIS = { toene: ['k-zuhause'], abstaende: ['k-stimmung'], dreiklaenge: ['k-farben'], tonleitern: ['k-solo'], arpeggios: ['zieltoene'] };
 const missing = (id) => { let p = {}; try { p = JSON.parse(localStorage.getItem('riff.school')) || {}; } catch (e) { /* privat */ } return BASIS[id].find((x) => !(p[x] && p[x].quiz)); };
 
 // Eine Frage: { text, hint, frets, strings, show, steps, done }
@@ -142,12 +142,6 @@ export function halsCard() {
   const total = starCount();
   return `<section class="hs-card" aria-label="Hals-Trainer"><div class="hs-h"><div><h2>Hals-Trainer</h2><p>Das Spiel für zwischendurch, zwei Minuten pro Runde.</p></div><span>${STAR(true)}<b>${total}</b> von 75</span></div>
     <div class="hs-tiles">${SKILLS.map((s) => { const st = stars(s.id); const lv = st.filter(Boolean).length; return `<a class="hs-tile" style="--c:${s.c};--d:${s.d}" href="#/schule/hals-${s.id}">${icon(s.icon)}<span><b>${s.name}</b><small>${s.sub}</small></span><i>${lv === 5 ? 'Geschafft' : `Level ${lv + 1}`}</i></a>`; }).join('')}</div></section>`;
-}
-
-// Verweis aus einem Kapitel der Schule auf das passende Spiel
-export function halsLink(id) {
-  const s = SKILLS.find((x) => x.id === id); const lv = stars(id).filter(Boolean).length;
-  return `<a class="hs-link" style="--c:${s.c}" href="#/schule/hals-${id}">${icon(s.icon, 22)}<span><b>Spiel dazu: ${s.name}</b><small>${s.sub}</small></span><i>${lv === 5 ? 'Geschafft' : `Level ${lv + 1}`}</i></a>`;
 }
 
 // ---------- Spiel ----------

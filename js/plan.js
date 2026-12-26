@@ -1,4 +1,4 @@
-// Tagesplan: eine Zeitvorgabe für Startseite, Gitarrenschule und Pausen-Timer
+// Tagesplan: eine Zeitvorgabe für Startseite, Kurse und Pausen-Timer
 const KEY = 'riff.schule.tag';
 // Bausteine in Minuten. Ab 45 Minuten gehören Pausen zur Zeit dazu; geübt wird nie länger als 30 Minuten am Stück
 const PLAN = {

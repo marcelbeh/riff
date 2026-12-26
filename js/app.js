@@ -8,7 +8,7 @@ import { MicPitch, BendTracker, freqToMidi, noteName } from './pitch.js';
 import * as mess from './messung.js';
 import { createTabPlayer } from './tabplay.js';
 import { Guide } from './guitar.js';
-import { renderSchool, renderLesson, board, confetti } from './school.js';
+import { renderSchool, renderCheck, renderLesson, board, confetti } from './school.js';
 import { renderHals } from './hals.js';
 import { renderOhr } from './ohr.js';
 import { importTrack, restoreTab, linkBand, fitBuffer, OWN_SONGS, OWN_TABS, bandId } from './eigen.js';
@@ -26,8 +26,8 @@ import { punkt } from './instrument.js';
 import { passagenMischen } from './abgleich.js';
 import { fragen as zurueckFragen, angebot, holenFragen } from './zurueck.js';
 
-export const APP_VERSION = '182'; // Build, zählt nur für die Technik
-export const APP_NAME = '2.2'; // Version, die man sieht (vergibt tools/release.py beim Livestellen)
+export const APP_VERSION = '183'; // Build, zählt nur für die Technik
+export const APP_NAME = '2.3.1'; // Version, die man sieht (vergibt tools/release.py beim Livestellen)
 const app = document.getElementById('app');
 const engine = new Engine();
 let cleanup = null;
@@ -152,9 +152,10 @@ async function go() {
     const hals = parts[1].startsWith('hals-');
     await showShell(page, (main) => {
       if (hals) { cleanup = renderHals(main, parts[1].slice(5), { getCtx: audioCtx, board, confetti }); return; }
+      if (parts[1] === 'check') { renderCheck(main); return; }
       if (parts[1] === 'hoeren') { cleanup = renderOhr(main, { getCtx: audioCtx, confetti }); return; }
       cleanup = renderLesson(main, decodeURIComponent(parts[1]), {
-        getCtx: audioCtx
+        getCtx: audioCtx, check: params.has('check')
       });
     });
     return;
@@ -648,7 +649,7 @@ async function showLocked(id) {
   await showShell('studio', (main) => {
     // Ohne Code: erklären, was freigeschaltet wird, und wohin es ohne Code weitergeht
     main.innerHTML = `<div class="wrap" style="max-width:640px"><div class="page-head"><div><h1>${esc(v.name)}</h1><div class="sub">Diese Song-Fassung mit Tab und Backing-Tracks schaltest du einmal pro Gerät mit deinem Code frei. Danach läuft sie auch offline.</div></div></div><div id="ul"></div>
-      <section class="ul-frei"><h2>Ohne Code weiterüben</h2><div class="ul-links"><a class="card" href="#/schule"><b>Kurse</b><span>Gitarrenschule Schritt für Schritt</span></a><a class="card" href="#/pentatonik"><b>Trainieren</b><span>Licks, Hals-Trainer, Gehör</span></a><a class="card" href="#/abschnitte"><b>Songabschnitte</b><span>Den Song Takt für Takt kennenlernen</span></a></div></section></div>`;
+      <section class="ul-frei"><h2>Ohne Code weiterüben</h2><div class="ul-links"><a class="card" href="#/schule"><b>Kurse</b><span>Theorie und Praxis, Schritt für Schritt</span></a><a class="card" href="#/pentatonik"><b>Trainieren</b><span>Licks, Hals-Trainer, Gehör</span></a><a class="card" href="#/abschnitte"><b>Songabschnitte</b><span>Den Song Takt für Takt kennenlernen</span></a></div></section></div>`;
     unlockForm(main.querySelector('#ul'), route);
   });
 }

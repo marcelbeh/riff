@@ -121,6 +121,7 @@ async def main():
         await q.click('[data-thema-wahl=hell]')
         await q2.wait_for_timeout(300)
         ok(await q2.evaluate(HELL) == IST_HELL, 'Zweites Fenster wechselt mit')
+        await q2.close()  # sonst liegt q verdeckt dahinter, und Chrome hält dort Übergänge an (Bildwechsel wäre scheinbar rot)
         # Noten auf Canvas zeichnen neu
         await geh(q, 'caro', 'pianova/#lektion-n1')
         bild = "() => { const c = document.querySelector('canvas'); return c.toDataURL(); }"
