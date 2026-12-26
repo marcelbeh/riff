@@ -5,7 +5,7 @@ Eine App, ein Name, zwei Instrumente: persönliches Übungsstudio für Gitarre u
 Web-App, für den Mac optimiert, auch für iPad und iPhone. Design „PLAY 01“: Tiefschwarz und Anthrazit, Verlauf von Kupfer über Magenta nach Violett, Schrift warmweiß.
 
 - **Heute:** Startseite mit einem Tagesplan (10 Minuten bis 2 Stunden, mit Pausen-Timer) aus Hals-Trainer, Kursen, Song und Lick.
-- **Kurse:** Theorie (zehn Einheiten samt CAGED) und Praxis (acht Einheiten), jedes Thema einmal. Dazu ein Check „Was sitzt schon?“, Zusatz zum Nachschlagen und der Hals-Trainer. Bewusst ohne Superkräfte und Konfetti.
+- **Kurse:** Theorie (zwölf Einheiten samt CAGED) und Praxis (acht Einheiten), jedes Thema einmal. Dazu ein Check „Was sitzt schon?“, Zusatz zum Nachschlagen und der Hals-Trainer. Bewusst ohne Superkräfte und Konfetti.
 - **Fünf Tabs:** Andy Hillier (Kurzfassung, mit eigener PLAY-01-Band als Backing-Track), Take 2 (Hedberg), Solo, iSlash (Rhythmusgitarre) und Zero2Hero (kompletter Song), umschaltbar im Practice Studio. Alle Tabs und Tracks liegen verschlüsselt in `content/pack/` (AES-GCM) und werden einmal pro Gerät per Freischalt-Link geöffnet (`js/pack.js`).
 - **Interaktive Tab:** PLAY 01 zeichnet Bundzahlen, Rhythmus, Akkorde, Anschlag und Spieltechniken im eigenen Stil. Läuft mit dem Backing-Track mit, Note antippen = hinspringen, über Takte ziehen = Loop, Mitspiel-Gitarre per Regler.
 - **Tempo-Leiter:** fünf saubere Durchgänge in Folge, dann wechselt PLAY 01 zur nächsten Tempo-Version.
@@ -59,7 +59,7 @@ Lokal: `python3 -m http.server 8000` im Projektordner, dann `http://localhost:80
 | `tools/haende.py` | Test: Beispiele mit Händen, Fingerkuppen auf den Tasten, Kids ohne Knopf, Lernstand unverändert |
 | `pianova/js/songs4.js` | Lieder mit Melodie, linker Hand und Band; nur gemeinfreie Melodien und eigene Stücke |
 | `wer.html`, `wer.css`, `js/wer.js` | Profile: Auswahlseite, Profilknopf, Zuordnung der Stände |
-| `tools/kurse.py` | Test: beide Kurse, Griffe rechnerisch geprüft, alle 18 Einheiten durchgespielt, Check |
+| `tools/kurse.py` | Test: beide Kurse, Griffe rechnerisch geprüft, alle 20 Einheiten durchgespielt, Check |
 | `tools/profile.py` | Test: Stände getrennt, Sicherung vollständig |
 | `tools/fenster.py` | Test: dieselbe Person in zwei Fenstern, kein Fortschritt geht verloren |
 | `tools/unterbrechung.py` | Test: Übungen gehen nach Wechsel oder Schließen an derselben Stelle weiter |

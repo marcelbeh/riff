@@ -1,4 +1,4 @@
-// Theoriekurs der Gitarre: zehn kurze Einheiten für Leute, die Songs spielen, aber keine Theorie kennen.
+// Theoriekurs der Gitarre: zwölf kurze Einheiten für Leute, die Songs spielen, aber keine Theorie kennen.
 // Jedes Thema kommt genau einmal vor. Der Praxiskurs liegt in js/kurs-praxis.js, die Reihenfolge beider Kurse in js/lessons.js.
 // Regeln für Texte: erst hören oder greifen, dann benennen. Ein Gedanke je Einheit, an bekannten Griffen und Songs erklärt, Fachwort höchstens in Klammern.
 // Ohne Spielelemente: keine Superkraft, kein Konfetti, kein Klingelton.
@@ -35,38 +35,58 @@ export const FORMEN = [
 ].map((f) => ({ ...f, dots: dots(f.t), play: chords([f.t.replaceAll('!', '')], 1.6) }));
 
 export const THEORIE = { id: 'theorie', title: 'Theorie', sub: 'Verstehen, was du längst spielst',
-  lessons: ['k-zuhause', 'k-stimmung', 'k-familie', 'k-zahlen', 'k-formen', 'k-luecke', 'k-fuenf', 'k-ort', 'k-farben', 'k-solo'] };
+  lessons: ['k-toene', 'k-zuhause', 'k-stimmung', 'k-familie', 'k-zahlen', 'k-hoeren', 'k-solo', 'k-formen', 'k-luecke', 'k-fuenf', 'k-ort', 'k-farben'] };
 
 export const KURS_THEORIE = {
-  'k-zuhause': {
-    title: 'Woher ein Akkord seinen Namen hat', goal: 'Du siehst an einem Griff, wie der Akkord heißt.', minutes: 10,
+  'k-toene': {
+    title: 'Die Töne auf den dicken Saiten', goal: 'Du findest jeden Ton auf der E- und der A-Saite.', minutes: 10,
     learn: [
-      { say: 'Du spielst längst ganze Songs. Deine Finger können also schon viel. Hier bekommt das, was sie tun, nur <b>Namen</b>.', play: chords([G, C, D], 1.3) },
-      { say: 'Jeder Akkord heißt nach <b>einem Ton</b>. Bei deinem offenen G ist es das G, im Bild farbig. Es kommt sogar dreimal vor. (Fachwort: Grundton.)', play: chords([G], 2), board: board(0, 5, 'E3! A2 D0 G0! B0 e3!') },
-      { say: 'Beim normalen Powerchord ist es ganz einfach: Der <b>tiefste Ton</b> gibt den Namen. Dieser hier beginnt auf einem E, also ist es ein E-Powerchord.', play: chords(['A7 D9 G9'], 1.8), board: board(5, 10, 'A7! D9 G9!') },
-      { say: 'Mehr Tonnamen brauchst du nicht: <b>A B C D E F G</b>. Von Name zu Name sind es zwei Bünde. Nur <b>B–C</b> und <b>E–F</b> liegen direkt nebeneinander.', play: seq('E0 E1 E3 E5 E7 E8 E10 E12', 0.5), board: board(0, 12, 'E0 E1 E3 E5 E7 E8 E10 E12') },
-      { say: 'Zählen musst du kaum. Merk dir nur die Punkte am Hals: Bund 3, 5 und 7 heißen auf der dicken Saite <b>G, A, B</b> und auf der A-Saite <b>C, D, E</b>. Von dort ist jeder Ton höchstens zwei Bünde entfernt.', play: seq('E3 E5 E7 A3 A5 A7', 0.6), board: board(0, 8, 'E3! E5! E7! A3! A5! A7!') },
-      { say: 'Ein <b>♯</b> heißt: einen Bund höher. Und in <b>Drop D</b>, wie bei „Unholy Confessions“, ist die dicke Saite tiefer gestimmt. Dort liegt jeder Name zwei Bünde weiter oben. Für diesen Kurs stimmst du normal.' }
+      { say: 'Wie die Saiten heißen, weißt du. Der Name gilt aber nur für die <b>leere Saite</b>. Sobald du greifst, bekommt der Ton einen anderen Namen.', play: seq('A0 A3', 1.2), board: board(0, 8, 'A0! A3*') },
+      { say: 'Die Namen sind das Alphabet von <b>A bis G</b>, danach geht es wieder bei A los. Von Name zu Name sind es meist <b>zwei Bünde</b>.', play: seq('E3 E5 E7', 0.8), board: board(0, 8, 'E3 E5 E7') },
+      { say: 'Nur <b>zwei Paare</b> liegen direkt nebeneinander: B und C, dazu E und F. Mehr Ausnahmen gibt es nicht. (Unser B heißt in deutschen Noten oft H.)', play: seq('E7 E8 E0 E1', 0.8), board: board(0, 8, 'E7* E8* E0* E1*') },
+      { say: 'Damit kannst du die <b>dicke E-Saite</b> komplett lesen. Sprich beim Hören mit.', play: seq('E0 E1 E3 E5 E7 E8 E10 E12', 0.7), board: board(0, 12, 'E0! E1 E3 E5 E7 E8 E10 E12!') },
+      { say: 'Auf der <b>A-Saite</b> ist es dasselbe, du startest nur bei A.', play: seq('A0 A2 A3 A5 A7 A8 A10 A12', 0.7), board: board(0, 12, 'A0! A2 A3 A5 A7 A8 A10 A12!') },
+      { say: 'Merken musst du nur die Punkte 3, 5 und 7: <b>G, A, B</b> auf der dicken Saite, <b>C, D, E</b> auf der A-Saite. Der Rest liegt daneben. Und ein <b>♯</b> heißt: einen Bund höher.', play: seq('E3 E5 E7 A3 A5 A7', 0.7), board: board(0, 8, 'E3! E5! E7! A3! A5! A7!') }
     ],
-    drill: { was: 'G, G, C und D als Powerchords. Das ist das Gerüst von „Good Riddance“.', wie: 'Greif wie gewohnt. Sag bei jedem Wechsel den Namen des tiefsten Tons.', warum: 'Wenn du den Grundton kennst, kannst du jeden Akkord benennen und wiederfinden.', fehler: 'Nur die Bundzahl merken. Der Name ist wichtiger, er gilt überall.', aufgabe: 'Nimm einen Song mit Powerchords in normaler Stimmung und nenne die Akkorde beim Namen.', bars: phrase([`${p('E3 A5')}:16`, `${p('E3 A5')}:16`, `${p('A3 D5')}:16`, `${p('A5 D7')}:16`], ['G', 'G', 'C', 'D'].map(c1)), tempi: [60, 75, 90] },
+    drill: { was: 'Die sechs Merkpunkte, danach die Töne gleich daneben.', wie: 'Sag jeden Namen laut, bevor du ihn spielst. Ein Finger genügt.', warum: 'Die tiefsten Töne geben deinen Akkorden den Namen. Darum lohnen sich genau diese zwei Saiten.', fehler: 'Jedes Mal ab der leeren Saite zählen. Such zuerst den nächsten Merkpunkt.', aufgabe: 'Spiel einen Song in normaler Stimmung und nenne nur den tiefsten Ton jedes Griffs. In Drop D liegen die Namen auf der dicken Saite zwei Bünde höher.', bars: phrase(['E3:4 E5:4 E7:8', 'A3:4 A5:4 A7:8', 'E7:4 E8:4 E10:8', 'A7:4 A8:4 A10:8'], [[]]), tempi: [40, 50, 60] },
     quiz: [
-      find('Tippe den Grundton für einen A-Powerchord auf der tiefen E-Saite an.', 'E5', 'E-Saite, 5. Bund ist ein A.', [0, 8], [6]),
-      mc('Ein Powerchord beginnt auf der A-Saite im 3. Bund. Wie heißt er?', ['A', 'C', 'G'], 1, 'Von A über B sind es drei Bünde bis C.', chords(['A3 D5'], 1.6)),
-      find('Such das F auf der A-Saite. Ein Tipp: E liegt im 7. Bund.', 'A8', 'E und F liegen direkt nebeneinander, also Bund 8.', [0, 8], [5]),
-      mc('Wonach heißt ein Akkord?', ['Nach seinem Grundton', 'Nach dem Bund', 'Nach der Zahl der Finger'], 0, 'Der Grundton gibt den Namen.')
+      find('Such das C auf der dicken E-Saite.', 'E8', 'B liegt im 7. Bund, C direkt daneben im 8.', [0, 12], [6]),
+      find('Und jetzt das D auf der A-Saite.', 'A5', 'Der mittlere Merkpunkt: C, D, E auf 3, 5 und 7.', [0, 12], [5]),
+      mc('Wie heißt der Ton auf der A-Saite im 8. Bund?', ['F', 'F♯', 'G'], 0, 'E liegt im 7. Bund, F direkt daneben.'),
+      mc('Welche zwei Paare liegen direkt nebeneinander?', ['A–B und D–E', 'B–C und E–F', 'C–D und F–G'], 1, 'Überall sonst sind es zwei Bünde.')
+    ],
+    exam: { type: 'seq', say: 'Spiel G, A, B und C auf der dicken Saite, dann D und E auf der A-Saite.', notes: notes('E3 E5 E7 E8 A5 A7') },
+    self: ['Ich nenne die sechs Merkpunkte, ohne nachzusehen.', 'Ich finde C auf beiden Saiten.', 'Ich zähle nicht mehr ab der leeren Saite.']
+  },
+
+  'k-zuhause': {
+    title: 'Woher ein Akkord seinen Namen hat', goal: 'Du siehst an einem Griff, wie der Akkord heißt.', minutes: 9,
+    learn: [
+      { say: 'Wenn du „Good Riddance“ spielst, laufen die Finger von allein. Jetzt bekommt das, was sie tun, <b>Namen</b>.', play: chords([G, C, D], 1.3) },
+      { say: 'Jeder Akkord heißt nach <b>einem Ton</b>. Bei deinem offenen G ist es das G, im Bild farbig. Es kommt dreimal vor. (Fachwort: Grundton.)', play: chords([G], 2), board: board(0, 5, 'E3! A2 D0 G0! B0 e3!') },
+      { say: 'Beim Powerchord ist es ganz einfach: Der <b>tiefste Ton</b> gibt den Namen. Liegt er auf der A-Saite im 3. Bund, ist das ein C. Also heißt der Akkord <b>C5</b>. Die Saite selbst spielt keine Rolle.', play: chords(['A3 D5'], 1.8), board: board(0, 6, 'A3! D5') },
+      { say: 'Beim Barré auf der dicken Saite gilt dasselbe. Im 1. Bund liegt F, also klingt <b>F</b>.', play: chords(['E1 A3 D3 G2 B1 e1'], 1.8), board: board(0, 5, 'E1! A3 D3! G2 B1 e1!') },
+      { say: 'Schieb denselben Griff in den 3. Bund. Dort liegt G, also klingt <b>G</b>. Der Griff bleibt, nur der Name wandert mit.', play: chords(['E1 A3 D3 G2 B1 e1', 'E3 A5 D5 G4 B3 e3'], 1.6), board: board(0, 6, 'E3! A5 D5! G4 B3 e3!') }
+    ],
+    drill: { was: 'G, G, C und D als Powerchords. Das ist das Gerüst von „Good Riddance“.', wie: 'Greif wie gewohnt. Sag bei jedem Wechsel den Namen des tiefsten Tons.', warum: 'Wenn du den Grundton kennst, kannst du jeden Akkord benennen und wiederfinden.', fehler: 'Den Akkord nach der Saite nennen. Es zählt der gegriffene Ton.', aufgabe: 'Nimm einen Song mit Powerchords in normaler Stimmung und nenne die Akkorde beim Namen.', bars: phrase([`${p('E3 A5')}:16`, `${p('E3 A5')}:16`, `${p('A3 D5')}:16`, `${p('A5 D7')}:16`], ['G', 'G', 'C', 'D'].map(c1)), tempi: [60, 75, 90] },
+    quiz: [
+      find('Tippe den Grundton für einen A-Powerchord auf der dicken E-Saite an.', 'E5', 'E-Saite, 5. Bund ist ein A.', [0, 8], [6]),
+      mc('Ein Powerchord beginnt auf der A-Saite im 5. Bund. Wie heißt er?', ['A5', 'D5', 'E5'], 1, 'Auf der A-Saite liegt im 5. Bund ein D.', chords(['A5 D7'], 1.6)),
+      mc('Dein F-Barré rutscht vom 1. in den 5. Bund. Was klingt?', ['G', 'A', 'C'], 1, 'Auf der dicken Saite liegt im 5. Bund ein A.', chords(['E5 A7 D7 G6 B5 e5'], 1.8)),
+      mc('Wonach heißt ein Akkord?', ['Nach seinem Grundton', 'Nach der Saite', 'Nach dem Bund'], 0, 'Der Grundton gibt den Namen.')
     ],
     exam: { type: 'seq', say: 'Spiel die Grundtöne G, C, D und E einzeln.', notes: notes('E3 A3 A5 A7') },
-    self: ['Ich finde G, A und B auf der dicken Saite und C, D und E auf der A-Saite.', 'Ich kann einen Powerchord benennen.', 'Ich kann in einem Satz sagen, was der Grundton ist.']
+    self: ['Ich benenne einen Powerchord, ohne lange zu zählen.', 'Ich weiß, wie mein Barré in Bund 1, 3 und 5 heißt.', 'Ich kann in einem Satz sagen, was der Grundton ist.']
   },
 
   'k-stimmung': {
     title: 'Dur, Moll und Powerchord', goal: 'Du weißt, welcher Ton den Unterschied macht.', minutes: 9,
     learn: [
       { say: 'Spiel dein offenes E und danach Em. Du hebst nur <b>einen Finger</b>, und die Stimmung kippt.', play: chords([E, EM], 1.8) },
-      { say: 'Es ist dieser eine Ton auf der G-Saite. Nennen wir ihn <b>Stimmungston</b>. Mit ihm klingt der Akkord hell, das heißt <b>Dur</b>. (Fachwort: Terz.)', play: chords([E], 2), board: board(0, 4, 'E0! A2 D2! G1* B0 e0!') },
+      { say: 'Es ist dieser eine Ton auf der G-Saite. Nennen wir ihn <b>Stimmungston</b>, das ist die Terz. Mit ihm klingt der Akkord hell, das heißt <b>Dur</b>.', play: chords([E], 2), board: board(0, 4, 'E0! A2 D2! G1* B0 e0!') },
       { say: 'Einen Bund tiefer klingt er dunkel. Das heißt <b>Moll</b>, geschrieben mit einem kleinen m: Em.', play: chords([EM], 2), board: board(0, 4, 'E0! A2 D2! G0* B0 e0!') },
       { say: 'Bei A und Am ist es genauso. Der Stimmungston wandert auf der B-Saite vom 2. in den 1. Bund.', play: chords([A, AM], 1.8), board: board(0, 4, 'A0! D2 G2! B2* B1* e0') },
-      { say: 'Zähl die Namen im Bild: Sechs Saiten klingen, aber es sind nur <b>drei verschiedene Töne</b>, E, G♯ und B. Mehr braucht kein einfacher Dur- oder Mollakkord. (In Zahlen: 1, 3 und 5.)', play: { seq: grip('E0 G1 B0'), gap: 0.6, then: chords([E], 2) }, board: board(0, 4, 'E0! A2 D2! G1* B0 e0!') },
+      { say: 'Zähl die Namen im Bild: Sechs Saiten klingen, aber es sind nur <b>drei verschiedene Töne</b>, E, G♯ und B. Beim offenen G sind es G, B und D. Mehr als drei braucht kein einfacher Dur- oder Mollakkord. (In Zahlen: 1, 3 und 5.)', play: { seq: grip('E0 G1 B0'), gap: 0.6, then: chords([E], 2) }, board: board(0, 4, 'E0! A2 D2! G1* B0 e0!') },
       { say: 'Und der <b>Powerchord</b>? Er hat nur 1 und 5, der Stimmungston fehlt. Er ist weder Dur noch Moll und bleibt auch mit viel Verzerrung klar.', play: chords(['E0 A2 D2'], 2), board: board(0, 4, 'E0! A2 D2!') }
     ],
     drill: { was: 'E, Em, A und Am im Wechsel.', wie: 'Deine normalen offenen Griffe. Achte nur auf den einen Ton, der sich ändert.', warum: 'Dieser Unterschied kommt bei jedem Dur- und Mollakkord wieder, überall am Hals.', fehler: 'Den ganzen Griff neu denken. Es ändert sich nur ein Ton.', aufgabe: 'Such in einem deiner Songs einen Mollakkord und hör auf seine Stimmung.', bars: phrase([`${p(E)}:16`, `${p(EM)}:16`, `${p(A)}:16`, `${p(AM)}:16`], ['E', 'Em', 'A', 'Am'].map(c1)), tempi: [50, 65, 80] },
@@ -74,10 +94,31 @@ export const KURS_THEORIE = {
       mc('Dur oder Moll?', ['Dur', 'Moll'], 1, 'Das war Em.', chords([EM], 2)),
       mc('Und hier?', ['Dur', 'Moll'], 0, 'Das war A-Dur.', chords([A], 2)),
       find('Das ist dein offenes E. Welcher Ton sinkt für Em um einen Bund?', 'G1', 'G-Saite, 1. Bund. Für Em klingt die leere G-Saite.', [0, 4], [1, 2, 3, 4, 5, 6], E),
-      mc('Wie viele verschiedene Töne braucht ein einfacher Durakkord?', ['Drei', 'Fünf', 'Sechs'], 0, 'Grundton, Stimmungston und die 5. Alles andere sind Wiederholungen.')
+      mc('Dein offenes G klingt auf sechs Saiten. Wie viele verschiedene Töne sind das?', ['Drei', 'Vier', 'Sechs'], 0, 'Grundton, Stimmungston und die 5. Alles andere sind Wiederholungen.')
     ],
     exam: { type: 'rhythm', bpm: 55, say: 'E, Em, A und Am, je ein Anschlag pro Takt. Die Griffe beurteilst du selbst.', bars: phrase([`${p(E)}:16`, `${p(EM)}:16`, `${p(A)}:16`, `${p(AM)}:16`], ['E', 'Em', 'A', 'Am'].map(c1)) },
     self: ['Ich höre den Unterschied zwischen Dur und Moll.', 'Ich zeige bei E und A den Stimmungston.', 'Ich weiß, was einem Powerchord fehlt.']
+  },
+
+  'k-hoeren': {
+    title: 'Akkorde heraushören', goal: 'Du findest die Akkorde eines einfachen Songs mit dem Ohr.', minutes: 11,
+    learn: [
+      { say: 'Akkorde heraushören ist eine <b>feste Reihenfolge</b>, kein Rätselraten. Hör diese Folge an. In vier Schritten hast du sie.', play: chords([G, D, EM, C, G], 1.4) },
+      { say: '<b>1. Das Zuhause.</b> Summ den Ton, auf dem der Song zur Ruhe kommt, und such ihn auf der dicken Saite. Hier ist es G.', play: { chords: [grip(D), grip(G)], gap: 1.6, then: seq('E3', 1.8) }, board: board(0, 5, 'E3!') },
+      { say: '<b>2. Der Bass.</b> Hör nur auf den tiefsten Ton. Er ist meistens der Grundton. Hier geht er G, D, E, C.', play: { seq: grip('E3 D0 E0 A3'), gap: 0.9, then: chords([G, D, EM, C], 1.3) }, board: board(0, 5, 'E3! D0 E0 A3') },
+      { say: '<b>3. Hell oder dunkel?</b> Der dritte Akkord klingt dunkler, also Moll: Em.', play: chords([D, EM, C], 1.6) },
+      { say: '<b>4. Die Familie als Filter.</b> Ist G das Zuhause, sind G, C, D und Em die ersten Kandidaten. Du probierst also vier Akkorde, nicht alle.', play: chords([G, C, D, EM], 1.2) },
+      { say: 'Passt einer fast? Dann probier seinen <b>dunklen oder hellen Bruder</b>. Sie teilen sich zwei von drei Tönen und werden leicht verwechselt.', play: chords([G, EM], 1.8) }
+    ],
+    drill: { was: 'Erst der Basston allein, dann der ganze Akkord: G, D, Em, C.', wie: 'Summ den Basston mit, bevor der Akkord kommt.', warum: 'Dein Ohr lernt, den Bass vom Rest zu trennen. Damit findest du die meisten Akkorde.', fehler: 'Auf die Melodie hören. Die verrät dir den Akkord viel seltener.', aufgabe: 'Nimm einen ruhigen Song, den du noch nie gespielt hast. Such zuerst nur das Zuhause, mehr nicht.', bars: phrase([`E3:4 ${p(G)}:12`, `D0:4 ${p(D)}:12`, `E0:4 ${p(EM)}:12`, `A3:4 ${p(C)}:12`], ['G', 'D', 'Em', 'C'].map(c1)), tempi: [50, 60, 75] },
+    quiz: [
+      mc('Kommt diese Folge zu Hause an?', ['Ja', 'Nein, sie bleibt offen'], 0, 'Sie endet auf G, dort kommt sie zur Ruhe.', chords([G, C, D, G], 1.4)),
+      mc('Zuhause ist G, das hörst du zuerst. Welcher Akkord folgt?', ['C', 'Em'], 1, 'Er klingt dunkel, also Em.', chords([G, EM], 1.8)),
+      mc('Und jetzt? Wieder zuerst G.', ['C', 'Em'], 0, 'Er bleibt hell, und der Bass wandert zu C.', chords([G, C], 1.8)),
+      mc('Welche Folge ist das?', ['G – C – D – G', 'G – D – Em – C'], 1, 'Der dunkle Akkord an dritter Stelle verrät sie.', chords([G, D, EM, C], 1.4))
+    ],
+    exam: { type: 'rhythm', bpm: 55, say: 'G, D, Em und C, je ein Anschlag pro Takt. Hör dabei auf den Bass.', bars: phrase([`${p(G)}:16`, `${p(D)}:16`, `${p(EM)}:16`, `${p(C)}:16`], ['G', 'D', 'Em', 'C'].map(c1)) },
+    self: ['Ich kann den Basston eines Akkords mitsummen.', 'Ich höre Moll, ohne auf die Finger zu schauen.', 'Ich habe bei einem neuen Song das Zuhause gefunden.'], link: ['#/schule/hoeren', 'Weiter mit dem Hör-Training']
   },
 
   'k-formen': {
@@ -218,20 +259,20 @@ export const KURS_THEORIE = {
   },
 
   'k-solo': {
-    title: 'Warum deine Solo-Töne passen', goal: 'Du siehst den Akkord in deinem Solo-Muster.', minutes: 11,
+    title: 'Warum deine Solo-Töne passen', goal: 'Du weißt, woher die Töne kommen, und findest eigene.', minutes: 11,
     learn: [
-      { say: 'Hör erst nur zu: ein Akkord, dann ein paar Töne. <b>Warum passt das zusammen?</b> Du hast schon alles, um es zu erklären.', play: { chords: [grip('A4 D6 G6 B5')], gap: 1.2, then: seq('D11 G9 G11 G9 D11', 0.45) } },
+      { say: 'Ein Solo nach Tab zu spielen heißt: Jemand anderes hat die Töne ausgesucht. Hör zu: ein Akkord, dann ein paar Töne. <b>Warum passt das zusammen?</b>', play: { chords: [grip('A4 D6 G6 B5')], gap: 1.2, then: seq('D11 G9 G11 G9 D11', 0.45) } },
       { say: 'Aus diesem Muster kommen viele Töne im Lead-Teil von „Slow Dancing“. Es sind nur <b>fünf verschiedene</b>: C♯, E, F♯, G♯ und B. (Fachwort: Moll-Pentatonik.)', play: seq('E9 E12 A9 A11 D9 D11 G9 G11 B9 B12 e9 e12', 0.3), board: board(8, 13, 'E9! E12 A9 A11 D9 D11! G9 G11 B9 B12 e9! e12') },
       { say: 'Alle fünf gehören zur <b>Familie von E</b>, genau wie C♯m, A und E. Darum klingt keiner davon falsch.', play: { chords: [grip('A4 D6 G6 B5')], gap: 1, then: { seq: grip('D11 G9'), gap: 0.5, then: { chords: [grip('E5 D7 G6 B5')], gap: 1, then: { seq: grip('G9 D11'), gap: 0.5, then: { chords: [grip('A7 D9 G9 B9')], gap: 1, then: seq('B9 G9', 0.6) } } } } } },
-      { say: 'Und jetzt schau genau hin: Mitten im Muster liegt dein kleiner <b>C♯m-Griff</b> aus „Alles an einem Ort“. Auf diesen drei Tönen ruht dein Solo.', play: { chords: [grip('D11 G9 B9')], gap: 1.2, then: seq('D11 G9 B9', 0.5) }, board: board(8, 13, 'E9~ E12~ A9~ A11~ D9~ D11! G9* G11~ B9* B12~ e9~ e12~') },
+      { say: 'Und jetzt schau genau hin: Mitten im Muster liegt ein kleiner <b>C♯m-Griff</b>. Es ist dein offenes Em auf D-, G- und B-Saite, neun Bünde höher. Auf diesen drei Tönen ruht dein Solo.', play: { chords: [grip('D11 G9 B9')], gap: 1.2, then: seq('D11 G9 B9', 0.5) }, board: board(8, 13, 'E9~ E12~ A9~ A11~ D9~ D11! G9* G11~ B9* B12~ e9~ e12~') },
       { say: 'Dasselbe Muster kann auch <b>hell</b> klingen. Bleibst du auf E stehen statt auf C♯, bist du beim hellen Bruder angekommen.', play: { seq: grip('G11 G9 D11'), gap: [0.5, 0.5, 1.8], then: { seq: grip('B12 B9 G9'), gap: [0.5, 0.5, 1.8] } }, board: board(8, 13, 'D11! G11 B12 B9 G9*') },
       { say: 'Schieben geht wie bei Barrégriffen: Der <b>erste Ton auf der dicken Saite</b> gibt den Namen. Im 5. Bund liegt A, also passt das Muster dort zu Am.', play: { chords: [grip(AM)], gap: 1.2, then: seq('D7 G5 G7 G5 D7', 0.45) }, board: board(4, 9, 'E5! E8 A5 A7 D5 D7! G5 G7 B5 B8 e5! e8') }
     ],
-    drill: { was: 'Zwei Takte aus denselben Tönen. Der erste endet dunkel auf C♯, der zweite hell auf E.', wie: 'Zeigefinger im 9. Bund, Ringfinger im 11. Lass den letzten Ton jeweils lange stehen.', warum: 'Du hörst, dass der Schlusston entscheidet und nicht die Tonleiter.', fehler: 'Das Muster nur rauf und runter spielen. Das ist der Vorrat, noch keine Musik.', aufgabe: 'Nimm ein Lick, das du auswendig kannst. Auf welchem Ton endet es, und welcher Akkord läuft dort?', bars: phrase(['D11:2 G9:2 G11:4 G9:2 D11~:6', 'D9:2 D11:2 G9:2 G11:2 G9~:8']), tempi: [45, 50, 60] },
+    drill: { was: 'Zwei Takte aus denselben Tönen. Der erste endet dunkel auf C♯, der zweite hell auf E.', wie: 'Zeigefinger im 9. Bund, Ringfinger im 11. Lass den letzten Ton jeweils lange stehen.', warum: 'Du hörst, dass der Schlusston entscheidet und nicht die Tonleiter.', fehler: 'Das Muster nur rauf und runter spielen. Das ist der Vorrat, noch keine Musik.', aufgabe: 'Spiel den Anfang eines Licks, das du auswendig kannst, und erfinde nur den Schluss neu. Lande auf C♯ oder E.', bars: phrase(['D11:2 G9:2 G11:4 G9:2 D11~:6', 'D9:2 D11:2 G9:2 G11:2 G9~:8']), tempi: [45, 50, 60] },
     quiz: [
       find('Tippe alle drei C♯ im Muster an.', 'E9 D11 e9', 'E 9, D 11 und e 9. Dort bist du zu Hause.', [8, 13]),
       mc('Du willst dasselbe Muster über Am spielen. In welchem Bund beginnt es?', ['Im 3. Bund', 'Im 5. Bund', 'Im 7. Bund'], 1, 'Auf der dicken Saite liegt A im 5. Bund.'),
-      find('Das ist dein Muster, blass. Tippe den kleinen C♯m-Griff an.', 'D11 G9 B9', 'Der Griff aus „Alles an einem Ort“.', [8, 13], [2, 3, 4], 'D9~ D11~ G9~ G11~ B9~ B12~'),
+      find('Das ist dein Muster, blass. Tippe den kleinen C♯m-Griff an.', 'D11 G9 B9', 'Dein offenes Em, neun Bünde höher.', [8, 13], [2, 3, 4], 'D9~ D11~ G9~ G11~ B9~ B12~'),
       mc('Wo endet diese Linie?', ['Dunkel, auf C♯', 'Hell, auf E'], 0, 'Der letzte Ton ist C♯, der Grundton von C♯m.', seq('G9 G11 G9 D11', 0.55))
     ],
     exam: { type: 'timing', bpm: 45, say: 'Beide Takte einmal durch. Ich achte auf Töne und Takt. Am besten mit Kopfhörern.', bars: phrase(['D11:2 G9:2 G11:4 G9:2 D11~:6', 'D9:2 D11:2 G9:2 G11:2 G9~:8']) },

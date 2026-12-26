@@ -2,7 +2,7 @@
 """PLAY 01: Test der Gitarrenkurse Theorie und Praxis.
 
   python3 tools/kurse.py [Basis-URL] [Ordner für Bilder]      Standard: http://localhost:8123/riff/
-Rechnet Griffe und gesuchte Töne nach, spielt alle 18 Einheiten durch (Selbstprüfung statt Mikrofon) und prüft den Check.
+Rechnet Griffe und gesuchte Töne nach, spielt alle 20 Einheiten durch (Selbstprüfung statt Mikrofon) und prüft den Check.
 """
 import asyncio
 import os
@@ -42,7 +42,7 @@ def griffe():
     soll = {'E3 A2 D0 G0 B0 e3': 'G', 'A3 D2 G0 B1 e0': 'C', 'D0 G2 B3 e2': 'D', 'E0 A2 D2 G0 B0 e0': 'Em', 'E0 A2 D2 G1 B0 e0': 'E', 'A0 D2 G2 B2 e0': 'A', 'A0 D2 G2 B1 e0': 'Am', 'E1 A3 D3 G2 B1 e1': 'F',
             'A7 D9 G9 B9 e7': 'E', 'E5 A7 D7 G6 B5 e5': 'A', 'A2 D4 G4 B3 e2': 'Bm', 'A4 D6 G6 B5': 'C♯m', 'D7 G6 B5': 'A', 'D6 G4 B5': 'E', 'D2 G1 B0': 'E', 'D9 G9 B9': 'E', 'D2 G0 B1': 'C', 'D3 G1 B2': 'C♯', 'D4 G2 B3': 'D',
             'D5 G3 B4': 'D♯', 'D7 G5 B6': 'F', 'D5 G5 B5': 'C', 'D11 G9 B9': 'C♯m', 'D11 G9 B10': 'A', 'D5 G4 B3': 'G', 'G4 B5 e4': 'E', 'E3 A5': 'G5', 'A3 D5': 'C5', 'A5 D7': 'D5', 'E5 A7': 'A5', 'A7 D9': 'E5', 'A7 D9 G9': 'E5', 'E0 A2 D2': 'E5',
-            'D0 G2 B3 e3': 'Dsus4', 'D0 G2 B3 e0': 'Dsus2', 'A3 D2 G0 B3 e3': 'Cadd9', 'E3 A2 D0 G0 B3 e3': 'G', 'E0 A2 D0 G1 B0 e0': 'E7', 'A4 D6 G4 B5': 'C♯m7', 'E5 D7 G6 B5': 'A', 'E0 G1 B0': 'E', 'A7 D9 G9 B9': 'E'}
+            'D0 G2 B3 e3': 'Dsus4', 'D0 G2 B3 e0': 'Dsus2', 'A3 D2 G0 B3 e3': 'Cadd9', 'E3 A2 D0 G0 B3 e3': 'G', 'E0 A2 D0 G1 B0 e0': 'E7', 'A4 D6 G4 B5': 'C♯m7', 'E5 D7 G6 B5': 'A', 'E0 G1 B0': 'E', 'A7 D9 G9 B9': 'E', 'E3 A5 D5 G4 B3 e3': 'G'}
     falsch = [f'{g}: {namen(m(g))} statt {n}' for g, n in soll.items() if n not in namen(m(g))]
     ok(not falsch, f'{len(soll)} Griffe rechnerisch richtig', falsch)
     alle = {g.replace('+', ' ') for g in re.findall(r"'((?:[eBGDAE]\d+ ){1,5}[eBGDAE]\d+)'", src)}
@@ -131,8 +131,8 @@ async def main():
         await pg.evaluate("(s) => localStorage.setItem('riff.school', JSON.stringify(s))", alt)
         await pg.goto(BASE + '#/schule'); await pg.wait_for_selector('.ku')
         P = await pg.evaluate(PLAN)
-        ok(not P['f'] and P['n'] == [10, 8, 12], 'Lehrplan: zehn Theorie, acht Praxis, zwölf Zusatz, alles vollständig', P)
-        ok(await pg.locator('.ku').count() == 2 and '0 von 10' in await pg.inner_text('.ku-theorie') and '0 von 8' in await pg.inner_text('.ku-praxis'), 'Kursseite zeigt zwei Kurse')
+        ok(not P['f'] and P['n'] == [12, 8, 12], 'Lehrplan: zwölf Theorie, acht Praxis, zwölf Zusatz, alles vollständig', P)
+        ok(await pg.locator('.ku').count() == 2 and '0 von 12' in await pg.inner_text('.ku-theorie') and '0 von 8' in await pg.inner_text('.ku-praxis'), 'Kursseite zeigt zwei Kurse')
         ok(await pg.locator('.sc-caps .sc-cap').count() == 3 and await pg.locator('.sc-caps .sc-row.ok').count() == 1, 'Zusatz ist da, frühere Einheit bleibt abgehakt')
         await bild('kurse', full_page=True)
         await pg.click('.ku-praxis .ku-alle summary'); await pg.wait_for_timeout(200)
@@ -163,7 +163,7 @@ async def main():
         ok(w.endswith(await pg.evaluate("async (i) => (await import('./js/lessons.js')).LESSONS[i].title", P['kurse'][0][0])), 'Nach Praxis 6 geht es mit der Theorie weiter', w)
         for n, i in enumerate(P['kurse'][0]):
             w = await durch(pg, i, bild, f't{n + 1}')
-            if n < 9:
+            if n < 11:
                 soll = await pg.evaluate("async (i) => (await import('./js/lessons.js')).LESSONS[i].title", P['kurse'][0][n + 1])
                 if w != 'Nächste Einheit: ' + soll:
                     ok(False, f'Nach Theorie {n + 1} kommt Theorie {n + 2}', w)
@@ -172,10 +172,10 @@ async def main():
             w = await durch(pg, i, bild, f'p{n + 7}')
         ok(w == 'Zur Übersicht', 'Am Ende geht es zur Übersicht', w)
         await pg.goto(BASE + '#/schule'); await pg.wait_for_selector('.ku')
-        ok('10 von 10' in await pg.inner_text('.ku-theorie') and '8 von 8' in await pg.inner_text('.ku-praxis') and await pg.locator('[href="#/schule/check"]').count() == 0, 'Alle 18 Einheiten geschafft, Check verschwindet')
+        ok('12 von 12' in await pg.inner_text('.ku-theorie') and '8 von 8' in await pg.inner_text('.ku-praxis') and await pg.locator('[href="#/schule/check"]').count() == 0, 'Alle 20 Einheiten geschafft, Check verschwindet')
         s = await pg.evaluate(STAND); ok(all(s[k] == alt[k] for k in alt), 'Früherer Fortschritt unverändert')
         await pg.goto(BASE + '#/fortschritt'); await pg.wait_for_selector('.fo-big')
-        t = await pg.inner_text('main'); ok('18 von 18' in t and 'Superkr' not in t, 'Fortschritt zählt 18 Einheiten, ohne Superkräfte')
+        t = await pg.inner_text('main'); ok('20 von 20' in t and 'Superkr' not in t, 'Fortschritt zählt 20 Einheiten, ohne Superkräfte')
         # Alte Adressen, Zusatz und Urlaubsmodus
         for i in ('t-wegweiser', 'legato', 's-lead', 't-kirchentoene'):
             await pg.goto(BASE + f'#/schule/{i}'); await pg.wait_for_selector('.ln')

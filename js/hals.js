@@ -59,7 +59,7 @@ function wayTo(s, f) {
 }
 
 // Welche Einheit der Kurse erklärt, was das Spiel abfragt
-const BASIS = { toene: ['k-zuhause'], abstaende: ['k-stimmung'], dreiklaenge: ['k-farben'], tonleitern: ['k-solo'], arpeggios: ['zieltoene'] };
+const BASIS = { toene: ['k-toene'], abstaende: ['k-stimmung'], dreiklaenge: ['k-farben'], tonleitern: ['k-solo'], arpeggios: ['zieltoene'] };
 const missing = (id) => { let p = {}; try { p = JSON.parse(localStorage.getItem('riff.school')) || {}; } catch (e) { /* privat */ } return BASIS[id].find((x) => !(p[x] && p[x].quiz)); };
 
 // Eine Frage: { text, hint, frets, strings, show, steps, done }

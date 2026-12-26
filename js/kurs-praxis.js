@@ -163,7 +163,7 @@ export const KURS_PRAXIS = {
   },
 
   zieltoene: {
-    title: 'Punktlandung', goal: 'Dein langer Ton passt immer zum Akkord darunter.', song: 'Intro, Strophe und Solo', minutes: 16, nach: 'k-solo',
+    title: 'Punktlandung', goal: 'Dein langer Ton passt immer zum Akkord darunter.', song: 'Intro, Strophe und Solo', minutes: 16, nach: 'k-ort',
     learn: [
       { say: 'Hier spielt nur eine Gitarre, Ton für Ton. Trotzdem hörst du <b>die Akkorde mit</b>. Das lernst du jetzt.', play: seq('D11 G9 B9 G9 D11 G9 B10 G9 B9 G9', 0.42) },
       { say: 'Der Trick ist der <b>Landeplatz</b>: Beim Akkordwechsel spielst du einen Ton, der zum neuen Akkord gehört. Über <b>C♯m</b> ist das C♯ auf D 11.', play: chord(CM, seq('D11', 1.8)), board: board(8, 13, 'D11! G9 B9') },
