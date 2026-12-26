@@ -481,6 +481,7 @@
    Weitere helle Bilder hier eintragen und in sw.js (SHELL) ergänzen */
 [data-thema="hell"] img[src$="bilder/hero.webp"] { content: url(pianova/bilder/hero-hell.webp); }
 [data-thema="hell"] img[src$="worldmap-background.webp"] { content: url(pianova/assets/worldmap/worldmap-background-hell.webp); }
+[data-thema="hell"] img[src$="riff-notizbuch-720.webp"] { content: url(assets/images/riff-notizbuch-720-hell.webp); }
 [data-thema="hell"] img[src$="songcover-720.webp"] { content: url(assets/images/songcover-720-hell.webp); }
 [data-thema="hell"] img[src$="sound-amp-720.webp"] { content: url(assets/images/sound-amp-720-hell.webp); }
 [data-thema="hell"] img[src$="sound-amp.webp"] { content: url(assets/images/sound-amp-hell.webp); }
