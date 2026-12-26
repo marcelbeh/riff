@@ -9,7 +9,9 @@ Optional: CHROME=/pfad/zu/chrome
 """
 import asyncio
 import os
+import re
 import sys
+from pathlib import Path
 
 from playwright.async_api import async_playwright
 
@@ -28,6 +30,10 @@ async def visit(page, url, problems, label):
     text = (await page.evaluate("document.body.innerText") or '').strip()
     if len(text) < 20:
         problems.append(f'{label}: Seite ist leer')
+    if url.endswith('#/einstellungen') or url.endswith('#einstellungen'):
+        name = re.search(r"APP_NAME = '([\d.]+)'", (Path(__file__).parent.parent / 'js/app.js').read_text(encoding='utf-8')).group(1)
+        if f'PLAY 01 · Version {name}' not in text:
+            problems.append(f'{label}: Version {name} wird nicht angezeigt')
     print(('OK   ' if len(problems) == before else 'FEHL ') + label)
 
 
