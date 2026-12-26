@@ -54,16 +54,18 @@
     let wahl = h.wahl != null ? h.wahl : h.aktiv;
     const gesehen = h.gesehen || {};
     host.innerHTML = `<div class="wkarte">
-      <div class="wk-kopf"><div><h1>Die musikalische Weltkarte</h1><p>Reise mit Pico durch ${['', 'eine', 'zwei', 'drei', 'vier', 'fünf', 'sechs', 'sieben', 'acht'][stand.length] || stand.length} Welten. Jede Welt hat eigene Missionen.</p></div><span class="wk-ges" aria-label="${h.gesamt} Sterne gesammelt">${P.ic('stern', 22, true)}<b>${h.gesamt}</b></span></div>
+      <div class="wk-kopf"><div><h1>Die musikalische Weltkarte</h1><p>Reise mit Pico durch ${['', 'eine', 'zwei', 'drei', 'vier', 'fünf', 'sechs', 'sieben', 'acht'][stand.length] || stand.length} Welten. Jede Welt hat eigene Aufgaben.</p></div><span class="wk-ges" aria-label="${h.gesamt} Sterne gesammelt">${P.ic('stern', 22, true)}<b>${h.gesamt}</b></span></div>
       <div class="wk-karte">${bild(ASSETS.hintergrund, 'wk-bg')}<svg class="wk-wege" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"></svg>
-        ${stand.filter(aufKarte).map((st) => `<button class="wk-insel${st.offen ? '' : ' zu'}${st.geschafft ? ' ok' : ''}${st.i === h.aktiv ? ' aktiv' : ''}${st.offen && !gesehen[st.w.id] && st.i > 0 ? ' neu' : ''}" data-w="${st.i}" aria-label="${st.w.name}, ${st.spaeter ? 'kommt später' : `${status(st)}, ${st.done} von ${st.n} Missionen`}" aria-pressed="${st.i === wahl}" style="--d:${st.i * -1.3}s">${bild(ASSETS.insel[st.w.id], 'wk-ibild')}<span class="wk-lab"><b>${st.w.name}</b>${badge(st)}</span>${stern(st.sterne, 16)}</button>`).join('')}
+        ${stand.filter(aufKarte).map((st) => `<button class="wk-insel${st.offen ? '' : ' zu'}${st.geschafft ? ' ok' : ''}${st.i === h.aktiv ? ' aktiv' : ''}${st.offen && !gesehen[st.w.id] && st.i > 0 ? ' neu' : ''}" data-w="${st.i}" aria-label="${st.w.name}, ${st.spaeter ? 'kommt später' : `${status(st)}, ${st.done} von ${st.n} Aufgaben`}" aria-pressed="${st.i === wahl}" style="--d:${st.i * -1.3}s">${bild(ASSETS.insel[st.w.id], 'wk-ibild')}<span class="wk-lab"><b>${st.w.name}</b>${badge(st)}${st.offen ? `<span class="wk-b wk-hin" aria-hidden="true">${P.ic('start', 15)}</span>` : ''}</span>${stern(st.sterne, 16)}</button>`).join('')}
         <div class="wk-pico">${DA.has(ASSETS.pico) ? bild(ASSETS.pico, 'wk-pbild') : P.pico.bild(h.pose || 'hallo')}<p class="wk-sag" role="status"></p></div>
       </div>
       <div class="card wk-info" aria-live="polite"></div>
       <div class="wk-leiste" role="group" aria-label="Welten" style="--n:${stand.length}">${stand.map((st) => `<button data-w="${st.i}" class="${aufKarte(st) ? '' : 'wk-extra '}${st.offen ? '' : 'zu'}${st.geschafft ? ' ok' : ''}" aria-pressed="${st.i === wahl}">${icon(st.w.id, 'wk-icon')}${badge(st)}<b>${st.w.name}</b><small>${st.w.kurz}</small></button>`).join('')}</div>
     </div>`;
     const karte = host.querySelector('.wk-karte'), svg = host.querySelector('.wk-wege'), info = host.querySelector('.wk-info'), sag = host.querySelector('.wk-sag');
-    const lage = () => { const q = !hoch(); karte.classList.toggle('hoch', !q); karte.classList.toggle('sieben', stand.filter(aufKarte).length > 5); host.querySelectorAll('.wk-insel').forEach((b) => { const [x, y, w] = P.WELTEN[+b.dataset.w][q ? 'quer' : 'hoch']; b.style.left = x + '%'; b.style.top = y + '%'; b.style.width = w + '%'; }); wege(q); };
+    // Inseln an ihren Platz. Ragt eine samt Schild und Sternen unten hinaus (iPad hoch), rückt sie so weit hoch, dass alles zu sehen ist.
+    // eng: Auf der breiten hohen Karte (iPad hoch) sind die Inseln etwas kleiner, sonst verdecken sie einander
+    const lage = () => { const q = !hoch(), eng = !q && karte.clientWidth > 420 ? .8 : 1; karte.classList.toggle('hoch', !q); karte.classList.toggle('sieben', stand.filter(aufKarte).length > 5); host.querySelectorAll('.wk-insel').forEach((b) => { const [x, y, w] = P.WELTEN[+b.dataset.w][q ? 'quer' : 'hoch']; b.style.left = x + '%'; b.style.top = y + '%'; b.style.width = w * eng + '%'; const zuTief = b.offsetTop + b.offsetHeight / 2 + 8 - karte.clientHeight; if (zuTief > 0) b.style.top = `calc(${y}% - ${zuTief}px)`; }); wege(q); };
     // Verbindungswege: geschafft leuchtend, der nächste Weg fließt, verschlossene Wege gepunktet
     const wege = (q) => { svg.innerHTML = stand.slice(1).filter(aufKarte).map((st) => { const a = P.WELTEN[st.i - 1][q ? 'quer' : 'hoch'], b = st.w[q ? 'quer' : 'hoch'], mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2 + (q ? 10 : 0), cx = q ? mx : mx + (b[0] > a[0] ? -12 : 12); const cls = stand[st.i - 1].geschafft && st.offen ? (st.geschafft ? 'ok' : 'flow') : 'zu'; return `<path class="${cls}" d="M${a[0]} ${a[1] + 4} Q${cx} ${my} ${b[0]} ${b[1] + 4}" vector-effect="non-scaling-stroke"/>`; }).join(''); };
     const zeig = (i, mitPico) => {
@@ -74,7 +76,8 @@
       sag.classList.toggle('geht', !!st.offen); sag.setAttribute('aria-label', sag.textContent + (st.offen ? ' Antippen, um in ' + st.w.akk + ' zu reisen.' : ''));
       if (h.onWahl) h.onWahl(i);
     };
-    host.querySelectorAll('[data-w]').forEach((b) => { b.onclick = () => zeig(+b.dataset.w); });
+    // Eine Insel, die schon gewählt ist, führt beim nächsten Tipp direkt hinein. Das Startzeichen am Namen zeigt das an
+    host.querySelectorAll('[data-w]').forEach((b) => { b.onclick = () => { const i = +b.dataset.w; if (i === wahl && stand[i].offen && b.classList.contains('wk-insel')) hin(); else zeig(i); }; });
     // Picos Sprechblase ist antippbar: sie führt in die Welt, von der Pico gerade spricht (wenn sie offen ist)
     sag.setAttribute('tabindex', '0'); sag.setAttribute('role', 'link');
     const hin = () => { const st = stand[wahl]; if (st && st.offen) location.hash = '#k-welt-' + st.w.id; };
@@ -82,7 +85,11 @@
     lage(); const ro = new ResizeObserver(lage); ro.observe(host);
     // Neu freigeschaltete Welt: kurz feiern und merken
     const neu = stand.find((st) => st.offen && st.i > 0 && !gesehen[st.w.id]);
+    if (neu && neu.i === h.aktiv) wahl = neu.i; // Pico erzählt gleich davon, dann soll sie auch gewählt sein
     zeig(wahl, true);
+    // Am iPhone passt die Karte nicht ganz ins Bild: zur gewählten Insel rollen, falls sie nicht ganz zu sehen ist (nach dem scrollTo der Seite).
+    // Kein scrollIntoView: Das würde auch das Bild innerhalb der Karte verschieben
+    requestAnimationFrame(() => { const b = host.querySelector(`.wk-insel[data-w="${wahl}"]`); if (!b) return; const r = b.getBoundingClientRect(), leiste = document.querySelector('nav'), n = leiste && leiste.getBoundingClientRect(), unten = n && n.top > innerHeight / 2 ? n.top : innerHeight; if (r.top < 0 || r.bottom > unten - 8) scrollBy(0, Math.min(r.top - 8, (r.top + r.bottom - unten) / 2)); });
     if (neu) { const r = P.pico.sag('world_unlocked', { In: neu.w.In }); sag.textContent = r.text; if (!DA.has(ASSETS.pico)) host.querySelector('.wk-pico img').src = 'bilder/' + P.pico.POSE[r.pose]; }
     if (h.merke) stand.forEach((st) => { if (st.offen) h.merke(st.w.id); });
     return { stop: () => ro.disconnect() };

@@ -201,6 +201,51 @@ async def main():
             await bild(pg, f'ende-{g[0]}x{g[1]}')
             await pg.context.close()
 
+        # 3b. Weltkarte öffnet bei der aktuellen Insel, ein Tipp führt hinein. Gesperrte Aufgaben antworten. Ein Wort für eine Sache
+        INSEL = """() => { const b = document.querySelector('.wk-insel.aktiv'), r = b.getBoundingClientRect(), e = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return [b.dataset.w, r.top >= 0 && r.bottom <= innerHeight && b.contains(e) && document.querySelector('.wk-karte').scrollTop === 0 && r.bottom <= document.querySelector('.wk-karte').getBoundingClientRect().bottom, !!b.querySelector('.wk-hin').offsetParent, Math.round(r.top), Math.round(r.bottom)]; }"""
+        for wer, sterne, soll in (('emma', [], '0'), ('leni', [], '0'), ('emma', ['zwei-drei', 'finde-fuenf', 'treppe', 'haenschen1'], '1')):
+            for g in GROESSEN:
+                pg = await neu(b, wer, eingabe='midi', groesse=g)
+                await pg.evaluate("(l) => { P.s.kid = P.s.kid || { stars: {}, games: {} }; l.forEach((x) => { P.s.kid.stars[x] = 1; }); P.save(); }", sterne)
+                await geh(pg, '#weltkarte', 700)
+                r = await pg.evaluate(INSEL)
+                if g[1] >= 600:  # im Querformat am iPhone ist die Insel höher als der Platz neben der Leiste
+                    ok(r[0] == soll and r[1] and r[2], f'{g[0]}×{g[1]} {wer}: Weltkarte zeigt die aktuelle Insel mit Startzeichen', r)
+                await bild(pg, f'karte-{wer}{soll}-{g[0]}x{g[1]}')
+                if g == (390, 844):
+                    await pg.evaluate("document.querySelector('.wk-insel[data-w=\"4\"]').click()")
+                    ok(await pg.evaluate("location.hash") == '#weltkarte' and await pg.locator('.wk-zu').count() == 1, f'{wer}: Eine gesperrte Insel bleibt zu')
+                    await pg.evaluate("document.querySelector('.wk-insel.aktiv').click()")
+                    ok(await pg.evaluate("location.hash") == '#weltkarte', f'{wer}: Der erste Tipp wählt die Insel')
+                    await pg.evaluate("document.querySelector('.wk-insel.aktiv').click()")
+                    await pg.wait_for_timeout(300)
+                    ok((await pg.evaluate("location.hash")).startswith('#k-welt-'), f'{wer}: Der zweite Tipp führt hinein')
+                await pg.context.close()
+        for wer, erste in (('emma', 'zwei-drei'), ('leni', 'k-hoch-tief')):
+            for g in ((1180, 820), (820, 1180), (390, 844), (375, 667)):
+                pg = await neu(b, wer, eingabe='midi', groesse=g)
+                await geh(pg, '#k-welt-toninsel')
+                n = await pg.locator('[data-zu]').count()
+                await pg.locator('[data-zu]').last.click()
+                await pg.wait_for_timeout(900)
+                r = await pg.evaluate("""() => { const im = (e) => { const r = e.getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight; }, z = document.querySelector('.leuchtet'), s = document.querySelector('.wk-pz'); return [z && z.getAttribute('href'), !!z && im(z), im(s), s.innerText.trim(), __sag.slice(-1)[0], __geraet.length, location.hash, z.getBoundingClientRect().top >= s.getBoundingClientRect().bottom || g(z, s)]; function g(a, b) { const x = a.getBoundingClientRect(), y = b.getBoundingClientRect(); return x.bottom <= y.top; } }""")
+                satz = 'Hier ist noch zu. Spiel zuerst die Aufgabe, die leuchtet!'
+                ok(n >= 3 and r[0] == '#k-lied-' + erste and r[1] and r[2] and r[3] == satz and r[4] == satz and r[5] == 0 and r[6] == '#k-welt-toninsel' and r[7], f'{g[0]}×{g[1]} {wer}: Tipp auf eine gesperrte Aufgabe, Pico erklärt es, die richtige leuchtet', r)
+                await bild(pg, f'zu-{wer}-{g[0]}x{g[1]}')
+                await pg.context.close()
+        for wer in ('emma', 'leni'):
+            pg = await neu(b, wer, eingabe='midi')
+            ok('DEINE NÄCHSTE AUFGABE' in (await pg.inner_text('.kgo')).upper(), f'{wer}: Ein Suchspiel heißt nicht Lied', await pg.inner_text('.kgo'))
+            await pg.evaluate("P.s.kid.offen = 1; P.save()")
+            schlecht = []
+            for h in ['#start', '#weltkarte', '#lieder', '#spiele', '#sticker', '#eltern'] + ['#k-welt-' + x for x in await pg.evaluate("P.WELTEN.map((w) => w.id)")]:
+                await geh(pg, h, 250)
+                w = await pg.evaluate("(document.querySelector('main') || document.body).innerText.match(/\\S*(mission|station|abschlusslied)\\S*/gi)")
+                if w:
+                    schlecht.append((h, w))
+            ok(not schlecht, f'{wer}: überall „Aufgabe“ und „Lied“, keine Mission oder Station', schlecht)
+            await pg.context.close()
+
         # 4. Knopfschrift: Kontrast mindestens 4,5 : 1 auf Kupfer
         KONTRAST = """(sel) => { const L = (c) => { const a = c.match(/[\\d.]+/g).slice(0, 3).map((v) => { v /= 255; return v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; }); return .2126 * a[0] + .7152 * a[1] + .0722 * a[2]; };
         const e = [...document.querySelectorAll(sel)].find((x) => x.offsetParent); if (!e) return 0; const s = getComputedStyle(e), a = L(s.backgroundColor), b = L(s.color); return (Math.max(a, b) + .05) / (Math.min(a, b) + .05); }"""

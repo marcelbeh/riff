@@ -2,15 +2,15 @@
 // Platzhalter (der Name steht schon in der Überschrift): {name} Name des Kindes, {lied} aktuelles Lied, {n} Zahl, {ton} Tonname, {tier} Tier zum Ton, {wo} Lage der Taste
 P.PICO_TEXTE = {
   begruessung_neu: ['Ich bin Pico, dein Klavier-Coach. Schön, dass du da bist! Drück auf den großen Knopf.', 'Ich bin Pico. Lass uns zusammen Klavier spielen! Wir starten mit „{lied}“.'],
-  begruessung_zurueck: ['Schön, dass du wieder da bist! Heute wartet „{lied}“ auf dich.', 'Da bist du ja! Bereit für eine kleine Runde Musik?', 'Heute wartet eine neue Klaviermission auf dich: „{lied}“.'],
+  begruessung_zurueck: ['Schön, dass du wieder da bist! Heute wartet „{lied}“ auf dich.', 'Da bist du ja! Bereit für eine kleine Runde Musik?', 'Heute wartet eine Aufgabe auf dich: „{lied}“.'],
   begruessung_pause: ['Schön, dich zu sehen! Wollen wir mit etwas Leichtem anfangen?', 'Ich hab dich vermisst! Spielen wir zusammen ein Lied, das du schon kannst?'],
-  begruessung_viel: ['Schon {n} Stationen geschafft! Heute wartet „{lied}“ auf dich.', 'Du wirst immer besser. Weiter geht es mit „{lied}“.'],
+  begruessung_viel: ['Schon {n} Aufgaben geschafft! Heute wartet „{lied}“ auf dich.', 'Du wirst immer besser. Weiter geht es mit „{lied}“.'],
   begruessung_schatz: ['Du hast den Schatz gefunden! Jetzt sammeln wir noch alle Sterne.'],
   begruessung_special: ['{gruss}'], // Texte je Fest in kids.js (FESTE)
   ohne_keyboard: ['Psst{name}! Steck dein Keyboard an, sonst kann ich deine Sterne nicht zählen.'],
 
   lektion_start: ['Los geht’s! Spiel ganz in Ruhe. Jeder Ton zählt.', 'Du schaffst das! Ich warte, bis du die leuchtende Taste drückst.', 'Auf geht’s! Wenn du magst, hör es dir erst mit „Vorspielen“ an.'],
-  lektion_neu: ['Ein neues Lied! Hör es dir zuerst mit „Vorspielen“ an.', 'Heute lernen wir etwas Neues. Ganz langsam, Ton für Ton.'],
+  lektion_neu: ['Das ist neu für dich! Hör es dir zuerst mit „Vorspielen“ an.', 'Heute lernen wir etwas Neues. Ganz langsam, Ton für Ton.'],
   lektion_takt: ['Jetzt im Takt! Drück auf Start und spiel mit, wenn die Töne unten ankommen.', 'Im Takt spielen ist wie tanzen. Drück auf Start!'],
 
   richtig_erster: ['Genau richtig!', 'Den Ton hast du ganz alleine gefunden!', 'Ja, genau so!'],
@@ -37,19 +37,20 @@ P.PICO_TEXTE = {
   dran: ['Du hast nicht aufgegeben. Das ist richtig stark!', 'Das war knifflig, und du bist drangeblieben. Super!'],
   leichter: ['Das war knifflig. Wollen wir es zusammen etwas leichter probieren?', 'Schwierige Stellen sind ganz normal. Probieren wir es leichter?'],
   ende_tippen: ['Toll probiert! Am echten Keyboard gibt es Sterne.'],
-  station_geschafft: ['Geschafft! Die nächste Station ist offen!', 'Jaaaa! Das hast du geschafft!'],
+  station_geschafft: ['Geschafft! Die nächste Aufgabe ist offen!', 'Jaaaa! Das hast du geschafft!'],
 
   spiel_3: ['Wow, alles gleich richtig! Ich bin beeindruckt.'],
   spiel_gut: ['Super! Noch eine Runde, und du knackst den nächsten Stern.', 'Richtig gut gemacht!'],
   spiel_0: ['Kein Problem. Übung macht den Meister, und ich übe mit dir.'],
   spiel_tippen: ['Am echten Keyboard gibt es Sterne. Probier es mal!'],
 
-  welt_aktiv: ['Weiter geht’s! {In} wartet deine nächste Mission.', 'Hier geht deine Reise weiter. {In} warten neue Lieder auf dich.'],
+  welt_aktiv: ['Weiter geht’s! {In} wartet deine nächste Aufgabe.', 'Hier geht deine Reise weiter. {In} warten neue Aufgaben auf dich.'],
   welt_offen: ['{In} kannst du jederzeit üben.', 'Schön hier, oder? {In} kannst du alles noch mal spielen.'],
   welt_geschafft: ['{Akk} hast du geschafft! Holst du dir noch alle Sterne?'],
   welt_zu: ['Hier ist noch zu. Schaff zuerst {vorAkk}, dann öffnet sich der Weg!'],
   welt_spaeter: ['Da reisen wir später hin. Erst spielen wir deine Lieder!'],
-  welt_neu: ['Juhu, ein neuer Weg ist frei! {In} warten neue Missionen.'],
+  aufgabe_zu: ['Hier ist noch zu. Spiel zuerst die Aufgabe, die leuchtet!'],
+  welt_neu: ['Juhu, ein neuer Weg ist frei! {In} warten neue Aufgaben.'],
 
   tipps: [
     'Spiel erst langsam. Schnell wird es von ganz allein.',

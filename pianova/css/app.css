@@ -572,3 +572,10 @@ html.kids body:has(.full)::before,html.kids body:has(.full)::after{filter:var(--
 @keyframes pf-schuettel{from{transform:rotate(-16deg)}to{transform:rotate(16deg)}}@keyframes pf-wisch{from{transform:translateX(-46px)}to{transform:translateX(46px)}}@keyframes pf-rund{from{transform:translateY(-8px)}to{transform:translateY(4px)}}
 @media(prefers-reduced-motion:reduce){.kpf span{animation:none!important}}
 @media(max-height:430px){.klage button{min-height:72px}.klage span{font-size:30px}.kgruppe{height:52px;margin-bottom:4px}.kgruppe i{height:38px}.kgruppe .w{height:50px}.kpf{height:120px}.kpf svg{width:80px;height:80px}}
+/* Kinder: Startzeichen an der gewählten Insel, gesperrte Aufgaben antworten */
+.wk-lab .wk-hin{display:none;background:var(--kupfer);color:var(--auf-brand)}.wk-insel[aria-pressed=true] .wk-hin{display:inline-flex}.wk-insel[aria-pressed=true] .wk-b.ok{display:none}
+button.kli{width:100%;text-align:left}
+.wk-pz.da{position:sticky;top:calc(8px + env(safe-area-inset-top));z-index:6}
+.kli.leuchtet{animation:kleuchtet .9s ease-in-out 3}
+@keyframes kleuchtet{50%{box-shadow:0 0 0 4px var(--kids-gold),0 0 28px var(--kids-gold)}}
+@media(prefers-reduced-motion:reduce){.kli.leuchtet{animation:none;box-shadow:0 0 0 4px var(--kids-gold)}}
