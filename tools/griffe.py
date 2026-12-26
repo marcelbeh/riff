@@ -31,6 +31,12 @@ GRIFFE = """() => { const S = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 }, out
     if (f.some((x, i) => i && x >= f[i - 1]) || f[0] !== 5 || f[f.length - 1] !== 1) out.push(n + ': Finger ' + f); if (!P.isWhite(m[m.length - 1]) && !['B7'].includes(n)) out.push(n + ': Daumen auf schwarzer Taste'); }
   return out; }"""
 
+# Genaue Griffe mit Farbtönen: verlangte Töne als Abstand zum Grundton (m11 ohne None)
+GENAU = """() => { const S = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 }, A = { '': [0, 4, 7], m: [0, 3, 7], m7: [0, 3, 7, 10], add11: [0, 4, 5, 7], m11: [0, 3, 5, 7, 10] }, out = [];
+  for (const n of Object.keys(P.GRIFFE_GENAU)) { const q = /^([A-G])(#?)(.*)$/.exec(n), r = S[q[1]] + (q[2] ? 1 : 0), soll = A[q[3]].map((x) => (x + r) % 12).sort((a, b) => a - b).join(), t = P.griffToene(n), m = t.map((x) => x.m), f = t.map((x) => x.f);
+    if ([...new Set(m.map((x) => x % 12))].sort((a, b) => a - b).join() !== soll) out.push(n + ': Töne'); if (Math.min(...m) < 42 || Math.max(...m) > 53 || m.length > 5) out.push(n + ': Lage'); if (f.some((x, i) => i && x >= f[i - 1]) || f[0] !== 5 || f[f.length - 1] !== 1) out.push(n + ': Finger ' + f); }
+  return out; }"""
+
 LIEDER = """() => { const out = [], n = { melodie: 0, begleitung: 0, '': 0 };
   for (const s of P.SONGS) { const w = P.spielart(s); n[w]++; if (!w) continue; const g = P.fassung(s, 'griffe'), l = g.notes.filter((x) => x.h === 'l'), r = g.notes.filter((x) => x.h === 'r');
     if (g.id !== s.id || g.end !== s.end) out.push(s.id + ': Kopf'); if ((w === 'melodie') !== r.length > 0) out.push(s.id + ': rechte Hand');
@@ -61,6 +67,7 @@ async def main():
 
         await waehle('caro', '#start')
         r = await J(GRIFFE); ok(not r, 'Jeder Griff: richtige Töne, Lage, Spannweite und Finger', r)
+        r = await J(GENAU); ok(not r, 'Griffe mit Farbtönen: richtige Töne, Lage und Finger', r)
         r = await J(LIEDER); ok(not r['out'], 'Alle Lieder: Griffe je Takt, Melodie unverändert, Hände getrennt, keine Reibung', r['out']); print('     ', json.dumps(r['n']))
         ok(r['n']['melodie'] >= 35, 'Mindestens 35 Lieder mit Melodie haben Griffe links', r['n'])
 
@@ -95,7 +102,17 @@ async def main():
 
         await J("() => { P.s.nurlinks = false; P.save(); }"); await seite('#song-g-slowdancing')
         r = await J("(() => { const s = P.song('g-slowdancing'), g = P.fassung(s, 'griffe'); return { takte: s.end / 4, teile: s.parts.map((p) => p.n + ':' + (p.end - p.b) / 4).join(), zu: [...new Set(g.notes.filter((n) => n.b % 4).map((n) => n.b % 4))].join(), band: P.band.fits(g), weiss: g.notes.every((n) => P.isWhite(n.m)) }; })()")
-        ok(r == {'takte': 35, 'teile': 'Intro:12,Rhythmusteil:6,Lead-Teil:4,Bridge:6,Letzter Teil:6,Schluss:1', 'zu': '1.5', 'band': True, 'weiss': True} and 'links' in await pg.inner_text('.links') and await J(L) == 3, 'Slow Dancing: Ablauf, Wechsel auf der „Zwei und“, Griffe links', r)
+        ok(r == {'takte': 34, 'teile': 'Intro:12,Rhythmusteil:6,Lead-Teil:4,Bridge:6,Letzter Teil:6', 'zu': '1.5', 'band': True, 'weiss': True} and 'links' in await pg.inner_text('.links') and await J(L) == 3, 'Slow Dancing: Ablauf, Wechsel auf der „Zwei und“, Griffe links', r)
+        # Akkorde Takt für Takt wie Tab und Backing Track (Tab-Takt 2 bis 35), in Originaltonart. Nicht vereinfachen (Vorgabe Marcel, 26.12.2026)
+        soll = ['C#m', 'A E'] * 6 + ['Badd11', 'C#m7 A', 'Badd11', 'C#m7 F#m11', 'C#m', 'A E'] + ['C#m', 'A E'] * 2 + ['F#m11 C#m7', 'B F#m11', 'F#m11 C#m7', 'B F#m11', 'F#m11 C#m7', 'B A'] + ['C#m', 'A E'] * 3
+        takte = "(id, art) => { const s = P.fassung(P.song(id), art), o = Array.from({ length: s.end / 4 }, () => []); s.chords.forEach((c) => o[Math.floor(c.b / 4)].push(c.n)); return o.map((x) => x.join(' ')); }"
+        um = {'C#m': 'Am', 'A': 'F', 'E': 'C', 'Badd11': 'Gadd11', 'B': 'G', 'C#m7': 'Am7', 'F#m11': 'Dm11'}
+        for art in ('griffe', 'original'):
+            r = await J(f"({takte})('g-slowdancing-cis', '{art}')"); ok(r == soll, f'Slow Dancing in Originaltonart: genaue Akkorde ({art})', r)
+            r = await J(f"({takte})('g-slowdancing', '{art}')"); ok(r == [' '.join(um[c] for c in t.split()) for t in soll], f'Slow Dancing in a-Moll: dieselben Akkorde ({art})', r)
+        # Runde aus der früheren Fassung, die auf dem entfernten Schlussakkord stand
+        await J("() => { P.s.punkt = { h: '#song-g-slowdancing', t: 'x', wo: 'ab Takt 35', d: { gi: 53, ok: 50, miss: 0, slip: false, echt: 0, hand: 'l', bpm: 67, flow: false, sheet: false, loop: true, la: 35, lb: 35, griffe: true }, at: Date.now() }; P.save(); }")
+        await pg.goto(K + '#start'); await pg.goto(K + '#song-g-slowdancing'); await pg.wait_for_timeout(500); ok(await J("P.input.want.length") >= 3, 'Alter Stand am entfernten Schluss: Das Lied lässt sich weiter spielen'); await J("() => { P.s.punkt = null; P.save(); }")
         ok(await J("['scientist', 'g-scientist', 'g-scientist-f'].every((id) => P.spielart(P.song(id)) === 'begleitung')"), 'The Scientist hat Griffe links')
 
         # Vorspielen mit Band und „Im Takt“ laufen in der neuen Fassung
