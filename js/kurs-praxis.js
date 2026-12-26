@@ -1,6 +1,6 @@
 // Praxiskurs der Gitarre: acht Einheiten, die dein Spiel besser machen. Erklärt wird nur, was die Finger brauchen, Harmonielehre steht im Theoriekurs.
 // Aufbau je Einheit: erst hören, wohin es geht, dann Bausteine, dann über Musik anwenden.
-// plan = dreimal fünf Minuten: langsam und sauber, im Takt, Musik machen. musik = Ziel für den letzten Block. nach = Theorie-Einheit, die vorher dran sein sollte.
+// plan = dreimal fünf Minuten: langsam und sauber, im Takt, Musik machen. hakt = Hilfe, wenn es nicht vorangeht: wenige Töne im Zieltempo und dann verlängern, oder sich selbst aufnehmen und filmen. musik = Ziel für den letzten Block. nach = Theorie-Einheit, die vorher dran sein sollte.
 import { phrase } from './phrase.js';
 
 const OPEN = { e: 64, B: 59, G: 55, D: 50, A: 45, E: 40 };
@@ -37,6 +37,7 @@ export const KURS_PRAXIS = {
       { say: 'Ton beenden? <b>Nur den Druck lösen</b>, der Finger bleibt auf der Saite. Wer abhebt, lässt die leere Saite klingeln.' }
     ],
     drill: { was: 'Zwei Takte verbunden, danach zwei Takte Ton und Stille. Das × ist ein stummer Schlag.', wie: 'Finger dicht über den Saiten lassen. Beim × nur den Druck lösen, nicht abheben.', warum: '„Slow Dancing“ ist langsam. Jede Lücke und jedes Klingeln fällt dort auf.', fehler: 'Gleich schneller spielen. Langsam hörst du die Löcher, schnell überspielst du sie.',
+      hakt: 'Nimm nur zwei Töne im Zieltempo. Sind sie verbunden, häng den dritten an, dann den vierten.',
       plan: ['Nur Takt 1 und 2, so langsam, dass kein Loch bleibt.', 'Alle vier Takte zum Klick. Dreimal sauber, dann eine Stufe weiter.', 'Ein Riff, das du liebst, mit verzerrtem Sound. In den Pausen soll es still sein.'],
       bars: phrase(['G9:4 G11:4 B9:4 G11:4', 'G9:4 D11:4 G9~:8', 'D11:2 DX:2 G9:2 GX:2 B9:2 BX:2 G9:2 GX:2', 'D11:4 DX:4 D11~:8']), tempi: [40, 45, 50] },
     quiz: [
@@ -57,6 +58,7 @@ export const KURS_PRAXIS = {
       { say: 'Klingelt beim Tschak noch ein Ton? Dann berührt nur ein Finger die Saiten. Leg <b>zwei Finger flach</b> auf, dann ist Ruhe.' }
     ],
     drill: { was: 'Bass, Tschak, Akkord, Tschak. Im zweiten Takt dieselbe Idee mit A und E.', wie: 'Nach dem Akkord die Finger nur entspannen. Das Handgelenk der Anschlagshand schwingt durch.', warum: 'Mit dem Chuck klingt eine einzelne Gitarre wie Gitarre und Schlagzeug zusammen.', fehler: 'Den Tschak laut spielen. Er muss pünktlich sein, nicht laut.',
+      hakt: 'Film deine Greifhand in Zeitlupe. Hebt sie beim Tschak ab? Sie soll liegen bleiben.',
       plan: ['Nur Tschak auf der Zwei und der Vier, ohne Akkorde.', 'Beide Takte zum Klick. Dreimal sauber, dann eine Stufe weiter.', 'Nimm einen eigenen Song mit vier Akkorden und spiel ihn mit Chuck.'],
       bars: phrase(['E9:4 BX+GX+DX:4 B9+G9+D11:4 BX+GX+DX:4', 'B5+G6+D7:4 BX+GX+DX:2 B5+G4+D6:6 BX+GX+DX:4']), tempi: [40, 45, 50] },
     quiz: [
@@ -79,6 +81,7 @@ export const KURS_PRAXIS = {
       { say: 'Das Wichtigste: Der nächste Akkord kommt <b>pünktlich</b>. Wird es eng, lass lieber Töne weg.' }
     ],
     drill: { was: 'Zwei Takte Hammer-ons und Pull-offs, dann zwei Takte Doppelgriffe.', wie: 'Der Zeigefinger bleibt liegen, der Ringfinger klopft aus kurzer Höhe. Schnell aufklopfen hilft mehr als fest.', warum: 'Beide Handgriffe stecken in den Füllern von „Slow Dancing“.', fehler: 'Der geklopfte Ton ist zu leise. Ziel knapp hinter das Bundstäbchen.',
+      hakt: 'Spiel nur das erste Tonpaar im Zieltempo, dann zwei Paare, dann den ganzen Takt.',
       plan: ['Nur Takt 1 und 2. Beide Töne eines Paares gleich laut.', 'Alle vier Takte zum Klick. Dreimal sauber, dann eine Stufe weiter.', 'Takte 4 und 5 im Studio. Erst nur die Akkorde, dann mit Füller.'],
       bars: phrase(['A9:1 hA11:3 D9:1 hD11:3 G9:1 hG11:3 G9:4', 'G11:1 pG9:3 D11:1 pD9:3 A11~:8', 'G9+D9:1 hG9+D11:3 B9+G9:4 G9+D11:8', 'G9+D11:6 B9+G9:6 G9+D9:4']), tempi: [40, 45, 50] },
     quiz: [
@@ -101,6 +104,7 @@ export const KURS_PRAXIS = {
       { say: 'Oben angekommen: <b>stehen bleiben</b>. Wer sofort loslässt, klingt unsicher.' }
     ],
     drill: { was: 'Zielton, Pause, Bending auf dieselbe Höhe. Im zweiten Takt wird daraus Musik.', wie: 'Drei Finger schieben die Saite nach oben zu den dicken Saiten. Langsam ziehen und hinhören.', warum: 'G♯ gehört zu C♯m und zu E. Darum passt dieses eine Bending fast überall im Song.', fehler: 'Es kommt nur halb hoch. Fast immer fehlen die zwei Helfer-Finger.',
+      hakt: 'Nimm Zielton und Bending direkt nacheinander auf. Auf der Aufnahme hörst du sofort, was fehlt.',
       plan: ['Zehnmal Zielton und Bending, ohne Tempo. Hör auf, wenn die Fingerkuppen brennen.', 'Beide Takte zum Klick. Dreimal sauber, dann eine Stufe weiter.', 'Nur dieses eine Bending über den Track. Such die Stelle, an der es am besten klingt.'],
       bars: phrase(['G13:6 -:2 G11b:8', 'G11b~:6 G9:2 D11~:8']), tempi: [40, 45, 50] },
     quiz: [
@@ -122,6 +126,7 @@ export const KURS_PRAXIS = {
       { say: 'Gleichmäßig ist wichtiger als schnell. Vier ruhige Wellen schlagen zehn nervöse.', play: { vib: [61, 0.9, 8], then: { vib: [61, 0.4, 4.2] } } }
     ],
     drill: { was: 'Zwei lange Töne, danach ein kurzer Satz mit einem langen Ton am Ende.', wie: 'Ringfinger auf D 11, die anderen dahinter. Das Handgelenk dreht in kleinen Bewegungen.', warum: 'Am Vibrato erkennt man einen Gitarristen oft schon nach einem Ton.', fehler: 'Es zittert, statt zu schwingen. Halbier das Tempo der Bewegung.',
+      hakt: 'Spiel vor dem Spiegel. Dreht sich das Handgelenk, oder wackelt nur der Finger?',
       plan: ['Zwei Wellen pro Schlag, nur auf D 11. Schüttel die Hand zwischendurch aus.', 'Alle vier Takte zum Klick. Die Welle beginnt erst nach dem Anschlag.', 'Drei lange Töne über den Track. Mehr nicht, aber jeder soll leben.'],
       bars: phrase(['D11~:16', 'G9~:16', 'D9:2 D11:2 G9:4 D11~:8', 'G9:2 G11:4 G9~:10']), tempi: [40, 45, 50] },
     quiz: [
@@ -144,6 +149,7 @@ export const KURS_PRAXIS = {
       { say: 'Und wenn dir nichts einfällt: Sing oder summ eine kurze Zeile. <b>Was du singen kannst, kannst du auch spielen.</b>' }
     ],
     drill: { was: 'Vier Töne Frage, drei Töne Antwort. Beide Takte beginnen mit einer Pause.', wie: 'Zähl die Pause laut mit und atme dabei ein. Erst danach spielen.', warum: 'Im Song antwortet die Gitarre dem Gesang. Ohne Pausen gäbe es nichts zu beantworten.', fehler: 'Zu früh einsteigen. Fühlt es sich zu lang an, ist es meistens genau richtig.',
+      hakt: 'Nimm dich auf und sprich beim Anhören mit. Wo du keine Luft bekommst, fehlt eine Pause.',
       plan: ['Frage und Antwort ohne Tempo, die Pause laut mitzählen.', 'Beide Takte zum Klick. Dreimal sauber, dann eine Stufe weiter.', 'Über den Track: Behalte die Frage und erfinde drei eigene Antworten.'],
       bars: phrase(['-:4 D11:2 G9:2 G11:4 G9~:4', '-:2 G9:2 D11:2 D9~:10']), tempi: [40, 45, 50] },
     quiz: [
@@ -166,6 +172,7 @@ export const KURS_PRAXIS = {
       { say: 'Fällt dir etwas auf? Die Landeplätze sind <b>die drei kleinen Griffe</b> aus „Alles an einem Ort“. Du spielst ihre Töne nur nacheinander. (Fachwort: Arpeggio.)', play: { chords: [grip(CM)], gap: 1, then: seq('D11 G9 B9', 0.4, { then: { chords: [grip(A)], gap: 1, then: seq('D11 G9 B10', 0.4, { then: { chords: [grip(E)], gap: 1, then: seq('D9 G9 B9', 0.4) } }) } }) } }
     ],
     drill: { was: 'Erst nur die Landeplätze C♯, E und G♯. Danach mit den Tönen der Griffe dazwischen.', wie: 'Der Landeton kommt genau mit dem Akkordwechsel. In Takt 3 und 4 jeden Finger abheben, sobald der nächste Ton klingt.', warum: 'So klingt ein Solo, als würde es die Akkorde kennen.', fehler: 'G♯ kommt zu spät. Der Wechsel zu E liegt schon kurz nach der Zwei.',
+      hakt: 'Spiel nur den letzten Ton vor dem Wechsel und den Landeton. Sitzt das, häng vorne einen Ton an.',
       plan: ['Nur Takt 1 und 2. Sag den Akkord laut, bevor du landest.', 'Alle vier Takte zum Klick. Dreimal sauber, dann eine Stufe weiter.', 'Über den Track: Spiel, was du willst, aber lande bei jedem Wechsel richtig.'],
       bars: phrase(['D11~:16', 'G9:6 B9~:10', 'D11:2 G9:2 B9:4 G9:2 D11:6', 'G9:2 B10:4 B9~:10']), tempi: [40, 45, 50] },
     quiz: [
@@ -188,6 +195,7 @@ export const KURS_PRAXIS = {
       { say: 'Und jetzt deins: <b>Das Lick ist die Frage. Erfinde zwei Takte Antwort.</b> Gleicher Anfang oder ganz andere Töne, aber mit einer Pause und einer Punktlandung.' }
     ],
     drill: { was: 'Das ganze Lick über C♯m, A und E.', wie: 'Beginn mit „Im Wechsel“: Die App spielt vor, du antwortest. Erst mit dem Lick, dann mit eigenen Tönen.', warum: 'Es beginnt laut und endet leise. Diese kleine Geschichte macht aus Tönen ein Lick.', fehler: 'Das Bending zu kurz halten. Es dauert anderthalb Schläge.',
+      hakt: 'Bau das Lick im Zieltempo auf: erst nur das Bending, dann bis G 9, dann bis nach Hause.',
       plan: ['Jeden Baustein einzeln, dann 1 und 2, dann alle drei.', 'Das ganze Lick zum Klick. Dreimal sauber, dann eine Stufe weiter.', 'Lick, eigene Antwort, Lick, eigene Antwort über den Track. Nimm dich dabei auf.'],
       bars: phrase(['G11b~:6 G9:2 D11~:8', 'D9:2 D11:4 G9~:10']), tempi: [40, 45, 50] },
     quiz: [

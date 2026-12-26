@@ -332,8 +332,8 @@ export function renderLesson(main, id, { getCtx, check = false }) {
     box.innerHTML = `<dl class="wie"><div><dt>Was</dt><dd>${esc(D.was)}</dd></div><div><dt>Wie</dt><dd>${esc(D.wie)}</dd></div><div><dt>Warum</dt><dd>${esc(D.warum)}</dd></div></dl>
       ${D.plan ? `<div class="dr-plan"><b>So übst du: dreimal fünf Minuten</b><ol>${['Langsam und sauber', 'Im Takt', 'Musik machen'].map((t, i) => `<li><b>${t}</b><span>${esc(D.plan[i])}</span></li>`).join('')}</ol>${L.musik ? `<a class="btn" href="${L.musik[0]}">${esc(L.musik[1])}</a>` : ''}</div>` : ''}
       <div id="ph"></div>
-      <p class="dr-hint">Erst anhören, dann im Wechsel, dann allein. Nach drei sauberen Durchgängen geht es eine Tempostufe weiter. Bleib ruhig mehrere Tage auf einer Stufe.</p>
-      <div class="dr-two"><div><b>Häufiger Fehler</b><p>${esc(D.fehler)}</p></div>${D.aufgabe ? `<div><b>${kurs ? 'In deinen Songs' : 'Zum Weitermachen'}</b><p>${esc(D.aufgabe)}</p></div>` : ''}</div>
+      <p class="dr-hint">${praxis ? 'Such zuerst dein Grenztempo: Mit + schneller, bis es unsauber wird. Geh dann deutlich darunter und bau von dort auf. ' : ''}Erst anhören, dann im Wechsel, dann allein. Nach drei sauberen Durchgängen geht es eine Tempostufe weiter. Bleib ruhig mehrere Tage auf einer Stufe.</p>
+      <div class="dr-two"><div><b>Häufiger Fehler</b><p>${esc(D.fehler)}</p></div>${D.hakt ? `<div><b>Wenn es hakt</b><p>${esc(D.hakt)}</p></div>` : ''}${D.aufgabe ? `<div><b>${kurs ? 'In deinen Songs' : 'Zum Weitermachen'}</b><p>${esc(D.aufgabe)}</p></div>` : ''}</div>
       <div class="lesson-nav"><button class="btn" id="bk">Zurück</button><button class="btn amber" id="nx">${W.toQuiz}</button></div>`;
     const ph = mountPhrase(box.querySelector('#ph'), D.bars, { guitar, tempi: D.tempi, ladder: true, onReady: () => go(1), onStep: () => progress.set(id, { drill: true }) });
     off = () => ph.destroy();

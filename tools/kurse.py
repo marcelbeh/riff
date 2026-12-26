@@ -66,7 +66,7 @@ PLAN = """async () => {
     for (const q of x.quiz) { if (q.options ? !q.options[q.correct] : !q.find.every(([s, b]) => b >= q.frets[0] && b <= q.frets[1] && (!q.strings || q.strings.includes(s)))) f.push(id + ': Frage ' + q.q);
       for (const n of q.show || []) if (q.find && q.find.some(([s, b]) => s === n.s && b === n.f) && n.c !== 'ghost' && !/Welcher Ton/.test(q.q)) f.push(id + ': Lösung steht schon da'); }
     for (const s of x.learn) if (s.board) for (const n of s.board.dots) if (n.f < s.board.frets[0] || n.f > s.board.frets[1]) f.push(id + ': Punkt außerhalb'); }
-  const P = L.KURSE[1]; for (const id of P.lessons) { const x = L.LESSONS[id]; if (!x.drill.plan || x.drill.plan.length !== 3) f.push(id + ' ohne Übeplan'); if (x.nach && L.WEG.indexOf(x.nach) > L.WEG.indexOf(id)) f.push(id + ' kommt vor seiner Theorie'); }
+  const P = L.KURSE[1]; for (const id of P.lessons) { const x = L.LESSONS[id]; if (!x.drill.plan || x.drill.plan.length !== 3 || !x.drill.hakt) f.push(id + ' ohne Übeplan'); if (x.nach && L.WEG.indexOf(x.nach) > L.WEG.indexOf(id)) f.push(id + ' kommt vor seiner Theorie'); }
   return { f, n: [L.KURSE[0].lessons.length, P.lessons.length, zusatz.length], kurse: L.KURSE.map((k) => k.lessons), check: P.check, weg: L.WEG }; }"""
 
 
