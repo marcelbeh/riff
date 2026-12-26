@@ -88,7 +88,7 @@ export const MERGE = {
 // Einstellungen, Elternschalter und angefangene Übung gehören zum Gerät. Aus der Datei kommen sie nur, wenn die Person hier noch nichts geübt hat.
 // Ein Stand mit reinen Vorgaben zählt als leer: Er entsteht schon, wenn man die App zum Einspielen öffnet
 export const leer = (x) => { const s = obj(x), k = obj(s.kid), n = (o) => Object.keys(obj(o)).length; return !Object.values(obj(s.days)).some((t) => Number(t) > 0) && ![s.lessons, s.songs, s.drills, s.ach, k.stars, k.games, k.log].some(n); };
-const SCHALTER = ['vorlesen', 'licht', 'keyNames', 'metro', 'other', 'band', 'kopf', 'echo', 'griffe', 'nurlinks'];
+const SCHALTER = ['vorlesen', 'licht', 'keyNames', 'metro', 'other', 'band', 'kopf', 'echo', 'griffe', 'akkrechts'];
 const einfach = (v) => (typeof v === 'number' && Number.isFinite(v)) || typeof v === 'boolean' || v === null || (typeof v === 'string' && v.length <= 80);
 const stelle = (x) => {
   const p = obj(x); if (!/^#[\w-]{1,80}$/.test(p.h) || typeof p.t !== 'string' || typeof p.wo !== 'string') return null;

@@ -115,7 +115,7 @@ async def main():
         # 5. Neue Keyboard-Inhalte (v124): Kurs nach den Grundlagen, Stufe 1 mit acht Songs, jede Übung baut sauber
         await waehle('caro', K + '#start')
         ids = await pg.evaluate("P.KURSE.map((k) => k.id).join('')")
-        ok(ids.startswith('gkh'), 'Auf die Grundlagen folgen „Spielen wie am Keyboard“ und „Die Hand verlässt ihren Platz“', ids)
+        ok(ids.startswith('gkhv'), 'Auf die Grundlagen folgen „Spielen wie am Keyboard“ und „Die Hand verlässt ihren Platz“', ids)
         await pg.evaluate("() => { P.s.lessons = {}; P.KURSE[0].lessons.forEach((l) => { P.s.lessons[l.id] = P.day(); }); P.save(); }")
         ok(await pg.evaluate("P.kursNow().id") == 'k', 'Nach den Grundlagen empfiehlt die App den neuen Kurs')
         n1 = await pg.evaluate("P.SONGS.filter((x) => x.st === 1).length")
@@ -128,7 +128,7 @@ async def main():
 
         # 6. Akkorde verstehen (v125): Kurs nach dem Pop-Kurs, neue Übungen
         ids = await pg.evaluate("P.KURSE.map((k) => k.id).join('')")
-        ok(ids.startswith('gkhav'), 'Kurs „Akkorde verstehen“ steht nach dem Pop-Kurs', ids)
+        ok(ids == 'gkhvnzab' and await pg.evaluate("P.KURSE.filter((k) => k.zusatz).map((k) => k.id).join('')") == 'zab', 'Kurs „Akkorde verstehen“ gehört zum Hauptweg, Bass links und Akkorde rechts sind Zusatz', ids)
         await pg.goto(K + '#uebungen'); await pg.wait_for_timeout(400)
         ok(await pg.locator('a[href="#uebung-umkehr"]').count() == 1 and await pg.locator('a[href="#uebung-tonleiter"]').count() == 1, 'Trainieren zeigt Umkehrungen und Tonleiter-Trainer')
         await pg.goto(K + '#uebung-umkehr'); await pg.wait_for_timeout(600)
@@ -156,13 +156,13 @@ async def main():
 
         # 8. v127: Ziele, Voraussetzungen, Noten lesen im Wechsel, Tempoleiter, Nur Noten
         await waehle('caro', K + '#start')
-        await pg.evaluate("() => { P.s.lessons = {}; P.KURSE[0].lessons.forEach((l) => { P.s.lessons[l.id] = P.day(); }); P.s.lessons.k1 = P.day(); P.save(); }")
+        await pg.evaluate("() => { P.s.lessons = {}; P.KURSE[0].lessons.forEach((l) => { P.s.lessons[l.id] = P.day(); }); P.s.lessons.k4 = P.day(); P.save(); }")
         ok(await pg.evaluate("P.kursNow().id") == 'n', 'Nach den Grundlagen kommt Noten lesen im Wechsel mit dem Hauptkurs')
         await pg.evaluate("() => { P.s.lessons.n1 = P.day(); P.save(); }")
         ok(await pg.evaluate("P.kursNow().id") == 'k', 'Danach geht es im Hauptkurs weiter')
         ok(await pg.evaluate("P.KURSE.every((k) => k.lessons.every((l) => l.ziel))"), 'Jede Lektion hat ein Lernziel')
         await pg.goto(K + '#kurse'); await pg.wait_for_timeout(400)
-        ok('Setzt voraus: Akkorde für Pop und Rock' in await pg.inner_text('#app'), 'Kurs „Akkorde verstehen“ nennt seine Voraussetzung')
+        ok('Setzt voraus: Spielen wie am Keyboard' in await pg.inner_text('#app'), 'Kurs „Akkorde verstehen“ nennt seine Voraussetzung')
         await pg.goto(K + '#song-ode1'); await pg.wait_for_timeout(500)
         await pg.click('.nt .sw'); await pg.click('.nt .sw'); await pg.wait_for_timeout(200)
         ok(await pg.inner_text('.nt span') == 'Nur Noten', 'Noten-Schalter bietet „Nur Noten“ an')
@@ -187,7 +187,7 @@ async def main():
         # 10. v129: Begleiten nach Leadsheet (jede Lage zählt), neue Rhythmus-Übungen, Abschnitte ab Stufe 3
         await waehle('caro', K + '#start')
         ids = await pg.evaluate("P.KURSE.map((k) => k.id).join('')")
-        ok(ids == 'gkhavbn', 'Kurs „Begleiten wie ein Profi“ folgt auf „Akkorde verstehen“', ids)
+        ok(ids.endswith('zab'), 'Kurs „Begleiten wie ein Profi“ folgt auf „Begleiten zum Singen“', ids)
         await pg.goto(K + '#lektion-b1'); await pg.wait_for_timeout(700)
         await pg.evaluate("() => { const n = document.querySelector('[data-next]'); if (n) { n.hidden = false; n.click(); } }"); await pg.wait_for_timeout(500)
         await pg.evaluate("() => { const g = document.querySelector('[data-x=g]'); if (g) g.click(); }"); await pg.wait_for_timeout(400)

@@ -35,9 +35,9 @@
     { id: 'frosch', welt: 2, art: 'aufgabe', t: 'Froschhüpfer', s: 'Melodien mit Sprüngen', st: '🐸', song: { r: 'C4 E G:2|G E C:2|C E G E|C:4|E G E G|C:4', bpm: 75 } },
     { id: 'neues-a', t: 'Das A kommt dazu', s: 'Ein Ton über dem G', st: '🐵', welt: 2, art: 'aufgabe', song: { r: 'C4 D4 E4 F4|G4 A4 G4:2|A4 A4 G4:2|F4 E4 D4 C4|G4 A4 G4 A4|G4:4', bpm: 80 } },
     { id: 'entchen', welt: 2, art: 'lied', t: 'Alle meine Entchen', s: 'Eine Melodie mit allen Tönen bis A', st: '🦆', song: { r: 'C4 D E F|G:2 G:2|A A A A|G:4|A A A A|G:4|F F F F|E:2 E:2|D D D D|C:4', bpm: 90 } },
-    { id: 'akkord1', welt: 3, art: 'aufgabe', t: 'Der C-Akkord', s: 'Drei Tasten auf einmal', st: '🏰', song: { r: 'C4+E4+G4:4/135|C4+E4+G4:4/135|C4+E4+G4:2/135 C4+E4+G4:2/135|C4+E4+G4:4/135', bpm: 70 } },
-    { id: 'akkord2', welt: 3, art: 'aufgabe', t: 'C und G', s: 'Zwei Akkorde im Wechsel', st: '🎡', song: { r: 'C4+E4+G4:4/135|B3+D4+G4:4/125|C4+E4+G4:4/135|B3+D4+G4:2/125 C4+E4+G4:2/135', bpm: 65 } },
-    { id: 'links', t: 'Die linke Hand', s: 'C und G als Bass, wie unter den Akkorden', st: '🫲', welt: 3, art: 'aufgabe', hand: 'l', song: { l: 'C3:2 G3:2|C3:2 G3:2|C3 C3 G3 G3|C3:4', bpm: 70 } },
+    { id: 'links', t: 'Die linke Hand', s: 'Tiefe Töne: C und G', st: '🫲', welt: 3, art: 'aufgabe', hand: 'l', song: { l: 'C3:2 G3:2|C3:2 G3:2|C3 C3 G3 G3|C3:4', bpm: 70 } },
+    { id: 'akkord1', welt: 3, art: 'aufgabe', t: 'Der C-Akkord', s: 'Links drei Tasten auf einmal', st: '🏰', hand: 'l', song: { l: 'G2/5 C3/2 E3:2/1|G2+C3+E3:4/521|G2+C3+E3:4/521|G2+C3+E3:2/521 G2+C3+E3:2/521|G2+C3+E3:4/521', bpm: 70 } },
+    { id: 'akkord2', welt: 3, art: 'aufgabe', t: 'C und G', s: 'Links zwei Akkorde im Wechsel', st: '🎡', hand: 'l', song: { l: 'G2+C3+E3:4/521|G2+B2+D3:4/531|G2+C3+E3:4/521|G2+B2+D3:2/531 G2+C3+E3:2/521', bpm: 65 } },
     { id: 'haenschen2', welt: 3, art: 'lied', t: 'Hänschen klein mit zwei Händen', s: 'Rechts die Melodie, links C und G', st: '🧸', hand: 'b', song: von('haenschen') },
     { id: 'hohe-toene', t: 'Die hohen Töne', s: 'Finde G, A, B und das hohe C', st: '🏔️', welt: 4, art: 'aufgabe', typ: 'finden', pool: [67, 69, 71, 72], N: 8 },
     { id: 'hb1', t: 'Happy Birthday, Teil 1', s: 'Der Auftakt im Dreiertakt', st: '🎈', welt: 4, art: 'aufgabe', song: { r: 'G4:.75 G4:.25|A4 G4 C5|B4:2 G4:.75 G4:.25|A4 G4 D5|C5:2', bpm: 90, beats: 3, pick: 1 } },
@@ -148,8 +148,8 @@
     frosch: ['Neu sind Sprünge: Du überspringst eine Taste, wie ein Frosch.', 'Melodien mit Sprüngen spielen'],
     'neues-a': ['Ein neuer Ton: das A. Es wohnt direkt rechts neben dem G.', 'das A spielen'],
     entchen: ['Ein Lied mit allen Tönen von C bis A. Das A kennst du jetzt!', '„Alle meine Entchen“ spielen'],
-    akkord1: ['Neu ist ein Akkord: drei Tasten auf einmal. C, E und G, mit Finger 1, 3 und 5.', 'den C-Akkord greifen'],
-    akkord2: ['Ein zweiter Akkord: G. Dafür rutschen zwei Finger ein Stück nach links, einer sogar links vom C.', 'zwischen zwei Akkorden wechseln'],
+    akkord1: ['Neu ist ein Akkord: drei Tasten auf einmal, mit der linken Hand. Kleiner Finger auf G, Zeigefinger auf C, Daumen auf E.', 'den C-Akkord greifen'],
+    akkord2: ['Ein zweiter Akkord: G. Der kleine Finger bleibt liegen. Der Daumen rutscht auf das D, der Mittelfinger drückt das B.', 'zwischen zwei Akkorden wechseln'],
     links: ['Jetzt darf die linke Hand spielen. Sie spielt tiefe Töne: C und G.', 'mit der linken Hand spielen'],
     haenschen2: ['Beide Hände zusammen: rechts die Melodie, links C und G. Ganz langsam, Ton für Ton.', 'mit zwei Händen spielen'],
     'hohe-toene': ['Über dem G wohnen noch mehr Töne: A, B und das hohe C. Die brauchst du gleich für „Happy Birthday“.', 'die hohen Töne bis C finden'],
@@ -192,7 +192,7 @@
     const roh = (id) => K().stars[id] || 0, stars = (id) => Math.max(roh(id), WIE[id] ? roh(WIE[id]) : 0), gstars = (id) => K().games[id] || 0;
     // Lernprotokoll: Versuche, sichere Durchgänge (gut: Warten, gutT: im Takt) und letztes Ergebnis. Sterne gehen nie verloren.
     const LOG = (id) => { const l = K().log || (K().log = {}); return l[id] || (l[id] = { n: 0, gut: 0, gutT: 0, last: null }); };
-    const offen = (x) => { if (x.fest) return x.fest === P.fest().id || !!K().offen; if (x.frei) return !!K().offen || offen(WEG.find((y) => y.welt === x.ab)); const i = WEG.indexOf(x); return i <= 0 || !!K().offen || stars(WEG[i - 1].id) >= 1; };
+    const offen = (x) => { if (x.fest) return x.fest === P.fest().id || !!K().offen; if (x.frei) return !!K().offen || offen(WEG.find((y) => y.welt === x.ab)); const i = WEG.indexOf(x); return i <= 0 || !!K().offen || stars(x.id) >= 1 || stars(WEG[i - 1].id) >= 1; };
     // Lieder anderer Jahreszeiten sieht man erst zu ihrer Zeit. Wer dort Sterne hat, behält Stern und Sticker
     const sichtbar = () => { const f = P.fest().id; return ALLE.filter((x) => roh(x.id) >= 1 || (ST.some((y) => y.id === x.id) && (!x.fest || x.fest === f))); };
     const fertig = () => WEG.filter((x) => stars(x.id) >= 1).length;

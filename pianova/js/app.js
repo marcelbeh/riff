@@ -74,7 +74,7 @@
   /* ---------- Kurse ---------- */
   function kurse() {
     const next = P.zaehlt(P.kursNow()).find((l) => !P.s.lessons[l.id]);
-    shell('kurse', `<div class="hd"><h1>Kurse</h1><p>Kurze Lektionen, eine nach der anderen.</p></div>${P.KURSE.map((k) => `<section class="card kurs"><header>${ring(P.kursPct(k), 72)}<div><h2>${k.title}</h2><p>${k.sub}</p>${k.needs && P.kursPct(P.KURSE.find((x) => x.id === k.needs)) < 100 ? `<p class="needs">Setzt voraus: ${P.KURSE.find((x) => x.id === k.needs).title}</p>` : ''}</div></header><ol>${k.lessons.map((l, i) => { const d = P.s.lessons[l.id]; return `<li><a href="#lektion-${l.id}"${l === next ? ' class="nx"' : ''}><span class="no ${d ? 'on' : ''}">${d ? I('haken', 18) : i + 1}</span><span><b>${l.title}</b><small>${l.sub}</small></span>${I('weiter', 20)}</a></li>`; }).join('')}</ol></section>`).join('')}`);
+    shell('kurse', `<div class="hd"><h1>Kurse</h1><p>Kurze Lektionen, eine nach der anderen.</p></div>${P.KURSE.map((k, i) => `${k.zusatz && !P.KURSE[i - 1].zusatz ? '<div class="hd"><h2>Zusatz</h2><p>Für später: links Bass, rechts Akkorde. Gut zum Singen, zur Gitarre oder am Klavier.</p></div>' : ''}<section class="card kurs"><header>${ring(P.kursPct(k), 72)}<div><h2>${k.title}</h2><p>${k.sub}</p>${k.needs && P.kursPct(P.KURSE.find((x) => x.id === k.needs)) < 100 ? `<p class="needs">Setzt voraus: ${P.KURSE.find((x) => x.id === k.needs).title}</p>` : ''}</div></header><ol>${k.lessons.map((l, i) => { const d = P.s.lessons[l.id]; return `<li><a href="#lektion-${l.id}"${l === next ? ' class="nx"' : ''}><span class="no ${d ? 'on' : ''}">${d ? I('haken', 18) : i + 1}</span><span><b>${l.title}</b><small>${l.sub}</small></span>${I('weiter', 20)}</a></li>`; }).join('')}</ol></section>`).join('')}`);
   }
   function lektion(id) {
     const L = P.lesson(id); if (!L) { location.hash = '#kurse'; return; }
@@ -176,9 +176,9 @@
     const wahl = (g) => {
       const T = w === 'melodie'
         ? [['griffe', 'Links Akkorde', 'So spielt man Keyboard: links greifst du den Akkord, rechts die Melodie. Den Bass kann die Band übernehmen.'], ['original', leer ? 'Links aus' : 'Links Bass', leer ? 'Nur die Melodie mit der rechten Hand.' : 'Links nur einzelne tiefe Töne. Leichter zum Einstieg.']]
-        : [['original', 'Akkorde rechts', 'Links kommt der Bass dazu. Gut, wenn jemand singt oder Gitarre spielt.'], ['griffe', 'Akkorde links', 'Wie mit der Begleitautomatik: Die linke Hand greift, die rechte ist frei für eine Melodie.']];
+        : [['griffe', 'Akkorde links', 'So spielt man Keyboard: Die linke Hand greift, die rechte ist frei für eine Melodie.'], ['original', 'Akkorde rechts', 'Links kommt der Bass dazu. Gut, wenn jemand singt oder Gitarre spielt.']];
       const c = P.sheetUp(w === 'melodie' ? 'Was spielt die linke Hand?' : 'Welche Hand greift die Akkorde?', `<div class="artw">${T.map(([a, t, x]) => `<button data-art="${a}" aria-pressed="${(a === 'griffe') === g}"><b>${t}</b><span>${x}</span></button>`).join('')}</div>`);
-      c.onclick = (e) => { const b = e.target.closest('[data-art]'); if (!b) return; P.sheetDown(); const a = b.dataset.art; if ((a === 'griffe') === g) return; if (w === 'melodie') P.s.griffe = a === 'griffe'; else P.s.nurlinks = a === 'griffe'; live.stop(); P.s.punkt = P.s.punkt && P.s.punkt.h === '#song-' + id ? null : P.s.punkt; P.save(); los(a, null); };
+      c.onclick = (e) => { const b = e.target.closest('[data-art]'); if (!b) return; P.sheetDown(); const a = b.dataset.art; if ((a === 'griffe') === g) return; if (w === 'melodie') P.s.griffe = a === 'griffe'; else P.s.akkrechts = a !== 'griffe'; live.stop(); P.s.punkt = P.s.punkt && P.s.punkt.h === '#song-' + id ? null : P.s.punkt; P.save(); los(a, null); };
     };
     // Angefangene Runde: in der Fassung weiter, in der sie begonnen wurde
     los(alt ? (alt.griffe ? 'griffe' : 'original') : P.artVon(s), alt);

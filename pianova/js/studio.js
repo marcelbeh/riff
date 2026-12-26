@@ -91,10 +91,10 @@ P.studio = (root, song, opt = {}) => {
     kb.mark(m);
   }
   // Mit Griffen links heißt es „links C, rechts E“ statt einer langen Reihe von Tönen
-  const griffText = (L) => { const l = L.filter((n) => n.h === 'l'); if (!song.griffe || l.length < 3) return ''; const c = song.chords.filter((x) => x.b <= l[0].b + .01).pop(), r = L.filter((n) => n.h === 'r'); return c ? `links ${P.chordName(c.n)}${r.length ? ', rechts ' + r.map((n) => P.name(n.m, song.flat)).join(' und ') : ''}` : ''; };
+  const griffText = (L) => { const l = L.filter((n) => n.h === 'l'); if (!song.griffe || l.length < 3) return ''; const c = song.chords.filter((x) => x.b <= l[0].b + .01).pop(), r = L.filter((n) => n.h === 'r'); return c ? `links ${P.chordName(c.n)}${r.length ? ', rechts ' + r.map((n) => P.nameVon(n, song)).join(' und ') : ''}` : ''; };
   let mk = '';
   function status() {
-    const e = $('.stat'), L = need(), nm = opt.noNames ? (L.length > 1 ? 'die Noten' : 'die Note') : griffText(L) || L.map((n) => P.name(n.m, song.flat) + (opt.kids ? ' ' + P.TIER(n.m)[1] : '')).join(' und ');
+    const e = $('.stat'), L = need(), nm = opt.noNames ? (L.length > 1 ? 'die Noten' : 'die Note') : griffText(L) || L.map((n) => P.nameVon(n, song) + (opt.kids ? ' ' + P.TIER(n.m)[1] : '')).join(' und ');
     e.classList.toggle('warn', st.wrong != null && !st.run);
     const ak = opt.lead && song.chords && song.chords.length && groups[st.gi] ? song.chords.filter((c) => c.b <= groups[st.gi].b + .01).pop() : null;
     e.textContent = P.input.hinweis && !st.done && st.run !== 'demo' ? P.input.hinweis : ak && !st.done && !st.run && st.wrong == null ? 'Greif ' + P.chordName(ak.n) + ', in jeder Lage' : st.done ? 'Geschafft!' : st.run === 'demo' ? 'Hör zu und schau auf die Tasten' : st.run === 'flow' ? (st.pos < st.from ? 'Gleich geht’s los' : 'Spiel mit') : st.flow ? 'Bereit? Drück auf Start' : st.wrong != null ? P.oktave(st.wrong, L.map((n) => n.m)) || 'Das war ' + (opt.kids && !P.isWhite(st.wrong) ? 'eine schwarze Taste' : P.name(st.wrong, song.flat)) + '. Spiel ' + nm + '.' : L.length ? 'Ich warte auf ' + nm : st.haelt.size && !st.run ? 'Fast! Lass ' + [...st.haelt].map((x) => (opt.kids && !P.isWhite(x) ? 'die schwarze Taste' : P.name(x, song.flat))).join(' und ') + ' wieder los.' : '';
@@ -126,7 +126,7 @@ P.studio = (root, song, opt = {}) => {
       c.globalAlpha = !own ? .28 : n.s === 'miss' ? .3 : 1;
       if (own && (Math.abs(n.b - pos) < .06 || n.s === 'ok')) { c.shadowColor = col; c.shadowBlur = 22; }
       c.fillStyle = k.white || opt.kids ? col : n.h === 'r' ? THEMA.farbe('note-r-tief') : THEMA.farbe('note-l-tief'); c.beginPath(); c.roundRect(x, y0, bw, y1 - y0, Math.min(9, bw / 3)); c.fill(); c.shadowBlur = 0;
-      if (y1 - y0 > 20 && bw > 15 && own) { c.fillStyle = k.white ? THEMA.farbe(opt.kids ? 'note-schrift-kids' : 'note-schrift') : THEMA.farbe('immer-hell'); c.font = '800 ' + (bw > 30 ? 18 : 12) + 'px "DM Sans", sans-serif'; c.fillText(P.name(n.m, song.flat), x + bw / 2, Math.min(y1, h) - 7); }
+      if (y1 - y0 > 20 && bw > 15 && own) { c.fillStyle = k.white ? THEMA.farbe(opt.kids ? 'note-schrift-kids' : 'note-schrift') : THEMA.farbe('immer-hell'); c.font = '800 ' + (bw > 30 ? 18 : 12) + 'px "DM Sans", sans-serif'; c.fillText(P.nameVon(n, song), x + bw / 2, Math.min(y1, h) - 7); }
       c.globalAlpha = 1;
     }
     if (song.chords && song.chords.length) { c.textAlign = 'right'; song.chords.forEach((e) => { if (e.b > top || e.b < pos - .05) return; const y = Math.max(20, h - (e.b - pos) * pb - 8), t = P.chordName(e.n); c.font = '700 17px "DM Sans", sans-serif'; const tw = c.measureText(t).width; c.fillStyle = THEMA.farbe('akkord-grund'); c.beginPath(); c.roundRect(w - tw - 26, y - 18, tw + 18, 26, 8); c.fill(); c.fillStyle = THEMA.farbe('schrift'); c.fillText(t, w - 17, y); }); }
@@ -269,7 +269,7 @@ P.studio = (root, song, opt = {}) => {
   }
   // Beispiel mit zwei Händen in 3D: wird erst beim Antippen geladen (beispiel.js). Laufendes hält an, die Stelle bei „Warten“ bleibt
   function beispiel(jetzt) {
-    if (P.kids) return; halte(); const s = { title: opt.title || song.title, sub: opt.sub, notes: song.notes.map(({ h, m, b, d, f }) => ({ h, m, b, d, f })), end: song.end, bpm: st.bpm, flat: song.flat, hand: st.hand, lebt: () => !dead };
+    if (P.kids) return; halte(); const s = { title: opt.title || song.title, sub: opt.sub, notes: song.notes.map(({ h, m, b, d, f, be }) => ({ h, m, b, d, f, be })), end: song.end, bpm: st.bpm, flat: song.flat, hand: st.hand, lebt: () => !dead };
     import('./beispiel.js').then((B) => { if (!dead) B.oeffne(s, jetzt); }).catch(() => P.toast('Das Beispiel ließ sich nicht laden. Prüf kurz die Verbindung.'));
   }
   const halte = () => { if (st.run === 'demo') endDemo(); else if (st.run) reset(); };

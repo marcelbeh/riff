@@ -55,7 +55,7 @@ async def main():
         await auf('caro', '#start')
         ok(await J("document.querySelector('.go').getAttribute('href')") == '#lektion-g0', 'Neu: „Jetzt starten“ führt zur Haltung')
         r = await J("() => { const g = P.KURSE[0], alt = P.s.lessons; P.s.lessons = { g1: P.day(), g2: P.day() }; const a = [P.kursPct(g), P.zaehlt(g).find((l) => !P.s.lessons[l.id]).id]; g.lessons.forEach((l) => { if (l.id !== 'g0') P.s.lessons[l.id] = P.day(); }); a.push(P.kursPct(g), P.kursNow().id); P.s.lessons.g0 = P.day(); a.push(P.kursPct(g)); P.s.lessons = alt; return a; }")
-        ok(r[:3] == [25, 'g3', 100] and r[3] != 'g' and r[4] == 100, 'Schon begonnen: Prozent und nächste Lektion bleiben', r)
+        ok(r[:3] == [29, 'g3', 100] and r[3] != 'g' and r[4] == 100, 'Schon begonnen: Prozent und nächste Lektion bleiben', r)
 
         # Alle Schritte am iPhone
         await q.goto(BASE + 'pianova/#lektion-g0')
