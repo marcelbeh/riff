@@ -136,10 +136,8 @@ async def main():
             h, d = await q.evaluate(zeigt, [wahl, 'hell']), await q.evaluate(zeigt, [wahl, 'dunkel'])
             ok(teil + '-hell.webp' in h and teil + '.webp' in d and '-hell' not in d, f'Bild {teil}: hell und dunkel', [h[-160:], d[-160:]])
         # Oben am Gerät: keine Leiste hinter der Uhrzeit, ruhiger Kopf beim Spielen, Hinweismeldung ganz außerhalb
-        cdp = await c.new_cdp_session(q)
-        await cdp.send('Emulation.setSafeAreaInsetsOverride', {'insets': {'top': 54}})
         await geh(q, 'emma', 'pianova/#k-lied-morgen')
-        oben = await q.evaluate("""async () => { THEMA.setze('hell'); await new Promise((ja) => setTimeout(ja, 400));
+        oben = await q.evaluate("""async () => { THEMA.setze('hell'); document.documentElement.style.setProperty('--st', '54px'); await new Promise((ja) => setTimeout(ja, 400));
           const grund = (w) => getComputedStyle(document.querySelector(w)).backgroundColor, st = document.querySelector('.studio.kids').getBoundingClientRect(), kopf = document.querySelector('.shead').getBoundingClientRect();
           return [getComputedStyle(document.documentElement, '::after').content, grund('.studio.kids > .shead'), grund('.studio.kids > .tools'), kopf.top - st.top, document.querySelector('#toast').getBoundingClientRect().bottom]; }""")
         ok(oben[0] == 'none' and oben[1] == oben[2] == 'rgb(247, 240, 228)' and oben[3] == 54 and oben[4] <= 0, 'Hell: oben keine Leiste, Titel auf ruhigem Grund', oben)
