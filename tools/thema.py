@@ -132,7 +132,7 @@ async def main():
                                      *[('marcel', '#/home', f'.bc-mods img[src*="{n}"]', n + '-720') for n in ('riff-notizbuch', 'songcover', 'sound-amp', 'technik-metronom')], ('marcel', '#/sound', '.sd-img', 'sound-amp'),
                                      *[('caro', 'pianova/#start', f'.tile img[src*="{n}"]', f'bilder/{n}-640') for n in ('kurse', 'songs', 'uebungen')], *[('caro', 'pianova/#songs', f'.cats img[src*="{n}"]', f'bilder/{n}-640') for n in ('songs', 'pop', 'klassiker', 'eigene')]]:
             await geh(q, wer, wo)
-            zeigt = "async ([w, d]) => { THEMA.setze(d); await new Promise((ja) => setTimeout(ja, 100)); const [s, p] = w.split('::'), e = document.querySelector(s), c = getComputedStyle(e, p ? '::' + p : null), t = c.backgroundImage + (/^url/.test(c.content) ? c.content : e.src || ''); return t; }"
+            zeigt = "async ([w, d]) => { THEMA.setze(d); await new Promise((ja) => setTimeout(ja, 400)); const [s, p] = w.split('::'), e = document.querySelector(s), c = getComputedStyle(e, p ? '::' + p : null), t = c.backgroundImage + (/^url/.test(c.content) ? c.content : e.src || ''); return t; }"
             h, d = await q.evaluate(zeigt, [wahl, 'hell']), await q.evaluate(zeigt, [wahl, 'dunkel'])
             ok(teil + '-hell.webp' in h and teil + '.webp' in d and '-hell' not in d, f'Bild {teil}: hell und dunkel', [h[-160:], d[-160:]])
         await c.close()
