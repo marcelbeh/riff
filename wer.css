@@ -92,6 +92,7 @@ html:not(.kids) .wer-dlg{border-radius:var(--radius-karte)}html:not(.kids) .wer-
 .wer-tat{width:100%;min-height:50px;padding:0 18px;border:0;border-radius:12px;background:var(--kupfer);color:var(--schrift-dunkel);font:650 17px/1.2 "DM Sans",system-ui,sans-serif;cursor:pointer}.wer-tat.zwei{margin-top:10px;border:1px solid rgba(var(--hauch-rgb), .18);background:none;color:var(--schrift);font-weight:600}.wer-tat[disabled]{opacity:.6}
 .fam .wer-meld{margin:0;color:var(--kupfer-schrift)}.fam .wer-meld:empty{display:none}
 .wer-online-text{margin:0 0 12px!important}
+.offline-text:not(:last-child){margin-bottom:12px!important}
 .wer-wahl.ruhig .wer-karte{animation:none}
 /* Schmale Karten: letzter Stand kleiner und mit Umbruch, damit nichts abgeschnitten wird */
 @media(max-width:620px){.wer-wahl .wer-zuletzt{font-size:12px;white-space:normal}}

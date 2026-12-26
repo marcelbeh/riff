@@ -67,7 +67,9 @@ Lokal: `python3 -m http.server 8000` im Projektordner, dann `http://localhost:80
 | `server/online-stand.sql` | Tabellen und Zugriffsregeln des Online-Speichers (Supabase) |
 | `js/instrument.js` | Schalter zwischen Gitarre und Keyboard |
 | `js/db.js` | lokaler Speicher (IndexedDB) |
-| `sw.js` | Service Worker für Offline-Betrieb |
+| `sw.js` | Service Worker für Offline-Betrieb: Dateien kommen zuerst vom Gerät. Eine neue Version lädt im Hintergrund und wird auf „Wer spielt?“ eingeschaltet. Jede Änderung braucht deshalb einen höheren Build |
+| `js/offline.js` | schaltet neue Versionen ein, Anzeige „Offline bereit“ in den Einstellungen |
+| `tools/offline.py` | Test: Start ohne Netz und bei hängendem WLAN, Update, Anzeige, nachladen |
 
 ## Versionen
 

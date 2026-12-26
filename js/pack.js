@@ -69,6 +69,14 @@ export async function seedExtra(only) {
   return changed;
 }
 
+// Wie viele freigeschaltete Songs liegen noch nicht vollständig auf dem Gerät? Ohne Netz zählt, was die App fest kennt
+export async function offen() {
+  const code = packKey(); if (!code) return 0;
+  const [songs, dateien] = [new Map((await db.getAll('songs')).map((s) => [s.id, s])), new Set(await db.keys('files'))];
+  let soll; try { soll = await Promise.race([manifest(code), new Promise((ja, nein) => setTimeout(nein, 6000))]); } catch (e) { soll = VERSIONS; }
+  return soll.filter((m) => { const s = songs.get(m.id); return !s || !(s.before || ((s.tab || (m.tracks && !m.tab)) && s.tracks.length >= (m.tracks || [1]).length && s.tracks.every((t) => dateien.has(t.fileId)))); }).length;
+}
+
 let running = null;
 export const seedPack = () => (running = running || load().then(async (a) => (await seedExtra()) || a).finally(() => { running = null; }));
 async function load() {
