@@ -27,8 +27,8 @@ jobs:
           (cd /tmp/site && python3 -m http.server 8123 >/dev/null 2>&1 &)
           sleep 2
           python3 tools/smoke.py http://localhost:8123/riff/
-      - name: Theorie kompakt (Griffe und Ablauf)
-        run: python3 tools/kompakt.py http://localhost:8123/riff/
+      - name: Gitarrenkurse (Griffe, Ablauf, Check)
+        run: python3 tools/kurse.py http://localhost:8123/riff/
       - name: Hell und dunkel
         run: python3 tools/thema.py http://localhost:8123/riff/
       - name: Lernstände sicher

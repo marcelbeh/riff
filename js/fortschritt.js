@@ -1,4 +1,4 @@
-// Fortschritt: Übungszeit, Superkräfte, Sterne, Licks, Takte, Meilensteine und eigene Notizen auf einer Seite
+// Fortschritt: Übungszeit, Kurse, Sterne, Licks, Takte, Meilensteine und eigene Notizen auf einer Seite
 import * as stats from './stats.js';
 import { schoolCount } from './school.js';
 import { starCount } from './hals.js';
@@ -57,7 +57,7 @@ export function renderFortschritt(main, passages, saved, erf = []) {
     ${verlauf()}
     <section class="card"><div class="label">Diese Woche</div>
       <div class="fo-week"><div><b>${stats.formatMinutes(min)}</b><span>geübt</span></div><div><b>${days} von 7</b><span>Tagen</span></div></div>
-      ${by.length ? `<div class="fo-by">${by.map((x) => `<div><span>${NAME[x.k] || esc(x.k)}</span><i><b style="width:${(x.min / top) * 100}%"></b></i><em>${stats.formatMinutes(x.min)}</em></div>`).join('')}</div>` : '<p class="muted">Ab jetzt zählt jede Minute: in der Schule, im Hals-Trainer, bei den Licks und im Studio.</p>'}</section>
+      ${by.length ? `<div class="fo-by">${by.map((x) => `<div><span>${NAME[x.k] || esc(x.k)}</span><i><b style="width:${(x.min / top) * 100}%"></b></i><em>${stats.formatMinutes(x.min)}</em></div>`).join('')}</div>` : '<p class="muted">Ab jetzt zählt jede Minute: in den Kursen, im Hals-Trainer, bei den Licks und im Studio.</p>'}</section>
     <div class="fo-goals">${goals.map(([t, a, b, h]) => `<a class="card" href="${h}"><b>${a}<small> von ${b}</small></b><span>${t}</span><i><em style="width:${(a / b) * 100}%"></em></i></a>`).join('')}</div>
     <div class="two-col">
       <div class="fo-col">
@@ -65,7 +65,6 @@ export function renderFortschritt(main, passages, saved, erf = []) {
           ${passages.length ? passages.map((q) => `<a class="prow" href="${q.href}"><div style="min-width:0"><div class="nm">${esc(q.name)}</div><div class="sg">${esc(q.sub)}</div>${q.hist && q.hist.length > 1 ? `<div class="sg tverlauf">Tempo seit ${tagKurz(q.hist[0].d)}: ${q.hist[0].bpm} → ${q.hist[q.hist.length - 1].bpm} BPM</div>` : ''}</div><div class="v">${q.safe ? `${q.safe} von ${q.target}` : 'offen'}</div><div class="bar"><i style="width:${q.pct * 100}%"></i></div></a>`).join('') : '<p class="muted">Noch keine Passagen. Im Practice Studio einen Loop wählen, als Passage speichern und jeden Durchgang bewerten. Nach fünf sauberen Durchgängen in Folge zählt das Tempo als sicher.</p>'}</section>
       </div>
       <div class="fo-col">
-        ${sc.powers.length ? `<section class="card"><div class="label">Deine Superkräfte</div><ul class="fo-pow">${sc.powers.map((x) => { const [a, b] = x.split(': '); return `<li><b>${esc(a)}</b><span>${esc(b)}</span></li>`; }).join('')}</ul></section>` : ''}
         <section class="card"><label class="label" for="foNote">Deine Notizen</label><textarea id="foNote" rows="8" maxlength="4000" placeholder="Was ist dir beim Üben oder auf einer Aufnahme aufgefallen?">${esc(n.text)}</textarea><p class="muted" id="foSaved" role="status">${n.at ? `Zuletzt geändert am ${day(n.at)}` : 'Wird beim Tippen gespeichert'}</p></section>
         <section class="card"><div class="fo-hh"><span class="label">Letzte 12 Wochen</span><span class="muted">je heller, desto länger</span></div>
           <div class="heat" role="img" aria-label="Übungsminuten der letzten zwölf Wochen">${hist.map((d) => `<i style="background:${shade(d.minutes)}" title="${d.key}: ${d.minutes} Min"></i>`).join('')}</div></section>

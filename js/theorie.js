@@ -1,6 +1,6 @@
-// Verstehen und Ausprobieren: Einheiten der Gitarrenschule in E-Dur / C♯-Moll. Die Reihenfolge steht in js/lessons.js (STAGES).
+// Ältere Einheiten zum Verstehen in E-Dur / C♯-Moll. Acht davon stehen im Zusatz der Kursseite (js/lessons.js, ZUSATZ), der Rest ist in den beiden Kursen aufgegangen.
 // Regeln für neue Texte: erst hören oder ausprobieren, kurze Sätze, Fachwort höchstens am Ende in Klammern.
-// power = „Superkraft“, die nach bestandener Einheit in der Übersicht steht.
+// power wird seit der Trennung in Theorie und Praxis nicht mehr angezeigt.
 // Themenfolge angelehnt an ein Gitarrenbuch, Texte, Beispiele und Übungen sind eigenständig.
 import { phrase } from './phrase.js';
 

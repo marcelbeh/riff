@@ -1,4 +1,4 @@
-// Startseite („Heute“), Songabschnitte und Meilensteine. Der Lernweg selbst ist die Gitarrenschule.
+// Startseite („Heute“), Songabschnitte und Meilensteine. Der Lernweg selbst sind die beiden Kurse.
 import { logo } from './logo.js';
 import { passedToday, openLessons, reviewLesson, theoryToday, theoryOpen, theoryCount } from './school.js';
 import { ohrNext } from './ohr.js';
@@ -51,11 +51,11 @@ function awaySteps(s) {
   const lesson = (i) => {
     if (did[i]) return { t: did[i].title, s: 'Heute geschafft', href: `#/schule/${did[i].id}`, auto: true };
     const L = todo[i - Math.min(i, did.length)];
-    return L ? { t: L.title, s: L.goal, href: `#/schule/${L.id}`, auto: false } : { t: 'Lieblingseinheit noch einmal lesen', s: 'Alle Quizze sind schon geschafft.', href: '#/schule', auto: false };
+    return L ? { t: L.title, s: L.goal, href: `#/schule/${L.id}`, auto: false } : { t: 'Lieblingseinheit noch einmal lesen', s: 'Du hast alles schon gelesen.', href: '#/schule', auto: false };
   };
   const make = {
-    theorie: () => ({ tag: 'Theorie', ...lesson(0) }),
-    theorie2: () => ({ tag: 'Theorie, zweite Einheit', ...lesson(1) }),
+    theorie: () => ({ tag: 'Kurse, ohne Gitarre', ...lesson(0) }),
+    theorie2: () => ({ tag: 'Kurse, zweite Einheit', ...lesson(1) }),
     spiel: () => ({ tag: 'Hals-Trainer', t: sk.name, s: sk.sub, href: `#/schule/hals-${sk.id}`, auto: (art.hals || 0) >= 150 }),
     ohr: () => ({ tag: 'Hör-Training', t: ohrNext(), s: 'Am besten mit Kopfhörern.', href: '#/schule/hoeren', auto: (art.ohr || 0) >= 120 }),
     lesen: () => ({ tag: 'Mitlesen: Track hören, Tab verfolgen', t: w.name, s: 'Track abspielen, Regler GITARRE aufdrehen, mit den Augen folgen.', href: studioHref(w), auto: (art.song || 0) >= 180 })
@@ -78,14 +78,14 @@ function steps(s) {
   const songMin = (k) => (plan.find((x) => x[0] === k) || [0, 0])[1];
   // i-te Einheit des Tages: schon geschafft, sonst die nächste offene
   const lesson = (i) => {
-    if (did[i]) return { t: did[i].title, s: 'Heute geschafft', href: `#/schule/${did[i].id}`, auto: true };
+    if (did[i]) return { tag: did[i].kurs, t: did[i].title, s: 'Heute geschafft', href: `#/schule/${did[i].id}`, auto: true };
     const L = todo[i - Math.min(i, did.length)] || again;
-    return { t: L ? L.title : 'Lieblingseinheit wiederholen', s: L ? (L.ready ? 'Die Theorie hast du schon. Jetzt spielst du es.' : L.goal) : 'Such dir aus, was dir Spaß macht.', href: L ? `#/schule/${L.id}` : '#/schule', auto: false };
+    return { tag: (L && L.kurs) || 'Kurse', t: L ? L.title : 'Lieblingseinheit wiederholen', s: L ? (L.ready ? 'Gelesen hast du es schon. Jetzt spielst du es.' : L.goal) : 'Such dir aus, was dir Spaß macht.', href: L ? `#/schule/${L.id}` : '#/schule', auto: false };
   };
   const make = {
     warm: () => ({ tag: 'Aufwärmen', t: `Hals-Trainer: ${sk.name}`, s: sk.sub, href: `#/schule/hals-${sk.id}`, auto: (art.hals || 0) >= 90 }),
-    schule: () => ({ tag: 'Gitarrenschule', ...lesson(0) }),
-    schule2: () => ({ tag: 'Gitarrenschule, zweite Einheit', ...lesson(1) }),
+    schule: () => lesson(0),
+    schule2: () => lesson(1),
     song: () => ({ tag: 'Kompletter Song', t: w.name, s: w.all ? `Den ganzen Abschnitt am Stück bei ${w.bpm} BPM.` : w.from > w.first ? `Ab Takt ${w.first} einmal durch, dann das neue Stück bei ${w.bpm} BPM.` : `Langsam anfangen, bei ${w.bpm} BPM.`, href: studioHref(w), auto: (art.song || 0) >= songMin('song') * 60 }),
     song2: () => ({ tag: 'Kompletter Song, am Stück', t: `${part[0]}, ${takte(part[1], till)}`, s: 'Alles zusammen, was du in diesem Abschnitt schon kannst.', href: studioHref({ ...w, from: part[1], to: till, name: `${part[0]}, ${takte(part[1], till)}` }), auto: (art.song || 0) >= (songMin('song') + songMin('song2')) * 60 }),
     jam: () => ({ tag: 'Frei spielen', t: `Lick: ${lick.name}`, s: 'Über den Backing-Track. Wenig Töne, viel Gefühl.', href: '#/pentatonik', auto: (art.licks || 0) >= 180 })
@@ -175,7 +175,7 @@ export function renderHeute(main, songs) {
     </section>
     <div class="bc-side">
       ${(() => { const r = !away && repertoire(songs); if (!r) return ''; const tage = Math.floor((Date.now() - (r.p.lastAt || 0)) / 864e5); return `<a class="bc-card bc-rep" href="#/song/${encodeURIComponent(r.s.id)}/ueben?p=${encodeURIComponent(r.p.id)}"><div class="bc-h"><h2>Repertoire auffrischen</h2><span>vor ${tage} Tagen</span></div><p><b>${esc(r.p.name)}</b> sitzt im Originaltempo. Einmal durchspielen, damit es so bleibt.</p></a>`; })()}
-      ${away ? `<a class="bc-card" href="#/schule"><div class="bc-h"><h2>Deine Theorie</h2><span>${th.n} von ${th.all}</span></div><div class="bc-meter" style="margin:0" aria-hidden="true"><i style="width:${(th.n / th.all) * 100}%"></i></div><p>${th.wait ? `${th.wait === 1 ? 'Eine Mission wartet' : `${th.wait} Missionen warten`} zu Hause` : 'Zur Gitarrenschule'} ${chev}</p></a>` : `<a class="bc-card" href="#/abschnitte"><div class="bc-h"><h2>Dein Song</h2><span>${known} von ${BARS} Takten</span></div>${strip(s)}<p>Dran: ${esc(focus(s).name)} ${chev}</p></a>`}
+      ${away ? `<a class="bc-card" href="#/schule"><div class="bc-h"><h2>Deine Kurse</h2><span>${th.n} von ${th.all}</span></div><div class="bc-meter" style="margin:0" aria-hidden="true"><i style="width:${(th.n / th.all) * 100}%"></i></div><p>${th.wait ? `${th.wait === 1 ? 'Eine Einheit wartet' : `${th.wait} Einheiten warten`} zu Hause aufs Spielen` : 'Zu den Kursen'} ${chev}</p></a>` : `<a class="bc-card" href="#/abschnitte"><div class="bc-h"><h2>Dein Song</h2><span>${known} von ${BARS} Takten</span></div>${strip(s)}<p>Dran: ${esc(focus(s).name)} ${chev}</p></a>`}
       <a class="bc-card" href="#/fortschritt"><div class="bc-h"><h2>Deine Woche</h2><span>${stats.formatMinutes(wk.reduce((n, d) => n + d.minutes, 0))}</span></div>
         <div class="week">${wk.map((d) => `<div class="col"><div class="b ${d.today ? 'is-today' : d.minutes ? '' : 'zero'}" style="height:${d.minutes ? Math.max(8, (d.minutes / max) * 100) : 5}%"></div><span class="${d.today ? 'is-today' : ''}">${d.label}</span></div>`).join('')}</div></a>
     </div>
