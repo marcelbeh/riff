@@ -49,7 +49,7 @@ P.studio = (root, song, opt = {}) => {
   };
   document.addEventListener('keydown', taste);
   const wide = root.clientWidth || innerWidth, [lo, hi] = opt.tasten || P.range(song.notes, opt.oct || (wide < 620 ? 2 : 3)), kb = P.kbd($('.keys'), lo, hi, P.s.keyNames && !opt.noNames, song.flat);
-  if (opt.kids) P.kidKeys(kb);
+  if (opt.kids) P.kidKeys(kb, true, opt.tiere !== false);
   const kc = (n) => (opt.kids ? P.KC(n.m) : 0);
   let groups = [], act = [], raf = 0, last = 0, drawPos = 0, dead = false, timers = [];
   const later = (f, ms) => { const t = setTimeout(() => { if (!dead) f(); }, ms); timers.push(t); return t; };
@@ -94,7 +94,7 @@ P.studio = (root, song, opt = {}) => {
   const griffText = (L) => { const l = L.filter((n) => n.h === 'l'); if (!song.griffe || l.length < 3) return ''; const c = song.chords.filter((x) => x.b <= l[0].b + .01).pop(), r = L.filter((n) => n.h === 'r'); return c ? `links ${P.chordName(c.n)}${r.length ? ', rechts ' + r.map((n) => P.nameVon(n, song)).join(' und ') : ''}` : ''; };
   let mk = '';
   function status() {
-    const e = $('.stat'), L = need(), nm = opt.noNames ? (L.length > 1 ? 'die Noten' : 'die Note') : griffText(L) || L.map((n) => P.nameVon(n, song) + (opt.kids ? ' ' + P.TIER(n.m)[1] : '')).join(' und ');
+    const e = $('.stat'), L = need(), nm = opt.noNames ? (L.length > 1 ? 'die Noten' : 'die Note') : griffText(L) || L.map((n) => P.nameVon(n, song) + (opt.kids && opt.tiere !== false ? ' ' + P.TIER(n.m)[1] : '')).join(' und ');
     e.classList.toggle('warn', st.wrong != null && !st.run);
     const ak = opt.lead && song.chords && song.chords.length && groups[st.gi] ? song.chords.filter((c) => c.b <= groups[st.gi].b + .01).pop() : null;
     e.textContent = P.input.hinweis && !st.done && st.run !== 'demo' ? P.input.hinweis : ak && !st.done && !st.run && st.wrong == null ? 'Greif ' + P.chordName(ak.n) + ', in jeder Lage' : st.done ? 'Geschafft!' : st.run === 'demo' ? 'Hör zu und schau auf die Tasten' : st.run === 'flow' ? (st.pos < st.from ? 'Gleich geht’s los' : 'Spiel mit') : st.flow ? 'Bereit? Drück auf Start' : st.wrong != null ? P.oktave(st.wrong, L.map((n) => n.m)) || 'Das war ' + (opt.kids && !P.isWhite(st.wrong) ? 'eine schwarze Taste' : P.name(st.wrong, song.flat)) + '. Spiel ' + nm + '.' : L.length ? 'Ich warte auf ' + nm : st.haelt.size && !st.run ? 'Fast! Lass ' + [...st.haelt].map((x) => (opt.kids && !P.isWhite(x) ? 'die schwarze Taste' : P.name(x, song.flat))).join(' und ') + ' wieder los.' : '';

@@ -17,11 +17,11 @@
 
   // Die fünf Welten. Lage auf der Karte in Prozent (x, y Mitte, w Breite), quer und hochkant getrennt
   P.WELTEN = [
-    { id: 'toninsel', In: 'Auf der Toninsel', Akk: 'Die Toninsel', akk: 'die Toninsel', name: 'Toninsel', kurz: 'Töne & Tasten', text: 'Hier lernst du, wo die Töne wohnen: C, D, E und ihre Freunde. Zum Schluss spielst du Hänschen klein.', quer: [20, 44, 21], hoch: [66, 90, 38] },
+    { id: 'toninsel', In: 'Auf der Toninsel', Akk: 'Die Toninsel', akk: 'die Toninsel', name: 'Toninsel', kurz: 'Töne & Tasten', text: 'Hier zeigen dir die schwarzen Tasten, wo die Töne wohnen. Zum Schluss spielst du Hänschen klein.', quer: [20, 44, 21], hoch: [66, 90, 38] },
     { id: 'rhythmuswald', In: 'Im Rhythmuswald', Akk: 'Den Rhythmuswald', akk: 'den Rhythmuswald', name: 'Rhythmuswald', kurz: 'Takt & Rhythmus', text: 'Hier spielst du im Takt: Viertel, Halbe und Achtel. Zum Schluss spielst du Bruder Jakob im Takt.', quer: [36, 25, 20], hoch: [32, 79, 38] },
-    { id: 'melodieberge', In: 'In den Melodiebergen', Akk: 'Die Melodieberge', akk: 'die Melodieberge', name: 'Melodieberge', kurz: 'Melodien spielen', text: 'Hier verbindest du Töne zu Melodien, mit Sprüngen und dem neuen A. Zum Schluss: Alle meine Entchen.', quer: [52, 50, 22], hoch: [66, 67, 40] },
-    { id: 'akkordstadt', In: 'In der Akkordstadt', Akk: 'Die Akkordstadt', akk: 'die Akkordstadt', name: 'Akkordstadt', kurz: 'Erste Akkorde', text: 'Hier spielst du drei Tasten auf einmal und die linke Hand dazu. Zum Schluss: Hänschen klein mit zwei Händen.', quer: [71, 24, 20], hoch: [32, 55, 38] },
-    { id: 'songuniversum', In: 'Im Songuniversum', Akk: 'Das Songuniversum', akk: 'das Songuniversum', name: 'Songuniversum', kurz: 'Ganze Songs', text: 'Hier lernst du einen ganzen Song Stück für Stück. Zum Schluss spielst du Happy Birthday komplett.', quer: [87, 44, 19], hoch: [66, 43, 38] },
+    { id: 'melodieberge', In: 'In den Melodiebergen', Akk: 'Die Melodieberge', akk: 'die Melodieberge', name: 'Melodieberge', kurz: 'Melodien spielen', text: 'Hier spielst du Melodien mit Sprüngen und erfindest deine eigene. Zum Schluss: Alle meine Entchen.', quer: [52, 50, 22], hoch: [66, 67, 40] },
+    { id: 'akkordstadt', In: 'In der Akkordstadt', Akk: 'Die Akkordstadt', akk: 'die Akkordstadt', name: 'Akkordstadt', kurz: 'Erste Akkorde', text: 'Hier spielt deine linke Hand: erst einzelne Töne, dann drei auf einmal. Zum Schluss: Hänschen klein mit zwei Händen.', quer: [71, 24, 20], hoch: [32, 55, 38] },
+    { id: 'songuniversum', In: 'Im Songuniversum', Akk: 'Das Songuniversum', akk: 'das Songuniversum', name: 'Songuniversum', kurz: 'Ganze Songs', text: 'Hier kommen die hohen Töne und deine ersten Noten dazu. Zum Schluss spielst du Happy Birthday komplett.', quer: [87, 44, 19], hoch: [66, 43, 38] },
     // Ab v126: weitere Welten. Auf der Karte erscheinen sie erst, wenn ihr Inselbild geliefert ist; bis dahin über die Leiste darunter
     { id: 'schwarzeinseln', In: 'Auf den schwarzen Inseln', Akk: 'Die schwarzen Inseln', akk: 'die schwarzen Inseln', name: 'Schwarze Inseln', kurz: 'Schwarze Tasten', text: 'Hier entdeckst du die schwarzen Tasten: Fis, Ais und ihre Freunde. Zum Schluss spielst du ein Lied nur auf schwarzen Tasten.', quer: [66, 77, 15], hoch: [32, 31, 36] },
     { id: 'bandbuehne', In: 'Auf der Band-Bühne', Akk: 'Die Band-Bühne', akk: 'die Band-Bühne', name: 'Band-Bühne', kurz: 'Spielen mit Band', text: 'Hier spielst du mit einer echten Begleitband: Bass, Melodie und zum Schluss dein großer Auftritt.', quer: [87, 77, 15], hoch: [66, 19, 36] }
@@ -29,16 +29,17 @@
 
   // Texte für den kleinen Lernweg (kids.js, KLEIN). Welten ohne Stationen auf diesem Weg kommen „später“
   const KLEIN = {
-    toninsel: { kurz: 'Meine ersten Lieder', text: 'Hier spielst du deine ersten Lieder mit nur zwei oder drei Tasten. Zum Schluss gibt es heiße Brötchen.' },
-    rhythmuswald: { kurz: 'Lieder mit fünf Tasten', text: 'Hier warten das Lämmchen und das Bienchen auf dich. Zum Schluss spielst du Hänschen klein.' },
-    melodieberge: { kurz: 'Lieder, die alle kennen', text: 'Hier ruft der Kuckuck, und alle tanzen Ringelreihe. Zum Schluss: Alle meine Entchen.' }
+    toninsel: { kurz: 'Meine ersten Lieder', text: 'Hier lernst du die Tasten kennen und spielst deine ersten Lieder. Zum Schluss sagt dein Daumen Hallo.' },
+    rhythmuswald: { kurz: 'Lieder mit fünf Tasten', text: 'Hier warten heiße Brötchen und das Lämmchen auf dich. Zum Schluss summt das Bienchen.' },
+    melodieberge: { kurz: 'Lieder, die alle kennen', text: 'Hier geht Hänschen auf Reisen, und der Kuckuck ruft. Zum Schluss: Alle meine Entchen.' }
   };
   // Zustand einer Welt aus den Stationen: offen, geschafft, aktiv, Fortschritt und Sterne
   P.weltStand = (h) => P.WELTEN.map((welt, i) => {
-    const alle = h.ST.filter((x) => x.welt === i && !x.frei), weg = alle, erste = weg[0], spaeter = !erste, w = !h.klein ? welt : spaeter ? { ...welt, kurz: 'Später', text: 'Da reisen wir später hin. Erst warten deine anderen Lieder auf dich.' } : { ...welt, ...KLEIN[welt.id] };
-    const done = alle.filter((x) => h.sterne(x.id) >= 1).length, summe = alle.reduce((n, x) => n + h.sterne(x.id), 0);
+    const alle = h.ST.filter((x) => x.welt === i && !x.frei), neu = alle.filter(h.kuer || (() => false)), weg = alle.filter((x) => !neu.includes(x)), erste = alle[0], spaeter = !erste, w = !h.klein ? welt : spaeter ? { ...welt, kurz: 'Später', text: 'Da reisen wir später hin. Erst warten deine anderen Lieder auf dich.' } : { ...welt, ...KLEIN[welt.id] };
+    // neu: Stationen, die erst dazukamen, als das Kind hier schon weiter war. Sie zählen nicht gegen die Welt
+    const done = weg.filter((x) => h.sterne(x.id) >= 1).length, summe = weg.reduce((n, x) => n + h.sterne(x.id), 0);
     const offen = erste ? h.offen(erste) : false, geschafft = weg.length > 0 && weg.every((x) => h.sterne(x.id) >= 1);
-    return { w, i, spaeter, alle, weg, offen, geschafft, done, n: alle.length, sterne: alle.length ? Math.floor(summe / alle.length) : 0, frei: h.ST.filter((x) => x.frei && x.ab === i).length, lied: alle.find((x) => x.art === 'lied') };
+    return { w, i, spaeter, alle, weg, offen, geschafft, done, neu: neu.length, n: weg.length, sterne: weg.length ? Math.floor(summe / weg.length) : 0, frei: h.ST.filter((x) => x.frei && x.ab === i).length, lied: alle.find((x) => x.art === 'lied') };
   });
 
   const stern = (n, s = 18) => `<span class="wk-st" role="img" aria-label="${n} von 3 Sternen">${[1, 2, 3].map((i) => `<i class="${i <= n ? 'on' : ''}">${P.ic('stern', s, true)}</i>`).join('')}</span>`;
@@ -68,7 +69,7 @@
     const zeig = (i, mitPico) => {
       wahl = i; const st = stand[i], vor = stand[i - 1];
       host.querySelectorAll('[data-w]').forEach((b) => b.setAttribute('aria-pressed', +b.dataset.w === i));
-      info.innerHTML = `${icon(st.w.id, 'wk-icon gross')}<div class="wk-it"><h2>${st.w.name}</h2><p>${st.w.text}</p>${st.spaeter ? '' : `<div class="wk-fs"><span>Fortschritt</span><i style="--p:${st.n ? st.done / st.n * 100 : 0}%"></i><small>${st.done} / ${st.n} geschafft</small></div>`}</div>${st.offen ? `<a class="btn wk-los" href="#k-welt-${st.w.id}">${P.ic('start', 22)}Welt betreten</a>` : `<span class="wk-zu">${P.ic('schloss', 18)}${st.spaeter ? 'Kommt später' : `Erst ${vor ? vor.w.name : ''} schaffen`}</span>`}`;
+      info.innerHTML = `${icon(st.w.id, 'wk-icon gross')}<div class="wk-it"><h2>${st.w.name}</h2><p>${st.w.text}</p>${st.spaeter ? '' : `<div class="wk-fs"><span>Fortschritt</span><i style="--p:${st.n ? st.done / st.n * 100 : 0}%"></i><small>${st.done} / ${st.n} geschafft${st.neu ? `, ${st.neu} neu` : ''}</small></div>`}</div>${st.offen ? `<a class="btn wk-los" href="#k-welt-${st.w.id}">${P.ic('start', 22)}Welt betreten</a>` : `<span class="wk-zu">${P.ic('schloss', 18)}${st.spaeter ? 'Kommt später' : `Erst ${vor ? vor.w.name : ''} schaffen`}</span>`}`;
       if (mitPico !== false) { const r = P.pico.sag('world_selected', { In: st.w.In, Akk: st.w.Akk, vorAkk: vor ? vor.w.akk : '', offen: st.offen, spaeter: st.spaeter, geschafft: st.geschafft, aktiv: i === h.aktiv }); sag.textContent = r.text; if (!DA.has(ASSETS.pico)) host.querySelector('.wk-pico img').src = 'bilder/' + P.pico.POSE[r.pose]; }
       sag.classList.toggle('geht', !!st.offen); sag.setAttribute('aria-label', sag.textContent + (st.offen ? ' Antippen, um in ' + st.w.akk + ' zu reisen.' : ''));
       if (h.onWahl) h.onWahl(i);

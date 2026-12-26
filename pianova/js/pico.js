@@ -21,7 +21,7 @@
     success_streak: () => ['serie', 'begeistert'],
     incorrect_note: () => ['falsch', 'denk'],
     repeated_trouble: () => ['schwierig', 'denk'],
-    help_requested: (c) => [c.spiel === 'echo' ? 'hilfe_echo' : c.m != null ? 'hilfe_ton' : c.flow ? 'hilfe_takt' : 'hilfe_warten', 'denk'],
+    help_requested: (c) => [c.spiel ? 'hilfe_' + c.spiel : c.m != null ? 'hilfe_ton' : c.flow ? 'hilfe_takt' : 'hilfe_warten', 'denk'],
     lesson_completed: (c) => (c.echt && c.art ? [c.art, ART[c.art]] : !c.echt ? ['ende_tippen', 'hallo'] : c.sterne === 3 ? ['ende_3', 'jubel'] : c.station ? ['station_geschafft', 'jubel'] : c.sterne === 2 ? ['ende_2', 'begeistert'] : c.sterne === 1 ? ['ende_1', 'lob'] : ['ende_0', 'denk']),
     game_completed: (c) => (c.echt && c.art ? [c.art, ART[c.art]] : !c.echt ? ['spiel_tippen', 'hallo'] : c.sterne === 3 ? ['spiel_3', 'jubel'] : c.sterne ? ['spiel_gut', 'lob'] : ['spiel_0', 'denk']),
     world_selected: (c) => (c.spaeter ? ['welt_spaeter', 'hallo'] : c.geschafft ? ['welt_geschafft', 'begeistert'] : c.aktiv ? ['welt_aktiv', 'hallo'] : c.offen ? ['welt_offen', 'lob'] : ['welt_zu', 'denk']),

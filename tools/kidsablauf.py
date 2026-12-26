@@ -13,7 +13,7 @@ from playwright.async_api import async_playwright
 BASE = (sys.argv[1] if len(sys.argv) > 1 else 'http://localhost:8123/riff/').rstrip('/') + '/'
 BILDER = sys.argv[2] if len(sys.argv) > 2 else ''
 GROESSEN = [(1180, 820), (1024, 768), (1024, 690), (820, 1180), (390, 844), (393, 700), (375, 667), (844, 390)]
-ALLE = ['#k-lied-' + x for x in 'finde-cde finde-fuenf treppe haenschen1 takt1 takt2 jakob melodie-echo neues-a entchen akkord1 links hohe-toene hb1 noten-detektiv schwarz-finden schwarz-echo band-bass'.split()] + ['#k-spiel-' + x for x in ('finden', 'echo', 'noten', 'mini', 'trommel')]
+ALLE = ['#k-lied-' + x for x in 'zwei-drei antwort noten-cde finde-cde finde-fuenf treppe haenschen1 takt1 takt2 jakob melodie-echo neues-a entchen akkord1 links hohe-toene hb1 noten-detektiv schwarz-finden schwarz-echo band-bass'.split()] + ['#k-spiel-' + x for x in ('finden', 'echo', 'noten', 'mini', 'trommel')]
 FEHLER = []
 MIDI = """(() => { const M = window.__M = { inputs: new Map(), outputs: new Map(), onstatechange: null };
 window.__n = (m) => M.inputs.get('a').onmidimessage({ data: [0x90, m, 80] }); window.__f = (m) => M.inputs.get('a').onmidimessage({ data: [0x80, m, 0] });
@@ -125,8 +125,8 @@ async def main():
 
         # 2. Nächste Aufgabe, vorgelesene Hilfe, Sprechblase
         pg = await neu(b, eingabe='midi')
-        await pg.evaluate('P.input.midi()')
-        await geh(pg, '#k-lied-finde-cde')
+        await pg.evaluate("P.input.midi(); P.s.kid.stars = { 'finde-cde': 1 }; P.save()")
+        await geh(pg, '#k-lied-finde-fuenf')
         await pg.click('[data-go]')
         await pg.wait_for_timeout(300)
         await pg.evaluate("__sag.length = 0; const f = P.input.want[1] === 60 ? 62 : 60; __n(f); __f(f);")
@@ -141,7 +141,7 @@ async def main():
         await pg.wait_for_timeout(500)
         ok(await pg.evaluate('__sag.length') == 1, 'Hilfe-Knopf: Pico liest vor')
         await geh(pg, '#start')
-        await geh(pg, '#k-lied-finde-cde')
+        await geh(pg, '#k-lied-finde-fuenf')
         await spiel_durch(pg)
         ok(await pg.evaluate("[...document.querySelectorAll('.ask .row button')].map((x) => x.innerText).join('|')") == 'Noch mal|Nächste Aufgabe', 'Spiel geschafft: „Noch mal“ und „Nächste Aufgabe“', await pg.evaluate("document.querySelector('.ask').innerText"))
         ok(not await pg.evaluate("document.querySelector('.pw-blase').classList.contains('an')"), 'Picos Sprechblase verdeckt die Sterne nicht')
@@ -149,10 +149,11 @@ async def main():
         await pg.click('.ask [data-w]')
         await pg.wait_for_timeout(500)
         ziel = await pg.evaluate('location.hash')
-        ok(ziel.startswith('#k-lied-') and ziel != '#k-lied-finde-cde' and await pg.evaluate("!!document.querySelector('.studio.kids')"), 'Nächste Aufgabe öffnet sich', ziel)
+        ok(ziel.startswith('#k-lied-') and ziel != '#k-lied-finde-fuenf' and await pg.evaluate("!!document.querySelector('.studio.kids')"), 'Nächste Aufgabe öffnet sich', ziel)
         await pg.context.close()
         pg = await neu(b, eingabe='touch')
-        await geh(pg, '#k-lied-finde-cde')
+        await pg.evaluate("P.s.kid.stars = { 'finde-cde': 1 }; P.save()")
+        await geh(pg, '#k-lied-finde-fuenf')
         await spiel_durch(pg, 'touch')
         ok(await pg.evaluate("[...document.querySelectorAll('.ask .row button')].map((x) => x.innerText).join('|')") == 'Fertig|Noch mal|Keyboard verbinden', 'Getippt: „Keyboard verbinden“ statt nächster Aufgabe')
         await pg.click('.ask [data-ein]')

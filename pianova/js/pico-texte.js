@@ -21,6 +21,9 @@ P.PICO_TEXTE = {
   hilfe_warten: ['Ich warte, bis du die leuchtende Taste drückst. Du hast alle Zeit der Welt.'],
   hilfe_takt: ['Spiel den Ton, wenn er unten an der Taste ankommt. Zu schwer? Dann nimm „Warten“.'],
   hilfe_echo: ['Hör genau hin. Mit „Noch mal hören“ spielt dir der Papagei die Töne noch einmal vor.'],
+  hilfe_lage: ['Tief ist links und brummt. Hoch ist rechts und piepst.'],
+  hilfe_gruppe: ['Schau auf die schwarzen Tasten: Mal stehen zwei zusammen, mal drei. Ich zeige sie dir.'],
+  hilfe_frage: ['Spiel vier Töne, die dir gefallen. Falsch gibt es hier nicht!'],
   hilfe_ton: ['Gesucht ist das {ton}, {ton} wie {tier}. Es liegt {wo}.'],
   hinweis_b: ['Such den Hasen! Auf deinem Aufkleber steht ein H. Das B liegt direkt rechts neben den drei schwarzen Tasten.'], // statt schwierig und hilfe_ton, wenn das B gesucht wird
 

@@ -23,6 +23,8 @@ async def main():
         b = await p.chromium.launch(executable_path=os.environ.get('CHROME') or None, args=['--autoplay-policy=no-user-gesture-required'])
         pg = await neu(b, 'leni', eingabe='midi'); await pg.evaluate('P.input.midi()')
         ok(await pg.locator('.wk-mini:not(.zu)').count() == 1 and await pg.locator('.wk-mini small', has_text='Später').count() == 4, 'Start: erste Welt offen, vier Welten kommen später')
+        # Die drei neuen Stationen am Anfang spielt tools/kidslehrplan.py, hier gelten sie als geschafft
+        await pg.evaluate("['k-hoch-tief', 'k-zwei-drei', 'k-broetchen-s'].forEach((x) => { P.s.kid.stars[x] = 1; }); P.save()"); await geh(pg, '#sticker')
         for i, x in enumerate(WEG):
             await geh(pg, '#start', 250)
             ziel = await pg.get_attribute('.kgo', 'href')
@@ -39,7 +41,7 @@ async def main():
             ok(await pg.evaluate(f"P.s.kid.stars['{x}'] >= 1") and 'Neuer Sticker' in text and 'Punkten' not in text and 'davon' not in text, f'{x}: Stern und Sticker, keine Punkte', text)
         ok(await pg.evaluate("__sag.length") > 20 and not await pg.evaluate("__geraet"), 'Alles Gesagte kommt aus den Aufnahmen', await pg.evaluate("[__sag.length, ...__geraet]"))
         ok(await pg.evaluate("window.__hilfe") == 1, 'Suchspiel: Die richtige Taste leuchtet nach dem ersten Fehler')
-        await geh(pg, '#sticker'); ok('Der Schatz' in await pg.inner_text('.kalbum .ok >> nth=-1') or await pg.locator('.kalbum .ok', has_text='Der Schatz').count() == 1, 'Alle zwölf geschafft: Schatz-Sticker')
+        await geh(pg, '#sticker'); ok('Der Schatz' in await pg.inner_text('.kalbum .ok >> nth=-1') or await pg.locator('.kalbum .ok', has_text='Der Schatz').count() == 1, 'Alle geschafft: Schatz-Sticker')
         await geh(pg, '#weltkarte', 700); await bild(pg, 'karte')
         await pg.evaluate("document.querySelector('.wk-insel[data-w=\"3\"]').click()"); ok('Kommt später' in await pg.inner_text('.wk-info'), 'Akkordstadt kommt später')
         await geh(pg, '#k-welt-akkordstadt'); ok(pg.url.endswith('#weltkarte'), 'Spätere Welt lässt sich nicht betreten')
@@ -51,16 +53,16 @@ async def main():
         await geh(pg, '#eltern'); await bild(pg, 'eltern'); await pg.click('[data-weg=gross]')
         ok(await pg.get_attribute('[data-weg=gross]', 'aria-pressed') == 'true' and await pg.evaluate("JSON.stringify([P.s.kid.stars, P.s.kid.log])") == vor, 'Großer Weg: gleiche Sterne')
         await geh(pg, '#sticker'); ok(await pg.locator('.kalbum .ok').count() == sticker, 'Großer Weg: gleiche Sticker', await pg.locator('.kalbum .ok').count())
-        await geh(pg, '#start'); ok(await pg.get_attribute('.kgo', 'href') == '#k-lied-finde-cde' and await pg.locator('.wk-mini small', has_text='Später').count() == 0, 'Großer Weg beginnt vorn, alle Welten da')
-        await pg.reload(); await pg.wait_for_timeout(600); ok(await pg.get_attribute('.kgo', 'href') == '#k-lied-finde-cde', 'Einstellung bleibt nach Neuladen')
+        await geh(pg, '#start'); ok(await pg.get_attribute('.kgo', 'href') == '#k-lied-zwei-drei' and await pg.locator('.wk-mini small', has_text='Später').count() == 0, 'Großer Weg beginnt vorn, alle Welten da')
+        await pg.reload(); await pg.wait_for_timeout(600); ok(await pg.get_attribute('.kgo', 'href') == '#k-lied-zwei-drei', 'Einstellung bleibt nach Neuladen')
         await geh(pg, '#eltern'); await pg.click('[data-weg=klein]'); await geh(pg, '#sticker'); ok(await pg.locator('.kalbum .ok').count() == sticker, 'Zurück zum kleinen Weg: gleiche Sticker')
         await pg.context.close()
         # Wer die langen Fassungen schon geschafft hat, muss die kurzen nicht wiederholen
-        pg = await neu(b, 'leni', eingabe='midi'); await pg.evaluate("P.s.kid.stars = { 'finde-cde': 2, 'finde-fuenf': 1, treppe: 1, haenschen1: 1 }; P.save()"); await geh(pg, '#k-lied-k-finde-cd'); await pg.evaluate("P.s.kid.stars['k-finde-cd'] = 1; P.s.kid.stars.daumen = 1; P.save()"); await geh(pg, '#start')
+        pg = await neu(b, 'leni', eingabe='midi'); await pg.evaluate("P.s.kid.stars = { 'finde-cde': 2, 'finde-fuenf': 1, treppe: 1, haenschen1: 1 }; P.save()"); await geh(pg, '#sticker'); await pg.evaluate("P.s.kid.stars['k-finde-cd'] = 1; P.s.kid.stars.daumen = 1; P.save()"); await geh(pg, '#start')
         ok(await pg.get_attribute('.kgo', 'href') == '#k-lied-k-broetchen', 'Früherer Fortschritt zählt'); await pg.context.close()
         # Emma unverändert
-        pg = await neu(b, 'emma', eingabe='midi'); ok(await pg.get_attribute('.kgo', 'href') == '#k-lied-finde-cde' and await pg.locator('.wk-mini').count() == 7 and await pg.locator('.wk-mini small', has_text='Später').count() == 0, 'Emma: großer Weg wie bisher')
-        await geh(pg, '#k-lied-finde-cde'); ok(await pg.evaluate("+[...document.querySelectorAll('.keys button')].pop().dataset.m") == 72, 'Emma: volle Oktave'); await pg.context.close()
+        pg = await neu(b, 'emma', eingabe='midi'); ok(await pg.get_attribute('.kgo', 'href') == '#k-lied-zwei-drei' and await pg.locator('.wk-mini').count() == 7 and await pg.locator('.wk-mini small', has_text='Später').count() == 0, 'Emma: großer Weg wie bisher')
+        await geh(pg, '#k-lied-zwei-drei'); ok(await pg.evaluate("+[...document.querySelectorAll('.keys button')].pop().dataset.m") == 72, 'Emma: volle Oktave'); await pg.context.close()
         # Stimme: hört während des Sprechens weg, danach wieder zu; Abbruch; Vorlesen aus; fehlende Datei
         pg = await neu(b, 'leni', eingabe='midi'); await pg.evaluate("P.stimmeLaden()"); await pg.wait_for_timeout(400)
         await pg.evaluate("P.sag('Hallo! Finde das C. C wie Chamäleon.')"); await pg.wait_for_timeout(500); weg = await pg.evaluate("P.input.deaf"); await pg.wait_for_function("P.input.deaf === false", timeout=9000)
