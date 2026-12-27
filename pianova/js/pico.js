@@ -24,7 +24,16 @@
     help_requested: (c) => [c.spiel ? 'hilfe_' + c.spiel : c.m != null ? 'hilfe_ton' : c.flow ? 'hilfe_takt' : 'hilfe_warten', 'denk'],
     lesson_completed: (c) => (c.echt && c.art ? [c.art, ART[c.art]] : !c.echt ? ['ende_tippen', 'hallo'] : c.sterne === 3 ? ['ende_3', 'jubel'] : c.station ? ['station_geschafft', 'jubel'] : c.sterne === 2 ? ['ende_2', 'begeistert'] : c.sterne === 1 ? ['ende_1', 'lob'] : ['ende_0', 'denk']),
     game_completed: (c) => (c.echt && c.art ? [c.art, ART[c.art]] : !c.echt ? ['spiel_tippen', 'hallo'] : c.sterne === 3 ? ['spiel_3', 'jubel'] : c.sterne ? ['spiel_gut', 'lob'] : ['spiel_0', 'denk']),
-    world_selected: (c) => (c.spaeter ? ['welt_spaeter', 'hallo'] : c.geschafft ? ['welt_geschafft', 'begeistert'] : c.aktiv ? ['welt_aktiv', 'hallo'] : c.offen ? ['welt_offen', 'lob'] : ['welt_zu', 'denk']),
+    world_selected: (c) => (c.nebel ? ['wolke_nebel', 'hallo'] : c.spaeter ? ['welt_spaeter', 'hallo'] : c.geschafft ? ['welt_geschafft', 'begeistert'] : c.aktiv ? ['welt_aktiv', 'hallo'] : c.offen ? ['welt_offen', 'lob'] : ['welt_zu', 'denk']),
+    // Wolkenreich: Schritt beginnt, Schritt fertig, knifflige Stelle geübt, Abflug
+    step_started: (c) => (c.wieder ? ['schritt_frei', 'begeistert'] : c.morgen ? ['schritt_heute_frei', 'begeistert'] : c.spiel ? ['spiel_nur_hoeren', 'hallo'] : c.schritt === 3 && !c.takt ? ['schritt_ohne_licht', 'lob'] : [(c.schritt === 2 ? 'schritt_ueben' : 'schritt_zeigen') + (c.takt ? '_takt' : ''), c.schritt === 2 ? 'hallo' : 'lob']),
+    step_done: (c) => (c.wieder ? ['schritt_wieder', 'begeistert'] : c.spaet ? ['zu_spaet', 'denk'] : c.gut ? (c.schritt >= 3 ? [c.lied ? 'insel_fertig' : 'schritt_ok3', 'jubel'] : c.schritt === 2 ? ['schritt_morgen', 'begeistert'] : [c.takt ? 'schritt_ok1_takt' : 'schritt_ok1', 'lob']) : c.warten ? ['schritt_warten', 'hallo'] : c.spiel ? [c.schwer ? 'spiel_schwer' : 'spiel_noch', 'denk'] : [(c.schwer ? 'schritt_schwer' : 'schritt_noch') + (c.takt ? '_takt' : ''), 'denk']),
+    spot_done: () => ['stelle_fertig', 'lob'],
+    fly: () => ['flug', 'jubel'],
+    balloon: () => ['ballon', 'hallo'],
+    cloud_locked: (c) => [c.lied ? 'wolke_song_zu' : 'wolke_zu', 'denk'],
+    late_note: () => ['spaeter', 'lob'],
+    too_late: () => ['zu_spaet', 'denk'],
     task_locked: () => ['aufgabe_zu', 'denk'],
     world_unlocked: () => ['welt_neu', 'jubel'],
     tip: () => ['tipps', 'hallo']
