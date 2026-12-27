@@ -163,7 +163,7 @@ async def schritte(b):
 
 async def offen(b):
     # „Alle Lieder offen“ darf niemanden von den Inseln wegholen
-    pg = await auf(b, kid={'offen': 1}, seite='#wolken')
+    pg = await auf(b, sterne={}, kid={'offen': 1}, seite='#wolken')
     ok(await pg.locator('.wk-insel').count() > 0 and not await pg.evaluate('P.s.kid.flug'), 'Alle Lieder offen: Wolkenkarte zum Stöbern, kein Abflug')
     await zu(pg, '#start')
     ok('Wolkenreich' not in await pg.inner_text('.kgo') and await pg.locator('.kabflug').count() == 0, 'Alle Lieder offen: der Weg bleibt auf den Inseln')
