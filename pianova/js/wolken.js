@@ -4,12 +4,12 @@
 (() => {
   // Ohne Stationen liegt eine Insel noch „im Nebel“. emo: Zeichen, solange das Inselbild fehlt (weltkarte.js, DA)
   P.WOLKEN = [
-    { id: 'wolkenhafen', In: 'Im Wolkenhafen', Akk: 'Den Wolkenhafen', akk: 'den Wolkenhafen', name: 'Wolkenhafen', kurz: 'Lange Lieder', emo: '⛵', text: 'Hier übst du die Teile von einem langen Lied. Am Ende setzt du sie zusammen und spielst Oh! Susanna.', quer: [16, 41, 22], hoch: [66, 87, 40] },
-    { id: 'trommelwolken', In: 'Bei den Trommelwolken', Akk: 'Die Trommelwolken', akk: 'die Trommelwolken', name: 'Trommelwolken', kurz: 'Im Takt', emo: '🥁', text: 'Hier fallen lange und kurze Tropfen. Am Ende spielst du Michael, Row the Boat im Takt mit einer Band.', quer: [36, 27, 21], hoch: [32, 75, 40] },
-    { id: 'regenbogen', In: 'Auf der Regenbogenbrücke', Akk: 'Die Regenbogenbrücke', akk: 'die Regenbogenbrücke', name: 'Regenbogenbrücke', kurz: 'Beide Hände', emo: '🌈', text: '', quer: [54, 61, 21], hoch: [66, 63, 40] },
-    { id: 'wolkenschloss', In: 'Im Wolkenschloss', Akk: 'Das Wolkenschloss', akk: 'das Wolkenschloss', name: 'Wolkenschloss', kurz: 'Akkorde', emo: '🏰', text: '', quer: [63, 25, 20], hoch: [32, 51, 38] },
-    { id: 'sternwarte', In: 'In der Sternwarte', Akk: 'Die Sternwarte', akk: 'die Sternwarte', name: 'Sternwarte', kurz: 'Noten lesen', emo: '🔭', text: '', quer: [80, 62, 19], hoch: [66, 39, 38] },
-    { id: 'himmelsbuehne', In: 'Auf der Himmelsbühne', Akk: 'Die Himmelsbühne', akk: 'die Himmelsbühne', name: 'Himmelsbühne', kurz: 'Dein Konzert', emo: '🎪', text: '', quer: [88, 24, 17], hoch: [32, 27, 36] }
+    { id: 'wolkenhafen', In: 'Im Wolkenhafen', Akk: 'Den Wolkenhafen', akk: 'den Wolkenhafen', name: 'Wolkenhafen', kurz: 'Lange Lieder', emo: '⛵', text: 'Hier übst du die Teile von einem langen Lied. Am Ende setzt du sie zusammen und spielst Oh! Susanna.', quer: [14, 36, 21], hoch: [66, 88, 40] },
+    { id: 'trommelwolken', In: 'Bei den Trommelwolken', Akk: 'Die Trommelwolken', akk: 'die Trommelwolken', name: 'Trommelwolken', kurz: 'Im Takt', emo: '🥁', text: 'Hier fallen lange und kurze Tropfen. Am Ende spielst du Michael, Row the Boat im Takt mit einer Band.', quer: [37, 27, 20], hoch: [32, 77, 40] },
+    { id: 'regenbogen', In: 'Auf der Regenbogenbrücke', Akk: 'Die Regenbogenbrücke', akk: 'die Regenbogenbrücke', name: 'Regenbogenbrücke', kurz: 'Beide Hände', emo: '🌈', text: '', quer: [54, 61, 20], hoch: [66, 64, 40] },
+    { id: 'wolkenschloss', In: 'Im Wolkenschloss', Akk: 'Das Wolkenschloss', akk: 'das Wolkenschloss', name: 'Wolkenschloss', kurz: 'Akkorde', emo: '🏰', text: '', quer: [63, 25, 20], hoch: [32, 55, 38] },
+    { id: 'sternwarte', In: 'In der Sternwarte', Akk: 'Die Sternwarte', akk: 'die Sternwarte', name: 'Sternwarte', kurz: 'Noten lesen', emo: '🔭', text: '', quer: [80, 62, 19], hoch: [68, 42, 38] },
+    { id: 'himmelsbuehne', In: 'Auf der Himmelsbühne', Akk: 'Die Himmelsbühne', akk: 'die Himmelsbühne', name: 'Himmelsbühne', kurz: 'Dein Konzert', emo: '🎪', text: '', quer: [88, 24, 17], hoch: [32, 34, 36] }
   ];
   const lied = (id, o) => { const s = P.SONGS.find((x) => x.id === id) || {}; return { r: s.r, bpm: s.bpm, beats: s.beats, pick: s.pick, ...o }; };
   const ZEILE = 'G4:1.5 E:.5 G A|G:2 E G|A:4|G:2 E G|G:1.5 E:.5 F E|D:2 C D|E:2 D:2|';

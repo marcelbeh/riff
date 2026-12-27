@@ -26,3 +26,7 @@ Beschriftungen, Sterne, Fortschritt, Schlösser, Wege und Buttons kommen aus HTM
 | `decorations/…` | optionale freigestellte Deko | WebP mit Alpha |
 
 Fehlt `pico-weltkarte.webp`, nutzt die Karte die vorhandenen Pico-Posen aus `pianova/bilder/`.
+
+## Wolkenreich (zweite Karte)
+
+Ordner `wolken/`: sechs Inseln (800 Pixel breit, freigestellt), `pico-ballon.webp`, `hintergrund-dunkel.webp` und `hintergrund-hell.webp` (1672 × 941, Berge und Wolken an derselben Stelle). Mit ChatGPT nach den Vorlagen der ersten Karte erstellt, 27.12.2026.

@@ -598,3 +598,5 @@ html[data-thema=hell] .wk-himmel .wk-karte{background:linear-gradient(180deg,#9C
 .wk-flug{animation:wkflug 2.4s cubic-bezier(.2,.7,.2,1)}@keyframes wkflug{from{background-position:0 -400px;transform:translateY(-70px);opacity:0}}.wk-flug .wk-pico{animation:wkhoch 2.4s cubic-bezier(.2,.7,.2,1)}@keyframes wkhoch{from{transform:translateY(220px)}}
 .wk-himmel .wk-leiste{--n:6}.kkann2{font-size:var(--text-m)}
 @media(prefers-reduced-motion:reduce){.wk-flug,.wk-flug .wk-pico,.wk-ballon{animation:none}}
+/* Pico im Ballon ist schmaler und höher als die stehende Figur */
+.wk-himmel .wk-karte.hoch .wk-pbild{width:auto;height:auto;max-width:clamp(64px,15vw,104px)}
