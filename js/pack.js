@@ -42,6 +42,9 @@ export async function unlock(text) {
   return 'ok';
 }
 
+// Liegen alle Audiodateien dieser Tracks noch auf dem Gerät? Der Browser kann sie bei wenig Speicher löschen
+const komplett = async (tracks) => { const da = new Set(await db.keys('files')); return (tracks || []).every((t) => da.has(t.fileId)); };
+
 // Eigene Pakete laden und einstellen. Was schon da ist, bleibt; only: nur dieser Song, auch wenn er zurückgesetzt wurde
 const DONE = 'riff.extra';
 const done = () => { try { return JSON.parse(localStorage.getItem(DONE)) || []; } catch (e) { return []; } };
@@ -51,16 +54,19 @@ export async function seedExtra(only) {
   let changed = false;
   let list; try { list = await manifest(code, 'extra'); } catch (e) { return false; }
   for (const x of list) {
-    if (only ? x.song !== only : done().includes(x.id)) continue;
+    const alteBand = OWN_TABS.includes(x.song) ? null : await db.get('songs', bandId(x.song));
+    // Mitgelieferte Band, deren Dateien verschwunden sind: neu laden. Selbst geladene Tracks haben einen anderen Titel und bleiben
+    const kaputt = !!alteBand && alteBand.title === 'PLAY 01 Band' && !(await komplett(alteBand.tracks));
+    if (only ? x.song !== only : done().includes(x.id) && !kaputt) continue;
     const base = await db.get('songs', x.song);
     if (!base || !base.tab) continue; // erst die Grundfassung
-    const band = OWN_TABS.includes(x.song) ? null : await db.get('songs', bandId(x.song));
+    const band = alteBand;
     // ersetzt: ein früher mitgelieferter Track mit diesem Namen wird ausgetauscht, selbst geladene Tracks bleiben
     const alt = band && band.tracks.length && x.ersetzt && band.tracks.every((t) => [].concat(x.ersetzt).some((n) => String(t.name).startsWith(n)));
     try {
-      if (!(base.before && OWN_TABS.includes(x.song)) && (!(band && band.tracks.length) || alt)) {
+      if (!(base.before && OWN_TABS.includes(x.song)) && (!(band && band.tracks.length) || alt || kaputt)) {
         await importTrack(new Blob([await open(code, `content/extra/${x.src}`)]), x.song);
-        if (!OWN_TABS.includes(x.song)) { const s = await db.get('songs', x.song); await db.put('songs', { ...s, view: { ...(s.view || {}), band: 'own' } }); }
+        if (!OWN_TABS.includes(x.song) && !kaputt) { const s = await db.get('songs', x.song); await db.put('songs', { ...s, view: { ...(s.view || {}), band: 'own' } }); }
         changed = true;
       }
       localStorage.setItem(DONE, JSON.stringify([...new Set([...done(), x.id])]));
@@ -88,7 +94,7 @@ async function load() {
   for (const m of list) {
     const old = await db.get('songs', m.id);
     if (old && old.before) continue; // eigene Tab eingespielt
-    if (old && (old.tab || !m.tab) && old.rev === m.rev && old.tracks.length === m.tracks.length) continue;
+    if (old && (old.tab || !m.tab) && old.rev === m.rev && old.tracks.length === m.tracks.length && (await komplett(old.tracks))) continue;
     const tracks = [];
     const store = async () => {
       const now = (await db.get('songs', m.id)) || { id: m.id, createdAt: Date.now(), passages: await adopt(m), view: { guide: 0 } };

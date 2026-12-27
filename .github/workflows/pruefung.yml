@@ -29,6 +29,8 @@ jobs:
           python3 tools/smoke.py http://localhost:8123/riff/
       - name: Gitarrenkurse (Griffe, Ablauf, Check)
         run: python3 tools/kurse.py http://localhost:8123/riff/
+      - name: Backing-Tracks laden sich selbst nach
+        run: python3 tools/tracks.py http://localhost:8123/riff/
       - name: Hell und dunkel
         run: python3 tools/thema.py http://localhost:8123/riff/
       - name: Lernstände sicher
