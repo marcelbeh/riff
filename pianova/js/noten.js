@@ -21,18 +21,18 @@ P.sheet = (() => {
   const clefs = (c, one) => { c.fillStyle = THEMA.farbe('schrift'); if (one !== 'l') { c.save(); c.translate(24, 120); c.fill(G); c.restore(); } if (one !== 'r') { c.save(); c.translate(24, 266); c.fill(B); c.restore(); } };
   const BW = 104, HX = 300;
   const draw = (cv, song, pos, o) => {
-    const { c, w, h } = P.fit(cv), k = h / 330, W = w / k, hx = Math.min(HX, W * .34); c.clearRect(0, 0, w, h); c.scale(k, k); c.translate(0, -46);
-    lines(c, W);
-    c.fillStyle = THEMA.farbe('note-jetzt'); c.beginPath(); c.roundRect(hx - 28, 50, 58, 322, 14); c.fill();
+    const { c, w, h } = P.fit(cv), k = o.eine ? Math.min(h / 165, w / 470) : h / 330, W = w / k, hx = Math.min(HX, W * .34); c.clearRect(0, 0, w, h); c.scale(k, k); c.translate(0, o.eine ? (h / k - 165) / 2 - 46 : -46);
+    const nur = o.eine ? 'r' : undefined; lines(c, W, nur); // eine: nur das obere System, für Lieder der rechten Hand im Kinderbereich
+    c.fillStyle = THEMA.farbe('note-jetzt'); c.beginPath(); c.roundRect(hx - 28, 50, 58, o.eine ? 152 : 322, 14); c.fill();
     const X = (b) => hx + (b - pos) * BW, b0 = pos - hx / BW - 1, b1 = pos + (W - hx) / BW + 1;
     c.font = '600 14px "DM Sans", sans-serif'; c.textAlign = 'left';
-    for (let i = 0; ; i++) { const b = (song.pick ? song.pick - song.beats : 0) + i * song.beats; if (b > Math.min(b1, song.end + .01)) break; if (b < b0 || b < 0) continue; c.strokeStyle = THEMA.farbe('note-linie'); c.lineWidth = 1.6; c.beginPath(); c.moveTo(X(b) - 30, 78); c.lineTo(X(b) - 30, 308); c.stroke(); if (b < song.end - .01) { c.fillStyle = THEMA.farbe('schrift-3'); c.fillText(i + (song.pick ? 0 : 1), X(b) - 24, 64); } }
+    for (let i = 0; ; i++) { const b = (song.pick ? song.pick - song.beats : 0) + i * song.beats; if (b > Math.min(b1, song.end + .01)) break; if (b < b0 || b < 0) continue; c.strokeStyle = THEMA.farbe('note-linie'); c.lineWidth = 1.6; c.beginPath(); c.moveTo(X(b) - 30, 78); c.lineTo(X(b) - 30, o.eine ? 134 : 308); c.stroke(); if (b < song.end - .01) { c.fillStyle = THEMA.farbe('schrift-3'); c.fillText(i + (song.pick ? 0 : 1), X(b) - 24, 64); } }
     const cur = new Map();
     for (const n of song.notes) { if (n.b > b1) break; if (n.b + n.d < b0) continue; const x = X(n.b); c.globalAlpha = o.hand !== 'b' && o.hand !== n.h ? .22 : n.b < pos - .05 ? .4 : 1; note(c, n, x, n.be ?? song.flat, { bar: Math.min(n.d * BW - 26, 900) });
       const kk = n.h + n.b.toFixed(2); if (!cur.has(kk)) cur.set(kk, { x, h: n.h, a: c.globalAlpha, n: [] }); cur.get(kk).n.push(n); }
     c.textAlign = 'center'; cur.forEach((g) => { c.globalAlpha = g.a; const y = g.h === 'r' ? 186 : 360; if (o.fingers && g.n[0].f) { c.fillStyle = P.COL[g.h]; c.font = '700 16px "DM Sans", sans-serif'; c.fillText(g.n.map((n) => n.f).join(' '), g.x, y - 20); } if (o.names) { c.fillStyle = THEMA.farbe('schrift'); c.font = '700 19px "DM Sans", sans-serif'; c.fillText(g.n.map((n) => P.nameVon(n, song)).join(' '), g.x, y); } });
-    c.globalAlpha = 1; c.fillStyle = THEMA.farbe('grund-blatt'); c.fillRect(0, 40, 100, 340); lines(c, 100); clefs(c);
-    c.fillStyle = THEMA.farbe('schrift'); c.font = '800 32px "DM Sans", sans-serif'; c.textAlign = 'center'; const [t, u] = Number.isInteger(song.beats) ? [song.beats, 4] : [song.beats * 2, 8]; [106, 280].forEach((y) => { c.fillText(t, 80, y); c.fillText(u, 80, y + 28); });
+    c.globalAlpha = 1; c.fillStyle = THEMA.farbe('grund-blatt'); c.fillRect(0, 40, 100, 340); lines(c, 100, nur); clefs(c, nur);
+    c.fillStyle = THEMA.farbe('schrift'); c.font = '800 32px "DM Sans", sans-serif'; c.textAlign = 'center'; const [t, u] = Number.isInteger(song.beats) ? [song.beats, 4] : [song.beats * 2, 8]; (o.eine ? [106] : [106, 280]).forEach((y) => { c.fillText(t, 80, y); c.fillText(u, 80, y + 28); });
   };
   // Kleine Tafel mit einzelnen Noten für Erklärungen und Notenblitz
   const tafeln = new Map(); // für den Wechsel zwischen hell und dunkel
