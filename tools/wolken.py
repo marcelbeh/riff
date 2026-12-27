@@ -242,6 +242,9 @@ async def erfinden(b):
     ok(r[0] == 1 and len(r[1]) >= 6 and all(0 <= n[1] < 16 and n[1] * 2 % 1 == 0 for n in r[1]), 'Das Stück ist gespeichert, ein Stern', r)
     r = await pg.evaluate("async () => { const m = await import('../js/sicherung.js'), a = JSON.parse(JSON.stringify(P.s)), M = m.MERGE['pianova.kids']; return [M(a, {}).kid.solo, M({ kid: {} }, a).kid.solo, a.kid.solo]; }")
     ok(r[0] == r[2] and r[1] == r[2], 'Sicherung behält das eigene Stück', r)
+    r = await pg.evaluate("""async () => { const { mische, auszug } = await import('../js/abgleich.js'), k = 'pianova.kids', st = (n) => { const a = JSON.parse(JSON.stringify(P.s)); a.kid.solo = [[n, 0, 1]]; return auszug(k, a); }, alt = st(60), neu = st(67);
+      return [mische(k, alt, alt, neu), mische(k, alt, neu, alt)].map((x) => x.kid.solo[0][0]); }""")
+    ok(r == [67, 67], 'Zwei Geräte: Das neu erfundene Stück kommt an, das alte überschreibt es nicht', r)
     await pg.evaluate("Object.assign(P.s.kid.stars, { 'w-solo': 3, 'w-konzert': 1 }); P.save()")
     await zu(pg, '#start')
     await pg.evaluate(MERKER)
