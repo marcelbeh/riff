@@ -234,7 +234,7 @@
     // Großer Weg: Jede Aufgabe hat drei Schritte, je einen Stern. 1 Entdecken (mit Licht), 2 Üben (Licht nur nach einem Fehler), 3 Zeigen (ohne Licht).
     // Takt-Aufgaben: erst Ton für Ton, dann langsam im Takt, dann im Takt. Spiele: dreimal spielen, nach einer guten Runde zweimal.
     // Mit drei Sternen sitzt die Aufgabe, erst dann geht die nächste neue auf. Der kleine Weg, freie Lieder und Extra-Übungen behalten die alten Regeln.
-    const SITZT = 3, NEU_AM_TAG = 2, stufig = (x) => !!x && !klein() && !x.frei, sitzt = (x) => stars(x.id) >= SITZT, schrittVon = (x) => Math.min(SITZT, stars(x.id) + 1);
+    const SITZT = 3, NEU_AM_TAG = 2, stufig = (x) => !!x && !klein() && !x.frei, sitzt = (x) => stars(x.id) >= SITZT || (roh(x.id) < 1 && stars(x.id) >= 1), /* angerechnet (wie): die schwerere Aufgabe ist schon gespielt */ schrittVon = (x) => Math.min(SITZT, stars(x.id) + 1);
     // Damit niemand festhängt: Nach drei Versuchen im selben Schritt wird die Grenze um 20 Punkte milder, nach sechs reicht Durchspielen
     const fehlt = (x, n) => (K().fehl || {})[x.id + '@' + n] || 0, grenze = (x, n) => (n === 1 || fehlt(x, n) >= 6 ? 0 : (x.ab || (x.typ ? 75 : x.takt ? 60 : 80)) - (fehlt(x, n) >= 3 ? 20 : 0));
     const daneben1 = (x, n) => { (K().fehl = K().fehl || {})[x.id + '@' + n] = fehlt(x, n) + 1; };
