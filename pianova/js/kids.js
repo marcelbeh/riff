@@ -193,6 +193,11 @@
     [HB_LIED, HB, 'Hör gut zu und spiel es nach.', 'Schau dir die Note an. Welche Taste ist das?', 'Spiel beide Noten nacheinander.', 'Ich lese vor.', 'Du hast einen neuen Sticker.', 'Worauf spielst du? Auf dem Keyboard oder auf dem Bildschirm?', 'Toll gespielt!', 'Challenge geschafft!', 'Gut gespielt!', 'Wow, ganz sicher!', 'Super gemacht!', 'Geschafft!', 'Entdeckt!', 'Gut geübt!', 'Fast!', 'Das sitzt!', 'Super gespielt!'].forEach((s) => aus.add(s));
     return [...new Set([...aus].flatMap(P.saetze))].sort();
   };
+  // Emmas gesprochene Sätze (P.EMMA_SPRICHT in pico-texte.js), dazu Zahlen, Welten und Feste. tools/stimme_emma.py nimmt genau diese auf
+  P.emmaTexte = () => {
+    const welten = [...P.WELTEN, ...P.WOLKEN, ...P.STERNE], zahlen = Array.from({ length: aufWeg(GROSS).length - 2 }, (_, i) => i + 3);
+    return [...new Set([...P.EMMA_SPRICHT.flatMap((s) => (s.includes('{n}') ? zahlen.map((n) => s.replace('{n}', n)) : s.includes('{In}') ? welten.map((w) => s.replace('{In}', w.In)) : [s])), ...Object.values(FESTE).flatMap((x) => [x.g, x.da, x.nach]).filter(Boolean), ...P.PICO_TEXTE.tipps, GENUG].flatMap(P.saetze))].sort();
+  };
   const GAMES = [
     { id: 'finden', t: 'Finde die Taste', s: 'Ich sage einen Ton, du findest ihn', st: '🎯' },
     { id: 'echo', t: 'Papagei-Echo', s: 'Hör zu und spiel es nach', st: '🦜' },
@@ -301,6 +306,7 @@
       const tp = m.querySelector('.ktipp'), fuchs = m.querySelector('.kfuchs');
       let nr = 0; const weiter = () => { nr = nr + 1 >= tipps.length + P.PICO_TEXTE.tipps.length ? 0 : nr + 1; const r = zeige(nr); tp.classList.remove('ein'); void tp.offsetWidth; tp.classList.add('ein'); tp.textContent = r.text; fuchs.innerHTML = pico(r.pose); fuchs.classList.remove('hops'); void fuchs.offsetWidth; fuchs.classList.add('hops'); P.sag(tp.textContent); };
       fuchs.onclick = weiter; m.querySelector('[data-tipp]').onclick = weiter; m.querySelector('[data-vor]').onclick = () => P.sag(m.querySelector('.kblase b').textContent + ' ' + tp.textContent);
+      P.begruesse(`${gruss} ${gr.text}`);
     }
 
     /* ---------- Weltkarte ---------- */
@@ -609,7 +615,7 @@
         } else if (weg) {
           // Zwei Noten auf einem Blatt. Beim Entdecken leuchtet die erste Taste, danach entscheidet nur das Lesen
           q = G.folgen[n - 1].slice(); lock = false; stat.textContent = '';
-          ask.innerHTML = `<p>${hell ? `Die erste Note ist das <b>${P.name(q[0])}</b>. ` : ''}Schritt oder Sprung?</p><canvas class="brd kbrd" role="img" aria-label="Zwei Noten"></canvas><div class="found">${q.map(() => '<i></i>').join('')}</div>`;
+          ask.innerHTML = `<p>${hell ? `Die erste Note ist das <b>${P.name(q[0])}</b>. ` : ''}Spiel beide Noten nacheinander. Schritt oder Sprung?</p><canvas class="brd kbrd" role="img" aria-label="Zwei Noten"></canvas><div class="found">${q.map(() => '<i></i>').join('')}</div>`;
           const cv = ask.querySelector('canvas'); requestAnimationFrame(() => P.sheet.board(cv, q, false, 'r')); if (hell) zeig([q[0]]);
           if (n === 1) P.sag('Spiel beide Noten nacheinander.'); want();
         } else if (noten) {
@@ -914,7 +920,7 @@
       const min = Math.round(P.s.sec / 60);
       const m = ctx.shell('eltern', `<div class="hd"><h1>Für Eltern</h1><p>Einstellungen, Stand und Tipps fürs Üben mit dem Yamaha EZ-310.</p></div>
         <div class="g3 st kstand"><div class="card"><div><b>${alle()}</b><p>Sterne von ${(sichtbar().length + album4().length) * 3}</p></div></div><div class="card"><div><b>${fertig()}</b><p>von ${WEG.length} Aufgaben</p></div></div><div class="card"><div><b>${min}</b><p>Minuten an ${tage()} Tagen</p></div></div></div>
-        <section class="card opts"><h2>Einstellungen</h2>${sw('vorlesen', 'Vorlesen', 'Die App sagt Aufgaben und Lob laut an. Braucht den Ton am iPad.', P.s.vorlesen)}
+        <section class="card opts"><h2>Einstellungen</h2>${P.liestSelbst ? sw('vorlesen', 'Pico spricht', 'Pico begrüßt und lobt laut. Aufgaben stehen als Text da. Die Stimme ist vom Computer erzeugt. Braucht den Ton am iPad.', P.s.vorlesen) : sw('vorlesen', 'Vorlesen', 'Die App sagt Aufgaben und Lob laut an. Braucht den Ton am iPad.', P.s.vorlesen)}
         ${sw('licht', 'Tasten am Keyboard leuchten', 'Nur per USB: die nächste Taste leuchtet am EZ-310 auf.', P.s.licht !== false)}
         <div class="opt kweg"><div><b>Darstellung</b><p>„System“ folgt der Einstellung des Geräts. Gilt für alle Profile auf diesem Gerät.</p></div>${THEMA.knoepfe()}</div>
         <div class="opt kweg"><div><b>Lernweg</b><p>${klein() ? 'Kleiner Weg: erst die Tasten kennenlernen, dann kurze Lieder mit wenigen Tasten, ohne Takt und ohne Noten.' : 'Großer Weg: sieben Welten mit Takt, Akkorden, beiden Händen und Noten. Danach geht das Wolkenreich auf.'} Sterne und Sticker bleiben beim Wechsel erhalten.</p></div><div class="seg" role="group" aria-label="Lernweg"><button data-weg="klein" aria-pressed="${klein()}">Klein</button><button data-weg="gross" aria-pressed="${!klein()}">Groß</button></div></div>
@@ -929,7 +935,7 @@
         <h3>Farben und Tiere</h3><p>Jeder Ton hat eine Farbe und ein Tier: ${[60, 62, 64, 65, 67, 69, 71].map((x) => `<span class="ktier" style="--kc:${P.KC(x)}">${P.name(x)} ${P.TIER(x)[1]} ${P.TIER(x)[0]}</span>`).join(' ')}. Es sind dieselben Tiere wie auf euren Aufklebern für die Tasten.</p><h3>B oder H?</h3><p>Es ist dieselbe Taste. Pico sagt immer <b>B</b>, das kleine <b>H</b> auf der Taste ist das Zeichen von eurem Aufkleber. Am leichtesten geht es mit dem Hasen: „Such den Hasen!“ In der Schule und in deutschen Notenbüchern heißt der Ton meist H. Die schwarze Taste links daneben heißt hier Ais.</p>
         <h3>Was das EZ-310 selbst kann</h3><ul><li><b>Leuchttasten:</b> Mit USB-Kabel steuert PLAY 01 sie selbst. Für die eingebauten Lieder und „Keys to Success“ zeigt das EZ-310 die Tasten auch ohne App an. Gut als Abwechslung.</li><li><b>Duo-Modus:</b> Teilt die Tastatur in zwei Hälften. So könnt ihr nebeneinander spielen, jeder in seiner Hälfte.</li></ul><p><a href="handbuch.html">Alles dazu im Handbuch zum EZ-310</a></p></section>`);
       P.sicherungWire(m); P.holenZeile(m);
-      m.onclick = (e) => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.weg) { K().weg = b.dataset.weg; if (window.WER.setzeFamilie) window.WER.setzeFamilie({ weg: { [P.wer]: b.dataset.weg } }); wahlWelt = null; P.save(); wegSetzen(); eltern(); const n = document.querySelector(`[data-weg=${b.dataset.weg}]`); if (n) n.focus(); return; } if (b.dataset.k === 'licht') { P.s.licht = P.s.licht === false; b.setAttribute('aria-checked', P.s.licht); P.save(); } else if (b.dataset.k === 'vorlesen') { P.s.vorlesen = !P.s.vorlesen; b.setAttribute('aria-checked', P.s.vorlesen); P.save(); if (P.s.vorlesen) P.sag('Ich lese vor.'); } else if (b.dataset.k === 'offen') { K().offen = !K().offen; b.setAttribute('aria-checked', K().offen); P.save(); } else if ('in' in b.dataset) P.inputSheet(eltern); else if ('reset' in b.dataset) P.resetFragen(eltern); };
+      m.onclick = (e) => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.weg) { K().weg = b.dataset.weg; if (window.WER.setzeFamilie) window.WER.setzeFamilie({ weg: { [P.wer]: b.dataset.weg } }); wahlWelt = null; P.save(); wegSetzen(); eltern(); const n = document.querySelector(`[data-weg=${b.dataset.weg}]`); if (n) n.focus(); return; } if (b.dataset.k === 'licht') { P.s.licht = P.s.licht === false; b.setAttribute('aria-checked', P.s.licht); P.save(); } else if (b.dataset.k === 'vorlesen') { P.s.vorlesen = !P.s.vorlesen; b.setAttribute('aria-checked', P.s.vorlesen); P.save(); if (P.s.vorlesen) P.sag(P.liestSelbst ? 'Hallo!' : 'Ich lese vor.'); } else if (b.dataset.k === 'offen') { K().offen = !K().offen; b.setAttribute('aria-checked', K().offen); P.save(); } else if ('in' in b.dataset) P.inputSheet(eltern); else if ('reset' in b.dataset) P.resetFragen(eltern); };
     }
 
     /* ---------- Pfoten aufwärmen ---------- */
@@ -943,7 +949,7 @@
     const zeige = (h) => { const x = h.match(/^k-(lied|spiel|welt)-(.+)$/); if (x) ({ lied, spiel, welt })[x[1]](x[2]); else (V[h] || start)(); };
     P.stimmeLaden();
     return (h) => {
-      P.still(); wegSetzen(); // nach Zurücksetzen, Einspielen oder Abgleich gilt der Weg aus dem aktuellen Stand
+      P.still(true); wegSetzen(); // nach Zurücksetzen, Einspielen oder Abgleich gilt der Weg aus dem aktuellen Stand
       if (/^k-(lied-|spiel-|frei)/.test(h) && P.input.frageNoetig()) P.input.fragen().then(() => { if ((location.hash.slice(1) || 'start') === h) zeige(h); }); else zeige(h);
     };
   };

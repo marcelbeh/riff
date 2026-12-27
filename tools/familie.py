@@ -101,7 +101,7 @@ async def main():
         paket, key = await a.evaluate("""async (m) => { const k = crypto.getRandomValues(new Uint8Array(32)), iv = crypto.getRandomValues(new Uint8Array(12)), z = (u) => btoa(String.fromCharCode(...u)), c = await crypto.subtle.importKey('raw', k, 'AES-GCM', false, ['encrypt']), v = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, c, new TextEncoder().encode(JSON.stringify({ 'Hallo Mia!': m })))); return [z(iv) + '|' + z(v), z(k)]; }""", mp3)
         srv('/_sql', "update public.staende set schub = null, daten = jsonb_set(daten, '{d,stimme}', '" + json.dumps({'familie': [key, 1]}) + "'::jsonb) where bereich = 'play01.familie'")
         await ruhe(a); ok((await lies(a, 'play01.familie'))['stimme']['familie'][0] == key, 'Schlüssel kommt aus dem Konto aufs Gerät')
-        await waehle(a, 'emma')
+        await waehle(a, 'leni')  # Emma hört ihre eigene Stimme, ohne Namen (tools/emmastimme.py)
         q = """async (t) => { const l = []; document.addEventListener('picosagt', (e) => l.push(e.detail)); await P.sag(t); await new Promise((ja) => setTimeout(ja, 300)); P.still(); return l.map((x) => x.quelle); }"""
         await a.evaluate("(t) => { const f0 = window.fetch, u = (x) => Uint8Array.from(atob(x), (c) => c.charCodeAt(0)), [i, v] = t.split('|'); window.fetch = (x, o) => (String(x).includes('stimme/familie.bin') ? Promise.resolve(new Response(new Blob([u(i), u(v)]))) : f0(x, o)); }", paket)
         await a.mouse.click(5, 5); m, g = await a.evaluate(q, 'Hallo Mia!'), await a.evaluate(q, 'Hallo Tom!')

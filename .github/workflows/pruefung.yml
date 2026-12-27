@@ -53,6 +53,8 @@ jobs:
         run: |
           python3 tools/stimme.py pruefe http://localhost:8123/riff/
           python3 tools/aussprache.py
+          python3 tools/stimme_emma.py pruefe http://localhost:8123/riff/
+          python3 tools/emmastimme.py http://localhost:8123/riff/
       - name: Kleiner Lernweg
         run: python3 tools/leniweg.py http://localhost:8123/riff/
       - name: Lehrplan für Emma und Leni, alte Stände angerechnet

@@ -57,6 +57,7 @@
   // Karte zeichnen. h: { ST, sterne(id), offen(x), aktiv (Index der Welt mit der nächsten Station), name, gesamt }
   // Auf der Karte: die fünf gezeichneten Inseln und jede weitere, sobald ihr Bild in DA steht
   const aufKarte = (st) => !!st.w.emo || st.i < 5 || DA.has(ASSETS.insel[st.w.id]);
+  const angesagt = new Set(); // neue Welt nur einmal laut ansagen, nicht bei jedem Blick auf die Karte
   P.weltkarte = (host, h) => {
     const stand = P.weltStand(h), hoch = () => innerWidth < innerHeight || host.clientWidth < 700;
     let wahl = h.wahl != null ? h.wahl : h.aktiv;
@@ -100,6 +101,7 @@
     // Kein scrollIntoView: Das würde auch das Bild innerhalb der Karte verschieben
     requestAnimationFrame(() => { const b = host.querySelector(`.wk-insel[data-w="${wahl}"]`); if (!b) return; const r = b.getBoundingClientRect(), leiste = document.querySelector('nav'), n = leiste && leiste.getBoundingClientRect(), unten = n && n.top > innerHeight / 2 ? n.top : innerHeight; if (r.top < 0 || r.bottom > unten - 8) scrollBy(0, Math.min(r.top - 8, (r.top + r.bottom - unten) / 2)); });
     if (neu) { const r = P.pico.sag('world_unlocked', { In: neu.w.In }); sag.textContent = r.text; if (!DA.has(ASSETS.pico)) host.querySelector('.wk-pico img').src = 'bilder/' + P.pico.POSE[r.pose]; }
+    if (neu && !h.flug && P.liestSelbst && !angesagt.has(neu.w.id)) { angesagt.add(neu.w.id); P.sag(sag.textContent); }
     if (h.flug) sag.textContent = P.pico.sag(h.stern ? 'rocket' : 'fly').text;
     { const b = host.querySelector('.wk-ballon'); if (b) b.onclick = () => { sag.textContent = P.pico.sag('balloon').text; sag.classList.remove('geht'); P.sag(sag.textContent); }; }
     if (h.merke) stand.forEach((st) => { if (st.offen) h.merke(st.w.id); });

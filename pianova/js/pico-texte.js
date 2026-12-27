@@ -147,3 +147,36 @@ P.PICO_TEXTE = {
   // Wo liegt welche Taste? Für konkrete Hilfe statt allgemeiner Sprüche
   lage: { 0: 'direkt links neben den zwei schwarzen Tasten', 2: 'zwischen den zwei schwarzen Tasten', 4: 'direkt rechts neben den zwei schwarzen Tasten', 5: 'direkt links neben den drei schwarzen Tasten', 7: 'zwischen der ersten und zweiten der drei schwarzen Tasten', 9: 'zwischen der zweiten und dritten der drei schwarzen Tasten', 11: 'direkt rechts neben den drei schwarzen Tasten', 6: 'auf der schwarzen Taste rechts neben dem F', 1: 'auf der schwarzen Taste rechts neben dem C', 3: 'auf der schwarzen Taste rechts neben dem D', 8: 'auf der schwarzen Taste rechts neben dem G', 10: 'auf der schwarzen Taste rechts neben dem A' }
 };
+
+// Was Pico bei Emma laut sagt (Vorgabe vom 27.12.2026): Begrüßung, Lob und Ausrufe, neue Welten, Tipps auf der Startseite. Emma kann lesen,
+// Anweisungen zu Übungen stehen deshalb nur als Text da. Satz für Satz, genau wie oben geschrieben: Wer oben einen dieser Sätze ändert, ändert ihn auch hier
+// und nimmt ihn neu auf (tools/stimme_emma.py). Feste, Tipps und der Pausen-Hinweis kommen in P.emmaTexte (kids.js) dazu
+P.EMMA_SPRICHT = [
+  // Begrüßung, ohne Liedtitel
+  'Guten Morgen!', 'Hallo!', 'Guten Abend!', 'Psst!', 'Steck dein Keyboard an, sonst kann ich deine Sterne nicht zählen.',
+  'Ich bin Pico, dein Klavier-Coach.', 'Schön, dass du da bist!', 'Drück auf den großen Knopf.', 'Ich bin Pico.', 'Lass uns zusammen Klavier spielen!',
+  'Schön, dass du wieder da bist!', 'Da bist du ja!', 'Bereit für eine kleine Runde Musik?', 'Schön, dich zu sehen!', 'Wollen wir mit etwas Leichtem anfangen?',
+  'Ich hab dich vermisst!', 'Spielen wir zusammen ein Lied, das du schon kannst?', 'Schon {n} Aufgaben geschafft!', 'Du wirst immer besser.',
+  'Du hast den Schatz gefunden!', 'Jetzt sammeln wir noch alle Sterne.',
+  // Neue Welten und Karten
+  'Juhu, ein neuer Weg ist frei!', '{In} warten neue Aufgaben.',
+  'Schau mal, meine Fliegerbrille!', 'Von hier oben sieht man noch viel mehr.', 'Fliegst du mit ins Wolkenreich?',
+  'Psst, da oben wartet etwas auf uns.', 'Erst schaffen wir noch alle Inseln!',
+  'Eine Rakete!', 'Ab jetzt bist du die Kapitänin.', 'Ich fliege mit.',
+  'Der Abschlusssong sitzt!', 'Diese Wolkeninsel gehört jetzt dir.', 'Was für ein Auftritt!', 'Dieser Planet gehört jetzt dir.',
+  // Lob am Ende einer Aufgabe
+  'Wahnsinn!', 'Das war perfekt!', 'Jaaaa!', 'Drei Sterne!', 'Gib mir fünf!', 'Richtig stark!', 'Du bist auf einem super Weg!', 'Wow!', 'Das klingt schon richtig gut!',
+  'Gut gemacht!', 'Beim nächsten Mal klappt noch mehr.', 'Super gemacht!', 'Der erste Stern ist deiner.', 'Gut mitgespielt!', 'Im Takt ist das knifflig.', 'Es wird jedes Mal leichter.', 'Das war mutig!',
+  'Wow, das ging heute schon viel leichter!', 'Hast du das gemerkt?', 'Du bist besser als beim letzten Mal!',
+  'Das hast du ganz alleine geschafft!', 'Ich musste gar nicht helfen.', 'Ganz allein und fast ohne Fehler.', 'Du hast nicht aufgegeben.', 'Das ist richtig stark!', 'Das war knifflig, und du bist drangeblieben.', 'Super!',
+  'Das war knifflig.', 'Wollen wir es zusammen etwas leichter probieren?', 'Schwierige Stellen sind ganz normal.', 'Probieren wir es leichter?',
+  'Toll probiert!', 'Am echten Keyboard gibt es Sterne.', 'Geschafft!', 'Die nächste Aufgabe ist offen!', 'Das hast du geschafft!',
+  'Wow, alles gleich richtig!', 'Ich bin beeindruckt.', 'Noch eine Runde, und du knackst den nächsten Stern.', 'Richtig gut gemacht!', 'Kein Problem.', 'Übung macht den Meister, und ich übe mit dir.',
+  'Toll gespielt!', 'Challenge geschafft!', 'Gut gespielt!', 'Wow, ganz sicher!', 'Du hast einen neuen Sticker.',
+  // Lob im Wolkenreich und auf der Sternenreise
+  'Du hast alle Töne entdeckt!', 'Das sitzt!', 'Das hast du dir richtig erarbeitet.', 'Du bist nah dran!', 'Noch einmal, und es geht schon leichter.', 'Noch eine Runde, dann klappt es.', 'Die Töne kannst du schon!',
+  'Schön gespielt!', 'Das kannst du richtig gut.', 'Das wird schon!', 'Super, genau so übt man!', 'Das klappt schon richtig gut!', 'Das übst du heute schon super.', 'Das kannst du heute schon richtig gut.',
+  'Du hast es dir selbst erarbeitet!', 'Das kannst du!', 'Alles angekommen!', 'Deine Finger sind wach, jetzt kommt das Neue.', 'Gut überlegt!', 'Gefunden!',
+  // Lob fürs Erfinden
+  'Das hast du erfunden!', 'Dein erstes eigenes Stück!', 'Dein Stück gefällt mir!', 'Wunderbar!', 'Dein Zwischenspiel kommt mit ins Konzert.', 'Schon wieder etwas Neues!', 'Dein letztes Stück habe ich mir gemerkt.', 'Diese Melodie kommt in deinen Song!'
+];
