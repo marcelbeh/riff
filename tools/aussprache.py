@@ -18,12 +18,12 @@ ORT = Path(__file__).resolve().parent.parent
 LISTE = ORT / 'tools/aussprache.json'  # Wort → Lautschrift nach dem WOERTERBUCH, geschrieben von stimme.py
 
 # Englische Wörter und Tonnamen: so schreiben, wie ein deutsches Kind sie hört
-SCHREIBUNG = {'Happy Birthday': 'Häppi Börsdeh', 'Klavier-Coach': 'Klavier-Kohtsch', 'Band-Bass': 'Bänd-Bass', 'Band': 'Bänd', 'Challenge': 'Tschällendsch',
+SCHREIBUNG = {'When the Saints': 'Wenn se Ssehnts', 'Happy Birthday': 'Häppi Börsdeh', 'Klavier-Coach': 'Klavier-Kohtsch', 'Band-Bass': 'Bänd-Bass', 'Band': 'Bänd', 'Challenge': 'Tschällendsch',
               'Keyboard': 'Kiebord', 'Songs': 'Ssongs', 'Abschlusssong': 'Abschluss-Ssong', 'Song': 'Ssong', 'Michael, Row the Boat': 'Maikel, Roh se Boht', 'Michael': 'Maikel', 'Fis': 'Fiss', 'Cis': 'Ziss', 'Gis': 'Giss', 'Dis': 'Diss', 'Ais': 'A-iss'}
 ZAHL = 'null eins zwei drei vier fünf sechs sieben acht neun zehn elf zwölf dreizehn vierzehn fünfzehn sechzehn siebzehn achtzehn neunzehn'.split()
 
 # Falsche Lautschrift von espeak → richtige. Betonungszeichen im falschen Wort zählen nicht
-WOERTERBUCH = {'apʃlʊsɛszɔŋ': 'ˈapʃlʊsˌɔŋ', 'ɛszɔŋ': 'sˈɔŋ', 'ʃɑmɛːleːoːn': 'kamˈɛːleːˌɔn', 'hɛnʃən': 'hˈɛnsçən', 'ɡiːrafə': 'ɡiːrˈafə', 'voːf': 'vˈaʊ', 'peːɛsɛsteː': 'pst', 'kɛŋuːruː': 'kˈɛŋɡuːrˌuː',
+WOERTERBUCH = {'ɛszeːnts': 'sˈeːnts', 'apʃlʊsɛszɔŋ': 'ˈapʃlʊsˌɔŋ', 'ɛszɔŋ': 'sˈɔŋ', 'ʃɑmɛːleːoːn': 'kamˈɛːleːˌɔn', 'hɛnʃən': 'hˈɛnsçən', 'ɡiːrafə': 'ɡiːrˈafə', 'voːf': 'vˈaʊ', 'peːɛsɛsteː': 'pst', 'kɛŋuːruː': 'kˈɛŋɡuːrˌuː',
                'jɑkoːp': 'jˈɑːkoːp', 'mɑriː': 'mˈɛːriː', 'pɑpaɡaɪ': 'papaɡˈaɪ', 'fɔɾ': 'fˈoːɾ', 'vaɪhnaxtən': 'vˈaɪnaxtən', 'vaɪhnaxtsliːt': 'vˈaɪnaxtslˌiːt', 'vaɪhnaxtsliːdɜ': 'vˈaɪnaxtslˌiːdɜ',
                'lɑtɜnɛnliːt': 'latˈɛɾnənlˌiːt', 'lɑtɜnɛntsaɪt': 'latˈɛɾnəntsˌaɪt', 'ʃtɪkɜ': 'stˈɪkɜ', 'naxaɪnandɜ': 'nɑːxaɪnˈandɜ', 'fiːɾtəlmaɾʃ': 'fˈɪɾtəlmˌaɾʃ',
                'fiːɾtəl': 'fˈɪɾtəl', 'fʊxs': 'fˈʊks', 'daxs': 'dˈaks', 'vøːɡəl': 'fˈøːɡəl', 'draŋɛbliːbən': 'drˈanɡəblˌiːbən', 'nɛçstə': 'nˈɛːçstə', 'nɛçstən': 'nˈɛːçstən', 'ɔktɑːvə': 'ɔktˈɑːvə',
@@ -71,7 +71,7 @@ def regeln(wort, ipa):
     """Vergleicht Schreibung und Lautschrift eines Worts. Liefert, was nicht passt."""
     w, i, f = wort.lower(), re.sub('[ˈˌ]', '', ipa), []
     kern = re.sub('sch', '§', re.sub('([ns])schen$', r'\1s-chen', w))  # Häns-chen, biss-chen
-    kern = re.sub('chs', 'ks', kern) if re.search('(fu|da|se|wa|o)chs', w) else kern
+    kern = re.sub('chs', 'ks', kern) if re.search('(fu|da|se|wa|we|o)chs', w) else kern
     kern = re.sub('^ch', 'k', kern)  # Chamäleon
     ach, ich = r'(?<![eä])[aou]ch', r'(?<![aou])ch|(?<=eu)ch|(?<=äu)ch|(?<!e)ig$'
     if re.search(ach, kern) and 'x' not in i:
@@ -90,7 +90,7 @@ def regeln(wort, ipa):
         f.append('SP/ST nicht als Schp/Scht')
     if re.search(r'(^|[^t])z', w) and 'ts' not in i:
         f.append('Z nicht als TS')
-    if re.search('(fu|da|se|wa|o)chs', w) and 'ks' not in i:
+    if re.search('(fu|da|se|wa|we|o)chs', w) and 'ks' not in i:
         f.append('CHS nicht als KS')
     if re.match('v', w) and not i.startswith('f'):
         f.append('V nicht als F')

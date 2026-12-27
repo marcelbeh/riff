@@ -603,3 +603,14 @@ html[data-thema=hell] .wk-himmel .wk-karte{background:linear-gradient(180deg,#9C
 @media(prefers-reduced-motion:reduce){.wk-flug,.wk-flug .wk-pico,.wk-ballon{animation:none}}
 /* Pico im Ballon ist schmaler und höher als die stehende Figur */
 .wk-himmel .wk-karte.hoch .wk-pbild{width:auto;height:auto;max-width:clamp(64px,15vw,104px)}
+/* Wolkenreich, „Dein Zwischenspiel“: vier Takte mit Akkord und je vier Schlägen */
+.ktakte{list-style:none;display:grid;grid-template-columns:repeat(4,1fr);gap:var(--abstand-3);margin:18px 0 6px;padding:0;width:100%}
+.ktakte li{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;justify-items:center;padding:12px 10px;border-radius:16px;background:var(--ton-2);opacity:.65}
+.ktakte li.jetzt{opacity:1;box-shadow:inset 0 0 0 2px var(--brand)}
+.ktakte b{grid-column:1/-1;font-size:24px;line-height:1.1}
+.ktakte i{width:14px;height:14px;border-radius:50%;background:var(--ton-3,var(--linie))}
+.ktakte i.ton{background:var(--brand)}.ktakte i.an{outline:2px solid var(--schrift);outline-offset:2px}
+.kerfinden .ask{width:min(720px,100%)}
+@media(max-width:560px){.ktakte{grid-template-columns:repeat(2,1fr)}.kerfinden .ask .row{flex-wrap:wrap}.kerfinden .ask .row button{padding:0 16px;flex:1 0 auto}}
+/* iPad hoch: Der Name der Übung bleibt ganz lesbar, die Ansage daneben bricht um */
+@media(min-width:700px) and (max-width:1000px){.studio.kids .shead .stat{max-width:200px;line-height:1.2}}

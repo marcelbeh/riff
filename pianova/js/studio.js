@@ -101,7 +101,7 @@ P.studio = (root, song, opt = {}) => {
     kb.mark(m);
   }
   // Mit Griffen links heißt es „links C, rechts E“ statt einer langen Reihe von Tönen
-  const griffText = (L) => { const l = L.filter((n) => n.h === 'l'); if (!song.griffe || l.length < 3) return ''; const c = song.chords.filter((x) => x.b <= l[0].b + .01).pop(), r = L.filter((n) => n.h === 'r'); return c ? `links ${P.chordName(c.n)}${r.length ? ', rechts ' + r.map((n) => P.nameVon(n, song)).join(' und ') : ''}` : ''; };
+  const griffText = (L) => { const l = L.filter((n) => n.h === 'l'); if (opt.kids && l.length && l.length < L.length && !(song.griffe && l.length > 2)) return 'links ' + l.map((n) => P.nameVon(n, song)).join(' und ') + ', rechts ' + L.filter((n) => n.h === 'r').map((n) => P.nameVon(n, song)).join(' und '); if (!song.griffe || l.length < 3) return ''; const c = song.chords.filter((x) => x.b <= l[0].b + .01).pop(), r = L.filter((n) => n.h === 'r'); return c ? `links ${P.chordName(c.n)}${r.length ? ', rechts ' + r.map((n) => P.nameVon(n, song)).join(' und ') : ''}` : ''; };
   let mk = '';
   function status() {
     const e = $('.stat'), L = need(), nm = opt.noNames ? (L.length > 1 ? 'die Noten' : 'die Note') : griffText(L) || L.map((n) => P.nameVon(n, song) + (opt.kids && opt.tiere !== false ? ' ' + P.TIER(n.m)[1] : '')).join(' und ');
@@ -142,7 +142,7 @@ P.studio = (root, song, opt = {}) => {
     if (song.chords && song.chords.length) { c.textAlign = 'right'; song.chords.forEach((e) => { if (e.b > top || e.b < pos - .05) return; const y = Math.max(20, h - (e.b - pos) * pb - 8), t = P.chordName(e.n); c.font = '700 17px "DM Sans", sans-serif'; const tw = c.measureText(t).width; c.fillStyle = THEMA.farbe('akkord-grund'); c.beginPath(); c.roundRect(w - tw - 26, y - 18, tw + 18, 26, 8); c.fill(); c.fillStyle = THEMA.farbe('schrift'); c.fillText(t, w - 17, y); }); }
     if (teile.length) { c.textAlign = 'left'; c.font = '700 15px "DM Sans", sans-serif'; teile.forEach((e) => { if (e.b > top || e.b < pos - .05) return; const y = Math.max(20, h - (e.b - pos) * pb - 8), tw = c.measureText(e.n).width; c.fillStyle = THEMA.farbe('kupfer-hell'); c.beginPath(); c.roundRect(8, y - 18, tw + 18, 26, 8); c.fill(); c.fillStyle = THEMA.farbe('schrift-dunkel'); c.fillText(e.n, 17, y); }); }
     if (blind() && !st.done && !over.firstChild) { c.textAlign = 'center'; c.fillStyle = THEMA.farbe('schrift-3'); c.font = '600 18px "DM Sans", sans-serif'; c.fillText('Lies die Noten oben', w / 2, h / 2); }
-    if (st.sheet) P.sheet.draw(cvS, song, drawPos, { hand: st.hand, fingers: !opt.noNames, names: !opt.noNames });
+    if (st.sheet) P.sheet.draw(cvS, song, drawPos, { hand: st.hand, fingers: !opt.noNames, names: !opt.noNames, eine: opt.kids && avail === 'r' });
   }
   function kick() { if (!raf && !dead) { last = performance.now(); raf = requestAnimationFrame(tick); } }
   function tick(now) {
@@ -160,6 +160,8 @@ P.studio = (root, song, opt = {}) => {
       if (n.b >= b) break; if (n.b < a || n.b < st.from - .01 || n.b >= st.to - .01) continue;
       if (st.run === 'demo' ? vis(n) : !mine(n) && P.s.other && P.input.src !== 'mic') P.audio.tone(n.m, n.d * 60 / st.bpm, st.run === 'demo' ? .8 : .45);
     }
+    // Eigenes Zwischenspiel der Kinder: erklingt in seiner Lücke von selbst
+    if (opt.solo) for (const n of opt.solo) if (n.b >= a && n.b < b) P.audio.tone(n.m, n.d * 60 / st.bpm, .8);
     if (st.run === 'flow') { const e = evalPos(P.input.src), w = win(); act.forEach((n) => { if (!n.s && n.b < e - w) { n.s = 'miss'; st.miss++; fehler(n.b); P.right(false); ev('missed_note', { m: n.m }); } }); }
     const key = (st.run === 'demo' ? song.notes.filter(vis) : act).filter((n) => bald(n) || (b >= n.b - .02 && b < n.b + n.d - .06)).map((n) => n.m + (n.s || '') + (bald(n) ? 'v' : '')).join(); if (key !== mk) { mk = key; marks(); } expect();
     if ((b >= 0 && a < 0) || Math.floor(a) !== Math.floor(b)) status();
@@ -302,5 +304,5 @@ P.studio = (root, song, opt = {}) => {
   if (alt && !st.flow && st.gi > 0) for (let i = 0; i < Math.min(st.gi, alt.echt == null ? st.gi : +alt.echt || 0); i++) st.echt.add(i);
   // Anteil des Stücks, der wirklich auf dem Keyboard gespielt wurde (USB oder Mikrofon), für die Sterne der Kinder
   const echt = () => (st.flow ? (st.echt.size + st.tipp.size ? st.echt.size / (st.echt.size + st.tipp.size) : P.input.src === 'touch' ? 0 : 1) : st.echt.size / Math.max(1, groups.length));
-  return { stop, toggle, beispiel, st, over, kb, input, punkt, halte, echt };
+  return { zeichne: kick, stop, toggle, beispiel, st, over, kb, input, punkt, halte, echt };
 };

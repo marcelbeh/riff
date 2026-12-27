@@ -64,6 +64,8 @@ export const MERGE = {
     // Wolkenreich: Versuche je Schritt, und seit wann eine Aufgabe zwei Sterne hat (der dritte geht frühestens am nächsten Tag)
     if (p.fehl || q.fehl) kid.fehl = Object.fromEntries([...new Set([...Object.keys(obj(p.fehl)), ...Object.keys(obj(q.fehl))])].filter((k) => /^[\w-]{1,80}@[1-3]$/.test(k)).map((k) => [k, Math.max(num(obj(p.fehl)[k], 0, 999), num(obj(q.fehl)[k], 0, 999))]));
     if (p.reif || q.reif) kid.reif = Object.fromEntries(Object.entries(mapKeys(p.reif, q.reif, (x, y) => [x, y].filter(tagText).sort()[0])).filter(([, v]) => v));
+    // Eigenes Zwischenspiel: das vom eigenen Gerät, sonst das andere
+    const solo = [p.solo, q.solo].map((l) => (Array.isArray(l) ? l.filter((n) => Array.isArray(n) && n.length === 3 && n.every((v) => typeof v === 'number' && v >= 0 && v <= 127)).slice(0, 64) : [])).find((l) => l.length); if (solo) kid.solo = solo; else delete kid.solo;
     if (p.stufe || q.stufe) kid.stufe = mapKeys(p.stufe, q.stufe, (x, y) => Math.max(num(x, 0, 3), num(y, 0, 3)));
     r.kid = kid; return r;
   },

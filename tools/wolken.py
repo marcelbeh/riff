@@ -4,7 +4,7 @@
   python3 tools/wolken.py [Basis-URL]      Standard: http://localhost:8123/riff/
 
 Prüft: Abschlusssongs enthalten nur Geübtes, Freischaltung, drei Schritte, dritter Stern erst am nächsten Tag, Überholspur,
-alte Karte und Lenis Weg unverändert, Sicherung vollständig, zu spätes Spiel wird erklärt. Echte Hardware ersetzt er nicht.
+alle sechs Inseln spielbar, eigenes Zwischenspiel, alte Karte und Lenis Weg unverändert, Sicherung vollständig, zu spätes Spiel wird erklärt. Echte Hardware ersetzt er nicht.
 """
 import asyncio
 import json
@@ -88,10 +88,15 @@ async def gestern(pg):
 
 async def inhalt(b):
     pg = await auf(b)
-    r = await pg.evaluate("""() => { const an = (x) => { const l = x.folgen || [P.build({ title: '', by: '', lv: '', ch: '', ...x.song }).notes.map((n) => n.m)], t = new Set(), s = new Set(), d = new Set(); l.forEach((a) => a.forEach((m, i) => { t.add(m); if (i) s.add(a[i - 1] + '>' + m); })); if (x.song) P.build({ title: '', by: '', lv: '', ch: '', ...x.song }).notes.forEach((n) => d.add(n.d)); return { t, s, d }; };
-      return P.WOLKEN.map((w, i) => P.WOLKENWEG.filter((x) => x.welt === i)).filter((l) => l.length).map((l) => { const L = an(l[3]), U = l.slice(0, 3).map(an), fehlt = (k) => [...L[k]].filter((v) => !U.some((u) => u[k].has(v))); return { n: l.length, art: l.map((x) => x.art).join(), t: fehlt('t'), s: fehlt('s'), d: l[3].takt ? fehlt('d') : [] }; }); }""")
-    ok(len(r) >= 2 and all(x['n'] == 4 and x['art'] == 'aufgabe,aufgabe,aufgabe,lied' for x in r), 'Jede fertige Insel hat drei Übungen und einen Abschlusssong', r)
-    ok(all(not x['t'] and not x['s'] and not x['d'] for x in r), 'Abschlusssongs: kein Ton, kein Übergang und im Takt kein Notenwert, der nicht geübt wurde', r)
+    # Je Hand: Tasten oder Griffe, ihre Übergänge und Notenwerte. Lesespiele zählen mit ihren Notenpaaren
+    # Die Himmelsbühne ist das Konzert: Dort darf auch vorkommen, was auf den Inseln davor geübt wurde
+    r = await pg.evaluate("""() => { const an = (x) => { const e = { t: new Set(), s: new Set(), d: new Set() }; if (!x.song) { (x.folgen || []).forEach((a) => a.forEach((m, i) => { e.t.add('r' + m); if (i) e.s.add('r' + a[i - 1] + '>' + m); })); return e; }
+      const n = P.build({ title: '', by: '', lv: '', ch: '', ...x.song, notes: undefined }).notes; ['r', 'l'].forEach((h) => { const g = new Map(); n.filter((y) => y.h === h).forEach((y) => { const k = y.b.toFixed(2); g.set(k, [...(g.get(k) || []), y.m]); e.d.add(h + y.d); }); let alt = null; g.forEach((l) => { const k = l.sort((a, b) => a - b).join('+'); e.t.add(h + k); if (alt != null) e.s.add(h + alt + '>' + k); alt = k; }); }); return e; };
+      const alle = P.WOLKEN.map((w, i) => P.WOLKENWEG.filter((x) => x.welt === i)), letzte = alle.length - 1; return alle.map((l, i) => { const L = an(l[3]), U = [...(i === letzte ? alle.slice(0, i).flat() : []), ...l.slice(0, 3)].map(an), fehlt = (k) => [...L[k]].filter((v) => !U.some((u) => u[k].has(v))); return { n: l.length, art: l.map((x) => x.art).join(), t: fehlt('t'), s: fehlt('s'), d: l[3].takt ? fehlt('d') : [] }; }); }""")
+    ok(len(r) == 6 and all(x['n'] == 4 and x['art'] == 'aufgabe,aufgabe,aufgabe,lied' for x in r), 'Alle sechs Inseln haben drei Übungen und einen Abschlusssong', r)
+    ok(all(not x['t'] and not x['s'] and not x['d'] for x in r), 'Abschlusssongs: kein Ton, kein Griff, kein Übergang und im Takt kein Notenwert, der nicht geübt wurde', r)
+    r = await pg.evaluate("P.WOLKENWEG.filter((x) => x.song && x.song.griffe).map((x) => P.build({ title: '', by: '', lv: '', ...x.song, notes: undefined })).flatMap((s) => { const g = new Map(); s.notes.filter((n) => n.h === 'l').forEach((n) => g.set(n.b, [...(g.get(n.b) || []), n.m])); return [...g].filter(([b, l]) => { const c = s.chords.filter((x) => x.b <= b + .01).pop(), T = { C: [0, 4, 7], G: [7, 11, 2], F: [5, 9, 0] }[c && c.n]; return !T || l.some((m) => !T.includes(m % 12) || m < 41 || m > 53); }); })")
+    ok(not r, 'Alle Griffe links haben die Töne ihres Akkords und liegen unter der Melodie', r)
 
 
 async def tore(b):
@@ -190,10 +195,72 @@ async def takt(b):
     ok(r['sterne'].get('band-bass', 0) >= 2 and r['bald'] > 3, 'Band-Bass im Takt: Taste kündigt sich an, Sterne', r)
 
 
+GRUND = {x: 1 for x in INSELN}
+
+
+async def rest(b):
+    """Regenbogenbrücke bis Himmelsbühne: jede Aufgabe mit Licht und danach ohne, dazu Noten lesen, Erfinden und das Konzert."""
+    pg = await auf(b, kid={'flug': 1, 'hb': 1})
+    ids = await pg.evaluate("P.WOLKENWEG.filter((x) => x.welt > 1 && x.typ !== 'erfinden').map((x) => x.id)")
+    ok(len(ids) == 15, 'Fünfzehn neue Aufgaben zum Spielen', ids)
+    for i in ids:
+        await pg.evaluate("(i) => { const l = P.WOLKENWEG, w = l.find((x) => x.id === i).welt; l.forEach((x) => { P.s.kid.stars[x.id] = x.welt < w || (x.welt === w && x.id !== i) ? 3 : 0; }); P.save(); }", i)
+        eins, zwei = await spiel(pg, i), await spiel(pg, i)
+        im_takt = i in ('w-wechsel', 'w-konzert')
+        ok(eins['sterne'].get(i) == 1 and eins['licht'] > 0 and zwei['sterne'].get(i) == 2 and (im_takt or zwei['licht'] == 0), f'{i}: mit Licht entdeckt, dann ohne Licht geübt', [eins, zwei])
+    # Falsch gelesen: Hilfe kommt erst nach zwei Fehlern
+    await pg.evaluate("P.s.kid.stars['w-sternenlied'] = 1; P.save()")
+    await zu(pg, '#k-lied-w-sternenlied')
+    await pg.click('[data-i=los]')
+    ok(await pg.locator('.withsheet .sheet').is_visible() and await pg.locator('.kbd .r').count() == 0, 'Sternenlied: Noten sichtbar, keine Taste leuchtet')
+    for _ in range(2):
+        await pg.evaluate("__n(72); __f(72)")
+    ok(await pg.locator('.kbd .r').count() == 1, 'Nach zwei falschen Tasten leuchtet die richtige')
+    # Falsche Reihenfolge der Hände oder ein fehlender Ton im Griff zählt nicht
+    await pg.evaluate("Object.assign(P.s.kid.stars, { 'w-wache': 0, 'w-tor': 3, 'w-tuerme': 3 }); P.save()")
+    await zu(pg, '#k-lied-w-wache')
+    await pg.click('[data-i=los]')
+    ok('links C, rechts E' in await pg.inner_text('.stat'), 'Beide Hände: Pico sagt, was links und was rechts kommt', await pg.inner_text('.stat'))
+    vor = await pg.evaluate("(async () => { [43, 48, 64].forEach(__n); await new Promise((r) => setTimeout(r, 120)); const w = P.input.want.slice(); [43, 48, 64].forEach(__f); return w; })()")
+    ok(vor == [52], 'Fehlt ein Ton im Griff, wartet die App darauf', vor)
+
+
+ERFINDEN = """async (n) => { const w = (ms) => new Promise((r) => setTimeout(r, ms)); document.querySelector('[data-e=spiel]').click();
+  while (document.querySelector('.stat').textContent !== 'Jetzt du!') await w(20); for (let i = 0; i < n; i++) { const m = [60, 64, 67, 69, 67, 64, 62, 60][i % 8]; __n(m); __f(m); await w(720); }
+  while (!document.querySelector('.kerfinden .kpico')) await w(60); return document.querySelector('.ask').innerText; }"""
+
+
+async def erfinden(b):
+    vorher = {**GRUND, **{x: 3 for x in ('w-anlauf', 'w-schluss', 'w-huepfer', 'w-susanna', 'w-tropfen', 'w-niesel', 'w-rudern', 'w-michael', 'w-bogen', 'w-farben', 'w-beide', 'w-saints', 'w-tor', 'w-tuerme', 'w-wache', 'w-mary', 'w-leucht', 'w-sprung', 'w-leiter', 'w-sternenlied', 'w-dritter', 'w-wechsel')}}
+    pg = await auf(b, sterne=vorher, kid={'flug': 1, 'hb': 1}, seite='#k-lied-w-solo')
+    t = await pg.evaluate(ERFINDEN, 2)
+    ok('ein paar Töne mehr' in t and not await pg.evaluate("P.s.kid.stars['w-solo']"), 'Erfinden: Zwei Töne sind noch kein Stück, aber auch kein Fehler', t)
+    t = await pg.evaluate(ERFINDEN, 8)
+    ok('Das hast du erfunden' in t, 'Nach dem Spielen erklingt das Stück, dann fragt Pico', t)
+    await pg.click('[data-e=nehmen]')
+    r = await pg.evaluate("[P.s.kid.stars['w-solo'], P.s.kid.solo]")
+    ok(r[0] == 1 and len(r[1]) >= 6 and all(0 <= n[1] < 16 and n[1] * 2 % 1 == 0 for n in r[1]), 'Das Stück ist gespeichert, ein Stern', r)
+    r = await pg.evaluate("async () => { const m = await import('../js/sicherung.js'), a = JSON.parse(JSON.stringify(P.s)), M = m.MERGE['pianova.kids']; return [M(a, {}).kid.solo, M({ kid: {} }, a).kid.solo, a.kid.solo]; }")
+    ok(r[0] == r[2] and r[1] == r[2], 'Sicherung behält das eigene Stück', r)
+    r = await pg.evaluate("""async () => { const { mische, auszug } = await import('../js/abgleich.js'), k = 'pianova.kids', st = (n) => { const a = JSON.parse(JSON.stringify(P.s)); a.kid.solo = [[n, 0, 1]]; return auszug(k, a); }, alt = st(60), neu = st(67);
+      return [mische(k, alt, alt, neu), mische(k, alt, neu, alt)].map((x) => x.kid.solo[0][0]); }""")
+    ok(r == [67, 67], 'Zwei Geräte: Das neu erfundene Stück kommt an, das alte überschreibt es nicht', r)
+    await pg.evaluate("Object.assign(P.s.kid.stars, { 'w-solo': 3, 'w-konzert': 1 }); P.save()")
+    await zu(pg, '#start')
+    await pg.evaluate(MERKER)
+    await pg.evaluate("window.__toene = []; const t = P.audio.tone; P.audio.tone = (m, d, v) => { const s = __S && __S(); if (s) __toene.push([m, s.pos]); return t(m, d, v); }; location.hash = '#k-lied-w-konzert'")
+    await pg.wait_for_timeout(700)
+    r = await pg.evaluate(SPIEL, [0, 0.0])
+    solo = await pg.evaluate("[__toene.filter(([, p]) => p >= 62.9 && p < 80).map(([m]) => m), P.s.kid.solo.map((n) => n[0])]")
+    ok(r['sterne'].get('w-konzert') == 2 and solo[0] == solo[1], 'Im Konzert erklingt in der Mitte das eigene Zwischenspiel', [r['sterne'].get('w-konzert'), solo])
+    await zu(pg, '#k-welt-himmelsbuehne')
+    ok(await pg.locator('.kzugabe a').count() == 5, 'Nach dem Konzert: Zugabe mit den fünf anderen Abschlusssongs')
+
+
 async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch(**({'executable_path': os.environ['CHROME']} if os.environ.get('CHROME') else {}), args=['--autoplay-policy=no-user-gesture-required'])
-        for teil in (inhalt, tore, schritte, takt, offen):
+        for teil in (inhalt, tore, schritte, takt, offen, rest, erfinden):
             await teil(b)
         await b.close()
     print('\nDas Wolkenreich arbeitet wie geplant.' if not FEHLER else f'\n{len(FEHLER)} Fehler: ' + '; '.join(FEHLER))
