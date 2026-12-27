@@ -136,8 +136,8 @@ async def main():
         ok(w == 3, 'Umkehrungen-Übung wartet auf drei Töne', str(w))
 
         # 7. Kids (v126): neue Welt hinten angehängt, alte Stände unverändert, Pico wiederholt, Spiele mit Stufen, Trommel
-        await waehle('emma', K + '#start')
-        await pg.evaluate("() => { P.s.kid.stars = {}; ['finde-cde','finde-fuenf','treppe','haenschen1','takt1','takt2','takt3','jakob','melodie-echo','frosch','neues-a','entchen','akkord1','akkord2','links','haenschen2','hohe-toene','hb1','hb2','noten-detektiv','geburtstag'].forEach((id, i) => { P.s.kid.stars[id] = i % 2 ? 3 : 1; }); P.save(); }")
+        await waehle('emma', K + '#start')  # Neues öffnet sich erst mit drei Sternen davor (tools/emmaweg.py)
+        await pg.evaluate("() => { P.s.kid.stars = {}; ['finde-cde','finde-fuenf','treppe','haenschen1','takt1','takt2','takt3','jakob','melodie-echo','frosch','neues-a','entchen','akkord1','akkord2','links','haenschen2','hohe-toene','hb1','hb2','noten-detektiv','geburtstag'].forEach((id, i) => { P.s.kid.stars[id] = 3; }); P.s.kid.stars.lamm = 1; P.s.kid.warm = P.day(); P.save(); }")
         await pg.goto(K + '#weltkarte'); await pg.wait_for_timeout(800)
         ok(await pg.locator('.wk-leiste button').count() == 7 and await pg.locator('.wk-insel').count() == 7, 'Alle sieben Welten stehen mit Bild auf der Karte')
         await pg.goto(K + '#weltkarte'); await pg.goto(K + '#start'); await pg.wait_for_timeout(600)
@@ -204,7 +204,7 @@ async def main():
 
         # 11. v130 Kids: Welt 7 Band-Bühne mit Begleitband im Kids-Studio
         await waehle('emma', K + '#start')
-        await pg.evaluate("() => { ['schwarz-finden','schwarz-lauf','schwarz-echo','schwarz-lied'].forEach((id) => { P.s.kid.stars[id] = 2; }); P.save(); }")
+        await pg.evaluate("() => { ['schwarz-finden','schwarz-lauf','schwarz-echo','schwarz-lied'].forEach((id) => { P.s.kid.stars[id] = 3; }); P.save(); }")
         await pg.goto(K + '#weltkarte'); await pg.goto(K + '#start'); await pg.wait_for_timeout(600)
         g = await pg.inner_text('.kgo')
         ok('Band-Bass' in g, 'Nach den schwarzen Inseln geht es auf die Band-Bühne', g[:80])
