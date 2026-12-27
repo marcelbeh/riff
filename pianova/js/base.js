@@ -233,7 +233,7 @@ P.toast = (t) => { const e = document.getElementById('toast'); e.textContent = t
 P.own = {
   add(song) {
     const id = 'eigen-' + Date.now().toString(36);
-    const d = { title: song.title, by: song.by, bpm: song.bpm, beats: song.beats, pick: song.pick, flat: song.flat, end: song.end, n: song.notes.map((n) => [n.h === 'r' ? 1 : 0, n.m, +n.b.toFixed(3), +n.d.toFixed(3), n.f || 0]) };
+    const d = { title: song.title, by: song.by, quelle: song.quelle, bpm: song.bpm, beats: song.beats, pick: song.pick, flat: song.flat, end: song.end, n: song.notes.map((n) => [n.h === 'r' ? 1 : 0, n.m, +n.b.toFixed(3), +n.d.toFixed(3), n.f || 0]) };
     const ok = ls.set('pianova.song.' + id, JSON.stringify(d)); P.s.own.push({ id, title: d.title, by: d.by }); P.save();
     return { id, ok };
   },
@@ -243,4 +243,6 @@ P.own = {
   },
   del(id) { ls.del('pianova.song.' + id); P.s.own = P.s.own.filter((o) => o.id !== id); delete P.s.songs[id]; P.s.fav = P.s.fav.filter((x) => x !== id); if (P.s.last && P.s.last.id === id) P.s.last = null; P.save(); }
 };
+// Stammt der Song aus einer MIDI-Datei? Vor dem Feld „quelle“ geladene Songs: MIDI hatte immer „Eigene Datei“ als Angabe
+P.ausMidi = (s) => s.quelle ? s.quelle === 'midi' : !!s.own && s.by === 'Eigene Datei';
 P.song = (id) => { const s = P.SONGS.find((x) => x.id === id); return s ? P.build(s) : P.own.get(id); };

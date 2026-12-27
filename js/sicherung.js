@@ -127,7 +127,7 @@ export const cleanPassage = (p) => {
 const cleanSong = (v) => {
   const s = obj(v); if (!Array.isArray(s.n) || !s.n.length) return null;
   const n = s.n.filter(Array.isArray).slice(0, 50000).map((x) => [num(x[0], 0, 1), Math.round(num(x[1], 36, 96)), num(x[2], 0, 1e5), num(x[3], .05, 1e4), Math.round(num(x[4], 0, 5))]);
-  return { title: String(s.title || 'Eigener Song').slice(0, 120), by: String(s.by || '').slice(0, 120), bpm: num(s.bpm, 20, 300), beats: num(s.beats, 1, 16), pick: num(s.pick, 0, 16), flat: !!s.flat, end: num(s.end, 1, 1e5), n };
+  return { title: String(s.title || 'Eigener Song').slice(0, 120), by: String(s.by || '').slice(0, 120), ...(['midi', 'noten'].includes(s.quelle) ? { quelle: s.quelle } : {}), bpm: num(s.bpm, 20, 300), beats: num(s.beats, 1, 16), pick: num(s.pick, 0, 16), flat: !!s.flat, end: num(s.end, 1, 1e5), n };
 };
 
 export async function collect() {
