@@ -18,12 +18,12 @@ ORT = Path(__file__).resolve().parent.parent
 LISTE = ORT / 'tools/aussprache.json'  # Wort → Lautschrift nach dem WOERTERBUCH, geschrieben von stimme.py
 
 # Englische Wörter und Tonnamen: so schreiben, wie ein deutsches Kind sie hört
-SCHREIBUNG = {'When the Saints': 'Wenn se Ssehnts', 'Happy Birthday': 'Häppi Börsdeh', 'Klavier-Coach': 'Klavier-Kohtsch', 'Band-Bass': 'Bänd-Bass', 'Band': 'Bänd', 'Challenge': 'Tschällendsch',
+SCHREIBUNG = {r'Am(?= (und|zu|liegen)\b|[.,])': 'A-Moll', 'When the Saints': 'Wenn se Ssehnts', 'Happy Birthday': 'Häppi Börsdeh', 'Klavier-Coach': 'Klavier-Kohtsch', 'Band-Bass': 'Bänd-Bass', 'Band': 'Bänd', 'Challenge': 'Tschällendsch',
               'Keyboard': 'Kiebord', 'Songs': 'Ssongs', 'Abschlusssong': 'Abschluss-Ssong', 'Song': 'Ssong', 'Michael, Row the Boat': 'Maikel, Roh se Boht', 'Michael': 'Maikel', 'Fis': 'Fiss', 'Cis': 'Ziss', 'Gis': 'Giss', 'Dis': 'Diss', 'Ais': 'A-iss'}
 ZAHL = 'null eins zwei drei vier fünf sechs sieben acht neun zehn elf zwölf dreizehn vierzehn fünfzehn sechzehn siebzehn achtzehn neunzehn'.split()
 
 # Falsche Lautschrift von espeak → richtige. Betonungszeichen im falschen Wort zählen nicht
-WOERTERBUCH = {'ɛszeːnts': 'sˈeːnts', 'apʃlʊsɛszɔŋ': 'ˈapʃlʊsˌɔŋ', 'ɛszɔŋ': 'sˈɔŋ', 'ʃɑmɛːleːoːn': 'kamˈɛːleːˌɔn', 'hɛnʃən': 'hˈɛnsçən', 'ɡiːrafə': 'ɡiːrˈafə', 'voːf': 'vˈaʊ', 'peːɛsɛsteː': 'pst', 'kɛŋuːruː': 'kˈɛŋɡuːrˌuː',
+WOERTERBUCH = {'ɛɾraɪkst': 'ɛɾrˈaɪçst', 'hœkstə': 'hˈøːçstə', 'famiːlɪʲə': 'famˈiːlɪə', 'rɑkətə': 'rakˈeːtə', 'baʊplɑːn': 'bˈaʊplɑːn', 'ʃvɑnənzeː': 'ʃvˈɑːnənzˌeː', 'pɔpzɔŋs': 'pˈɔpsɔŋs', 'kɑpiːtɛːnɪn': 'kapiːtˈɛːnɪn', 'ɛszeːnts': 'sˈeːnts', 'apʃlʊsɛszɔŋ': 'ˈapʃlʊsˌɔŋ', 'ɛszɔŋ': 'sˈɔŋ', 'ʃɑmɛːleːoːn': 'kamˈɛːleːˌɔn', 'hɛnʃən': 'hˈɛnsçən', 'ɡiːrafə': 'ɡiːrˈafə', 'voːf': 'vˈaʊ', 'peːɛsɛsteː': 'pst', 'kɛŋuːruː': 'kˈɛŋɡuːrˌuː',
                'jɑkoːp': 'jˈɑːkoːp', 'mɑriː': 'mˈɛːriː', 'pɑpaɡaɪ': 'papaɡˈaɪ', 'fɔɾ': 'fˈoːɾ', 'vaɪhnaxtən': 'vˈaɪnaxtən', 'vaɪhnaxtsliːt': 'vˈaɪnaxtslˌiːt', 'vaɪhnaxtsliːdɜ': 'vˈaɪnaxtslˌiːdɜ',
                'lɑtɜnɛnliːt': 'latˈɛɾnənlˌiːt', 'lɑtɜnɛntsaɪt': 'latˈɛɾnəntsˌaɪt', 'ʃtɪkɜ': 'stˈɪkɜ', 'naxaɪnandɜ': 'nɑːxaɪnˈandɜ', 'fiːɾtəlmaɾʃ': 'fˈɪɾtəlmˌaɾʃ',
                'fiːɾtəl': 'fˈɪɾtəl', 'fʊxs': 'fˈʊks', 'daxs': 'dˈaks', 'vøːɡəl': 'fˈøːɡəl', 'draŋɛbliːbən': 'drˈanɡəblˌiːbən', 'nɛçstə': 'nˈɛːçstə', 'nɛçstən': 'nˈɛːçstən', 'ɔktɑːvə': 'ɔktˈɑːvə',
@@ -96,7 +96,7 @@ def regeln(wort, ipa):
         f.append('V nicht als F')
     if 'pf' in w and 'pf' not in i:
         f.append('PF fehlt')
-    if re.search(r'ng', w) and 'ŋ' not in i and not re.search('ng(e)?(eb|ek|es)', w):
+    if re.search(r'ng', w) and 'ŋ' not in i and not re.search('ng(e)?(eb|ek|es|riff)', w):
         f.append('NG fehlt')
     if 'ü' in w and not re.search('[yʏ]', i) or 'ö' in w and not re.search('[øœ]', i) or 'ä' in re.sub('äu', '', w) and not re.search('ɛ', i):
         f.append('Umlaut fehlt')

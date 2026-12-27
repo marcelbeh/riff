@@ -9,7 +9,7 @@ on:
 jobs:
   pruefung:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -55,6 +55,8 @@ jobs:
         run: python3 tools/kidslehrplan.py http://localhost:8123/riff/
       - name: Picos Wolkenreich und Spielen im Takt
         run: python3 tools/wolken.py http://localhost:8123/riff/
+      - name: Picos Sternenreise
+        run: python3 tools/sterne.py http://localhost:8123/riff/
       - name: Griffe links, Melodie rechts
         run: python3 tools/griffe.py http://localhost:8123/riff/
       - name: Offline-Betrieb und Updates

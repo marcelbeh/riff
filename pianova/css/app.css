@@ -614,3 +614,17 @@ html[data-thema=hell] .wk-himmel .wk-karte{background:linear-gradient(180deg,#9C
 @media(max-width:560px){.ktakte{grid-template-columns:repeat(2,1fr)}.kerfinden .ask .row{flex-wrap:wrap}.kerfinden .ask .row button{padding:0 16px;flex:1 0 auto}}
 /* iPad hoch: Der Name der Übung bleibt ganz lesbar, die Ansage daneben bricht um */
 @media(min-width:700px) and (max-width:1000px){.studio.kids .shead .stat{max-width:200px;line-height:1.2}}
+/* Picos Sternenreise: Karte, Planeten, Funkspruch, Kniffelstelle, eigener Song */
+.wk-all .wk-karte{background:linear-gradient(180deg,#0E0826,#2A1452 60%,#5B2B78)}html[data-thema=hell] .wk-all .wk-karte{background:linear-gradient(180deg,#C9B8F5,#A9C4FA 55%,#F3C6E4)}
+.khand{display:flex;align-items:center;gap:12px;margin:0 0 18px;padding:12px 18px;border-radius:16px;background:var(--flaeche);border:1px solid var(--line)}.khand>span:first-child{font-size:26px}
+.kmappe{margin-top:26px}.kmappe-platz{display:flex;align-items:stretch;gap:8px}.kmappe-platz .kli{flex:1;min-width:0}.kmappe-platz .btn2{align-self:center;padding:0 14px}.kmappe-leer{text-align:left;width:100%;border-style:dashed}.kmappe-tipp{color:var(--schrift-2)}.kmappe-wahl{display:grid;gap:8px}.kmappe-wahl .btn2{justify-content:flex-start}
+.kvorher{display:grid;gap:16px;max-width:760px;margin:0 auto;padding:clamp(18px,4vw,34px)}.kvorher h1{font-size:var(--titel-l);margin:0}.kvorher h2{margin:4px 0 -6px;font-size:var(--text-xl)}.kvorher .row{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.kwahl3 button{flex:1;min-height:56px}.kwahl3 span{margin-right:8px}.kideen{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.kideen [aria-pressed=true]{box-shadow:inset 0 0 0 3px var(--brand)}
+.kkette{display:flex;flex-wrap:wrap;align-items:center;gap:12px}.kkette>b{min-width:62px}.kkette .seg button{min-width:56px;min-height:52px;font-weight:800}.kende{display:grid;text-align:center;line-height:1.1}.kende small{color:var(--schrift-2)}
+.kstellen{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-top:14px}.kkniffel{width:min(640px,100%)}.kkniffel .row{flex-wrap:wrap}
+.krunden .ask{width:min(720px,100%)}.kseq{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:12px 0}.kseq i{display:grid;place-items:center;min-width:44px;height:44px;padding:0 8px;border-radius:14px;font-style:normal;font-weight:800;font-size:20px;background:var(--ton-2);color:var(--schrift);box-shadow:inset 0 -4px 0 var(--kc,var(--linie));opacity:.75}.kseq i.jetzt{opacity:1;outline:3px solid var(--brand);outline-offset:2px}.kseq i.on{opacity:1;background:var(--kc,var(--brand));color:var(--note-schrift-kids,#1B1522)}.kseq.kakk i{min-width:72px;height:64px;font-size:28px}
+.ktakte b small{font-size:13px;font-weight:600;color:var(--schrift-2);display:block}
+@media(max-width:560px){.kkette{justify-content:space-between}.kkette .seg{order:3;width:100%}.kkette .seg button{flex:1}.kkette>span[aria-hidden]{display:none}.kideen{grid-template-columns:1fr}.kseq i{min-width:36px;height:38px;font-size:17px}.kmappe-platz{flex-direction:column}.kkniffel .row button,.krunden .row button{padding:0 14px}}
+@media(max-height:520px){.krunden .kseq{margin:4px 0}.krunden .kseq i{height:34px}}
+.khand>span:first-child{flex:none;min-width:34px}
+@media(max-width:560px){.kres .row{flex-wrap:wrap}.kres .row button{flex:1 0 auto;padding:0 14px}}

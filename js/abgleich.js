@@ -53,8 +53,8 @@ export function mische(k, b, l, r) {
     const m = auszug(k, MERGE[k](l, r)); m.days = tage(B && obj(B.days), l.days, r.days); m.fav = menge(B && B.fav, l.fav, r.fav);
     // Schwierige Takte verschwinden, sobald der Song auf einem Gerät gelungen ist
     Object.keys(m.songs).forEach((s) => { const h = drei(obj(obj(B && B.songs)[s]).hart || null, obj(l.songs[s]).hart || null, obj(r.songs[s]).hart || null, () => m.songs[s].hart || null); if (h) m.songs[s].hart = h; else delete m.songs[s].hart; });
-    // Eigenes Zwischenspiel im Wolkenreich: Das neu erfundene zählt, auch wenn es auf dem anderen Gerät entstand
-    if (m.kid) { const eins = (x) => obj(obj(x).kid).solo || null, solo = drei(eins(B), eins(l), eins(r), (p, q) => p || q); if (solo) m.kid.solo = solo; else delete m.kid.solo; }
+    // Eigenes Zwischenspiel, eigener Song und Konzertmappe: Das neue zählt, auch wenn es auf dem anderen Gerät entstand
+    if (m.kid) ['solo', 'song', 'mappe'].forEach((f) => { const eins = (x) => obj(obj(x).kid)[f] || null, neu = drei(eins(B), eins(l), eins(r), (p, q) => p || q); if (neu) m.kid[f] = neu; else delete m.kid[f]; });
     return m;
   }
   // Messwerte: Summen und Anzahlen beider Geräte zählen zusammen

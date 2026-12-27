@@ -59,13 +59,18 @@ export const MERGE = {
   'pianova.kids': (a, b) => {
     const r = keyboard(a, b), p = obj(obj(a).kid), q = obj(obj(b).kid), st = (x, y) => Math.max(num(x, 0, 3), num(y, 0, 3));
     const kid = { ...p, stars: mapKeys(p.stars, q.stars, st), games: mapKeys(p.games, q.games, st), offen: !!p.offen, log: protokoll(p.log, q.log), welten: mapKeys(p.welten, q.welten, () => 1) };
-    ['entdeckt', 'besser', 'zaeh', 'hb', 'flug'].forEach((k) => { if (p[k] || q[k]) kid[k] = 1; });
+    ['entdeckt', 'besser', 'zaeh', 'hb', 'flug', 'rakete'].forEach((k) => { if (p[k] || q[k]) kid[k] = 1; });
     const seit = [p.besucht, q.besucht].filter(tagText).sort()[0]; if (seit) kid.besucht = seit;
     // Wolkenreich: Versuche je Schritt, und seit wann eine Aufgabe zwei Sterne hat (der dritte geht frühestens am nächsten Tag)
     if (p.fehl || q.fehl) kid.fehl = Object.fromEntries([...new Set([...Object.keys(obj(p.fehl)), ...Object.keys(obj(q.fehl))])].filter((k) => /^[\w-]{1,80}@[1-3]$/.test(k)).map((k) => [k, Math.max(num(obj(p.fehl)[k], 0, 999), num(obj(q.fehl)[k], 0, 999))]));
     if (p.reif || q.reif) kid.reif = Object.fromEntries(Object.entries(mapKeys(p.reif, q.reif, (x, y) => [x, y].filter(tagText).sort()[0])).filter(([, v]) => v));
     // Eigenes Zwischenspiel: das vom eigenen Gerät, sonst das andere
     const solo = [p.solo, q.solo].map((l) => (Array.isArray(l) ? l.filter((n) => Array.isArray(n) && n.length === 3 && n.every((v) => typeof v === 'number' && v >= 0 && v <= 127)).slice(0, 64) : [])).find((l) => l.length); if (solo) kid.solo = solo; else delete kid.solo;
+    // Sternenreise: eigener Song (Akkorde und Melodie), Konzertmappe, erledigte Funksprüche
+    const toene = (l) => (Array.isArray(l) ? l.filter((n) => Array.isArray(n) && n.length === 3 && n.every((v) => typeof v === 'number' && v >= 0 && v <= 127)).slice(0, 64) : []), AK = ['C', 'F', 'G', 'Am'];
+    const eigener = [p.song, q.song].map((s) => { const o = obj(s), m = toene(o.m); return AK.includes(o.a) && AK.includes(o.b) ? { a: o.a, b: o.b, ...(m.length ? { m } : {}) } : null; }).find(Boolean); if (eigener) kid.song = eigener; else delete kid.song;
+    const mappe = [p.mappe, q.mappe].map((l) => (Array.isArray(l) ? l.filter((s) => typeof s === 'string' && /^[\w-]{1,80}$/.test(s)).slice(0, 3) : [])).find((l) => l.length); if (mappe) kid.mappe = mappe; else delete kid.mappe;
+    if (p.funk || q.funk) kid.funk = mapKeys(p.funk, q.funk, () => 1);
     if (p.stufe || q.stufe) kid.stufe = mapKeys(p.stufe, q.stufe, (x, y) => Math.max(num(x, 0, 3), num(y, 0, 3)));
     r.kid = kid; return r;
   },

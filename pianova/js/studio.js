@@ -25,7 +25,7 @@ P.studio = (root, song, opt = {}) => {
     </div>
     <canvas class="sheet" aria-label="Noten, rechte Hand violett, linke Hand kupfer" role="img"></canvas>
     <div class="fall"><canvas aria-hidden="true"></canvas><div class="over"></div></div><div class="glow"></div><div class="keys"></div>
-    <footer class="sfoot"><span class="bar"></span><div class="prog"><i></i>${teile.slice(1).map((p) => `<u style="left:${p.b / song.end * 100}%"></u>`).join('')}<input type="range" min="0" max="1000" value="0" aria-label="Stelle im Stück"></div><button class="rnd" data-a="back" aria-label="Zurück">${I('rueck', 28)}</button><button class="demo"></button><button class="play"></button><button class="rnd" data-a="fwd" aria-label="Weiter">${I('vor', 28)}</button><button class="box again">Von vorn</button>${lite ? '' : '<p class="tasten" aria-hidden="true"><kbd>Leertaste</kbd> Play · <kbd>←</kbd><kbd>→</kbd> Takt · <kbd>A</kbd><kbd>B</kbd> Loop setzen · <kbd>L</kbd> Loop · <kbd>R</kbd> Loop-Anfang · <kbd>+</kbd><kbd>−</kbd> Tempo · <kbd>?</kbd> Alle</p>'}</footer></div>`;
+    <footer class="sfoot"><span class="bar"></span><div class="prog"><i></i>${teile.slice(1).map((p) => `<u style="left:${p.b / song.end * 100}%"></u>`).join('')}<input type="range" min="0" max="1000" value="0" aria-label="Stelle im Stück"></div><button class="rnd" data-a="back" aria-label="Zurück">${I('rueck', 28)}</button><button class="demo"></button><button class="play"></button><button class="rnd" data-a="fwd" aria-label="Weiter">${I('vor', 28)}</button>${opt.tipp ? '<button class="box tippb">💡 Tipp</button>' : ''}<button class="box again">Von vorn</button>${lite ? '' : '<p class="tasten" aria-hidden="true"><kbd>Leertaste</kbd> Play · <kbd>←</kbd><kbd>→</kbd> Takt · <kbd>A</kbd><kbd>B</kbd> Loop setzen · <kbd>L</kbd> Loop · <kbd>R</kbd> Loop-Anfang · <kbd>+</kbd><kbd>−</kbd> Tempo · <kbd>?</kbd> Alle</p>'}</footer></div>`;
   const $ = (q) => root.querySelector(q), cvF = $('.fall canvas'), cvS = $('.sheet'), over = $('.over');
   // Tastenkürzel wie im Gitarren-Studio: Leertaste Play, Pfeile Takt zurück und vor, A und B Loop setzen, L Loop an oder aus, Plus und Minus Tempo, R Loop-Anfang (ohne Loop: von vorn)
   const taste = (e) => {
@@ -117,7 +117,7 @@ P.studio = (root, song, opt = {}) => {
     if (!lite) { const tl = teile.find((p) => barAt(p.b) === st.la && barAt(p.end - 1) === st.lb); $('.lb').innerHTML = '<span class="lang">Loop: </span>' + P.esc(tl ? tl.n : st.la === st.lb ? 'Takt ' + st.la : 'Takt ' + st.la + '–' + st.lb); $('.loop .sw').setAttribute('aria-checked', st.loop); }
     if (mitBand) $('.band .sw').setAttribute('aria-checked', P.s.band);
     const p = $('.play'); p.hidden = !st.flow; p.innerHTML = I(st.run === 'flow' ? 'pause' : 'start', 32); p.setAttribute('aria-label', st.run === 'flow' ? 'Anhalten' : 'Mitspielen');
-    const dm = $('.demo'); dm.innerHTML = st.run === 'demo' ? I('pause', 22) + 'Stopp' : I('start', 22) + 'Vorspielen'; dm.classList.toggle('zwei', st.flow); $('.studio').classList.toggle('imtakt', st.flow);
+    const dm = $('.demo'); dm.innerHTML = st.run === 'demo' ? I('pause', 22) + 'Stopp' : I('start', 22) + (opt.tipp ? 'Anhören' : 'Vorspielen'); dm.classList.toggle('zwei', st.flow); $('.studio').classList.toggle('imtakt', st.flow); if (opt.tipp) $('.tippb').hidden = st.flow;
     const i = $('.ein'); i.innerHTML = I(P.input.src === 'mic' ? 'mikro' : P.input.src === 'midi' ? 'kabel' : 'tipp', 22); i.className = 'inp ein' + (P.input.ok ? ' ok' : '');
     status(); marks(); expect(); foot();
   }
@@ -142,7 +142,7 @@ P.studio = (root, song, opt = {}) => {
     if (song.chords && song.chords.length) { c.textAlign = 'right'; song.chords.forEach((e) => { if (e.b > top || e.b < pos - .05) return; const y = Math.max(20, h - (e.b - pos) * pb - 8), t = P.chordName(e.n); c.font = '700 17px "DM Sans", sans-serif'; const tw = c.measureText(t).width; c.fillStyle = THEMA.farbe('akkord-grund'); c.beginPath(); c.roundRect(w - tw - 26, y - 18, tw + 18, 26, 8); c.fill(); c.fillStyle = THEMA.farbe('schrift'); c.fillText(t, w - 17, y); }); }
     if (teile.length) { c.textAlign = 'left'; c.font = '700 15px "DM Sans", sans-serif'; teile.forEach((e) => { if (e.b > top || e.b < pos - .05) return; const y = Math.max(20, h - (e.b - pos) * pb - 8), tw = c.measureText(e.n).width; c.fillStyle = THEMA.farbe('kupfer-hell'); c.beginPath(); c.roundRect(8, y - 18, tw + 18, 26, 8); c.fill(); c.fillStyle = THEMA.farbe('schrift-dunkel'); c.fillText(e.n, 17, y); }); }
     if (blind() && !st.done && !over.firstChild) { c.textAlign = 'center'; c.fillStyle = THEMA.farbe('schrift-3'); c.font = '600 18px "DM Sans", sans-serif'; c.fillText('Lies die Noten oben', w / 2, h / 2); }
-    if (st.sheet) P.sheet.draw(cvS, song, drawPos, { hand: st.hand, fingers: !opt.noNames, names: !opt.noNames, eine: opt.kids && avail === 'r' });
+    if (st.sheet) P.sheet.draw(cvS, song, drawPos, { hand: st.hand, fingers: !opt.noNames, names: !opt.noNames, eine: opt.kids && (avail === 'r' || !!opt.liedblatt), blatt: !!opt.liedblatt });
   }
   function kick() { if (!raf && !dead) { last = performance.now(); raf = requestAnimationFrame(tick); } }
   function tick(now) {
@@ -218,6 +218,8 @@ P.studio = (root, song, opt = {}) => {
     if (!lite && song.id) remember();
     status(); marks(); expect(); kick();
   }
+  // Tipp (Sternenreise): Die nächste Taste leuchtet. Dieser Ton zählt dann nicht als gleich gekonnt
+  function tipp() { const g = groups[st.gi]; if (!g || st.run || st.done) return; if (st.flow) { demo(); return; } st.slips = Math.max(st.slips || 0, opt.dunkel || 0, 2); st.tipps = (st.tipps || 0) + 1; if (!st.slip) { st.slip = true; st.miss++; fehler(g.b); } marks(); status(); }
   function remember() { P.s.last = { t: 'song', id: song.id, pct: Math.round(st.pos / song.end * 100), hand: st.hand }; }
   function finish(q) {
     P.band.stop(true); st.run = null; st.done = true; const pct = Math.round(q * 100), good = pct >= 80; P.save();
@@ -269,6 +271,7 @@ P.studio = (root, song, opt = {}) => {
     else if (b.classList.contains('bsp-auf')) beispiel();
     else if (b.classList.contains('demo')) demo();
     else if (b.classList.contains('play')) toggle();
+    else if (b.classList.contains('tippb')) tipp();
     else if (b.classList.contains('again')) reset();
     else if (b.dataset.a === 'back') seek(groups[Math.max(0, cur() - 1 - (st.run === 'demo' ? 1 : 0))].b);
     else if (b.dataset.a === 'fwd') seek(groups[Math.min(groups.length - 1, cur() + 1)].b);
