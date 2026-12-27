@@ -161,6 +161,16 @@ async def schritte(b):
     ok(stand[0] == 1 and stand[1] and stand[2] == 3 and stand[3], 'Sicherung behält Abflug, Tage, Sterne und Versuche', stand)
 
 
+async def offen(b):
+    # „Alle Lieder offen“ darf niemanden von den Inseln wegholen
+    pg = await auf(b, kid={'offen': 1}, seite='#wolken')
+    ok(await pg.locator('.wk-insel').count() > 0 and not await pg.evaluate('P.s.kid.flug'), 'Alle Lieder offen: Wolkenkarte zum Stöbern, kein Abflug')
+    await zu(pg, '#start')
+    ok('Wolkenreich' not in await pg.inner_text('.kgo') and await pg.locator('.kabflug').count() == 0, 'Alle Lieder offen: der Weg bleibt auf den Inseln')
+    r = await spiel(pg, 'treppe')
+    ok('Nächste Aufgabe' in r['text'] and 'Abflug' not in r['text'], 'Alle Lieder offen: nach dem Lied kommt die nächste Inselaufgabe', r)
+
+
 async def takt(b):
     pg = await auf(b, kid={'flug': 1}, sterne={**{x: 1 for x in INSELN}, 'w-anlauf': 3, 'w-schluss': 3, 'w-huepfer': 3, 'w-susanna': 3})
     r = await spiel(pg, 'w-tropfen')
@@ -183,7 +193,7 @@ async def takt(b):
 async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch(**({'executable_path': os.environ['CHROME']} if os.environ.get('CHROME') else {}), args=['--autoplay-policy=no-user-gesture-required'])
-        for teil in (inhalt, tore, schritte, takt):
+        for teil in (inhalt, tore, schritte, takt, offen):
             await teil(b)
         await b.close()
     print('\nDas Wolkenreich arbeitet wie geplant.' if not FEHLER else f'\n{len(FEHLER)} Fehler: ' + '; '.join(FEHLER))

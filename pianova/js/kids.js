@@ -285,7 +285,7 @@
       const zeige = (i) => { const r = i < tipps.length ? tipps[i] : P.pico.tipp(i - tipps.length); return P.pico.POSE[f.id] ? { ...r, pose: f.id } : r; };
       const m = ctx.shell('start', `<div class="kfips"><button class="kfuchs hops" aria-label="Pico, noch ein Tipp">${pico(zeige(0).pose)}</button><div class="kblase" role="status"><b>${gruss}</b><p class="ktipp">${zeige(0).text}</p><div class="krow"><button class="kb" data-tipp>Noch ein Tipp</button><button class="kb" data-vor>${I('ton', 18)}<span>Vorlesen</span></button></div></div></div>
         <a class="card kgo" href="${pk ? pk.h : '#k-lied-' + nx.id}"><span class="kst">${pk ? '⏯️' : nx.st}</span><span class="kt"><small>${pk ? 'Weiter, wo du warst' : nx.wolke ? (stars(nx.id) === GEUEBT ? 'Zum Aufwärmen: Zeig, was du kannst' : istLied(nx) ? 'Dein Abschlusssong' : stars(nx.id) ? 'Das übst du gerade' : 'Deine nächste Übung') : alles && stars(nx.id) >= 1 ? 'Hol dir alle Sterne' : istLied(nx) ? 'Dein nächstes Lied' : 'Deine nächste Aufgabe'}</small><b>${pk ? P.esc(pk.t) : nx.t}</b><p>${pk ? P.esc(pk.wo.charAt(0).toUpperCase() + pk.wo.slice(1)) : nx.s}</p></span><span class="kplay" aria-hidden="true">${I('start', 30)}</span></a>
-        ${wolkenAuf() && !K().flug ? `<a class="card kgo kabflug" href="#wolken"><span class="kst">🎈</span><span class="kt"><small>Neu für dich</small><b>Flieg mit Pico ins Wolkenreich</b><p>Hinter den Inseln wartet eine zweite Karte</p></span><span class="kplay" aria-hidden="true">${I('start', 30)}</span></a>` : ''}
+        ${flugreif() ? `<a class="card kgo kabflug" href="#wolken"><span class="kst">🎈</span><span class="kt"><small>Neu für dich</small><b>Flieg mit Pico ins Wolkenreich</b><p>Hinter den Inseln wartet eine zweite Karte</p></span><span class="kplay" aria-hidden="true">${I('start', 30)}</span></a>` : ''}
         <a class="card geraetknopf" href="handbuch.html#knoepfe"><span class="kst"><svg aria-hidden="true" viewBox="0 0 64 64" width="78%" height="78%"><rect x="4" y="13" width="56" height="40" rx="6" fill="#F5F2ED"/><rect x="4" y="13" width="56" height="21" rx="6" fill="#E3DACB"/><rect x="4" y="29" width="56" height="5" fill="#E3DACB"/><circle cx="14" cy="23.500" r="5" fill="#8B5CF6"/><path d="M14 23.500V20" stroke="#fff" stroke-width="2" stroke-linecap="round"/><rect x="24" y="19" width="9" height="9" rx="2.500" fill="#D8895A"/><rect x="36" y="19" width="9" height="9" rx="2.500" fill="#D946EF"/><rect x="48" y="19" width="8" height="9" rx="2.500" fill="#E3BE5C"/><path d="M15 36v17M26 36v17M37 36v17M48 36v17" stroke="#B9AF9F" stroke-width="1.500"/><path d="M12 34h6v10h-6zM23 34h6v10h-6zM45 34h6v10h-6z" fill="#1B1522"/></svg></span><span class="kt"><b>Knopf-Detektive</b><p>Was macht welcher Knopf?</p></span>${I('weiter', 24)}</a>
         ${special(f)}
         <div class="ksec"><h2>${K().flug ? 'Picos Wolkenreich' : 'Deine Weltkarte'}</h2><a class="wk-mehr" href="#${K().flug ? 'wolken' : 'weltkarte'}">Zur Karte ${I('weiter', 18)}</a></div>
@@ -308,7 +308,7 @@
     function wolken() {
       if (!wolkenAuf()) { location.hash = '#weltkarte'; return; }
       const m = ctx.shell('weltkarte', '<div class="wk-host"></div>'); m.className = 'm-kids m-welt';
-      const h = hilfeW(), erst = !K().flug; if (erst) { K().flug = 1; P.save(); } else if (wahlWolke != null) h.wahl = wahlWolke; h.onWahl = (i) => { wahlWolke = i; }; h.flug = erst;
+      const h = hilfeW(), erst = flugreif(); if (erst) { K().flug = 1; P.save(); } else if (wahlWolke != null) h.wahl = wahlWolke; h.onWahl = (i) => { wahlWolke = i; }; h.flug = erst;
       ctx.setLive(P.weltkarte(m.querySelector('.wk-host'), h)); if (erst) P.sag(m.querySelector('.wk-sag').textContent);
     }
     function wolkeninsel(i) {
@@ -351,7 +351,7 @@
 
     const zurueckZu = (x) => (x.teil ? '#k-lied-' + x.teil : x.extra ? '#spiele' : x.frei ? '#lieder' : '#k-welt-' + (x.wolke ? P.WOLKEN : P.WELTEN)[x.welt].id);
     // Nach einem Erfolg geht es direkt weiter: die nächste offene Aufgabe auf dem Weg
-    const danach = (x) => { if (x && x.wolke) return danachWolke(x); if (!x || x.frei || stars(x.id) < 1 || (wolkenAuf() && !K().flug)) return null; const n = WEG.slice(WEG.indexOf(x) + 1).find((y) => offen(y) && stars(y.id) < 1 && !kuer(y)) || naechste(); return n !== x && offen(n) && stars(n.id) < 1 ? n : null; };
+    const danach = (x) => { if (x && x.wolke) return danachWolke(x); if (!x || x.frei || stars(x.id) < 1 || flugreif()) return null; const n = WEG.slice(WEG.indexOf(x) + 1).find((y) => offen(y) && stars(y.id) < 1 && !kuer(y)) || naechste(); return n !== x && offen(n) && stars(n.id) < 1 ? n : null; };
     const weiter = (n) => { const h = '#k-lied-' + n.id; if (location.hash === h) lied(n.id); else location.hash = h; };
 
     /* ---------- Ein Lied spielen ---------- */
@@ -401,7 +401,10 @@
        Takt-Aufgaben: erst Ton für Ton, dann langsam im Takt, dann im Takt und ohne Licht. Die Inseln behalten ihre bisherigen Regeln.
        Weiter geht es mit zwei Sternen, zwei Übungen sind immer offen. Der Abschlusssong geht erst auf, wenn alle drei Übungen drei Sterne haben. */
     const SITZT = 3, GEUEBT = 2, sitzt = (x) => stars(x.id) >= SITZT, insel = (i) => WOL.filter((x) => x.welt === i && x.art !== 'lied'), schlusslied = (i) => WOL.find((x) => x.welt === i && x.art === 'lied');
-    const wolkenAuf = () => !klein() && (!!K().offen || WOL.some((x) => roh(x.id) >= 1) || pflicht(WEG).every((x) => stars(x.id) >= 1));
+    const inselnFertig = () => pflicht(WEG).every((x) => stars(x.id) >= 1);
+    const wolkenAuf = () => !klein() && (!!K().offen || WOL.some((x) => roh(x.id) >= 1) || inselnFertig());
+    // Der Abflug wird verdient. „Alle Lieder offen“ öffnet die Wolkenkarte zum Stöbern, der Weg bleibt auf den Inseln
+    const flugreif = () => !klein() && !K().flug && inselnFertig();
     const wolkeOffen = (x) => {
       if (!wolkenAuf()) return false; if (K().offen || stars(x.id) >= 1) return true;
       const l = insel(x.welt); if (x.art === 'lied') return l.every(sitzt);
@@ -471,7 +474,7 @@
       const h = !echt ? 'Toll probiert!' : neu === 3 ? 'Wow, ganz sicher!' : neu === 2 ? 'Super gespielt!' : neu === 1 ? 'Geschafft!' : 'Gut mitgespielt!';
       const p = !echt ? (S.echt() > 0 ? 'Sterne gibt es, wenn du alles von vorn bis hinten auf deinem Keyboard spielst.' : 'Sterne gibt es, wenn du auf deinem Keyboard spielst.') : kl ? 'Das ganze Lied, von vorn bis hinten.' : vorher != null && pct >= vorher && pct > 0 ? `Letztes Mal ${Math.floor(vorher / 10)}, heute ${Math.floor(pct / 10)} von 10 Punkten.` : pct < 50 ? (flow ? 'Du hast bis zum Ende mitgespielt.' : 'Du hast bis zum Ende gespielt.') : `${Math.floor(pct / 10)} von 10 Punkten.`;
       const pc = P.pico.sag('lesson_completed', { echt, sterne: neu, station: sticker, art: leicht && !neu ? 'leichter' : art, alt: vorher == null ? '' : Math.floor(vorher / 10), jetzt: Math.floor(pct / 10) }); if (S.coach) S.coach.ruhe(); if (echt && flow && !kl && pct < 65 && (S.st.spaet || 0) >= 2) Object.assign(pc, P.pico.sag('too_late'));
-      const abflug = wolkenAuf() && !K().flug && !x.frei; if (abflug) Object.assign(pc, P.pico.sag('fly'));
+      const abflug = flugreif() && !x.frei; if (abflug) Object.assign(pc, P.pico.sag('fly'));
       const tipp = best >= 3 ? 'Alle drei Sterne. Du bist ein echter Profi!' : x.takt && !flow ? 'Im Takt gibt es mehr Sterne.' : flow ? 'Spiel es noch mal im Takt, du wirst jedes Mal sicherer.' : best === 1 ? 'Den zweiten Stern gibt es, wenn du es fast allein schaffst.' : 'Den dritten Stern gibt es, wenn es noch einmal so sicher klappt.';
       const pau = genug(), nun = danach(x), tippt = !echt && P.input.src === 'touch';
       S.over.className = 'over on';
