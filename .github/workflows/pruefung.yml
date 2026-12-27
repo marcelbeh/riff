@@ -29,6 +29,8 @@ jobs:
           python3 tools/smoke.py http://localhost:8123/riff/
       - name: Gitarrenkurse (Griffe, Ablauf, Check)
         run: python3 tools/kurse.py http://localhost:8123/riff/
+      - name: Backing-Tracks laden sich selbst nach
+        run: python3 tools/tracks.py http://localhost:8123/riff/
       - name: Hell und dunkel
         run: python3 tools/thema.py http://localhost:8123/riff/
       - name: Lernstände sicher
@@ -39,6 +41,8 @@ jobs:
         run: |
           npm install --no-save --no-package-lock @audio-samples/piano-velocity8@1.0.5
           python3 tools/eingabe.py http://localhost:8123/riff/
+      - name: Eigene Songs, Badge MIDI
+        run: python3 tools/eigene.py http://localhost:8123/riff/
       - name: Profile getrennt, auch unter Störungen
         run: python3 tools/trennung.py http://localhost:8123/riff/
       - name: Zurücksetzen trifft nur die eigene Person

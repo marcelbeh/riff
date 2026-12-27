@@ -40,7 +40,7 @@ P.load = (() => {
     list.forEach((x) => { if (list.length > 1 && (!x.name || list.some((y) => y !== x && y.name === x.name))) x.inst = GM[x.klang >> 3]; }); const zahl = {};
     list.forEach((x) => { if (x.inst) { zahl[x.inst] = (zahl[x.inst] || 0) + 1; x.name = x.inst + (zahl[x.inst] > 1 ? ' ' + zahl[x.inst] : ''); } });
     list.forEach((x) => x.notes.forEach((n) => { n.b = Math.round(n.b * 24) / 24; n.d = Math.max(1 / 12, Math.round(n.d * 24) / 24); }));
-    return { title, by: 'Eigene Datei', bpm: Math.round(bpm || 100), beats: beats || 4, pick: 0, flat: fifths < 0, parts: list };
+    return { title, quelle: 'midi', by: 'Eigene Datei', bpm: Math.round(bpm || 100), beats: beats || 4, pick: 0, flat: fifths < 0, parts: list };
   };
   const xml = (txt) => {
     const doc = new DOMParser().parseFromString(txt, 'application/xml'); if (doc.querySelector('parsererror') || !doc.querySelector('score-partwise')) throw new Error('Diese MusicXML-Datei konnte ich nicht lesen.');
@@ -71,7 +71,7 @@ P.load = (() => {
       Object.keys(st).sort().forEach((k, i) => parts.push({ name: (nm ? q(nm, 'part-name') : '') + (Object.keys(st).length > 1 ? (i ? ', untere Zeile' : ', obere Zeile') : ''), notes: st[k], staff: Object.keys(st).length > 1 ? +k : 0 }));
     });
     if (!parts.length) throw new Error('In der Datei sind keine Töne.');
-    return { title: q(doc, 'work-title') || q(doc, 'movement-title'), by: q(doc, 'creator[type=composer]') || 'Eigene Datei', bpm: Math.round(bpm || 90), beats: beats || 4, pick, flat: fifths < 0, parts };
+    return { title: q(doc, 'work-title') || q(doc, 'movement-title'), quelle: 'noten', by: q(doc, 'creator[type=composer]') || 'Eigene Datei', bpm: Math.round(bpm || 90), beats: beats || 4, pick, flat: fifths < 0, parts };
   };
   const mxl = async (buf) => {
     const d = new DataView(buf); let e = buf.byteLength - 22; while (e >= 0 && d.getUint32(e, true) !== 0x06054b50) e--; if (e < 0) throw new Error('Diese MXL-Datei ist beschädigt.');
@@ -106,7 +106,7 @@ P.load = (() => {
     const bar = raw.beats, first = notes[0].b, skip = raw.pick ? 0 : Math.floor(first / bar) * bar; notes.forEach((n) => { n.b -= skip; });
     P.fingers(notes.filter((n) => n.h === 'r'), 'r'); P.fingers(notes.filter((n) => n.h === 'l'), 'l');
     const last = Math.max(...notes.map((n) => n.b + n.d));
-    return { title: title || raw.title || 'Eigener Song', by: raw.by, bpm: raw.bpm, beats: raw.beats, pick: raw.pick, flat: raw.flat, notes, end: raw.pick + Math.ceil((last - raw.pick) / bar - .02) * bar };
+    return { title: title || raw.title || 'Eigener Song', quelle: raw.quelle, by: raw.by, bpm: raw.bpm, beats: raw.beats, pick: raw.pick, flat: raw.flat, notes, end: raw.pick + Math.ceil((last - raw.pick) / bar - .02) * bar };
   };
   const file = async (f) => {
     const buf = await f.arrayBuffer(), h = new Uint8Array(buf.slice(0, 4)), base = f.name.replace(/\.[^.]+$/, '').replace(/[_]+/g, ' ');

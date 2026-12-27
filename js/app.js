@@ -27,8 +27,8 @@ import { punkt } from './instrument.js';
 import { passagenMischen } from './abgleich.js';
 import { fragen as zurueckFragen, angebot, holenFragen } from './zurueck.js';
 
-export const APP_VERSION = '193'; // Build, zählt nur für die Technik
-export const APP_NAME = '2.11'; // Version, die man sieht (vergibt tools/release.py beim Livestellen)
+export const APP_VERSION = '195'; // Build, zählt nur für die Technik
+export const APP_NAME = '2.13'; // Version, die man sieht (vergibt tools/release.py beim Livestellen)
 const app = document.getElementById('app');
 const engine = new Engine();
 let cleanup = null;
@@ -886,7 +886,19 @@ async function showStudio(id, passageId, params = new URLSearchParams()) {
     const ld = $('#loading');
     if (ld) ld.textContent = 'lädt …';
     try {
-      const file = await db.get('files', track.fileId);
+      let file = await db.get('files', track.fileId);
+      if (!file) { // vom Gerät gelöscht, zum Beispiel bei wenig Speicher: neu holen
+        toast('Der Backing-Track fehlt auf diesem Gerät und wird neu geladen …');
+        await seedPack();
+        if (!alive) return;
+        file = await db.get('files', track.fileId);
+        if (!file && isOwn()) { // die Band bekommt beim Laden neue Dateien
+          const neu = await db.get('songs', bandId(id)), t = neu && neu.tracks.find((x) => x.bpm === track.bpm);
+          if (t && (await db.get('files', t.fileId))) { route(); return; }
+        }
+        if (!alive) return;
+        if (!file) { if (ld) ld.textContent = 'Track fehlt'; trackError = 'Der Backing-Track ließ sich nicht neu laden. Prüfe die Verbindung und den freien Speicher und öffne den Song dann noch einmal.'; toast(trackError); return; }
+      }
       const full = await engine.decode(track.fileId, file.data);
       const buf = track.cut ? fitBuffer(full, track, bpb) : full;
       if (!alive) return;
