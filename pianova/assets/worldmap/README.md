@@ -30,3 +30,7 @@ Fehlt `pico-weltkarte.webp`, nutzt die Karte die vorhandenen Pico-Posen aus `pia
 ## Wolkenreich (zweite Karte)
 
 Ordner `wolken/`: sechs Inseln (800 Pixel breit, freigestellt), `pico-ballon.webp`, `hintergrund-dunkel.webp` und `hintergrund-hell.webp` (1672 × 941, Berge und Wolken an derselben Stelle). Mit ChatGPT nach den Vorlagen der ersten Karte erstellt, 27.12.2026.
+
+## Sternenreise (dritte Karte, noch nicht eingebaut)
+
+Ordner `sterne/`: sechs Planeten (800 Pixel breit, freigestellt), `pico-rakete.webp` (Pico im Astronautenanzug), `hintergrund-dunkel.webp` und `hintergrund-hell.webp` (1672 × 941). Mit ChatGPT nach den Vorlagen der ersten Karte erstellt, 27.12.2026. Beim Einbau in `DA` (`weltkarte.js`) und `SHELL` (`sw.js`) eintragen.
