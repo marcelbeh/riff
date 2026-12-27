@@ -122,6 +122,13 @@ async def main():
         for art in ('griffe', 'original'):
             r = await J(f"({takte})('g-slowdancing-cis', '{art}')"); ok(r == soll, f'Slow Dancing in Originaltonart: genaue Akkorde ({art})', r)
             r = await J(f"({takte})('g-slowdancing', '{art}')"); ok(r == [' '.join(um[c] for c in t.split()) for t in soll], f'Slow Dancing in a-Moll: dieselben Akkorde ({art})', r)
+        # Fassung zum Zusammenspielen: oben in der Liste, richtiger Hinweis, Lernstand hängt weiter an derselben Kennung
+        await J("() => { P.s.songs['g-slowdancing-cis'] = { l: 77 }; P.save(); }"); await seite('#songs')
+        r = await J("(() => { const d = document.querySelector('section.duo'); return d && [d.querySelectorAll('.song').length, d.querySelector('.hit').getAttribute('href'), d.nextElementSibling.className, d.textContent.includes('77 %')]; })()"); ok(r == [1, '#song-g-slowdancing-cis', 'stufe', True], 'Slow Dancing passend zur Gitarre steht oben, Stand bleibt', r)
+        await pg.fill('#suche', 'burning room'); r = await J("[document.querySelectorAll('section.duo').length, document.querySelectorAll('.list .song').length]"); ok(r == [0, 2], 'Suche findet beide Fassungen, jede einmal', r)
+        await seite('#song-g-slowdancing-cis'); await pg.click('.fitb'); r = await pg.inner_text('#dlg'); ok(all(x in r for x in ('Takt 2 der Gitarren-Tab', '67', '„Transpose“ am Keyboard auf 0', 'Tab-Takt 25')), 'Hinweis zum Zusammenspielen', r); await pg.click('#dlg .x')
+        await seite('#song-g-slowdancing'); await pg.click('.fitb'); r = await pg.inner_text('#dlg'); ok('Transpose +4' in r, 'Leichte Fassung nennt weiter Transpose +4', r); await pg.click('#dlg .x')
+
         # Runde aus der früheren Fassung, die auf dem entfernten Schlussakkord stand
         await J("() => { P.s.punkt = { h: '#song-g-slowdancing', t: 'x', wo: 'ab Takt 35', d: { gi: 53, ok: 50, miss: 0, slip: false, echt: 0, hand: 'l', bpm: 67, flow: false, sheet: false, loop: true, la: 35, lb: 35, griffe: true }, at: Date.now() }; P.save(); }")
         await pg.goto(K + '#start'); await pg.goto(K + '#song-g-slowdancing'); await pg.wait_for_timeout(500); ok(await J("P.input.want.length") >= 3, 'Alter Stand am entfernten Schluss: Das Lied lässt sich weiter spielen'); await J("() => { P.s.punkt = null; P.save(); }")
