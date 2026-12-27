@@ -66,6 +66,7 @@ P.studio = (root, song, opt = {}) => {
   }
   // Problemtakte: Fehler je Takt zählen, die zwei schwierigsten Takte nebeneinander merken
   // Nur Noten: im Songstudio wählbar (Noten → Nur Noten → aus), im Notenkurs fest
+  // dunkel (Wolkenreich): So viele Fehler am selben Ton braucht es, bis die Taste leuchtet. 0 = sie leuchtet immer. Im Takt: ab 3 bleibt sie dunkel
   const blind = () => !!opt.blind || st.blind;
   const fehler = (b) => { const t = barAt(b); st.err[t] = (st.err[t] || 0) + 1; };
   // Tempoleiter: 60, 80 und 100 % des Originaltempos, im Takt und ohne Loop geschafft
@@ -79,15 +80,24 @@ P.studio = (root, song, opt = {}) => {
   const need = () => { const g = groups[st.gi]; return g ? g.n.filter((n) => !st.hit.has(n.m)) : []; };
   function expect() {
     P.input.deaf = st.run === 'demo' || (P.input.deaf === 'stimme' ? 'stimme' : false); // Pico spricht noch: weiter weghören
-    if (st.run === 'flow') { const w = win(); P.input.want = act.filter((n) => !n.s && Math.abs(n.b - evalPos('mic')) < w).map((n) => n.m); P.input.size = act.filter((n) => Math.abs(n.b - evalPos('mic')) < w).length; } else { P.input.want = need().map((n) => n.m); P.input.size = groups[st.gi] ? groups[st.gi].n.length : 0; }
+    if (st.run === 'flow') { const w = win(); P.input.want = act.filter((n) => !n.s && Math.abs(n.b - evalPos('mic')) < w).map((n) => n.m); P.input.size = act.filter((n) => Math.abs(n.b - evalPos('mic')) < w).length; if (opt.kids && !P.input.size) { const v = verpasst(evalPos('mic')).pop(); if (v) { P.input.want = [v.m]; P.input.size = 1; } } } else { P.input.want = need().map((n) => n.m); P.input.size = groups[st.gi] ? groups[st.gi].n.length : 0; }
   }
   const win = () => P.clamp(.28 * st.bpm / 60, .2, .48), evalPos = (src) => st.pos - (src === 'mic' ? .15 : src === 'midi' ? .01 : .03) * st.bpm / 60;
 
+  // Kinder im Takt: Die Taste kündigt sich gut eine halbe Sekunde vorher an. Leuchtet sie erst im Moment des Anschlags, drückt das Kind immer zu spät
+  const bald = (n) => !!opt.kids && st.run === 'flow' && !n.s && n.b >= st.from - .01 && st.pos < n.b - .02 && st.pos >= n.b - .6 * st.bpm / 60;
+  // Verpasste Töne, die gleich danach doch noch kommen: zu spät, nicht falsch
+  const verpasst = (e) => act.filter((n) => n.s === 'miss' && !n.spaet && e > n.b && e - n.b < 1.3 * st.bpm / 60);
   function marks() {
     const m = {}; if (st.done) { kb.mark(m); return; }
-    if (st.run) song.notes.forEach((n) => { if (vis(n) && n.b >= st.from - .01 && st.pos >= n.b - .02 && st.pos < n.b + n.d - .06) m[n.m] = { h: n.h, f: opt.noNames ? 0 : n.f, done: n.s === 'ok', c: kc(n) }; });
-    else if (groups[st.gi] && !blind()) groups[st.gi].n.forEach((n) => { m[n.m] = { h: n.h, f: n.f, done: st.hit.has(n.m), c: kc(n) }; });
-    else if (groups[st.gi] && st.slips >= 2) groups[st.gi].n.forEach((n) => { m[n.m] = { h: n.h, f: n.f, done: st.hit.has(n.m) }; });
+    if (st.run) {
+      if (st.run === 'flow' && opt.dunkel > 2) { kb.mark(m); return; }
+      song.notes.forEach((n) => { if (vis(n) && n.b >= st.from - .01 && st.pos >= n.b - .02 && st.pos < n.b + n.d - .06) m[n.m] = { h: n.h, f: opt.noNames ? 0 : n.f, done: n.s === 'ok', c: kc(n) }; });
+      act.forEach((n) => { if (bald(n) && !m[n.m]) m[n.m] = { h: n.h, f: opt.noNames ? 0 : n.f, c: kc(n) }; });
+      kb.mark(m); act.forEach((n) => { const k = kb.keys[n.m]; if (k) k.classList.toggle('bald', act.some((x) => x.m === n.m && bald(x)) && !act.some((x) => x.m === n.m && st.pos >= x.b - .02 && st.pos < x.b + x.d - .06)); }); return;
+    }
+    else if (groups[st.gi] && !blind() && (st.slips || 0) >= (opt.dunkel || 0)) groups[st.gi].n.forEach((n) => { m[n.m] = { h: n.h, f: n.f, done: st.hit.has(n.m), c: kc(n) }; });
+    else if (groups[st.gi] && blind() && st.slips >= 2) groups[st.gi].n.forEach((n) => { m[n.m] = { h: n.h, f: n.f, done: st.hit.has(n.m) }; });
     kb.mark(m);
   }
   // Mit Griffen links heißt es „links C, rechts E“ statt einer langen Reihe von Tönen
@@ -97,7 +107,7 @@ P.studio = (root, song, opt = {}) => {
     const e = $('.stat'), L = need(), nm = opt.noNames ? (L.length > 1 ? 'die Noten' : 'die Note') : griffText(L) || L.map((n) => P.nameVon(n, song) + (opt.kids && opt.tiere !== false ? ' ' + P.TIER(n.m)[1] : '')).join(' und ');
     e.classList.toggle('warn', st.wrong != null && !st.run);
     const ak = opt.lead && song.chords && song.chords.length && groups[st.gi] ? song.chords.filter((c) => c.b <= groups[st.gi].b + .01).pop() : null;
-    e.textContent = P.input.hinweis && !st.done && st.run !== 'demo' ? P.input.hinweis : ak && !st.done && !st.run && st.wrong == null ? 'Greif ' + P.chordName(ak.n) + ', in jeder Lage' : st.done ? 'Geschafft!' : st.run === 'demo' ? 'Hör zu und schau auf die Tasten' : st.run === 'flow' ? (st.pos < st.from ? 'Gleich geht’s los' : 'Spiel mit') : st.flow ? 'Bereit? Drück auf Start' : st.wrong != null && L.length ? P.oktave(st.wrong, L.map((n) => n.m)) || 'Das war ' + (opt.kids && !P.isWhite(st.wrong) ? 'eine schwarze Taste' : P.name(st.wrong, song.flat)) + '. Spiel ' + nm + '.' : L.length ? 'Ich warte auf ' + nm : st.haelt.size && !st.run ? 'Fast! Lass ' + [...st.haelt].map((x) => (opt.kids && !P.isWhite(x) ? 'die schwarze Taste' : P.name(x, song.flat))).join(' und ') + ' wieder los.' : '';
+    e.textContent = P.input.hinweis && !st.done && st.run !== 'demo' ? P.input.hinweis : ak && !st.done && !st.run && st.wrong == null ? 'Greif ' + P.chordName(ak.n) + ', in jeder Lage' : st.done ? 'Geschafft!' : st.run === 'demo' ? 'Hör zu und schau auf die Tasten' : st.run === 'flow' ? (st.pos < st.from ? 'Gleich geht’s los' : 'Spiel mit') : st.flow ? 'Bereit? Drück auf Start' : st.wrong != null && L.length ? P.oktave(st.wrong, L.map((n) => n.m)) || 'Das war ' + (opt.kids && !P.isWhite(st.wrong) ? 'eine schwarze Taste' : P.name(st.wrong, song.flat)) + '. Spiel ' + nm + '.' : L.length ? (opt.dunkel > 1 ? 'Du bist dran' : 'Ich warte auf ' + nm) : st.haelt.size && !st.run ? 'Fast! Lass ' + [...st.haelt].map((x) => (opt.kids && !P.isWhite(x) ? 'die schwarze Taste' : P.name(x, song.flat))).join(' und ') + ' wieder los.' : '';
   }
   function ui() {
     $('.tempo b').textContent = st.bpm;
@@ -151,7 +161,7 @@ P.studio = (root, song, opt = {}) => {
       if (st.run === 'demo' ? vis(n) : !mine(n) && P.s.other && P.input.src !== 'mic') P.audio.tone(n.m, n.d * 60 / st.bpm, st.run === 'demo' ? .8 : .45);
     }
     if (st.run === 'flow') { const e = evalPos(P.input.src), w = win(); act.forEach((n) => { if (!n.s && n.b < e - w) { n.s = 'miss'; st.miss++; fehler(n.b); P.right(false); ev('missed_note', { m: n.m }); } }); }
-    const key = (st.run === 'demo' ? song.notes.filter(vis) : act).filter((n) => b >= n.b - .02 && b < n.b + n.d - .06).map((n) => n.m + (n.s || '')).join(); if (key !== mk) { mk = key; marks(); } expect();
+    const key = (st.run === 'demo' ? song.notes.filter(vis) : act).filter((n) => bald(n) || (b >= n.b - .02 && b < n.b + n.d - .06)).map((n) => n.m + (n.s || '') + (bald(n) ? 'v' : '')).join(); if (key !== mk) { mk = key; marks(); } expect();
     if ((b >= 0 && a < 0) || Math.floor(a) !== Math.floor(b)) status();
     if (b >= st.to + (st.run === 'flow' && !st.loop ? .4 : 0)) {
       if (st.loop) { if (st.run === 'flow') { act.forEach((n) => { delete n.s; }); st.ok = st.miss = st.daneben = 0; } st.pos = st.from + (b - st.to) - 1e-6; if (st.pos < st.from) st.pos = st.from; if (P.band.an) P.band.at(st.from); }
@@ -180,6 +190,7 @@ P.studio = (root, song, opt = {}) => {
     if (st.run === 'flow') {
       const e = evalPos(src), w = win(); let best = null; act.forEach((n) => { if (n.m === m && !n.s && Math.abs(n.b - e) <= w && (!best || Math.abs(n.b - e) < Math.abs(best.b - e))) best = n; });
       if (best) { best.s = 'ok'; st.ok++; (src === 'touch' ? st.tipp : st.echt).add(best); P.right(true); ev('correct_note', { clean: true, flow: true }); } else {
+        const v = opt.kids && verpasst(e).find((n) => n.m === m); if (v) { v.spaet = true; st.spaet++; ev('late_note', { m }); kb.press(m, true); marks(); return; }
         // Übers Mikrofon nicht abziehen: Dort könnte es auch ein Geräusch gewesen sein
         if (src !== 'mic' && !act.some((n) => n.m === m && n.s === 'ok' && Math.abs(n.b - e) <= w)) st.daneben++;
         ev('incorrect_note', { flow: true, m, want: P.input.want.slice() });
@@ -219,7 +230,7 @@ P.studio = (root, song, opt = {}) => {
   function toggle() {
     P.audio.ctx(); if (!st.flow) { demo(); return; } if (st.run === 'demo') endDemo(); else if (st.run) { reset(); return; }
     if (st.done) reset(); song.notes.forEach((n) => { delete n.s; }); st.wrong = null; st.hit = new Set(); st.ok = st.miss = st.daneben = 0; st.err = {};
-    { const s = groups[st.gi] ? barPos(barAt(groups[st.gi].b)) : st.from; act.forEach((n) => { if (n.b < s - .01) n.s = 'aus'; }); st.echt.clear(); st.tipp.clear(); // Übersprungenes zählt nicht als getroffen
+    { const s = groups[st.gi] ? barPos(barAt(groups[st.gi].b)) : st.from; st.spaet = 0; act.forEach((n) => { delete n.spaet; if (n.b < s - .01) n.s = 'aus'; }); st.echt.clear(); st.tipp.clear(); // Übersprungenes zählt nicht als getroffen
       st.pos = s === 0 && song.pick ? song.pick - 2 * song.beats : s - song.beats; st.run = 'flow'; if (mitBand && P.s.band) P.band.at(st.pos, s, true); }
     ui(); kick();
   }

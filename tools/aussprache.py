@@ -19,11 +19,11 @@ LISTE = ORT / 'tools/aussprache.json'  # Wort → Lautschrift nach dem WOERTERBU
 
 # Englische Wörter und Tonnamen: so schreiben, wie ein deutsches Kind sie hört
 SCHREIBUNG = {'Happy Birthday': 'Häppi Börsdeh', 'Klavier-Coach': 'Klavier-Kohtsch', 'Band-Bass': 'Bänd-Bass', 'Band': 'Bänd', 'Challenge': 'Tschällendsch',
-              'Keyboard': 'Kiebord', 'Songs': 'Ssongs', 'Fis': 'Fiss', 'Cis': 'Ziss', 'Gis': 'Giss', 'Dis': 'Diss', 'Ais': 'A-iss'}
+              'Keyboard': 'Kiebord', 'Songs': 'Ssongs', 'Abschlusssong': 'Abschluss-Ssong', 'Song': 'Ssong', 'Michael, Row the Boat': 'Maikel, Roh se Boht', 'Michael': 'Maikel', 'Fis': 'Fiss', 'Cis': 'Ziss', 'Gis': 'Giss', 'Dis': 'Diss', 'Ais': 'A-iss'}
 ZAHL = 'null eins zwei drei vier fünf sechs sieben acht neun zehn elf zwölf dreizehn vierzehn fünfzehn sechzehn siebzehn achtzehn neunzehn'.split()
 
 # Falsche Lautschrift von espeak → richtige. Betonungszeichen im falschen Wort zählen nicht
-WOERTERBUCH = {'ʃɑmɛːleːoːn': 'kamˈɛːleːˌɔn', 'hɛnʃən': 'hˈɛnsçən', 'ɡiːrafə': 'ɡiːrˈafə', 'voːf': 'vˈaʊ', 'peːɛsɛsteː': 'pst', 'kɛŋuːruː': 'kˈɛŋɡuːrˌuː',
+WOERTERBUCH = {'apʃlʊsɛszɔŋ': 'ˈapʃlʊsˌɔŋ', 'ɛszɔŋ': 'sˈɔŋ', 'ʃɑmɛːleːoːn': 'kamˈɛːleːˌɔn', 'hɛnʃən': 'hˈɛnsçən', 'ɡiːrafə': 'ɡiːrˈafə', 'voːf': 'vˈaʊ', 'peːɛsɛsteː': 'pst', 'kɛŋuːruː': 'kˈɛŋɡuːrˌuː',
                'jɑkoːp': 'jˈɑːkoːp', 'mɑriː': 'mˈɛːriː', 'pɑpaɡaɪ': 'papaɡˈaɪ', 'fɔɾ': 'fˈoːɾ', 'vaɪhnaxtən': 'vˈaɪnaxtən', 'vaɪhnaxtsliːt': 'vˈaɪnaxtslˌiːt', 'vaɪhnaxtsliːdɜ': 'vˈaɪnaxtslˌiːdɜ',
                'lɑtɜnɛnliːt': 'latˈɛɾnənlˌiːt', 'lɑtɜnɛntsaɪt': 'latˈɛɾnəntsˌaɪt', 'ʃtɪkɜ': 'stˈɪkɜ', 'naxaɪnandɜ': 'nɑːxaɪnˈandɜ', 'fiːɾtəlmaɾʃ': 'fˈɪɾtəlmˌaɾʃ',
                'fiːɾtəl': 'fˈɪɾtəl', 'fʊxs': 'fˈʊks', 'daxs': 'dˈaks', 'vøːɡəl': 'fˈøːɡəl', 'draŋɛbliːbən': 'drˈanɡəblˌiːbən', 'nɛçstə': 'nˈɛːçstə', 'nɛçstən': 'nˈɛːçstən', 'ɔktɑːvə': 'ɔktˈɑːvə',
@@ -70,10 +70,10 @@ def laute(roh):
 def regeln(wort, ipa):
     """Vergleicht Schreibung und Lautschrift eines Worts. Liefert, was nicht passt."""
     w, i, f = wort.lower(), re.sub('[ˈˌ]', '', ipa), []
-    kern = re.sub('sch', '§', re.sub('nschen$', 'ns-chen', w))  # Häns-chen
+    kern = re.sub('sch', '§', re.sub('([ns])schen$', r'\1s-chen', w))  # Häns-chen, biss-chen
     kern = re.sub('chs', 'ks', kern) if re.search('(fu|da|se|wa|o)chs', w) else kern
     kern = re.sub('^ch', 'k', kern)  # Chamäleon
-    ach, ich = r'(?<![eä])[aou]ch', r'(?<![aou])ch|(?<=eu)ch|(?<=äu)ch|ig$'
+    ach, ich = r'(?<![eä])[aou]ch', r'(?<![aou])ch|(?<=eu)ch|(?<=äu)ch|(?<!e)ig$'
     if re.search(ach, kern) and 'x' not in i:
         f.append('Ach-Laut fehlt')
     if re.search(ich, kern) and 'ç' not in i:
@@ -82,7 +82,7 @@ def regeln(wort, ipa):
         f.append('Ach-Laut statt Ich-Laut')
     if not re.search(ich + '|ig', kern) and 'ç' in i:
         f.append('Ich-Laut statt Ach-Laut')
-    if re.search(r'ig$', w) and not i.endswith('ɪç'):
+    if re.search(r'(?<!e)ig$', w) and not i.endswith('ɪç'):
         f.append('-ig nicht als -ich')
     if '§' in kern and 'ʃ' not in i:
         f.append('SCH fehlt')
