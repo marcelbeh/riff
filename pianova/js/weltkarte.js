@@ -37,8 +37,10 @@
   P.weltStand = (h) => P.WELTEN.map((welt, i) => {
     const alle = h.ST.filter((x) => x.welt === i && !x.frei), neu = alle.filter(h.kuer || (() => false)), weg = alle.filter((x) => !neu.includes(x)), erste = alle[0], spaeter = !erste, w = !h.klein ? welt : spaeter ? { ...welt, kurz: 'Später', text: 'Da reisen wir später hin. Erst warten deine anderen Lieder auf dich.' } : { ...welt, ...KLEIN[welt.id] };
     // neu: Stationen, die erst dazukamen, als das Kind hier schon weiter war. Sie zählen nicht gegen die Welt
-    const done = weg.filter((x) => h.sterne(x.id) >= 1).length, summe = weg.reduce((n, x) => n + h.sterne(x.id), 0);
-    const offen = erste ? h.offen(erste) : false, geschafft = weg.length > 0 && weg.every((x) => h.sterne(x.id) >= 1);
+    // Großer Weg (h.sitzt): Es zählt, was sitzt. Eine Welt, nach der das Kind schon weitergereist ist, behält ihren Haken
+    const da = weg.length > 0 && weg.every((x) => h.sterne(x.id) >= 1), weiter = () => h.ST.some((x) => x.welt > i && !x.frei && h.sterne(x.id) >= 1);
+    const done = weg.filter((x) => (h.sitzt ? h.sitzt(x) : h.sterne(x.id) >= 1)).length, summe = weg.reduce((n, x) => n + h.sterne(x.id), 0);
+    const offen = erste ? (h.erreichbar || h.offen)(erste) : false, geschafft = da && (!h.sitzt || weg.every(h.sitzt) || weiter());
     return { w, i, spaeter, alle, weg, offen, geschafft, done, neu: neu.length, n: weg.length, sterne: weg.length ? Math.floor(summe / weg.length) : 0, frei: h.ST.filter((x) => x.frei && x.ab === i).length, lied: alle.find((x) => x.art === 'lied') };
   });
 
@@ -71,7 +73,7 @@
     const zeig = (i, mitPico) => {
       wahl = i; const st = stand[i], vor = stand[i - 1];
       host.querySelectorAll('[data-w]').forEach((b) => b.setAttribute('aria-pressed', +b.dataset.w === i));
-      info.innerHTML = `${icon(st.w.id, 'wk-icon gross')}<div class="wk-it"><h2>${st.w.name}</h2><p>${st.w.text}</p>${st.spaeter ? '' : `<div class="wk-fs"><span>Fortschritt</span><i style="--p:${st.n ? st.done / st.n * 100 : 0}%"></i><small>${st.done} / ${st.n} geschafft${st.neu ? `, ${st.neu} neu` : ''}</small></div>`}</div>${st.offen ? `<a class="btn wk-los" href="#k-welt-${st.w.id}">${P.ic('start', 22)}Welt betreten</a>` : `<span class="wk-zu">${P.ic('schloss', 18)}${st.spaeter ? 'Kommt später' : `Erst ${vor ? vor.w.name : ''} schaffen`}</span>`}`;
+      info.innerHTML = `${icon(st.w.id, 'wk-icon gross')}<div class="wk-it"><h2>${st.w.name}</h2><p>${st.w.text}</p>${st.spaeter ? '' : `<div class="wk-fs"><span>Fortschritt</span><i style="--p:${st.n ? st.done / st.n * 100 : 0}%"></i><small>${st.done} / ${st.n} ${h.sitzt ? 'sitzen' : 'geschafft'}${st.neu ? `, ${st.neu} neu` : ''}</small></div>`}</div>${st.offen ? `<a class="btn wk-los" href="#k-welt-${st.w.id}">${P.ic('start', 22)}Welt betreten</a>` : `<span class="wk-zu">${P.ic('schloss', 18)}${st.spaeter ? 'Kommt später' : `Erst ${vor ? vor.w.name : ''} schaffen`}</span>`}`;
       if (mitPico !== false) { const r = P.pico.sag('world_selected', { In: st.w.In, Akk: st.w.Akk, vorAkk: vor ? vor.w.akk : '', offen: st.offen, spaeter: st.spaeter, geschafft: st.geschafft, aktiv: i === h.aktiv }); sag.textContent = r.text; if (!DA.has(ASSETS.pico)) host.querySelector('.wk-pico img').src = 'bilder/' + P.pico.POSE[r.pose]; }
       sag.classList.toggle('geht', !!st.offen); sag.setAttribute('aria-label', sag.textContent + (st.offen ? ' Antippen, um in ' + st.w.akk + ' zu reisen.' : ''));
       if (h.onWahl) h.onWahl(i);

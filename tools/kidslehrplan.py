@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """PLAY 01: Test des Lehrplans für Emma und Leni: neue Stationen bis zum Stern, und kein Kind verliert etwas.
-Für jeden denkbaren alten Stand gilt: Alles, was offen war, bleibt offen, geschaffte Welten bleiben geschafft, keine Station davor wird zur Pflicht.
+Für jeden denkbaren alten Stand gilt: Alles Gespielte bleibt offen, geschaffte Welten bleiben geschafft, keine Station davor wird zur Pflicht.
+Bei Emma öffnet sich Neues erst, wenn alles davor sitzt (drei Sterne, tools/emmaweg.py), bei Leni mit einem Stern.
 
   python3 tools/kidslehrplan.py [Basis-URL] [Ordner für Bilder]      Standard: http://localhost:8123/riff/
 """
@@ -51,10 +52,10 @@ async def main():
             pg = await neu(b, wer, eingabe='midi'); weg = [x for w in alt for x in w]
             seiten = ['#k-welt-' + w for w in WELTEN[:len(alt)]] + ['#spiele']; schlecht = []
             for n in range(len(weg) + 1):
-                r = await pg.evaluate(LIES, [weg[:n], seiten]); fehlt = [x for x in weg[:n + 1] if n and x not in r['offen'] and not (n == 12 and x == 'akkord1')]  # noch ungespielt: Die linke Hand kommt jetzt davor
+                r = await pg.evaluate(LIES, [weg[:n], seiten]); fehlt = [x for x in weg[:n + (wer == 'leni')] if n and x not in r['offen'] and not (n == 12 and x == 'akkord1')]  # noch ungespielt: Die linke Hand kommt jetzt davor
                 fertig, k = [], 0
                 for w in alt:
-                    k += len(w); fertig.append(n >= k)
+                    k += len(w); fertig.append(n >= k + (wer == 'emma'))  # Emma: Wer in der nächsten Welt schon gespielt hat, behält den Haken
                 if fehlt: schlecht.append(f'Stand {n}: jetzt zu {fehlt}')
                 if any(f and not g for f, g in zip(fertig, r['ok'])): schlecht.append(f'Stand {n}: Welt nicht mehr geschafft {r["ok"]}')
                 if n > 1 and n < len(weg) and r['ziel'] in NEU[wer] and r['ziel'] not in ('antwort', 'noten-cde'): schlecht.append(f'Stand {n}: zurückgeschickt zu {r["ziel"]}')
@@ -69,7 +70,7 @@ async def main():
         await geh(pg, '#k-welt-toninsel'); ok(await pg.locator('.kli[href="#k-lied-zwei-drei"] .on').count() == 2, 'Drei schwarze Stufen zählen für zwei und drei')
         # Neue Karten auf Start und Karte ansehen
         await pg.evaluate(LIES, [[x for w in ALT['emma'][:3] for x in w], []]); await geh(pg, '#start'); ok('Zwei und drei' in await pg.inner_text('.kfrisch'), 'Start bietet die neue Station an'); await bild(pg, 'emma-start')
-        await geh(pg, '#k-welt-toninsel'); ok(await pg.locator('.kneuzeichen').count() == 1 and '3 / 3 geschafft, 1 neu' in await pg.inner_text('.wk-fs'), 'Toninsel bleibt geschafft und zeigt eine neue Station', await pg.inner_text('.wk-fs')); await bild(pg, 'emma-toninsel')
+        await geh(pg, '#k-welt-toninsel'); ok(await pg.locator('.kneuzeichen').count() == 1 and '0 / 3 sitzen, 1 neu' in await pg.inner_text('.wk-fs'), 'Toninsel zeigt, was sitzt, und eine neue Station', await pg.inner_text('.wk-fs')); await bild(pg, 'emma-toninsel')
         await geh(pg, '#weltkarte', 900); await bild(pg, 'emma-weltkarte'); await geh(pg, '#spiele'); await bild(pg, 'emma-spiele')
         await geh(pg, '#k-lied-akkord1'); ok(await pg.locator('.keys em').count() == 0 or await pg.evaluate("[...document.querySelectorAll('.keys em')].every((e) => e.textContent === '🐰')"), 'Ab der Akkordstadt keine Tiere mehr, nur der Hase am B')
         await pg.evaluate("P.s.kid.offen = true; P.save()"); await geh(pg, '#start'); await geh(pg, '#k-lied-geburtstag'); ok(await pg.locator('.kteile a').count() == 2, 'Happy Birthday bietet beide Teile an'); await bild(pg, 'emma-geburtstag')

@@ -66,6 +66,7 @@ P.studio = (root, song, opt = {}) => {
   }
   // Problemtakte: Fehler je Takt zählen, die zwei schwierigsten Takte nebeneinander merken
   // Nur Noten: im Songstudio wählbar (Noten → Nur Noten → aus), im Notenkurs fest
+  // dunkel (Kinder, großer Weg): So viele Fehler am selben Ton braucht es, bis die Taste leuchtet. 0 = sie leuchtet immer
   const blind = () => !!opt.blind || st.blind;
   const fehler = (b) => { const t = barAt(b); st.err[t] = (st.err[t] || 0) + 1; };
   // Tempoleiter: 60, 80 und 100 % des Originaltempos, im Takt und ohne Loop geschafft
@@ -86,8 +87,8 @@ P.studio = (root, song, opt = {}) => {
   function marks() {
     const m = {}; if (st.done) { kb.mark(m); return; }
     if (st.run) song.notes.forEach((n) => { if (vis(n) && n.b >= st.from - .01 && st.pos >= n.b - .02 && st.pos < n.b + n.d - .06) m[n.m] = { h: n.h, f: opt.noNames ? 0 : n.f, done: n.s === 'ok', c: kc(n) }; });
-    else if (groups[st.gi] && !blind()) groups[st.gi].n.forEach((n) => { m[n.m] = { h: n.h, f: n.f, done: st.hit.has(n.m), c: kc(n) }; });
-    else if (groups[st.gi] && st.slips >= 2) groups[st.gi].n.forEach((n) => { m[n.m] = { h: n.h, f: n.f, done: st.hit.has(n.m) }; });
+    else if (groups[st.gi] && !blind() && (st.slips || 0) >= (opt.dunkel || 0)) groups[st.gi].n.forEach((n) => { m[n.m] = { h: n.h, f: n.f, done: st.hit.has(n.m), c: kc(n) }; });
+    else if (groups[st.gi] && blind() && st.slips >= 2) groups[st.gi].n.forEach((n) => { m[n.m] = { h: n.h, f: n.f, done: st.hit.has(n.m) }; });
     kb.mark(m);
   }
   // Mit Griffen links heißt es „links C, rechts E“ statt einer langen Reihe von Tönen
@@ -97,7 +98,7 @@ P.studio = (root, song, opt = {}) => {
     const e = $('.stat'), L = need(), nm = opt.noNames ? (L.length > 1 ? 'die Noten' : 'die Note') : griffText(L) || L.map((n) => P.nameVon(n, song) + (opt.kids && opt.tiere !== false ? ' ' + P.TIER(n.m)[1] : '')).join(' und ');
     e.classList.toggle('warn', st.wrong != null && !st.run);
     const ak = opt.lead && song.chords && song.chords.length && groups[st.gi] ? song.chords.filter((c) => c.b <= groups[st.gi].b + .01).pop() : null;
-    e.textContent = P.input.hinweis && !st.done && st.run !== 'demo' ? P.input.hinweis : ak && !st.done && !st.run && st.wrong == null ? 'Greif ' + P.chordName(ak.n) + ', in jeder Lage' : st.done ? 'Geschafft!' : st.run === 'demo' ? 'Hör zu und schau auf die Tasten' : st.run === 'flow' ? (st.pos < st.from ? 'Gleich geht’s los' : 'Spiel mit') : st.flow ? 'Bereit? Drück auf Start' : st.wrong != null && L.length ? P.oktave(st.wrong, L.map((n) => n.m)) || 'Das war ' + (opt.kids && !P.isWhite(st.wrong) ? 'eine schwarze Taste' : P.name(st.wrong, song.flat)) + '. Spiel ' + nm + '.' : L.length ? 'Ich warte auf ' + nm : st.haelt.size && !st.run ? 'Fast! Lass ' + [...st.haelt].map((x) => (opt.kids && !P.isWhite(x) ? 'die schwarze Taste' : P.name(x, song.flat))).join(' und ') + ' wieder los.' : '';
+    e.textContent = P.input.hinweis && !st.done && st.run !== 'demo' ? P.input.hinweis : ak && !st.done && !st.run && st.wrong == null ? 'Greif ' + P.chordName(ak.n) + ', in jeder Lage' : st.done ? 'Geschafft!' : st.run === 'demo' ? 'Hör zu und schau auf die Tasten' : st.run === 'flow' ? (st.pos < st.from ? 'Gleich geht’s los' : 'Spiel mit') : st.flow ? 'Bereit? Drück auf Start' : st.wrong != null && L.length ? P.oktave(st.wrong, L.map((n) => n.m)) || 'Das war ' + (opt.kids && !P.isWhite(st.wrong) ? 'eine schwarze Taste' : P.name(st.wrong, song.flat)) + '. Spiel ' + nm + '.' : L.length ? (opt.dunkel > 1 ? 'Du bist dran' : 'Ich warte auf ' + nm) : st.haelt.size && !st.run ? 'Fast! Lass ' + [...st.haelt].map((x) => (opt.kids && !P.isWhite(x) ? 'die schwarze Taste' : P.name(x, song.flat))).join(' und ') + ' wieder los.' : '';
   }
   function ui() {
     $('.tempo b').textContent = st.bpm;

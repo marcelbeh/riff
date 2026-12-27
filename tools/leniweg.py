@@ -53,6 +53,7 @@ async def main():
         await geh(pg, '#eltern'); await bild(pg, 'eltern'); await pg.click('[data-weg=gross]')
         ok(await pg.get_attribute('[data-weg=gross]', 'aria-pressed') == 'true' and await pg.evaluate("JSON.stringify([P.s.kid.stars, P.s.kid.log])") == vor, 'Großer Weg: gleiche Sterne')
         await geh(pg, '#sticker'); ok(await pg.locator('.kalbum .ok').count() == sticker, 'Großer Weg: gleiche Sticker', await pg.locator('.kalbum .ok').count())
+        await pg.evaluate("P.s.kid.warm = P.day(); P.save()")  # Aufwärmen vor der ersten neuen Aufgabe prüft emmaweg.py
         await geh(pg, '#start'); ok(await pg.get_attribute('.kgo', 'href') == '#k-lied-zwei-drei' and await pg.locator('.wk-mini small', has_text='Später').count() == 0, 'Großer Weg beginnt vorn, alle Welten da')
         await pg.reload(); await pg.wait_for_timeout(600); ok(await pg.get_attribute('.kgo', 'href') == '#k-lied-zwei-drei', 'Einstellung bleibt nach Neuladen')
         await geh(pg, '#eltern'); await pg.click('[data-weg=klein]'); await geh(pg, '#sticker'); ok(await pg.locator('.kalbum .ok').count() == sticker, 'Zurück zum kleinen Weg: gleiche Sticker')

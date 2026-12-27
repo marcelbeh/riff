@@ -125,7 +125,7 @@ async def main():
 
         # 2. Nächste Aufgabe, vorgelesene Hilfe, Sprechblase
         pg = await neu(b, eingabe='midi')
-        await pg.evaluate("P.input.midi(); P.s.kid.stars = { 'finde-cde': 1 }; P.save()")
+        await pg.evaluate("P.input.midi(); P.s.kid.stars = { 'zwei-drei': 3, 'finde-fuenf': 2 }; P.save()")
         await geh(pg, '#k-lied-finde-fuenf')
         await pg.click('[data-go]')
         await pg.wait_for_timeout(300)
@@ -152,7 +152,7 @@ async def main():
         ok(ziel.startswith('#k-lied-') and ziel != '#k-lied-finde-fuenf' and await pg.evaluate("!!document.querySelector('.studio.kids')"), 'Nächste Aufgabe öffnet sich', ziel)
         await pg.context.close()
         pg = await neu(b, eingabe='touch')
-        await pg.evaluate("P.s.kid.stars = { 'finde-cde': 1 }; P.save()")
+        await pg.evaluate("P.s.kid.stars = { 'zwei-drei': 3, 'finde-fuenf': 2 }; P.save()")
         await geh(pg, '#k-lied-finde-fuenf')
         await spiel_durch(pg, 'touch')
         ok(await pg.evaluate("[...document.querySelectorAll('.ask .row button')].map((x) => x.innerText).join('|')") == 'Fertig|Noch mal|Keyboard verbinden', 'Getippt: „Keyboard verbinden“ statt nächster Aufgabe')
@@ -197,7 +197,7 @@ async def main():
                 await pg.evaluate("P.input.want.slice().forEach((m) => { __n(m); __f(m); })")
                 await pg.wait_for_timeout(120)
             r = await pg.evaluate(SICHTBAR, '.kres .row button')
-            ok(not r and await pg.evaluate("!!document.querySelector('.kres [data-x=weiter]')"), f'{n}: Lied geschafft, alle Knöpfe sichtbar, mit „Nächste Aufgabe“', r)
+            ok(not r and await pg.evaluate("!!document.querySelector('.kres [data-x=schritt]')"), f'{n}: Aufgabe entdeckt, alle Knöpfe sichtbar, mit „Jetzt üben“', r)
             await bild(pg, f'ende-{g[0]}x{g[1]}')
             await pg.context.close()
 
@@ -206,7 +206,7 @@ async def main():
         for wer, sterne, soll in (('emma', [], '0'), ('leni', [], '0'), ('emma', ['zwei-drei', 'finde-fuenf', 'treppe', 'haenschen1'], '1')):
             for g in GROESSEN:
                 pg = await neu(b, wer, eingabe='midi', groesse=g)
-                await pg.evaluate("(l) => { P.s.kid = P.s.kid || { stars: {}, games: {} }; l.forEach((x) => { P.s.kid.stars[x] = 1; }); P.save(); }", sterne)
+                await pg.evaluate("(l) => { P.s.kid = P.s.kid || { stars: {}, games: {} }; l.forEach((x) => { P.s.kid.stars[x] = 3; }); P.save(); }", sterne)
                 await geh(pg, '#weltkarte', 700)
                 r = await pg.evaluate(INSEL)
                 if g[1] >= 600:  # im Querformat am iPhone ist die Insel höher als der Platz neben der Leiste

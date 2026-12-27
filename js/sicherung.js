@@ -61,6 +61,10 @@ export const MERGE = {
     const kid = { ...p, stars: mapKeys(p.stars, q.stars, st), games: mapKeys(p.games, q.games, st), offen: !!p.offen, log: protokoll(p.log, q.log), welten: mapKeys(p.welten, q.welten, () => 1) };
     ['entdeckt', 'besser', 'zaeh', 'hb'].forEach((k) => { if (p[k] || q[k]) kid[k] = 1; });
     const seit = [p.besucht, q.besucht].filter(tagText).sort()[0]; if (seit) kid.besucht = seit;
+    // Großer Weg: Versuche je Schritt, wann eine Aufgabe neu war und wann zuletzt etwas Bekanntes dran war
+    if (p.fehl || q.fehl) kid.fehl = Object.fromEntries([...new Set([...Object.keys(obj(p.fehl)), ...Object.keys(obj(q.fehl))])].filter((k) => /^[\w-]{1,80}@[1-3]$/.test(k)).map((k) => [k, Math.max(num(obj(p.fehl)[k], 0, 999), num(obj(q.fehl)[k], 0, 999))]));
+    if (p.neuAm || q.neuAm) kid.neuAm = Object.fromEntries(Object.entries(mapKeys(p.neuAm, q.neuAm, (x, y) => [x, y].filter(tagText).sort()[0])).filter(([, v]) => v));
+    const warm = [p.warm, q.warm].filter(tagText).sort().pop(); if (warm) kid.warm = warm;
     if (p.stufe || q.stufe) kid.stufe = mapKeys(p.stufe, q.stufe, (x, y) => Math.max(num(x, 0, 3), num(y, 0, 3)));
     r.kid = kid; return r;
   },

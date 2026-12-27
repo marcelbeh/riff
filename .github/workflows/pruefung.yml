@@ -53,6 +53,8 @@ jobs:
         run: python3 tools/leniweg.py http://localhost:8123/riff/
       - name: Lehrplan für Emma und Leni, alte Stände angerechnet
         run: python3 tools/kidslehrplan.py http://localhost:8123/riff/
+      - name: Großer Lernweg (Entdecken, Üben, Zeigen)
+        run: python3 tools/emmaweg.py http://localhost:8123/riff/
       - name: Griffe links, Melodie rechts
         run: python3 tools/griffe.py http://localhost:8123/riff/
       - name: Offline-Betrieb und Updates

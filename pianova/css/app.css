@@ -579,3 +579,8 @@ button.kli{width:100%;text-align:left}
 .kli.leuchtet{animation:kleuchtet .9s ease-in-out 3}
 @keyframes kleuchtet{50%{box-shadow:0 0 0 4px var(--kids-gold),0 0 28px var(--kids-gold)}}
 @media(prefers-reduced-motion:reduce){.kli.leuchtet{animation:none;box-shadow:0 0 0 4px var(--kids-gold)}}
+/* Kids, großer Weg: drei Schritte je Aufgabe */
+.kschritte{display:flex;justify-content:center;gap:clamp(14px,4vw,34px);list-style:none;margin:0 0 6px;padding:0;font-size:15px;color:var(--schrift-2)}
+.kschritte li{display:flex;flex-direction:column;align-items:center;gap:2px}.kschritte i{display:block;height:30px;color:var(--kids-stern-leer)}.kschritte i.on{color:var(--kids-gold)}.kschritte .jetzt{color:var(--schrift);font-weight:700}
+.kuebe{color:var(--violett-schrift);font-weight:700;font-style:normal}.kvor{margin-left:8px;vertical-align:middle}.kkoennen p{margin:6px 0 0}
+@media(max-height:480px){.kschritte{gap:6px;margin:0}.kschritte li{font-size:0}.kschritte i{height:22px}.kschritte svg{width:22px;height:22px}.kres:has(.kschritte)>p:not(.kkannjetzt){display:none}}

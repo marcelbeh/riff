@@ -25,6 +25,13 @@
     lesson_completed: (c) => (c.echt && c.art ? [c.art, ART[c.art]] : !c.echt ? ['ende_tippen', 'hallo'] : c.sterne === 3 ? ['ende_3', 'jubel'] : c.station ? ['station_geschafft', 'jubel'] : c.sterne === 2 ? ['ende_2', 'begeistert'] : c.sterne === 1 ? ['ende_1', 'lob'] : ['ende_0', 'denk']),
     game_completed: (c) => (c.echt && c.art ? [c.art, ART[c.art]] : !c.echt ? ['spiel_tippen', 'hallo'] : c.sterne === 3 ? ['spiel_3', 'jubel'] : c.sterne ? ['spiel_gut', 'lob'] : ['spiel_0', 'denk']),
     world_selected: (c) => (c.spaeter ? ['welt_spaeter', 'hallo'] : c.geschafft ? ['welt_geschafft', 'begeistert'] : c.aktiv ? ['welt_aktiv', 'hallo'] : c.offen ? ['welt_offen', 'lob'] : ['welt_zu', 'denk']),
+    // Großer Weg: Schritt beginnt, Schritt fertig, knifflige Stelle geübt, genug Neues für heute, zum Einstieg etwas Bekanntes
+    step_started: (c) => (c.wieder ? ['schritt_frei', 'begeistert'] : [(c.schritt === 2 ? 'schritt_ueben' : 'schritt_zeigen') + (c.takt ? '_takt' : ''), c.schritt === 2 ? 'hallo' : 'lob']),
+    step_done: (c) => (c.wieder ? ['schritt_wieder', 'begeistert'] : c.gut ? (c.schritt >= 3 ? ['schritt_ok3', 'jubel'] : c.spiel ? ['spiel_ok2', 'begeistert'] : c.schritt === 2 ? ['schritt_ok2', 'begeistert'] : [c.takt ? 'schritt_ok1_takt' : 'schritt_ok1', 'lob']) : c.warten ? ['schritt_warten', 'hallo'] : c.spiel ? [c.schwer ? 'spiel_schwer' : 'spiel_noch', 'denk'] : [(c.schwer ? 'schritt_schwer' : 'schritt_noch') + (c.takt ? '_takt' : ''), 'denk']),
+    spot_done: () => ['stelle_fertig', 'lob'],
+    day_full: () => ['tag_voll', 'lob'],
+    warm_up: () => ['warm', 'hallo'],
+    task_before: () => ['aufgabe_davor', 'denk'],
     task_locked: () => ['aufgabe_zu', 'denk'],
     world_unlocked: () => ['welt_neu', 'jubel'],
     tip: () => ['tipps', 'hallo']
