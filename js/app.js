@@ -27,7 +27,7 @@ import { punkt } from './instrument.js';
 import { passagenMischen } from './abgleich.js';
 import { fragen as zurueckFragen, angebot, holenFragen } from './zurueck.js';
 
-export const APP_VERSION = '200'; // Build, zählt nur für die Technik
+export const APP_VERSION = '201'; // Build, zählt nur für die Technik
 export const APP_NAME = '2.18'; // Version, die man sieht (vergibt tools/release.py beim Livestellen)
 const app = document.getElementById('app');
 const engine = new Engine();
@@ -769,8 +769,12 @@ async function showStudio(id, passageId, params = new URLSearchParams()) {
   // Vor dem Schreiben nachsehen, ob ein zweites Fenster Passagen geändert hat, und sie einarbeiten statt überschreiben
   let passBasis = JSON.stringify(song.passages), reihe = Promise.resolve();
   const save = () => {
-    song.updatedAt = Date.now(); if (isOwn()) db.put('songs', own);
+    song.updatedAt = Date.now();
     reihe = reihe.then(async () => {
+      if (isOwn()) { // nie über einen inzwischen neu eingespielten Track schreiben
+        const neu = await db.get('songs', own.id);
+        if (!neu || neu.updatedAt === own.updatedAt) await db.put('songs', own);
+      }
       const da = await db.get('songs', song.id);
       if (da && Array.isArray(da.passages) && JSON.stringify(da.passages) !== passBasis) {
         const hier = new Map(song.passages.map((p) => [p.id, p]));
@@ -1191,10 +1195,15 @@ async function showStudio(id, passageId, params = new URLSearchParams()) {
     engine.pause(); toast(ownTab ? 'Deine Tab wird eingespielt …' : 'Dein Track wird eingespielt …');
     try {
       await importTrack(f, id);
-      if (!ownTab) { song.view.band = 'own'; await save(); }
-      if (!alive) return;
+      if (!ownTab) {
+        song.view.band = 'own';
+        const da = await db.get('songs', id);
+        await db.put('songs', { ...da, view: { ...(da.view || {}), band: 'own' } });
+      }
+      // Wurde die Seite während der Dateiauswahl neu aufgebaut, trotzdem den neuen Stand zeigen
+      if (!alive && !location.hash.startsWith(`#/song/${id}/`)) return;
       toast(ownTab ? 'Deine Tab ist eingestellt.' : 'Dein Track ist eingestellt.'); route();
-    } catch (x) { if (alive) toast(x.plain ? x.message : 'Das hat nicht geklappt. Ist auf dem Gerät noch genug Speicher frei?'); }
+    } catch (x) { toast(x.plain ? x.message : 'Das hat nicht geklappt. Ist auf dem Gerät noch genug Speicher frei?'); }
   };
   $('.ver-pick select').onchange = (e) => { location.hash = `#/song/${e.target.value}/ueben`; };
   mountTab();

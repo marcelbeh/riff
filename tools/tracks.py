@@ -141,6 +141,20 @@ async def main():
                 await oeffnen()
                 await pg.wait_for_timeout(4000)
                 ok((await pg.evaluate(DB, ['song', 'sdiabr-band']))['title'] == 'Mein Track', 'Selbst geladener Track wird nicht ersetzt')
+            # Eigene Datei einspielen, auch über einen vorhandenen Track: der neue bleibt und spielt
+            netz['an'] = True
+            for lauf, fehlt in [('erste Datei', False), ('Datei ersetzen', False), ('Datei bei fehlendem Ton', True)]:
+                if fehlt:
+                    await leeren()
+                    netz['an'] = False
+                await oeffnen()
+                await pg.wait_for_timeout(2500)
+                kopf = json.dumps({'song': 'sdiabr', 'title': lauf, 'tracks': [{'bpm': 60, 'offset': .1, 'size': len(m), 'name': lauf}]}).encode()
+                await pg.set_input_files('#ownFile', {'name': 'x.continuum', 'mimeType': 'application/octet-stream', 'buffer': b'CNTM1\n' + struct.pack('<I', len(kopf)) + kopf + m})
+                ok(await spielt(), f'{name}: {lauf}, Track spielt')
+                da = await pg.evaluate(DB, ['song', 'sdiabr-band'])
+                ok(da['title'] == lauf, f'{name}: {lauf}, neuer Track bleibt gespeichert')
+                netz['an'] = True
             ok(not js, f'{name}: keine JavaScript-Fehler {js[:2]}')
             await ctx.close()
         await b.close()
