@@ -580,7 +580,7 @@ button.kli{width:100%;text-align:left}
 @keyframes kleuchtet{50%{box-shadow:0 0 0 4px var(--kids-gold),0 0 28px var(--kids-gold)}}
 @media(prefers-reduced-motion:reduce){.kli.leuchtet{animation:none;box-shadow:0 0 0 4px var(--kids-gold)}}
 /* Songs, die zum Gitarrenteil passen */
-.duo>h2{font-size:var(--text-l);margin:0 0 10px}section.duo{margin-bottom:18px}.fitb.duo{width:auto;padding:0 14px;gap:8px}.duol{display:grid;gap:12px}.duol li{line-height:1.45}.duol b{display:block}
+.fitb.duo{width:auto;padding:0 14px;gap:8px}.duol{display:grid;gap:12px}.duol li{line-height:1.45}.duol b{display:block}
 @media(max-width:700px){.fitb.duo{padding:0;width:48px}.fitb.duo span{display:none}}
 /* Kids, Wolkenreich: drei Schritte je Aufgabe */
 .kschritte{display:flex;justify-content:center;gap:clamp(14px,4vw,34px);list-style:none;margin:0 0 6px;padding:0;font-size:15px;color:var(--schrift-2)}

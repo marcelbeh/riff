@@ -122,10 +122,11 @@ async def main():
         for art in ('griffe', 'original'):
             r = await J(f"({takte})('g-slowdancing-cis', '{art}')"); ok(r == soll, f'Slow Dancing in Originaltonart: genaue Akkorde ({art})', r)
             r = await J(f"({takte})('g-slowdancing', '{art}')"); ok(r == [' '.join(um[c] for c in t.split()) for t in soll], f'Slow Dancing in a-Moll: dieselben Akkorde ({art})', r)
-        # Fassung zum Zusammenspielen: oben in der Liste, richtiger Hinweis, Lernstand hängt weiter an derselben Kennung
+        # Fassung zum Zusammenspielen: eigene Kategorie zum Aufklappen, richtiger Hinweis, Lernstand hängt weiter an derselben Kennung
         await J("() => { P.s.songs['g-slowdancing-cis'] = { l: 77 }; P.save(); }"); await seite('#songs')
-        r = await J("(() => { const d = document.querySelector('section.duo'); return d && [d.querySelectorAll('.song').length, d.querySelector('.hit').getAttribute('href'), d.nextElementSibling.className, d.textContent.includes('77 %')]; })()"); ok(r == [1, '#song-g-slowdancing-cis', 'stufe', True], 'Slow Dancing passend zur Gitarre steht oben, Stand bleibt', r)
-        await pg.fill('#suche', 'burning room'); r = await J("[document.querySelectorAll('section.duo').length, document.querySelectorAll('.list .song').length]"); ok(r == [0, 2], 'Suche findet beide Fassungen, jede einmal', r)
+        r = await J("(() => { const d = document.querySelector('details[data-st=g]'); return d && [d.open, d.querySelector('b').textContent, d.querySelectorAll('.song').length, d.querySelector('.hit').getAttribute('href'), d.textContent.includes('77 %'), document.querySelectorAll('.hit[href=\"#song-g-slowdancing-cis\"]').length]; })()"); ok(r == [False, 'Begleitung Gitarre', 1, '#song-g-slowdancing-cis', True, 1], 'Begleitung Gitarre: zugeklappte Kategorie mit Slow Dancing, nur einmal in der Liste, Stand bleibt', r)
+        await pg.click('details[data-st=g] summary'); await pg.wait_for_timeout(200); await pg.click('details[data-st=g] .fav'); await pg.wait_for_timeout(200); r = await J("document.querySelector('details[data-st=g]').open"); await pg.click('details[data-st=g] .fav'); ok(r is True, 'Begleitung Gitarre bleibt nach dem Aufklappen offen', r)
+        await pg.fill('#suche', 'burning room'); r = await J("[document.querySelectorAll('details[data-st=g]').length, document.querySelectorAll('.list .song').length]"); ok(r == [0, 2], 'Suche findet beide Fassungen, jede einmal', r)
         await seite('#song-g-slowdancing-cis'); await pg.click('.fitb'); r = await pg.inner_text('#dlg'); ok(all(x in r for x in ('Takt 2 der Gitarren-Tab', '67', '„Transpose“ am Keyboard auf 0', 'Tab-Takt 25')), 'Hinweis zum Zusammenspielen', r); await pg.click('#dlg .x')
         await seite('#song-g-slowdancing'); await pg.click('.fitb'); r = await pg.inner_text('#dlg'); ok('Transpose +4' in r, 'Leichte Fassung nennt weiter Transpose +4', r); await pg.click('#dlg .x')
 
