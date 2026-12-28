@@ -175,7 +175,7 @@ async def schritte(b):
     ok(await pg.locator(song).count() == 0, 'Standard: Abschlusssong bleibt bei einem Stern gesperrt')
     await zu(pg, '#eltern')
     await pg.locator('[data-songsterne="1"]').click()
-    ok(await pg.locator('[data-songsterne="1"]').getAttribute('aria-pressed') == 'true', 'Eltern: ein Stern ist ausgewählt')
+    ok(await pg.locator('[data-songsterne="1"]').get_attribute('aria-pressed') == 'true', 'Eltern: ein Stern ist ausgewählt')
     await zu(pg, '#k-welt-wolkenhafen')
     ok(await pg.locator(song).count() == 1, 'Ein Stern pro Übung: Abschlusssong geht auf')
     await zu(pg, '#eltern')
