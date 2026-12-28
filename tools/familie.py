@@ -52,7 +52,7 @@ async def main():
         # Namen, Bild und Lernweg ändern
         await i.goto(BASE + 'wer.html'); await i.click('.wer-wolke'); await rechne(i); await bild(i, '2-familie')
         ok(await i.locator('.fam-p b').all_inner_texts() == ['Papa', 'Profil 2', 'Mia', 'Profil 4'], 'Liste zeigt alle Profile')
-        ok(await i.evaluate("Promise.all(Object.values(WER.BILDER).flatMap((l) => Object.keys(l)).flatMap((k) => [k + '-k', ...(['pico', 'herz', 'gitarre', 'keyboard'].includes(k) ? [] : [k])]).map((k) => fetch('assets/profil/' + k + '.webp').then((r) => r.ok))).then((l) => l.length === 84 && l.every(Boolean))"), 'Alle Profilbilder sind da')
+        ok(await i.evaluate("Promise.all(Object.values(WER.BILDER).flatMap((l) => Object.keys(l)).flatMap((k) => [k + '-k', ...(['pico', 'herz', 'gitarre', 'keyboard'].includes(k) ? [] : [k])]).map((k) => fetch('assets/profil/' + k + '.webp').then((r) => r.ok))).then((l) => l.length === 86 && l.every(Boolean))"), 'Alle Profilbilder sind da')
 
         async def aendern(pg, wer, name=None, wahl=None, weg=None):
             await pg.click(f'[data-person={wer}]')
