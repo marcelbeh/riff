@@ -1,93 +1,115 @@
-# Prüft jede Änderung: Version, Offline-Liste und ein Smoke-Test über Gitarre, Keyboard und Kids-Modus.
-# Schlägt etwas fehl, meldet GitHub das per Mail. Die Seite selbst veröffentlicht GitHub Pages wie bisher.
+# Prüft Version, Offline-Liste und die App. Schlägt etwas fehl, meldet GitHub das per Mail.
+# Die Seite selbst veröffentlicht GitHub Pages wie bisher. Welche Tests es gibt und wie sie sich aufteilen: tools/pruefung.py
+#
+#   Zweig hochgeladen (während der Arbeit)   Kurztest und die Tests zum geänderten Bereich
+#   Von Hand gestartet (vor dem Livestellen) alle Tests, in Gruppen gleichzeitig
+#   main (nach dem Livestellen)              Kurztest, wenn genau dieser Stand schon vollständig grün war, sonst alles
 name: Prüfung
+run-name: Prüfung ${{ github.ref_name }} (${{ inputs.stufe || github.event_name }})
 on:
   push:
-    branches: [main]
+    branches: ['**']
   pull_request:
   workflow_dispatch:
+    inputs:
+      stufe:
+        description: Umfang
+        type: choice
+        options: [alles, geaendert]
+        default: alles
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: pruefung-${{ github.ref }}-${{ github.event_name }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 jobs:
-  pruefung:
+  plan:
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 10
+    outputs:
+      gruppen: ${{ steps.plan.outputs.gruppen }}
+      stufe: ${{ steps.plan.outputs.stufe }}
+      stand: ${{ steps.plan.outputs.stand }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
       - name: Version und Offline-Liste
         run: python3 tools/release.py check --ci
-      - name: Playwright installieren
+      - name: Umfang und Gruppen festlegen
+        id: plan
+        env:
+          GH_TOKEN: ${{ github.token }}
+          WUNSCH: ${{ inputs.stufe }}
+        run: |
+          stand=$(git rev-parse 'HEAD^{tree}')
+          if [ "$GITHUB_EVENT_NAME" = workflow_dispatch ]; then stufe=${WUNSCH:-alles}
+          elif [ "$GITHUB_EVENT_NAME" = pull_request ]; then stufe=alles
+          elif [ "$GITHUB_REF" != refs/heads/main ]; then stufe=geaendert
+          else
+            # Nachweis „genau diese Dateien waren vollständig grün“, nur aus diesem Repo, nicht aus fremden Kopien
+            n=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=gruen-$stand" \
+              --jq '[.artifacts[] | select(.expired | not) | select(.workflow_run.head_repository_id == .workflow_run.repository_id)] | length') || n=0
+            if [ "$n" -gt 0 ]; then stufe=kurz; else stufe=alles; fi
+          fi
+          gruppen=$(python3 tools/pruefung.py plan "$stufe")
+          # Trifft die Änderung alles, ist es ein vollständiger Lauf und zählt auch so
+          if [ "$stufe" = geaendert ] && [ "$gruppen" = "$(python3 tools/pruefung.py plan alles)" ]; then stufe=alles; fi
+          echo "Umfang: $stufe" | tee -a "$GITHUB_STEP_SUMMARY"
+          echo "$gruppen" | python3 -c 'import json,sys; [print("-", g["name"]) for g in json.load(sys.stdin)]' | tee -a "$GITHUB_STEP_SUMMARY"
+          { echo "stufe=$stufe"; echo "stand=$stand"; echo "gruppen=$gruppen"; } >> "$GITHUB_OUTPUT"
+
+  tests:
+    needs: plan
+    name: ${{ matrix.gruppe.name }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        gruppe: ${{ fromJSON(needs.plan.outputs.gruppen) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Werkzeuge installieren
         run: |
           pip install playwright==1.49.1
           python -m playwright install --with-deps chromium
-      - name: Smoke-Test
+          # In einem Aufruf, sonst entfernt der zweite die Pakete des ersten
+          npm install --no-save --no-package-lock @audio-samples/piano-velocity8@1.0.5 @electric-sql/pglite@0.6.4
+      - name: Tests
+        env:
+          TESTS: ${{ matrix.gruppe.tests }}
         run: |
           mkdir -p /tmp/site && ln -s "$GITHUB_WORKSPACE" /tmp/site/riff
           (cd /tmp/site && python3 -m http.server 8123 >/dev/null 2>&1 &)
+          case " $TESTS " in *" online "*) (node tools/online-server.mjs server/online-stand.sql >/dev/null 2>&1 &); sleep 8;; esac
           sleep 2
-          python3 tools/smoke.py http://localhost:8123/riff/
-      - name: Gitarrenkurse (Griffe, Ablauf, Check)
-        run: python3 tools/kurse.py http://localhost:8123/riff/
-      - name: Backing-Tracks laden sich selbst nach
-        run: python3 tools/tracks.py http://localhost:8123/riff/
-      - name: Hell und dunkel
-        run: python3 tools/thema.py http://localhost:8123/riff/
-      - name: Lernstände sicher
-        run: python3 tools/daten.py http://localhost:8123/riff/
-      - name: Profile getrennt, Sicherung vollständig
-        run: python3 tools/profile.py http://localhost:8123/riff/
-      - name: Eingabe am Keyboard (USB-MIDI, Mikrofon, Sterne)
-        run: |
-          npm install --no-save --no-package-lock @audio-samples/piano-velocity8@1.0.5
-          python3 tools/eingabe.py http://localhost:8123/riff/
-      - name: Eigene Songs, Badge MIDI
-        run: python3 tools/eigene.py http://localhost:8123/riff/
-      - name: Profile getrennt, auch unter Störungen
-        run: python3 tools/trennung.py http://localhost:8123/riff/
-      - name: Zurücksetzen trifft nur die eigene Person
-        run: python3 tools/zurueck.py http://localhost:8123/riff/
-      - name: Ablauf im Kinderbereich
-        run: python3 tools/kidsablauf.py http://localhost:8123/riff/
-      - name: Picos Stimme vollständig
-        run: |
-          python3 tools/stimme.py pruefe http://localhost:8123/riff/
-          python3 tools/aussprache.py
-          python3 tools/stimme_emma.py pruefe http://localhost:8123/riff/
-          python3 tools/emmastimme.py http://localhost:8123/riff/
-      - name: Kleiner Lernweg
-        run: python3 tools/leniweg.py http://localhost:8123/riff/
-      - name: Lehrplan für Emma und Leni, alte Stände angerechnet
-        run: python3 tools/kidslehrplan.py http://localhost:8123/riff/
-      - name: Picos Wolkenreich und Spielen im Takt
-        run: python3 tools/wolken.py http://localhost:8123/riff/
-      - name: Picos Sternenreise
-        run: python3 tools/sterne.py http://localhost:8123/riff/
-      - name: Griffe links, Melodie rechts
-        run: python3 tools/griffe.py http://localhost:8123/riff/
-      - name: Offline-Betrieb und Updates
-        run: python3 tools/offline.py
-      - name: Beispiele mit Händen
-        run: python3 tools/haende.py http://localhost:8123/riff/
-      - name: Lektion zur Haltung
-        run: python3 tools/haltung.py http://localhost:8123/riff/
-      - name: Keyboard-Handbuch
-        run: python3 tools/handbuch.py http://localhost:8123/riff/
-      - name: Tonnamen B und H
-        run: python3 tools/tonnamen.py http://localhost:8123/riff/
+          python3 tools/pruefung.py lauf $TESTS
 
-      - name: Jahreszeiten-Specials
-        run: python3 tools/feste.py http://localhost:8123/riff/
-      - name: Zwei Fenster derselben Person
-        run: python3 tools/fenster.py http://localhost:8123/riff/
-      - name: Übungen überstehen jede Unterbrechung
-        run: python3 tools/unterbrechung.py http://localhost:8123/riff/
-      - name: Lernweg (Stufe, Wiederholung, Problemtakte, neue Inhalte)
-        run: python3 tools/lernweg.py http://localhost:8123/riff/
-      - name: Online-Speicher mit mehreren Geräten
-        run: |
-          npm install --no-save --no-package-lock @electric-sql/pglite@0.6.4
-          (node tools/online-server.mjs server/online-stand.sql >/dev/null 2>&1 &)
-          sleep 8
-          python3 tools/online.py http://localhost:8123/riff/
-          python3 tools/familie.py http://localhost:8123/riff/
+  pruefung:
+    needs: [plan, tests]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Ergebnis
+        env:
+          PLAN: ${{ needs.plan.result }}
+          TESTS: ${{ needs.tests.result }}
+        run: test "$PLAN" = success && test "$TESTS" = success
+      - name: Nachweis anlegen, dass dieser Stand vollständig grün ist
+        if: needs.plan.outputs.stufe == 'alles'
+        run: echo "$GITHUB_SHA" > gruen.txt
+      - uses: actions/upload-artifact@v4
+        if: needs.plan.outputs.stufe == 'alles'
+        with:
+          name: gruen-${{ needs.plan.outputs.stand }}
+          path: gruen.txt
+          retention-days: 30
