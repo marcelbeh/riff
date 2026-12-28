@@ -198,6 +198,11 @@
     const welten = [...P.WELTEN, ...P.WOLKEN, ...P.STERNE], zahlen = Array.from({ length: aufWeg(GROSS).length - 2 }, (_, i) => i + 3);
     return [...new Set([...P.EMMA_SPRICHT.flatMap((s) => (s.includes('{n}') ? zahlen.map((n) => s.replace('{n}', n)) : s.includes('{In}') ? welten.map((w) => s.replace('{In}', w.In)) : [s])), ...Object.values(FESTE).flatMap((x) => [x.g, x.da, x.nach]).filter(Boolean), ...P.PICO_TEXTE.tipps, GENUG].flatMap(P.saetze))].sort();
   };
+  // Emmas Hilfe (P.EMMA_HILFT), je Ton. Für das B gibt es einen eigenen Text mit dem Hasen (hinweis_b). „Das ist ein G.“ kommt beim Notenlesen
+  P.emmaHilfe = () => {
+    const T = P.PICO_TEXTE, toene = Array.from({ length: 12 }, (_, i) => 60 + i).map((m) => ({ m, ton: P.name(m), tier: P.TIER(m)[0] || P.name(m), wo: T.lage[m % 12] }));
+    return [...new Set([...P.EMMA_HILFT.flatMap((k) => T[k].flatMap((t) => (/\{ton\}/.test(t) ? toene.filter((c) => !P.istB(c.m)).map((c) => P.pico.fuell(t, c)) : [t]))), ...toene.map((c) => `Das ist ein ${c.ton}.`)].flatMap(P.saetze))].sort();
+  };
   const GAMES = [
     { id: 'finden', t: 'Finde die Taste', s: 'Ich sage einen Ton, du findest ihn', st: '🎯' },
     { id: 'echo', t: 'Papagei-Echo', s: 'Hör zu und spiel es nach', st: '🦜' },
@@ -437,6 +442,7 @@
       let serie = 0, erster = true;
       coach.btn.onclick = () => { ks.hilfen++; coach.help(x.stern && !S.st.flow && !stelle0 ? { spiel: 'stern' } : { m: P.input.want.length ? P.input.want[0] : undefined, flow: S.st.flow }); };
       opt.onEvent = (t, d) => {
+        if (t === 'correct_note' && !d.flow) P.hilfeAus();
         if (t === 'correct_note') { serie = d.clean ? serie + 1 : 0; if (erster && d.clean) { erster = false; coach.react('correct_note'); } else if (serie && serie % (kl ? 6 : 8) === 0) coach.react('success_streak', { n: serie }, { force: true }); }
         else if (t === 'incorrect_note') { serie = 0; ks.fehler++; if (d.slips >= 3 && d.slips % 3 === 0 && d.want && d.want.length) { ks.hilfen++; coach.react('repeated_trouble', { m: d.want[0] }, { force: true, ms: 5200 }); } else if (d.slips === 1 || d.flow) coach.react('incorrect_note'); }
         else if (t === 'missed_note') serie = 0;
@@ -554,32 +560,35 @@
       root.innerHTML = `<div class="studio lite info kids kspiel"><header class="shead"><button class="back" aria-label="Zurück zu den Spielen">${I('zurueck', 22)}</button><div class="ttl"><h1>${G.st} ${G.t}</h1><p class="cnt"></p></div><div class="stat" role="status"></div><button class="inp" aria-label="Eingabe wählen"></button>${window.WER ? WER.mini() : ''}</header><div class="stage"><div class="card say ask"></div></div><div class="glow"></div><div class="keys"></div></div>`;
       const kb = P.kbd(root.querySelector('.keys'), lage ? 48 : 60, lage ? 83 : kl && !noten && !gruppe ? 69 : 72, true); P.kidKeys(kb, (echo || kl || frage) && !lage && !gruppe && !weg);
       const coach = P.pico.coach(root.querySelector('.shead')); let serie = 0, erster = true;
-      coach.btn.onclick = () => { hilfen++; if (weg && q) { zeig([q[hit]]); return; } if (noten && q != null) { zeigName(); return; } if (gruppe && q) zeigGruppe(); coach.help(echo || lage || gruppe || frage || (typ === 'weg' && !q) ? { spiel: typ } : { m: q == null ? undefined : q }); };
+      coach.btn.onclick = () => { hilfen++; if (weg && q) { zeig([q[hit]]); if (!P.liestSelbst) return; } if (noten && q != null) { zeigName(); return; } if (gruppe && q) zeigGruppe(); coach.help(echo || lage || gruppe || frage || weg ? { spiel: echo ? 'echo' : typ } : { m: q == null ? undefined : q }, true); };
       const ask = root.querySelector('.ask'), stat = root.querySelector('.stat'), timers = [], later = (f, ms) => timers.push(setTimeout(f, ms));
       const HILF = kl ? 1 : 2, lvl = !auf && !mini && !o.leicht && !kl ? (K().stufe || {})[id] : 0, pool = G.pool || (lvl ? STUFE_POOL[lvl] : !echo && fertig() >= 5 ? [60, 62, 64, 65, 67, 69, 71] : [60, 62, 64, 65, 67]);
-      let da = new Set(), eigen = [], n = 0, ok = 0, q = null, hit = 0, slips = 0, lock = true, tipp = 0, tippt = false;
+      let da = new Set(), eigen = [], n = 0, ok = 0, q = null, hit = 0, slips = 0, patzer = 0, lock = true, tipp = 0, tippt = false;
       let vorletzt = null; const rnd = (a, not) => { if (a.length === 2) { const m = not != null && not === vorletzt ? a.find((y) => y !== not) : a[Math.floor(Math.random() * 2)]; vorletzt = not; return m; } // zwei Tasten: nicht stur im Wechsel, höchstens zweimal dieselbe
         let m; do { m = a[Math.floor(Math.random() * a.length)]; } while (m === not && a.length > 1); return m; };
       const zeigGruppe = () => { zeig(Object.keys(kb.keys).map(Number).filter((m) => GRUPPE[q].pcs.includes(pc(m)))); };
       const want = () => { if (frage) P.input.want = [60, 62, 64, 65, 67, 69, 71, 72]; else if (gruppe) P.input.want = GRUPPE[q].pcs.filter((x) => !da.has(x)).flatMap((x) => [48 + x, 60 + x, 72 + x]); else if (lage) { const a = q === 'tief' ? 36 : 72; P.input.want = Array.from({ length: 20 }, (_, i) => a + i).filter(P.isWhite); } else if (echo || weg) { P.input.want = [q[hit]]; } else { P.input.want = [q - 12, q, q + 12]; } P.input.size = 1; };
-      const zeigName = () => { const e = ask.querySelector('.knote'); if (!e) return; const [tier, emo] = P.TIER(q); e.hidden = false; e.innerHTML = `${emo} Das ist ein <b>${P.name(q)}</b>, ${P.tierSatz(`${P.name(q)} wie ${tier}`)}.`; P.sag('Das ist ein ' + P.name(q) + '.'); };
+      const zeigName = (stumm) => { const e = ask.querySelector('.knote'); if (!e) return; const [tier, emo] = P.TIER(q); e.hidden = false; e.innerHTML = `${emo} Das ist ein <b>${P.name(q)}</b>, ${P.tierSatz(`${P.name(q)} wie ${tier}`)}.`; if (!stumm) P.hilf('Das ist ein ' + P.name(q) + '.'); };
       const zeig = (list) => { const mk = {}; list.forEach((m) => { mk[m] = { h: 'r', c: P.KC(m) }; }); kb.mark(mk); };
       // „Such den Hasen!“: Auf den Tasten stehen in diesem Spiel keine Tiere. Damit der Hase auch auf dem Bildschirm zu finden ist, zeigt ihn die B-Taste, solange Pico davon spricht
       const hase = (an) => { if (echo || kl || frage || weg) return; [71].forEach((m) => { if (kb.keys[m]) kb.keys[m].lastChild.innerHTML = an ? `<b>${P.tastenName(m)}</b><em>${P.TIER(m)[1]}</em>` : ''; }); };
-      const vorspielen = () => { lock = true; P.input.deaf = true; kb.mark({}); stat.textContent = 'Hör gut zu'; q.forEach((m, i) => { later(() => { P.audio.tone(m, .55); if (hell || (schritt === 2 && slips > 1)) zeig([m]); }, 300 + i * 650); later(() => kb.mark({}), 300 + i * 650 + 450); }); later(() => { P.input.deaf = false; lock = false; hit = 0; stat.textContent = 'Jetzt du!'; want(); }, 300 + q.length * 650 + 200); };
-      const spielVor = (l, danach, s = 'Hör gut zu') => { lock = true; P.input.deaf = true; P.input.want = []; stat.textContent = s; l.forEach((m, i) => { later(() => { P.audio.tone(m, .6); zeig([m]); }, 200 + i * 520); later(() => kb.mark({}), 200 + i * 520 + 400); }); later(() => { P.input.deaf = false; danach(); }, 200 + l.length * 520 + 250); };
-      const treffer = (l) => { lock = true; if (tippt) tipp++; tippt = false; if (!slips) { ok++; serie++; if (erster) { erster = false; coach.react('correct_note'); } else if (serie === 4 || serie === 7) coach.react('success_streak', { n: serie }, { force: true }); } stat.textContent = slips ? 'Richtig!' : frage ? stat.textContent : 'Super, gleich gefunden!'; if (l) zeig(l); later(runde, frage ? 1500 : weg ? 1400 : 1000); };
-      const daneben = (s) => { slips++; serie = 0; fehler++; stat.textContent = s; if (slips === 1) coach.react('incorrect_note'); };
+      // Emma hört die Hilfe auch dort laut, wo sonst nur ein kurzer Text steht: beim zweiten Fehler in derselben Runde. Vorgespielt wird erst, wenn Pico fertig ist
+      const hilfLaut = () => { if (P.liestSelbst && ++patzer === 2) { coach.react('help_requested', { spiel: echo ? 'echo' : typ }, { force: true, ms: 5200, laut: true }); return true; } return false; };
+      const danachVor = (f, ms) => { const w = () => (P.hilfeLaut() ? later(w, 120) : f()); later(w, ms); };
+      const vorspielen = () => { P.hilfeAus(true); lock = true; P.input.deaf = true; kb.mark({}); stat.textContent = 'Hör gut zu'; q.forEach((m, i) => { later(() => { P.audio.tone(m, .55); if (hell || (schritt === 2 && slips > 1)) zeig([m]); }, 300 + i * 650); later(() => kb.mark({}), 300 + i * 650 + 450); }); later(() => { P.input.deaf = false; lock = false; hit = 0; stat.textContent = 'Jetzt du!'; want(); }, 300 + q.length * 650 + 200); };
+      const spielVor = (l, danach, s = 'Hör gut zu') => { P.hilfeAus(true); lock = true; P.input.deaf = true; P.input.want = []; stat.textContent = s; l.forEach((m, i) => { later(() => { P.audio.tone(m, .6); zeig([m]); }, 200 + i * 520); later(() => kb.mark({}), 200 + i * 520 + 400); }); later(() => { P.input.deaf = false; danach(); }, 200 + l.length * 520 + 250); };
+      const treffer = (l) => { P.hilfeAus(); lock = true; if (tippt) tipp++; tippt = false; if (!slips) { ok++; serie++; if (erster) { erster = false; coach.react('correct_note'); } else if (serie === 4 || serie === 7) coach.react('success_streak', { n: serie }, { force: true }); } stat.textContent = slips ? 'Richtig!' : frage ? stat.textContent : 'Super, gleich gefunden!'; if (l) zeig(l); later(runde, frage ? 1500 : weg ? 1400 : 1000); };
+      const daneben = (s) => { slips++; serie = 0; fehler++; stat.textContent = s; if (!hilfLaut() && slips === 1) coach.react('incorrect_note'); };
       // Neue Arten: hoch und tief, Tastengruppen, eigene Antwort
       const rundeNeu = () => {
         if (lage) {
           const hoeren = n <= N / 2, alt = q; q = Math.random() < .5 ? 'tief' : 'hoch'; if (n === 2 || n === N / 2 + 2) q = alt === 'tief' ? 'hoch' : 'tief'; // jede Hälfte enthält beides
           if (!hoeren) { ask.innerHTML = `<div class="kn" style="--kc:#8B74E8"><em>${q === 'tief' ? '🐳' : '🐭'}</em></div><p>${LAGE.spiel[q === 'tief' ? 0 : 1]}</p>`; lock = false; stat.textContent = ''; P.sag(LAGE.spiel[q === 'tief' ? 0 : 1]); want(); return; }
           const l = LAGE[q], m = l[Math.floor(Math.random() * l.length)];
-          const vor = () => { lock = true; P.input.deaf = true; stat.textContent = 'Hör gut zu'; P.audio.tone(m, 1.1); later(() => { P.input.deaf = false; lock = false; stat.textContent = ''; }, 900); };
+          const vor = () => { P.hilfeAus(true); lock = true; P.input.deaf = true; stat.textContent = 'Hör gut zu'; P.audio.tone(m, 1.1); later(() => { P.input.deaf = false; lock = false; stat.textContent = ''; }, 900); };
           ask.innerHTML = `<p>War das tief oder hoch?</p><div class="klage"><button type="button" data-l="tief"><span aria-hidden="true">🐳</span><b>Tief</b></button><button type="button" data-l="hoch"><span aria-hidden="true">🐭</span><b>Hoch</b></button></div><div class="row"><button class="btn2" data-hear>${I('ton', 22)}Noch mal hören</button></div>`;
           ask.querySelector('[data-hear]').onclick = () => { if (!lock) vor(); };
-          ask.querySelectorAll('[data-l]').forEach((b) => { b.onclick = () => { if (lock) return; P.practised(); if (b.dataset.l === q) { b.classList.add('gut'); treffer([m]); } else { daneben(q === 'tief' ? 'Hör noch mal: Es brummt.' : 'Hör noch mal: Es piepst.'); if (slips >= HILF) ask.querySelector(`[data-l=${q}]`).classList.add('tipp'); later(vor, 700); lock = true; } }; });
+          ask.querySelectorAll('[data-l]').forEach((b) => { b.onclick = () => { if (lock) return; P.practised(); if (b.dataset.l === q) { b.classList.add('gut'); treffer([m]); } else { daneben(q === 'tief' ? 'Hör noch mal: Es brummt.' : 'Hör noch mal: Es piepst.'); if (slips >= HILF) ask.querySelector(`[data-l=${q}]`).classList.add('tipp'); danachVor(vor, 700); lock = true; } }; });
           P.input.want = []; if (n === 1) { P.sag(LAGE.frage); lock = true; later(vor, 2600); } else vor(); return;
         }
         if (gruppe) {
@@ -605,7 +614,7 @@
         const schluss = pc(m) === 0 ? 'Auf dem C klingt es fertig!' : 'Dein Ende klingt offen. Spannend!'; later(() => spielVor([...q, ...eigen], () => { stat.textContent = schluss; treffer(null); }, 'So klingt euer Stück'), 500); lock = true; P.input.want = [];
       };
       const runde = () => {
-        if (n === N) { ende(); return; } n++; slips = 0; hit = 0; gezeigt = false; ask.classList.remove('k3'); kb.mark({}); hase(false); root.querySelector('.cnt').textContent = 'Runde ' + n + ' von ' + N;
+        P.hilfeAus(); if (n === N) { ende(); return; } n++; slips = patzer = 0; hit = 0; gezeigt = false; ask.classList.remove('k3'); kb.mark({}); hase(false); root.querySelector('.cnt').textContent = 'Runde ' + n + ' von ' + N;
         if (lage || gruppe || frage) { rundeNeu(); return; }
         if (echo) {
           const len = kl ? (n <= 3 ? 2 : 3) : n <= Math.ceil(N * .35) ? 2 : n <= Math.ceil(N * .75) ? 3 : 4; q = []; if (G.folgen) q = G.folgen[n - 1].slice(); else for (let i = 0; i < len; i++) q.push(rnd(pool, q[i - 1]));
@@ -638,9 +647,9 @@
           ask.querySelectorAll('.found i')[hit].className = 'on'; hit++; if (hit < q.length) { kb.mark({}); want(); return; }
           const weit = Math.abs(P.staff(q[1]).st - P.staff(q[0]).st) > 1; treffer(null); stat.textContent = weit ? 'Ein Sprung! Da war Platz dazwischen.' : 'Ein Schritt! Gleich daneben.'; return;
         }
-        if (!gut) { slips++; serie = 0; fehler++; if (slips === 2 && !echo && !gezeigt && !kl) { gezeigt = true; hilfen++; } if (!echo && slips === HILF) coach.react('repeated_trouble', { m: q }, { force: true, ms: 5200 }); else if (slips === 1) coach.react('incorrect_note'); if (echo) { stat.textContent = 'Fast! Hör noch mal.'; ask.querySelectorAll('.found i').forEach((e) => { e.className = ''; }); later(vorspielen, 700); lock = true; } else { stat.textContent = (P.isWhite(m) ? 'Das war ' + P.name(m) : 'Das war eine schwarze Taste') + '. Such weiter.'; if (slips >= HILF) { zeig([q]); if (P.istB(q)) hase(true); if (noten) zeigName(); } } return; }
+        if (!gut) { slips++; serie = 0; fehler++; if (slips === 2 && !echo && !gezeigt && !kl) { gezeigt = true; hilfen++; } if (!echo && slips === HILF) coach.react('repeated_trouble', { m: q }, { force: true, ms: 5200 }); else if (!(echo && hilfLaut()) && slips === 1) coach.react('incorrect_note'); if (echo) { stat.textContent = 'Fast! Hör noch mal.'; ask.querySelectorAll('.found i').forEach((e) => { e.className = ''; }); danachVor(vorspielen, 700); lock = true; } else { stat.textContent = (P.isWhite(m) ? 'Das war ' + P.name(m) : 'Das war eine schwarze Taste') + '. Such weiter.'; if (slips >= HILF) { zeig([q]); if (P.istB(q)) hase(true); if (noten) zeigName(P.liestSelbst && slips === HILF); } } return; }
         if (echo) { ask.querySelectorAll('.found i')[hit].className = 'on'; hit++; if (hit < q.length) { want(); return; } }
-        lock = true; if (tippt) tipp++; tippt = false; if (!slips) { ok++; serie++; if (erster) { erster = false; coach.react('correct_note'); } else if (serie === 4 || serie === 7) coach.react('success_streak', { n: serie }, { force: true }); } stat.textContent = G.folgen ? (pc(m) === 0 ? 'Das klingt fertig, das C ist zu Hause.' : 'Das klingt offen, wie eine Frage.') : slips ? 'Richtig!' : 'Super, gleich gefunden!'; zeig(echo ? [m] : [q]); later(runde, G.folgen ? 1900 : 1000);
+        P.hilfeAus(); lock = true; if (tippt) tipp++; tippt = false; if (!slips) { ok++; serie++; if (erster) { erster = false; coach.react('correct_note'); } else if (serie === 4 || serie === 7) coach.react('success_streak', { n: serie }, { force: true }); } stat.textContent = G.folgen ? (pc(m) === 0 ? 'Das klingt fertig, das C ist zu Hause.' : 'Das klingt offen, wie eine Frage.') : slips ? 'Richtig!' : 'Super, gleich gefunden!'; zeig(echo ? [m] : [q]); later(runde, G.folgen ? 1900 : 1000);
       };
       const ende = () => {
         fertigG = true; lock = true; P.input.want = []; kb.mark({}); stat.textContent = '';
@@ -732,18 +741,21 @@
       root.innerHTML = `<div class="studio lite info kids kspiel krunden${funk ? ' kfunk' : ''}"><header class="shead"><button class="back" aria-label="${zumOrt(x)}">${I('zurueck', 22)}</button><div class="ttl"><h1>${funk ? '📡 Funkspruch' : x.st + ' ' + x.t}</h1><p class="cnt">${funk ? 'Kurz aufwärmen, ohne Sterne' : ''}</p></div><div class="stat" role="status"></div><button class="inp" aria-label="Eingabe wählen"></button>${window.WER ? WER.mini() : ''}</header><div class="stage"><div class="card say ask"></div></div><div class="glow"></div><div class="keys"></div></div>`;
       const kb = P.kbd(root.querySelector('.keys'), tief ? 41 : 59, Math.max(72, ...alleT), true); P.kidKeys(kb, true, false);
       const coach = P.pico.coach(root.querySelector('.shead')), ask = root.querySelector('.ask'), stat = root.querySelector('.stat'), timers = [], later = (fn, ms) => timers.push(setTimeout(fn, ms));
-      let n = 0, ok = 0, teile = 0, gut = 0, fehler = 0, i = 0, slips = 0, patzer = false, da = new Set(), lock = true, tipp = 0, gesamt = 0, r = null, frei = [], tot = false;
+      let n = 0, ok = 0, teile = 0, gut = 0, fehler = 0, i = 0, slips = 0, patzer = false, da = new Set(), lock = true, tipp = 0, gesamt = 0, r = null, frei = [], tot = false, falsch = 0;
       const zeig = (l) => { const mk = {}; l.forEach((m) => { mk[m] = { h: 'r', c: P.KC(m) }; }); kb.mark(mk); };
-      const klang = (l, bpm, danach) => { lock = true; P.input.deaf = true; P.input.want = []; stat.textContent = 'Hör gut zu'; const s = 60 / bpm; let ende = 0; l.forEach(([t, b, d]) => { ende = Math.max(ende, b + d); later(() => t.forEach((m) => P.audio.tone(m, d * s, t.length > 1 ? .5 : .8)), 300 + b * s * 1000); }); later(() => { P.input.deaf = false; lock = false; stat.textContent = ''; if (danach) danach(); }, 400 + ende * s * 1000); };
+      // Hilfe passend zur Runde: Bei „Hör und tippe an“ und beim freien Spielen gibt es keinen Knopf „Tipp“. Ab dem zweiten Fehler in einer Runde sagt Pico sie laut
+      const womit = () => ({ spiel: r && r.a === 'wahl' ? 'wahl' : r && r.a === 'frei' ? 'erfinden' : 'stern' });
+      const hilfLaut = () => { if (++falsch === 2) coach.react('help_requested', womit(), { force: true, ms: 5200, laut: true, warte: true }); };
+      const klang = (l, bpm, danach) => { P.hilfeAus(true); lock = true; P.input.deaf = true; P.input.want = []; stat.textContent = 'Hör gut zu'; const s = 60 / bpm; let ende = 0; l.forEach(([t, b, d]) => { ende = Math.max(ende, b + d); later(() => t.forEach((m) => P.audio.tone(m, d * s, t.length > 1 ? .5 : .8)), 300 + b * s * 1000); }); later(() => { P.input.deaf = false; lock = false; stat.textContent = ''; if (danach) danach(); }, 400 + ende * s * 1000); };
       const want = () => { P.input.want = r.a === 'frei' ? [60, 62, 64, 65, 67, 69, 71, 72] : r.seq ? r.seq[i].filter((m) => !da.has(m)) : []; P.input.size = r.seq ? r.seq[i].length : 1; };
       const punkte = () => { const l = ask.querySelectorAll('.kseq i'); l.forEach((e, k) => { e.classList.toggle('on', k < i); e.classList.toggle('jetzt', k === i); }); };
       const hilfe = () => { if (lock || !r) return; if (r.a === 'wahl') { klang(r.klang, r.bpm); return; } if (r.a === 'frei') return; tipp++; patzer = true; zeig(r.seq[i]); };
-      const fertigR = () => { lock = true; P.input.want = []; if (!slips && !patzer) ok++; stat.textContent = r.gut || (slips || patzer ? 'Geschafft!' : 'Super, gleich richtig!'); later(runde, r.gut ? 1900 : 1100); };
+      const fertigR = () => { P.hilfeAus(); lock = true; P.input.want = []; if (!slips && !patzer) ok++; stat.textContent = r.gut || (slips || patzer ? 'Geschafft!' : 'Super, gleich richtig!'); later(runde, r.gut ? 1900 : 1100); };
       const runde = () => {
-        if (n === N) { ende(); return; } r = R[n++]; i = 0; slips = 0; patzer = false; da = new Set(); frei = []; kb.mark({}); if (!funk) root.querySelector('.cnt').textContent = `Runde ${n} von ${N}`; stat.textContent = '';
+        if (n === N) { ende(); return; } r = R[n++]; i = 0; slips = falsch = 0; patzer = false; da = new Set(); frei = []; kb.mark({}); if (!funk) root.querySelector('.cnt').textContent = `Runde ${n} von ${N}`; stat.textContent = '';
         if (r.a === 'wahl') {
           teile++; ask.innerHTML = `<p>${r.f}</p><div class="klage">${r.wahl.map(([k, e, t]) => `<button type="button" data-w="${k}"><span aria-hidden="true">${e}</span><b>${t}</b></button>`).join('')}</div><div class="row"><button class="btn2" data-hear>${I('ton', 22)}Noch mal hören</button></div>`;
-          ask.querySelectorAll('[data-w]').forEach((b) => { b.onclick = () => { if (lock) return; P.practised(); gesamt++; if (b.dataset.w === r.ok) { b.classList.add('gut'); if (!slips) gut++; fertigR(); } else { slips++; fehler++; klang(r.klang, r.bpm, () => { stat.textContent = r.hin; }); } }; });
+          ask.querySelectorAll('[data-w]').forEach((b) => { b.onclick = () => { if (lock) return; P.practised(); gesamt++; if (b.dataset.w === r.ok) { b.classList.add('gut'); if (!slips) gut++; fertigR(); } else { slips++; fehler++; klang(r.klang, r.bpm, () => { stat.textContent = r.hin; }); hilfLaut(); } }; });
           P.sag(r.f); klang(r.klang, r.bpm); if (n === 1 || r.f !== R[n - 2].f) { timers.forEach(clearTimeout); timers.length = 0; lock = true; later(() => klang(r.klang, r.bpm), 1700); }
           return;
         }
@@ -757,8 +769,8 @@
       const h = ({ m, on, src }) => {
         if (on && (src === 'touch' || (src === 'midi' && P.s.echo))) P.audio.tone(m, 1); if (!on) { kb.press(m, false); return; } P.practised(); if (lock || !r || r.a === 'wahl') { kb.press(m, true); return; } gesamt++; if (src === 'touch') tipp += .001; if (src === 'touch') getippt++;
         if (r.a === 'frei') { kb.press(m, true); const e = ask.querySelectorAll('.kseq i')[frei.length]; if (!e) return; e.classList.add('on'); e.style.setProperty('--kc', P.KC(m)); frei.push(m); if (frei.length === r.n) { lock = true; P.input.want = []; stat.textContent = 'Eine schöne Antwort!'; later(runde, 1300); } return; }
-        const T = r.seq[i]; if (!T.includes(m)) { kb.press(m, true, true); slips++; patzer = true; fehler++; stat.textContent = r.suche === i ? 'Das klingt schief. Such gleich daneben!' : P.oktave(m, T) || (P.isWhite(m) ? 'Das war ' + P.name(m) : 'Das war eine schwarze Taste') + (r.zeig === 'noten' ? '. Lies noch mal.' : '. Such weiter.'); if (slips % 4 === 0) zeig(T); return; }
-        kb.press(m, true); da.add(m); if (da.size < T.length) { want(); return; }
+        const T = r.seq[i]; if (!T.includes(m)) { kb.press(m, true, true); slips++; patzer = true; fehler++; stat.textContent = r.suche === i ? 'Das klingt schief. Such gleich daneben!' : P.oktave(m, T) || (P.isWhite(m) ? 'Das war ' + P.name(m) : 'Das war eine schwarze Taste') + (r.zeig === 'noten' ? '. Lies noch mal.' : '. Such weiter.'); if (slips % 4 === 0) zeig(T); hilfLaut(); return; }
+        P.hilfeAus(); kb.press(m, true); da.add(m); if (da.size < T.length) { want(); return; }
         if (!patzer) gut++; const warPatzer = patzer; if (r.suche === i) { stat.textContent = 'Gefunden! Das ist das Fis.'; const e = ask.querySelectorAll('.kseq i')[i]; e.textContent = P.name(T[0]); P.sag(P.PICO_TEXTE.st_fis[0]); }
         i++; da = new Set(); patzer = false; kb.mark({}); punkte(); if (i < r.seq.length) { slips += warPatzer ? 1 : 0; want(); return; } patzer = warPatzer; fertigR();
       };
@@ -777,7 +789,7 @@
       };
       ask.onclick = (e) => { if (e.target.closest('[data-tipp]')) { hilfe(); return; } if (e.target.closest('[data-hear]') && !lock) { if (r.a === 'wahl') klang(r.klang, r.bpm); else klang(r.seq.map((t, k) => [t, k, .9]), 100, () => { i = 0; da = new Set(); punkte(); want(); }); } };
       const stop = () => { if (tot) return; tot = true; timers.forEach(clearTimeout); coach.stop(); P.input.deaf = false; P.still(); if (P.input.handler === h) { P.input.handler = null; P.input.want = []; P.input.size = 0; } P.save(); };
-      coach.btn.onclick = () => coach.help({ spiel: 'stern' }); root.querySelector('.back').onclick = back;
+      coach.btn.onclick = () => coach.help(womit(), true); root.querySelector('.back').onclick = back;
       const inp = root.querySelector('.inp'), ui = () => { inp.innerHTML = I(P.input.src === 'mic' ? 'mikro' : P.input.src === 'midi' ? 'kabel' : 'tipp', 22); inp.className = 'inp' + (P.input.ok ? ' ok' : ''); }; inp.onclick = () => P.inputSheet(ui); ui();
       P.input.handler = h; P.input.changed = ui; P.input.want = []; ctx.setLive({ stop });
       const neuT = !stars(x.id), an = funk ? P.PICO_TEXTE[insel(x.welt, STEW)[0] === x ? 'st_funk' : 'st_funk_mix'][0] : neuT ? lern(x).neu : P.pico.sag('step_started', { stern: true, spiel: true, schritt, wieder: sitzt(x), morgen: schritt === SITZT && !reif(x) && !sitzt(x) }).text;
@@ -920,7 +932,7 @@
       const min = Math.round(P.s.sec / 60);
       const m = ctx.shell('eltern', `<div class="hd"><h1>Für Eltern</h1><p>Einstellungen, Stand und Tipps fürs Üben mit dem Yamaha EZ-310.</p></div>
         <div class="g3 st kstand"><div class="card"><div><b>${alle()}</b><p>Sterne von ${(sichtbar().length + album4().length) * 3}</p></div></div><div class="card"><div><b>${fertig()}</b><p>von ${WEG.length} Aufgaben</p></div></div><div class="card"><div><b>${min}</b><p>Minuten an ${tage()} Tagen</p></div></div></div>
-        <section class="card opts"><h2>Einstellungen</h2>${P.liestSelbst ? sw('vorlesen', 'Pico spricht', 'Pico begrüßt und lobt laut. Aufgaben stehen als Text da. Die Stimme ist vom Computer erzeugt. Braucht den Ton am iPad.', P.s.vorlesen) : sw('vorlesen', 'Vorlesen', 'Die App sagt Aufgaben und Lob laut an. Braucht den Ton am iPad.', P.s.vorlesen)}
+        <section class="card opts"><h2>Einstellungen</h2>${P.liestSelbst ? sw('vorlesen', 'Pico spricht', 'Pico begrüßt und lobt laut. Aufgaben stehen als Text da. Klappt ein Ton öfter nicht oder tippt Emma auf Pico, hilft er laut. Die Stimme ist vom Computer erzeugt. Braucht den Ton am iPad.', P.s.vorlesen) : sw('vorlesen', 'Vorlesen', 'Die App sagt Aufgaben und Lob laut an. Braucht den Ton am iPad.', P.s.vorlesen)}
         ${sw('licht', 'Tasten am Keyboard leuchten', 'Nur per USB: die nächste Taste leuchtet am EZ-310 auf.', P.s.licht !== false)}
         <div class="opt kweg"><div><b>Darstellung</b><p>„System“ folgt der Einstellung des Geräts. Gilt für alle Profile auf diesem Gerät.</p></div>${THEMA.knoepfe()}</div>
         <div class="opt kweg"><div><b>Lernweg</b><p>${klein() ? 'Kleiner Weg: erst die Tasten kennenlernen, dann kurze Lieder mit wenigen Tasten, ohne Takt und ohne Noten.' : 'Großer Weg: sieben Welten mit Takt, Akkorden, beiden Händen und Noten. Danach geht das Wolkenreich auf.'} Sterne und Sticker bleiben beim Wechsel erhalten.</p></div><div class="seg" role="group" aria-label="Lernweg"><button data-weg="klein" aria-pressed="${klein()}">Klein</button><button data-weg="gross" aria-pressed="${!klein()}">Groß</button></div></div>

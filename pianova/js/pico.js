@@ -57,20 +57,22 @@
       let zuletztZeit = 0, timer = 0, pose = 'hallo', hilfe = false, tot = false;
       const setze = (p) => { if (p === pose) return; pose = p; btn.innerHTML = bild(p); btn.classList.remove('neu'); void btn.offsetWidth; btn.classList.add('neu'); };
       const zu = () => { clearTimeout(timer); blase.classList.remove('an'); hilfe = false; btn.setAttribute('aria-expanded', 'false'); timer = setTimeout(() => setze('hallo'), 400); };
-      const zeig = (r, ms) => { if (tot) return; clearTimeout(timer); setze(r.pose); txt.textContent = r.text; blase.classList.add('an'); if (ms) timer = setTimeout(zu, ms); };
-      blase.querySelector('.pw-zu').onclick = zu;
+      const zeig = (r, ms) => { if (tot) return; clearTimeout(timer); setze(r.pose); txt.textContent = r.text; blase.classList.add('an'); const ab = () => { if (P.hilfeLaut && P.hilfeLaut()) timer = setTimeout(ab, 400); else zu(); }; if (ms) timer = setTimeout(ab, ms); }; // Spricht Pico noch, bleibt der Text stehen
+      const still = () => { if (P.hilfeAus) P.hilfeAus(); };
+      blase.querySelector('.pw-zu').onclick = () => { still(); zu(); };
       return {
         el, btn,
+        // laut: Hilfe bei wiederholten Fehlern, warte: erst nach dem, was gerade vorgespielt wird (stimme.js)
         // Ruhig bleiben: höchstens alle 4 Sekunden eine Reaktion, außer bei force; offene Hilfe nicht überschreiben
         react(ev, c = {}, o = {}) {
           const t = Date.now(); if (tot) return;
           if (hilfe) { if (ev === 'correct_note' || ev === 'success_streak') zu(); return; }
           if (!o.force && t - zuletztZeit < 4000) return; zuletztZeit = t;
-          const r = P.pico.sag(ev, c); if (ev === 'repeated_trouble' && P.sag) P.sag(r.text); zeig(r, o.ms || (ev === 'lesson_started' ? 4200 : 2800));
+          const r = P.pico.sag(ev, c); if ((ev === 'repeated_trouble' || o.laut) && P.hilf) P.hilf(r.text, o.warte); zeig(r, o.ms || (ev === 'lesson_started' ? 4200 : 2800));
           if (ev === 'success_streak' || ev === 'correct_note') { btn.classList.remove('hops'); void btn.offsetWidth; btn.classList.add('hops'); }
         },
         show(r, ms) { zuletztZeit = Date.now(); zeig(r, ms); },
-        help(c = {}) { if (hilfe) { zu(); return; } hilfe = true; btn.setAttribute('aria-expanded', 'true'); const r = P.pico.sag('help_requested', c); if (P.sag) P.sag(r.text); zeig(r, 0); },
+        help(c = {}, warte) { if (hilfe) { still(); zu(); return; } hilfe = true; btn.setAttribute('aria-expanded', 'true'); const r = P.pico.sag('help_requested', c); if (P.hilf) P.hilf(r.text, warte); zeig(r, 0); },
         ruhe() { zu(); zuletztZeit = Date.now() + 1e9; },
         wach() { zuletztZeit = 0; },
         stop() { tot = true; clearTimeout(timer); }

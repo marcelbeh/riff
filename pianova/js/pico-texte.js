@@ -21,6 +21,7 @@ P.PICO_TEXTE = {
   hilfe_warten: ['Ich warte, bis du die leuchtende Taste drückst. Du hast alle Zeit der Welt.'],
   hilfe_takt: ['Spiel den Ton, wenn er unten an der Taste ankommt. Zu schwer? Dann nimm „Warten“.'],
   hilfe_echo: ['Hör genau hin. Mit „Noch mal hören“ spielt dir der Papagei die Töne noch einmal vor.'],
+  hilfe_wahl: ['Hör genau hin. Mit „Noch mal hören“ kommt alles noch einmal.'],
   hilfe_lage: ['Tief ist links und brummt. Hoch ist rechts und piepst.'],
   hilfe_gruppe: ['Schau auf die schwarzen Tasten: Mal stehen zwei zusammen, mal drei. Ich zeige sie dir.'],
   hilfe_frage: ['Spiel vier Töne, die dir gefallen. Falsch gibt es hier nicht!'],
@@ -180,3 +181,7 @@ P.EMMA_SPRICHT = [
   // Lob fürs Erfinden
   'Das hast du erfunden!', 'Dein erstes eigenes Stück!', 'Dein Stück gefällt mir!', 'Wunderbar!', 'Dein Zwischenspiel kommt mit ins Konzert.', 'Schon wieder etwas Neues!', 'Dein letztes Stück habe ich mir gemerkt.', 'Diese Melodie kommt in deinen Song!'
 ];
+
+// Hilfe, die Pico bei Emma laut sagt (Vorgabe vom 28.12.2026): nur bei wiederholten Fehlern und beim Tipp auf ihn, beim ersten Fehler steht sie als Text da.
+// Ganze Textgruppen, für jeden Ton aufgenommen (P.emmaHilfe in kids.js). Wer dort einen Satz ändert, nimmt ihn neu auf (tools/stimme_emma.py)
+P.EMMA_HILFT = ['schwierig', 'hinweis_b', 'hilfe_ton', 'hilfe_warten', 'hilfe_takt', 'hilfe_echo', 'hilfe_wahl', 'hilfe_lage', 'hilfe_gruppe', 'hilfe_frage', 'hilfe_weg', 'hilfe_erfinden', 'hilfe_stern'];

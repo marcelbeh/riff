@@ -5,10 +5,12 @@
   python3 tools/stimme_emma.py neu ABLAGE [Basis-URL]       fehlende Sätze sprechen lassen, nicht mehr benutzte entfernen
                                                             (mit „alle“ am Ende: alles neu)
 
-Welche Sätze Emma hört, steht in P.EMMA_SPRICHT (pianova/js/pico-texte.js) und P.emmaTexte (kids.js).
+Welche Sätze Emma hört, steht in P.EMMA_SPRICHT und P.EMMA_HILFT (pianova/js/pico-texte.js), dazu P.emmaTexte und P.emmaHilfe (kids.js).
 Stimme: künstlich entworfen mit Qwen3-TTS (Apache 2.0), kein echter Mensch. Vorlage: tools/pico-stimme-q2.wav, ohne sie klingt Pico anders.
-Braucht für „neu“: pip install qwen-tts soundfile, ffmpeg, Zugriff auf huggingface.co (HF_HUB_DISABLE_XET=1). Rund eine halbe Minute je Satz ohne Grafikkarte.
-Jeder Satz wird mit Spracherkennung (Whisper) gegengehört, dazu die Stimmhöhe geprüft, bis zu acht Versuche, der beste bleibt. ABLAGE merkt sich fertige Sätze.
+Braucht für „neu“: pip install qwen-tts soundfile librosa phonemizer-fork espeakng-loader, ffmpeg, Zugriff auf huggingface.co (HF_HUB_DISABLE_XET=1). Rund eine halbe Minute je Satz ohne Grafikkarte.
+Jeder Satz wird mit Spracherkennung (Whisper) gegengehört, dazu die Stimmhöhe geprüft, bis zu acht Versuche, der beste bleibt.
+Tonnamen werden in Lautschrift gesprochen (TON) und einzeln gegengehört: Ein Lautmodell vergleicht jeden Tonnamen im Satz mit allen anderen. Klingt ein
+anderer besser oder fast so gut, gilt der Versuch nicht. Bleibt ein Satz ungeklärt, bricht „neu“ ab, statt eine falsche Aufnahme einzubauen. ABLAGE merkt sich fertige Sätze.
 """
 import asyncio
 import hashlib
@@ -24,8 +26,11 @@ ORT = Path(__file__).resolve().parent.parent / 'pianova/stimme'
 VORLAGE = Path(__file__).resolve().parent / 'pico-stimme-q2.wav'
 VORLAGE_TEXT = 'Ich bin Pico, und ich begleite dich durch die Musik. Wir nehmen uns Zeit und spielen das Lied ganz in Ruhe.'
 EINS = ['', 'ein', 'zwei', 'drei', 'vier', 'fünf', 'sechs', 'sieben', 'acht', 'neun', 'zehn', 'elf', 'zwölf', 'dreizehn', 'vierzehn', 'fünfzehn', 'sechzehn', 'siebzehn', 'achtzehn', 'neunzehn']
-# Anders geschrieben, damit jeder Ton deutlich kommt
-SAGT = {'Von C nach oben geht es so: C, D, E, F, G, A, B.': 'Von C nach oben geht es so: Zeh, Deh, Eh, Eff, Geh, Ah, Beh.'}
+# So geschrieben kommt jeder Tonname deutlich, dazu die Laute für die Gegenprobe
+TON = {'C': ('Zeh', 'ts eː'), 'D': ('Deh', 'd eː'), 'E': ('Eh', 'eː'), 'F': ('Eff', 'ɛ f'), 'G': ('Geh', 'ɡ eː'), 'A': ('Ah', 'ɑː'), 'B': ('Beh', 'b eː'), 'H': ('Hah', 'h ɑː'),
+       'Cis': ('Ziss', 'ts ɪ s'), 'Dis': ('Diss', 'd ɪ s'), 'Fis': ('Fiss', 'f ɪ s'), 'Gis': ('Giss', 'ɡ ɪ s'), 'Ais': ('Ah-iss', 'ɑː ɪ s')}
+TONNAME = re.compile(r'\b(Cis|Dis|Fis|Gis|Ais|[A-H])\b')
+KLAR = 3.0  # So viel besser (log-Wahrscheinlichkeit) muss der richtige Tonname passen als jeder andere
 ZEHN = ['', '', 'zwanzig', 'dreißig', 'vierzig', 'fünfzig', 'sechzig', 'siebzig', 'achtzig', 'neunzig']
 
 
@@ -35,7 +40,7 @@ async def texte(basis):
         b = await p.chromium.launch(executable_path=os.environ.get('CHROME') or None)
         pg = await b.new_page()
         await pg.goto(basis + 'wer.html'); await pg.click('[data-wer=emma]'); await pg.wait_for_function('window.P && P.emmaTexte')
-        l = await pg.evaluate('P.emmaTexte()'); await b.close(); return l
+        l = await pg.evaluate('[...new Set([...P.emmaTexte(), ...P.emmaHilfe()])].sort()'); await b.close(); return l
 
 
 def lies():
@@ -52,6 +57,47 @@ def wort(m):
 
 def schlicht(t):
     return re.sub(r'[^a-zäöüß]', '', re.sub(r'\d+', wort, t.lower()))
+
+
+def lautschrift(s):
+    return re.sub(r'\d+', wort, TONNAME.sub(lambda m: TON[m[1]][0], re.sub('[„“”"]', '', s)))
+
+
+def gleich(t):
+    """Für den Textvergleich: „Zeh“, „C“ und „Ziss“, „Cis“ gleich schreiben. Ob der Tonname stimmt, prüft tonprobe()"""
+    for name, (so, _) in TON.items():
+        t = re.sub(r'\b' + so + r'\b', name, t, flags=re.I)
+    return t
+
+
+def lautmodell():
+    import espeakng_loader
+    import torch
+    from huggingface_hub import hf_hub_download
+    from phonemizer.backend import EspeakBackend
+    from phonemizer.backend.espeak.wrapper import EspeakWrapper
+    from phonemizer.separator import Separator
+    from transformers import Wav2Vec2FeatureExtractor, Wav2Vec2ForCTC
+    EspeakWrapper.set_library(espeakng_loader.get_library_path()); EspeakWrapper.set_data_path(espeakng_loader.get_data_path())
+    N = 'facebook/wav2vec2-lv-60-espeak-cv-ft'; es = EspeakBackend('de', language_switch='remove-flags'); fe = Wav2Vec2FeatureExtractor.from_pretrained(N)
+    m = Wav2Vec2ForCTC.from_pretrained(N).eval(); vok = json.loads(Path(hf_hub_download(N, 'vocab.json')).read_text(encoding='utf-8')); rueck = {i: z for z, i in vok.items()}
+
+    def laute(t):
+        return [z for z in es.phonemize([t], separator=Separator(phone=' ', word=' | ', syllable=''), strip=True)[0].split() if z in vok and z != '|'] if re.search(r'\w', t) else []
+
+    def tonprobe(s, y):
+        """Je Tonname im Satz: (Name, Vorsprung vor dem nächstbesten, nächstbester). y: 16 kHz. Dazu die gehörten Laute"""
+        with torch.no_grad():
+            lp = m(fe(y, sampling_rate=16000, return_tensors='pt').input_values).logits.log_softmax(-1)[0]
+        teile = TONNAME.split(re.sub('[„“”"]', '', s)); basis = [TON[t][1].split() if i % 2 else laute(t) for i, t in enumerate(teile)]; aus = []
+
+        def passt(l):
+            z = torch.tensor([vok[x] for q in l for x in q]); return -float(torch.nn.functional.ctc_loss(lp[:, None], z[None], [len(lp)], [len(z)], blank=vok['<pad>'], reduction='sum'))
+        for i in range(1, len(teile), 2):
+            w = {n: passt(basis[:i] + [l.split()] + basis[i + 1:]) for n, (_, l) in TON.items()}; andere = max((n for n in w if n != teile[i]), key=w.get)
+            aus.append((teile[i], round(w[teile[i]] - w[andere], 1), andere))
+        ids = lp.argmax(-1).tolist(); return aus, ' '.join(rueck[a] for a, b in zip(ids, [None] + ids) if a != b and a != vok['<pad>'])
+    return tonprobe
 
 
 def abstand(a, b):
@@ -89,25 +135,27 @@ def sprich(offen, ablage):
     tts = Qwen3TTSModel.from_pretrained('Qwen/Qwen3-TTS-12Hz-1.7B-Base', device_map='cpu', dtype=torch.bfloat16)
     vor = tts.create_voice_clone_prompt(ref_audio=str(VORLAGE), ref_text=VORLAGE_TEXT)
     wp, wm = WhisperProcessor.from_pretrained('openai/whisper-small'), WhisperForConditionalGeneration.from_pretrained('openai/whisper-small')
+    tonprobe = lautmodell() if any(TONNAME.search(s) for s in offen) else None
     for k, s in enumerate(offen):
-        best = None; sagt = SAGT.get(s) or re.sub(r'\d+', wort, re.sub('[„“”"]', '', s))
+        best = None; sagt = lautschrift(s)
         for v in range(8):  # meist reicht der erste Versuch
-            torch.manual_seed(100 + v)
+            seed = 100 + v; torch.manual_seed(seed)
             w, rate = tts.generate_voice_clone(text=sagt, language='German', voice_clone_prompt=vor, max_new_tokens=40 + 2 * len(s))
             x = np.asarray(w[0], np.float32); y = F.resample(torch.tensor(x), rate, 16000).numpy()
             ids = wm.generate(wp(y, sampling_rate=16000, return_tensors='pt').input_features, language='de', task='transcribe', max_new_tokens=80)
             hoert = wp.batch_decode(ids, skip_special_tokens=True)[0].strip(); dauer = len(x) / rate
             # Zu lang gesprochen heißt meist: gestockt oder etwas angehängt
-            wert = abstand(schlicht(s), schlicht(hoert)) + max(0, dauer - (1.6 + .11 * len(s))) * .1
+            wert = abstand(schlicht(s), schlicht(gleich(hoert))) + max(0, dauer - (1.6 + .11 * len(s))) * .1
             hz, anteil = hoehe(x, rate); fremd = not s.startswith('Psst!') and not (105 <= hz <= 215 and anteil > .2); wert += .3 * fremd
+            toene, laute = tonprobe(s, y) if TONNAME.search(s) else ([], ''); unklar = any(d < KLAR for _, d, _ in toene); wert += unklar
             if best is None or wert < best[0]:
-                best = (wert, x, hoert, dauer)
+                best = (wert, x, hoert, dauer, toene, laute, seed)
             if wert < .04 or (v > 1 and best[0] < .3):
                 break
         name = hashlib.md5(s.encode()).hexdigest()
         (ablage / f'{name}.mp3').write_bytes(mp3(best[1], rate))
-        (ablage / f'{name}.json').write_text(json.dumps({'satz': s, 'wert': round(best[0], 3), 'gehoert': best[2], 'dauer': round(best[3], 2), 'versuche': v + 1}, ensure_ascii=False), encoding='utf-8')
-        print(f'{k + 1}/{len(offen)} {best[0]:.2f} {best[3]:.1f}s v{v + 1} {s} | {best[2]}', flush=True)
+        (ablage / f'{name}.json').write_text(json.dumps({'satz': s, 'wert': round(best[0], 3), 'gehoert': best[2], 'dauer': round(best[3], 2), 'versuche': v + 1, 'toene': best[4], 'laute': best[5], 'seed': best[6]}, ensure_ascii=False), encoding='utf-8')
+        print(f'{k + 1}/{len(offen)} {best[0]:.2f} {best[3]:.1f}s v{v + 1} {s} | {best[2]} {best[4] or ""}', flush=True)
 
 
 def main():
@@ -124,6 +172,9 @@ def main():
     offen = [s for s in soll if not datei(s).exists() and ('alle' in a or s not in da)]
     if offen:
         sprich(offen, ablage)
+    unklar = [s for s in soll if datei(s).exists() and any(d < KLAR for _, d, _ in json.loads(datei(s).with_suffix('.json').read_text(encoding='utf-8')).get('toene', []))]
+    if unklar:
+        sys.exit('Tonname nicht eindeutig, nichts eingebaut: ' + ' / '.join(unklar))
     aus, ix = bytearray(), {}
     for s in soll:
         d = datei(s).read_bytes() if datei(s).exists() else da[s]; ix[s] = [len(aus), len(d)]; aus += d

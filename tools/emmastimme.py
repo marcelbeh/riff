@@ -22,6 +22,62 @@ async def sag(pg, t):
     await pg.evaluate('__sag.length = 0'); r = await pg.evaluate('(t) => P.sag(t)', t); return r, await pg.evaluate('__sag.slice()')
 
 
+BLASE = "[__sag.slice(), document.querySelector('.pw-blase').classList.contains('an') ? document.querySelector('.pw-blase p').textContent : '', P.input.deaf]"
+FALSCH = "() => { const w = P.input.want, m = Array.from({ length: 13 }, (_, i) => 60 + i).find((x) => !w.some((y) => (y - x) % 12 === 0)); __n(m); __f(m); return m; }"
+
+
+async def frei(pg, s=9000):
+    """Warten, bis eine Taste zählt: nichts wird vorgespielt, Pico schweigt"""
+    await pg.wait_for_function("!P.input.deaf && P.input.want.length && !/Fast! Hör/.test(document.querySelector('.stat').textContent)", timeout=s)
+
+
+async def auf(pg, id):
+    await geh(pg, '#start'); await geh(pg, '#k-lied-' + id, 600)
+    for q in ('[data-weg]', '[data-i=los]', '.kvorher [data-los]', '[data-go]'):
+        if await pg.locator(q).count():
+            await pg.click(q); await pg.wait_for_timeout(400)
+    await pg.evaluate('P.still(); __sag.length = 0')
+
+
+async def hilfe(b):
+    """Vorgabe vom 28.12.2026: erster Fehler nur Text, wiederholte Fehler und Tipp auf Pico laut"""
+    pg = await neu(b, 'emma', eingabe='midi'); await pg.evaluate("P.input.midi(); Object.assign(P.s.kid, { offen: true, hb: 1, flug: 1, rakete: 1, stars: { 'noten-cde': 1, 'w-sprung': 1 } }); P.save()"); await pg.reload(); await pg.wait_for_timeout(900); await pg.evaluate('P.input.midi()')
+    # In der Aufgabe: Art, Nummer des Fehlers mit lauter Hilfe
+    for id, art, ab in (('treppe', 'Lied', 3), ('finde-fuenf', 'Taste finden', 2), ('zwei-drei', 'Tastengruppen', 2), ('melodie-echo', 'Echo', 2), ('noten-cde', 'Noten lesen', 2), ('w-sprung', 'Schritt oder Sprung', 2)):
+        await auf(pg, id)
+        for n in range(1, ab + 1):
+            await frei(pg); await pg.evaluate(FALSCH); await pg.wait_for_timeout(600); l, t, taub = await pg.evaluate(BLASE)
+            if n == 1:
+                ok(not l and t, f'{art}: erster Fehler, nur Text', [l, t])
+            elif n < ab:
+                ok(not l, f'{art}: Fehler {n}, noch still', l)
+        ok(len(l) == 1 and l[0] == t and taub == 'stimme', f'{art}: Fehler {ab}, Hilfe laut, Text und Stimme gleich', [l, t, taub])
+        if id == 'melodie-echo':
+            ok(await pg.evaluate("document.querySelector('.stat').textContent") != 'Hör gut zu', 'Echo: Pico redet nicht in die Töne hinein'); await pg.wait_for_function("P.input.deaf === true", timeout=12000); ok(True, 'Echo: danach kommen die Töne noch einmal'); await frei(pg)
+        else:
+            await pg.evaluate("() => { const w = P.input.want.slice(), l = w.length === 3 ? [w[1]] : w.slice(0, document.querySelector('.kgruppe') ? 99 : 1); l.forEach((m) => { __n(m); __f(m); }); }"); await pg.wait_for_timeout(150)
+            if id not in ('zwei-drei', 'w-sprung'):
+                ok(await pg.evaluate('P.input.deaf') is False, f'{art}: richtiger Ton, Pico hört auf zu reden')
+        await auf(pg, id); await frei(pg); await pg.click('.pw-pico'); await pg.wait_for_timeout(500); l, t, _ = await pg.evaluate(BLASE); note = await pg.evaluate("(document.querySelector('.knote') || {}).textContent || ''")
+        ok(len(l) == 1 and (l[0] == t or l[0][:-1] in note), f'{art}: Tipp auf Pico, Hilfe laut', [l, t, note])
+        if t:
+            await pg.wait_for_timeout(200); await pg.click('.pw-pico'); await pg.wait_for_timeout(100); ok(await pg.evaluate('P.input.deaf') is False, f'{art}: zweiter Tipp, Pico ist still')
+
+    # Im Takt redet Pico nach Fehlern nicht in die Musik, nur auf Wunsch
+    await auf(pg, 'takt1'); await pg.click('.play'); await pg.wait_for_timeout(300); await pg.evaluate("for (let i = 0; i < 4; i++) { __n(71); __f(71); }"); await pg.wait_for_timeout(500); l, _, _ = await pg.evaluate(BLASE); ok(not l, 'Im Takt: nach Fehlern still', l)
+    await pg.click('.pw-pico'); await pg.wait_for_timeout(500); l, _, _ = await pg.evaluate(BLASE); ok(len(l) == 1, 'Im Takt: Tipp auf Pico, Hilfe laut', l)
+
+    # Sternenreise, „Marsch oder Walzer?“: Hilfe passt zur Runde und wartet, bis fertig vorgespielt ist
+    id = await pg.evaluate("P.STERNENWEG.find((x) => x.runden && x.runden(1)[0].a === 'wahl').id"); await auf(pg, id); await pg.wait_for_function('P.input.deaf === true', timeout=9000); await pg.click('.pw-pico'); await pg.wait_for_timeout(300); l, t, _ = await pg.evaluate(BLASE)
+    ok(not l and 'Noch mal hören' in t, 'Runden: Tipp beim Vorspielen, erst nur Text', [l, t]); await pg.wait_for_function('__sag.length', timeout=12000); ok(await pg.evaluate(BLASE + '[0][0]') == t, 'Runden: danach laut')
+
+    # Hilfesätze sind nur als Hilfe laut, Gewöhnliches bleibt Text
+    await pg.evaluate('P.still(); __sag.length = 0'); r = await pg.evaluate("P.sag('Hör genau hin.')"); ok(not r and not await pg.evaluate('__sag.length'), 'Hilfesatz als Übungsanweisung: bleibt Text')
+    r = await pg.evaluate("P.hilf('Finde das G.')"); ok(not r and not await pg.evaluate('__sag.length'), 'Übungsanweisung über den Hilfe-Weg: bleibt Text')
+    await pg.evaluate("P.s.vorlesen = false"); await auf(pg, 'finde-fuenf'); await pg.click('.pw-pico'); await pg.wait_for_timeout(400); l, t, _ = await pg.evaluate(BLASE); ok(not l and t, 'Pico ausgeschaltet: Hilfe nur als Text', [l, t])
+    ok(not await pg.evaluate('__geraet'), 'Hilfe nie mit der Stimme des Geräts'); await pg.context.close()
+
+
 async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch(executable_path=os.environ.get('CHROME') or None, args=['--autoplay-policy=no-user-gesture-required'])
@@ -51,8 +107,10 @@ async def main():
         l = await pg.evaluate('__sag'); ok(l == ['Juhu, ein neuer Weg ist frei! Im Rhythmuswald warten neue Aufgaben.'], 'Neue Welt wird angesagt', l); await geh(pg, '#start'); await geh(pg, '#weltkarte', 900); ok(await pg.evaluate('__sag.length') == 1, 'Aber nur einmal')
 
         # Alle Aufnahmen lassen sich abspielen und sind so lang, wie ein Satz sein darf
-        r = await pg.evaluate("""async () => { const p = await P.stimmeLaden(), c = new OfflineAudioContext(1, 1, 24000), aus = []; for (const s of P.emmaTexte()) { const x = p.ix[s], d = x ? (await c.decodeAudioData(p.daten.slice(x[0], x[0] + x[1]))).duration : 0; if (d < .15 || d > 2.2 + s.length * .11) aus.push([s, d]); } return aus; }""")
+        r = await pg.evaluate("""async () => { const p = await P.stimmeLaden(), c = new OfflineAudioContext(1, 1, 24000), aus = []; for (const s of [...P.emmaTexte(), ...P.emmaHilfe()]) { const x = p.ix[s], d = x ? (await c.decodeAudioData(p.daten.slice(x[0], x[0] + x[1]))).duration : 0; if (d < .15 || d > 2.2 + s.length * .11) aus.push([s, d]); } return aus; }""")
         ok(not r, 'Alle Aufnahmen vollständig', r); ok(not await pg.evaluate('__geraet'), 'Nie die Stimme des Geräts', await pg.evaluate('__geraet')); await pg.context.close()
+
+        await hilfe(b)
 
         # Safari: still bis zum ersten Tipp, dann Begrüßung, auch wenn der Tipp gleich in eine Aufgabe führt
         pg = await neu(b, 'emma', eingabe='touch', skripte=(*alles, SAFARI)); await pg.wait_for_timeout(1200); ok(await pg.evaluate('__sag.length') == 0, 'Safari: vor dem ersten Tipp still')
