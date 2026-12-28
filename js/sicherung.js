@@ -59,6 +59,7 @@ export const MERGE = {
   'pianova.kids': (a, b) => {
     const r = keyboard(a, b), p = obj(obj(a).kid), q = obj(obj(b).kid), st = (x, y) => Math.max(num(x, 0, 3), num(y, 0, 3));
     const kid = { ...p, stars: mapKeys(p.stars, q.stars, st), games: mapKeys(p.games, q.games, st), offen: !!p.offen, log: protokoll(p.log, q.log), welten: mapKeys(p.welten, q.welten, () => 1) };
+    const wolkenSterne = [p.wolkenSterne, q.wolkenSterne].find((n) => [1, 2, 3].includes(n)); if (wolkenSterne) kid.wolkenSterne = wolkenSterne;
     ['entdeckt', 'besser', 'zaeh', 'hb', 'flug', 'rakete'].forEach((k) => { if (p[k] || q[k]) kid[k] = 1; });
     const seit = [p.besucht, q.besucht].filter(tagText).sort()[0]; if (seit) kid.besucht = seit;
     // Wolkenreich: Versuche je Schritt, und seit wann eine Aufgabe zwei Sterne hat (der dritte geht frühestens am nächsten Tag)
@@ -112,6 +113,7 @@ export function einstellungen(ziel, quelle) {
   if (typeof q.plan === 'number') r.plan = num(q.plan, 5, 120);
   const p = stelle(q.punkt); if (p) r.punkt = p;
   if (r.kid && obj(q.kid).offen === true) r.kid = { ...r.kid, offen: true };
+  if (r.kid && [1, 2, 3].includes(obj(q.kid).wolkenSterne) && ![1, 2, 3].includes(obj(r.kid).wolkenSterne)) r.kid = { ...r.kid, wolkenSterne: obj(q.kid).wolkenSterne };
   if (r.kid && ['klein', 'gross'].includes(obj(q.kid).weg)) r.kid = { ...r.kid, weg: q.kid.weg };
   return r;
 }
