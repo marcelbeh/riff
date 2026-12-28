@@ -118,7 +118,7 @@ P.PICO_TEXTE = {
   flug: ['Schau mal, meine Fliegerbrille! Von hier oben sieht man noch viel mehr. Fliegst du mit ins Wolkenreich?'],
   ballon: ['Psst, da oben wartet etwas auf uns. Erst schaffen wir noch alle Inseln!'],
   wolke_zu: ['Hier ist noch Nebel. Üb erst die Aufgaben, die schon leuchten.'],
-  wolke_song_zu: ['Der Abschlusssong wartet, bis du alle drei Übungen ohne Licht kannst.'],
+  wolke_song_zu: ['Der Abschlusssong wartet, bis du alle drei Übungen vorgespielt hast.'],
   wolke_nebel: ['Diese Insel liegt noch im Nebel. Da fliegen wir später hin.'],
   zu_spaet: ['Du hast die Töne gefunden, nur ein bisschen spät. Drück schon, wenn die Taste gerade hell wird!'],
   spaeter: ['Ein bisschen früher drücken!', 'Fast! Trau dich, etwas eher zu drücken.'],
