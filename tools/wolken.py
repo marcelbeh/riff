@@ -260,8 +260,10 @@ async def erfinden(b):
 async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch(**({'executable_path': os.environ['CHROME']} if os.environ.get('CHROME') else {}), args=['--autoplay-policy=no-user-gesture-required'])
+        nur = os.environ.get('NUR', '').split()
         for teil in (inhalt, tore, schritte, takt, offen, rest, erfinden):
-            await teil(b)
+            if not nur or teil.__name__ in nur:
+                await teil(b)
         await b.close()
     print('\nDas Wolkenreich arbeitet wie geplant.' if not FEHLER else f'\n{len(FEHLER)} Fehler: ' + '; '.join(FEHLER))
     sys.exit(1 if FEHLER else 0)
