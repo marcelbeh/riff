@@ -28,7 +28,7 @@ import { passagenMischen } from './abgleich.js';
 import { fragen as zurueckFragen, angebot, holenFragen } from './zurueck.js';
 
 export const APP_VERSION = '200'; // Build, zählt nur für die Technik
-export const APP_NAME = '2.17'; // Version, die man sieht (vergibt tools/release.py beim Livestellen)
+export const APP_NAME = '2.18'; // Version, die man sieht (vergibt tools/release.py beim Livestellen)
 const app = document.getElementById('app');
 const engine = new Engine();
 let cleanup = null;
