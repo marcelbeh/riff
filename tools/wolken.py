@@ -259,11 +259,36 @@ async def erfinden(b):
     ok(await pg.locator('.kzugabe a').count() == 5, 'Nach dem Konzert: Zugabe mit den fünf anderen Abschlusssongs')
 
 
+async def song_schwelle(b):
+    # Der Default bleibt bei zwei Sternen; Eltern können 1–3 wählen und die Änderung gilt sofort.
+    pg = await auf(b, kid={'flug': 1}, seite='#eltern')
+    await pg.evaluate("Object.assign(P.s.kid.stars, { 'w-anlauf': 1, 'w-schluss': 1, 'w-huepfer': 1 }); P.save()")
+    await zu(pg, '#k-welt-wolkenhafen')
+    song = '.wk-missionen a[href="#k-lied-w-susanna"]'
+    ok(await pg.locator(song).count() == 0, 'Standard: Abschlusssong bleibt bei einem Stern gesperrt')
+    await zu(pg, '#eltern')
+    await pg.locator('[data-songsterne="1"]').click()
+    ok(await pg.locator('[data-songsterne="1"]').getAttribute('aria-pressed') == 'true', 'Eltern: ein Stern ist ausgewählt')
+    await zu(pg, '#k-welt-wolkenhafen')
+    ok(await pg.locator(song).count() == 1, 'Ein Stern pro Übung: Abschlusssong geht auf')
+    await zu(pg, '#eltern')
+    await pg.locator('[data-songsterne="3"]').click()
+    await zu(pg, '#k-welt-wolkenhafen')
+    ok(await pg.locator(song).count() == 0, 'Drei Sterne pro Übung: Abschlusssong bleibt bis dahin gesperrt')
+    await pg.evaluate("Object.assign(P.s.kid.stars, { 'w-anlauf': 2, 'w-schluss': 2, 'w-huepfer': 2 }); P.save()")
+    await zu(pg, '#eltern')
+    await pg.locator('[data-songsterne="2"]').click()
+    await zu(pg, '#k-welt-wolkenhafen')
+    ok(await pg.locator(song).count() == 1, 'Zwei Sterne pro Übung: Abschlusssong geht auf')
+    r = await pg.evaluate("async () => { const m = await import('../js/sicherung.js'); return [m.MERGE['pianova.kids']({ kid: { wolkenSterne: 3 } }, { kid: { wolkenSterne: 1 } }).kid.wolkenSterne, m.einstellungen({ kid: {} }, { kid: { wolkenSterne: 1 } }).kid.wolkenSterne]; }")
+    ok(r == [3, 1], 'Sicherung: lokale Wahl bleibt vorrangig, neue Geräte übernehmen die Backup-Wahl', r)
+
+
 async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch(**({'executable_path': os.environ['CHROME']} if os.environ.get('CHROME') else {}), args=['--autoplay-policy=no-user-gesture-required'])
         nur = os.environ.get('NUR', '').split()
-        for teil in (inhalt, tore, schritte, takt, offen, rest, erfinden):
+        for teil in (inhalt, tore, schritte, takt, offen, rest, erfinden, song_schwelle):
             if not nur or teil.__name__ in nur:
                 await teil(b)
         await b.close()
