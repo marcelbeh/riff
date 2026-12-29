@@ -143,7 +143,9 @@ async def main():
         ok('91.0' not in await q.inner_text('#ver'), 'Einstellungen zeigen die laufende Version')
         await J("localStorage.setItem('probe', 'bleibt')")
         await q.goto(base + 'wer.html')
-        await q.wait_for_function("async () => (await caches.keys()).filter((k) => k.startsWith('riff-v')).join() === 'riff-v9001'", timeout=15000)
+        # Der Cache wird schon beim Installieren angelegt. Erst nach „activated“
+        # ist der neue Worker auch für die nächste Navigation zuständig.
+        await q.wait_for_function("async () => { const r = await navigator.serviceWorker.getRegistration(); return (await caches.keys()).filter((k) => k.startsWith('riff-v')).join() === 'riff-v9001' && r.active?.state === 'activated' && !r.installing && !r.waiting; }", timeout=15000)
         await wahl('caro'); await q.goto(base + 'pianova/#einstellungen')
         await bis("() => /91\\.0/.test(document.querySelector('#ver').textContent)", 'Nach „Wer spielt?“ läuft die neue Version')
         ok(await J("localStorage.getItem('probe')") == 'bleibt', 'Gespeichertes bleibt beim Update')
@@ -151,11 +153,10 @@ async def main():
         # Server liefert noch die alte js/app.js: kein halber Build, später klappt es
         alt_app = (ort / 'riff/js/app.js').read_bytes()
         neu(9002, '92.0'); NETZ['alt'] = ('/js/app.js', alt_app)
-        await J("navigator.serviceWorker.getRegistration().then((r) => r.update()).catch(() => {})")
-        for _ in range(60):
-            await q.wait_for_timeout(500)
-            if not await J("navigator.serviceWorker.getRegistration().then((r) => !!r.installing)"):
-                break
+        # update() startet nur die Prüfung. Warten auf das Ende des neu
+        # gefundenen Workers verhindert, dass die Assertion vor updatefound
+        # läuft und den alten Stand irrtümlich als fertiges Ergebnis wertet.
+        await J("async () => { const r = await navigator.serviceWorker.getRegistration(); await new Promise((done) => { let w; const finish = () => { if (w && ['redundant', 'installed', 'activated'].includes(w.state)) done(); }; const found = () => { w = r.installing; if (w) w.addEventListener('statechange', finish); finish(); }; r.addEventListener('updatefound', found, { once: true }); r.update().catch(() => done()); found(); setTimeout(done, 30000); }); }")
         ok(await J(caches) == 'riff-v9001', 'Halb verteilter Build wird nicht übernommen', await J(caches))
         NETZ['alt'] = None
         await q.goto(base + 'wer.html')
