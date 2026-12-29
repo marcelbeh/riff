@@ -6,30 +6,44 @@ const MAGIC = 'CNTM1\n';
 export const OWN_SONGS = ['sdiabr']; // Versionen, für die es so ein Paket gibt
 export const OWN_TABS = ['sdiabr-solo']; // hier ersetzt ein Paket Tab und Tracks zusammen
 export const bandId = (song) => `${song}-band`;
+export const EIGENER_SONG = /^eigen-g-[a-z0-9-]{1,32}$/; // selbst geladene Gitarren-Songs (Tab und Tracks in einer Datei)
 
-// Ergebnis: Song-ID. Wirft einen Fehler mit lesbarem Text, dann bleibt alles wie vorher
-export async function importTrack(file, want) {
+const bad = (t) => Object.assign(new Error(t), { plain: true });
+
+// Paket lesen und prüfen: Kopf, Trackliste und die Stelle, an der das erste MP3 beginnt
+async function lies(file) {
   const buf = await file.arrayBuffer();
-  const bad = (t) => Object.assign(new Error(t), { plain: true });
   const n = MAGIC.length;
   if (buf.byteLength < n + 4 || new TextDecoder().decode(buf.slice(0, n)) !== MAGIC) throw bad('Das ist kein PLAY-01-Trackpaket. Wähle die Datei mit der Endung „.continuum“.');
   const len = new DataView(buf).getUint32(n, true);
   let head; try { head = JSON.parse(new TextDecoder().decode(buf.slice(n + 4, n + 4 + len))); } catch (e) { throw bad('Die Datei ist beschädigt. Lade sie bitte noch einmal.'); }
   const list = Array.isArray(head.tracks) ? head.tracks : [];
   const ok = (list.length || head.kind === 'tab') && list.length < 20 && list.every((t) => t.bpm >= 30 && t.bpm <= 300 && t.offset >= 0 && t.offset < 60 && Number.isInteger(t.size) && t.size > 0);
-  let at = n + 4 + len;
+  const at = n + 4 + len;
   if (!ok || at + list.reduce((x, t) => x + t.size, 0) !== buf.byteLength) throw bad('Die Datei ist unvollständig. Lade sie bitte noch einmal.');
-  if (head.song !== want) throw bad('Dieser Track gehört zu einer anderen Version.');
-  if (head.kind === 'tab') return importTab(head, want, bad);
-  if (OWN_TABS.includes(want)) throw bad('In dieser Datei steckt keine Tab.');
-  const id = bandId(want); const old = await db.get('songs', id); const stamp = Date.now();
+  return { buf, head, list, at };
+}
+// MP3s ablegen, Ergebnis ist die Trackliste für den Song
+async function ablegen({ buf, list, at }, key, id, stamp) {
   const tracks = [];
   for (const t of list) {
-    const fileId = `eigen:${want}:${t.bpm}:${stamp}`; const name = String(t.name || `${t.bpm} BPM`).slice(0, 60);
+    const fileId = `eigen:${key}:${t.bpm}:${stamp}`; const name = String(t.name || `${t.bpm} BPM`).slice(0, 60);
     await db.put('files', { id: fileId, name, type: 'audio/mpeg', data: buf.slice(at, at + t.size) });
     at += t.size;
     tracks.push({ id: `${id}-${t.bpm}`, name, bpm: t.bpm, offset: t.offset, fileId });
   }
+  return tracks;
+}
+
+// Ergebnis: Song-ID. Wirft einen Fehler mit lesbarem Text, dann bleibt alles wie vorher
+export async function importTrack(file, want) {
+  const paket = await lies(file); const { head } = paket;
+  if (head.kind === 'song') throw bad('Das ist ein ganzer Song. Lade ihn mit „Eigenen Song laden“.');
+  if (head.song !== want) throw bad('Dieser Track gehört zu einer anderen Version.');
+  if (head.kind === 'tab') return importTab(head, want, bad);
+  if (OWN_TABS.includes(want)) throw bad('In dieser Datei steckt keine Tab.');
+  const id = bandId(want); const old = await db.get('songs', id); const stamp = Date.now();
+  const tracks = await ablegen(paket, want, id, stamp);
   await db.put('songs', { id, title: String(head.title || 'Eigener Track').slice(0, 60), tracks, updatedAt: stamp });
   for (const t of (old && old.tracks) || []) await db.del('files', t.fileId);
   db.requestPersistence();
@@ -117,11 +131,35 @@ export function fitBuffer(buf, track, beats = 4) {
   return out;
 }
 
+// Eigener Gitarren-Song: Tab, Teile und Tracks aus einer Datei. Alles bleibt nur auf diesem Gerät.
+// Erneutes Laden ersetzt Tab und Tracks; Passagen, sichere Tempi und Einstellungen bleiben
+export async function importSong(file) {
+  const paket = await lies(file); const { head, list } = paket;
+  if (head.kind !== 'song' || !EIGENER_SONG.test(head.song) || !list.length) throw bad('In dieser Datei steckt kein Gitarren-Song.');
+  const tab = cleanTab(head.tab);
+  if (!tab) throw bad('Die Tab in dieser Datei lässt sich nicht lesen.');
+  const id = head.song; const old = await db.get('songs', id); const stamp = Date.now();
+  const sections = cleanSections(head.sections, tab.bars.length);
+  const tracks = await ablegen(paket, id, id, stamp);
+  const passages = old && old.passages ? old.passages : sections.map((s) => ({ id: db.uid(), ...s }));
+  await db.put('songs', { ...(old || { id, createdAt: stamp, view: { guide: 0 } }), own: true, title: String(head.title || 'Eigener Song').slice(0, 60), artist: String(head.artist || '').slice(0, 60), beatsPerBar: 4, orig: int(head.orig, 30, 300) ? head.orig : list[list.length - 1].bpm, tab, sections, passages, tracks, updatedAt: stamp });
+  await dropFiles(old && old.tracks);
+  db.requestPersistence();
+  return id;
+}
+export async function removeSong(id) {
+  const song = await db.get('songs', id);
+  if (!song || !song.own) return;
+  await db.del('songs', id);
+  await dropFiles(song.tracks);
+}
+const cleanSections = (list, n) => (Array.isArray(list) ? list : []).filter((s) => int(s.from, 1, n) && int(s.to, s.from, n)).map((s) => ({ name: String(s.name).slice(0, 40), from: s.from, to: s.to }));
+
 async function importTab(head, want, bad) {
   const tab = cleanTab(head.tab); const song = await db.get('songs', want);
   if (!OWN_TABS.includes(want) || !tab || !song) throw bad('Die Tab in dieser Datei lässt sich nicht lesen.');
   const n = tab.bars.length; const stamp = Date.now();
-  const sections = (head.sections || []).filter((s) => int(s.from, 1, n) && int(s.to, s.from, n)).map((s) => ({ name: String(s.name).slice(0, 40), from: s.from, to: s.to }));
+  const sections = cleanSections(head.sections, n);
   const tracks = await bandTracks({ id: want, tab });
   if (!tracks.length) throw bad('Die Studio-Band fehlt noch auf diesem Gerät.');
   // Die mitgelieferte Fassung samt Übungsstand bleibt liegen und lässt sich zurückholen

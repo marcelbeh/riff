@@ -11,7 +11,7 @@ import { Guide } from './guitar.js';
 import { renderSchool, renderCheck, renderLesson, board, confetti } from './school.js';
 import { renderHals } from './hals.js';
 import { renderOhr } from './ohr.js';
-import { importTrack, restoreTab, linkBand, fitBuffer, OWN_SONGS, OWN_TABS, bandId } from './eigen.js';
+import { importTrack, importSong, removeSong, restoreTab, linkBand, fitBuffer, OWN_SONGS, OWN_TABS, EIGENER_SONG, bandId } from './eigen.js';
 import { renderHeute, renderAbschnitte, markPause, upNext, SDIABR } from './bootcamp.js';
 import { mountTimer, resting } from './timer.js';
 import { logo, FULL_NAME } from './logo.js';
@@ -27,7 +27,7 @@ import { punkt } from './instrument.js';
 import { passagenMischen } from './abgleich.js';
 import { fragen as zurueckFragen, angebot, holenFragen } from './zurueck.js';
 
-export const APP_VERSION = '203'; // Build, zählt nur für die Technik
+export const APP_VERSION = '204'; // Build, zählt nur für die Technik
 export const APP_NAME = '2.19.1'; // Version, die man sieht (vergibt tools/release.py beim Livestellen)
 const app = document.getElementById('app');
 const engine = new Engine();
@@ -39,7 +39,9 @@ const pad2 = (n) => String(n).padStart(2, '0');
 const sortTracks = (tracks) => [...(tracks || [])].sort((a, b) => a.bpm - b.bpm);
 // Nur die festen Versionen, in fester Reihenfolge
 const allSongs = async () => { const l = await db.getAll('songs'); return VERSIONS.map((v) => l.find((x) => x.id === v.id)).filter(Boolean); };
-const versionOf = (id) => (VERSIONS.find((v) => v.id === id) || VERSIONS[0]).name;
+// Selbst geladene Songs stehen nach den festen Versionen
+const eigeneSongs = async () => (await db.getAll('songs')).filter((s) => s.own && EIGENER_SONG.test(s.id)).sort((a, b) => a.createdAt - b.createdAt);
+const versionOf = (id, song) => (song && song.own ? song.title : (VERSIONS.find((v) => v.id === id) || VERSIONS[0]).name);
 const clampZoom = (z) => Math.round(Math.min(3, Math.max(0.5, z)) * 20) / 20;
 const tabOf = (song) => song.tab;
 const barsOf = (song) => { const t = tabOf(song); return t ? t.bars.length : null; };
@@ -162,7 +164,7 @@ async function go() {
     return;
   }
   if (page === 'studio') {
-    const songs = await allSongs();
+    const songs = [...(await allSongs()), ...(await eigeneSongs())];
     const last = songs.filter((s) => s.lastOpenedAt).sort((a, b) => b.lastOpenedAt - a.lastOpenedAt)[0] || songs[0];
     if (last) { location.replace(`#/song/${encodeURIComponent(last.id)}/ueben`); return; }
     location.replace(`#/song/${SDIABR}/ueben`);
@@ -203,9 +205,10 @@ async function showShell(page, render) {
 // ---------- Home ----------
 
 // ---------- Fortschritt ----------
-function renderProgress(main, songs) {
-  const rows = songs.flatMap((s) => (s.passages || []).map((q) => ({ s, q }))).sort((a, b) => (b.q.lastAt || 0) - (a.q.lastAt || 0)).map(({ s, q }) => ({
-    href: `#/song/${encodeURIComponent(s.id)}/ueben?p=${encodeURIComponent(q.id)}`, name: q.name, sub: `${versionOf(s.id)} · ${span(q)} · ${ago(q.lastAt)}`, hist: q.hist || [], safe: q.safe, target: targetOf(s), pct: passagePct(s, q)
+async function renderProgress(main, songs) {
+  const eigene = await eigeneSongs();
+  const rows = [...songs, ...eigene].flatMap((s) => (s.passages || []).map((q) => ({ s, q }))).sort((a, b) => (b.q.lastAt || 0) - (a.q.lastAt || 0)).map(({ s, q }) => ({
+    href: `#/song/${encodeURIComponent(s.id)}/ueben?p=${encodeURIComponent(q.id)}`, name: q.name, sub: `${versionOf(s.id, s)} · ${span(q)} · ${ago(q.lastAt)}`, hist: q.hist || [], safe: q.safe, target: targetOf(s), pct: passagePct(s, q)
   }));
   renderFortschritt(main, rows, lastSave(), erfolge(songs));
 }
@@ -661,7 +664,7 @@ async function showLocked(id) {
 async function showStudio(id, passageId, params = new URLSearchParams()) {
   if (id === 'sdiabr-outro') { location.replace('#/song/sdiabr-zero/ueben'); return; }
   const song = await db.get('songs', id);
-  if (!song || !song.tab || !VERSIONS.some((v) => v.id === id)) { if (VERSIONS.some((v) => v.id === id)) await showLocked(id); else location.replace('#/home'); return; }
+  if (!song || !song.tab || !(song.own || VERSIONS.some((v) => v.id === id))) { if (VERSIONS.some((v) => v.id === id)) await showLocked(id); else location.replace('#/home'); return; }
   song.passages = song.passages || [];
   song.view = { zoom: 1, max: false, backing: false, ...(song.view || {}) };
   song.lastOpenedAt = Date.now();
@@ -689,6 +692,8 @@ async function showStudio(id, passageId, params = new URLSearchParams()) {
   let loopTo = Math.min(4, barsOf(song) || 4);
   let sheetOpen = false;
   const songTab = tabOf(song);
+  const wahl = [...VERSIONS, ...(await eigeneSongs()).map((s) => ({ id: s.id, name: s.title, sub: s.artist || 'Eigener Song' }))];
+  const jetzt = wahl.find((v) => v.id === song.id);
   let follow = null;
   let alive = true;
   let round = 1;
@@ -703,9 +708,9 @@ async function showStudio(id, passageId, params = new URLSearchParams()) {
     <div class="studio">
       <header class="s-head">
         <a class="round" href="#/home" aria-label="Zurück zur Übersicht">${I.back}</a>
-        <div class="s-title"><div class="t">Slow Dancing in a Burning Room</div><div class="m" id="meta"></div></div>
-        <nav class="ver" aria-label="Tab wählen">${VERSIONS.map((v) => `<a href="#/song/${v.id}/ueben" ${v.id === song.id ? 'aria-current="page"' : ''}><b>${v.name}</b><small>${v.sub}</small></a>`).join('')}</nav>
-        <label class="ver-pick"><span><b>${versionOf(song.id)}</b><small>${VERSIONS.find((v) => v.id === song.id).sub}</small></span><select aria-label="Tab wählen">${VERSIONS.map((v) => `<option value="${v.id}" ${v.id === song.id ? 'selected' : ''}>${v.name} – ${v.sub}</option>`).join('')}</select></label>
+        <div class="s-title"><div class="t">${song.own ? esc(song.title) : 'Slow Dancing in a Burning Room'}</div><div class="m" id="meta"></div></div>
+        <nav class="ver" aria-label="Tab wählen">${wahl.map((v) => `<a href="#/song/${v.id}/ueben" ${v.id === song.id ? 'aria-current="page"' : ''}><b>${esc(v.name)}</b><small>${esc(v.sub)}</small></a>`).join('')}</nav>
+        <label class="ver-pick"><span><b>${esc(jetzt.name)}</b><small>${esc(jetzt.sub)}</small></span><select aria-label="Tab wählen">${wahl.map((v) => `<option value="${v.id}" ${v.id === song.id ? 'selected' : ''}>${esc(v.name)} – ${esc(v.sub)}</option>`).join('')}</select></label>
         <span class="grow"></span>
         <span class="wide-only">${zoom('zoomLabel')}</span>
         <a class="btn wide-only" href="#/sound">${I.sound}Sound</a>
@@ -748,6 +753,8 @@ async function showStudio(id, passageId, params = new URLSearchParams()) {
           <button class="btn" style="width:100%" data-act="mark-one">Jetzt = Takt 1</button>
           <div style="display:flex;gap:8px;margin-top:8px"><button class="btn soft mono" style="flex:1;min-height:44px" data-act="off-">−0,02 s</button><button class="btn soft mono" style="flex:1;min-height:44px" data-act="off+">+0,02 s</button></div>
           <div class="grid-info" id="gridInfo">Noch kein Track geladen.</div>${canOwn && ownReady ? '<button class="btn soft" style="width:100%;min-height:44px;margin-top:8px" data-act="own-new">Anderen Track vom Gerät laden</button>' : ''}${ownTab && song.before ? '<button class="btn soft" style="width:100%;min-height:44px;margin-top:8px" data-act="own-back">Ursprüngliches Solo zurückholen</button>' : ''}</div>
+        <div><div class="label" style="margin-bottom:10px">Eigene Songs</div>
+          <button class="btn soft" style="width:100%;min-height:44px" data-act="song-neu">Eigenen Song laden …</button>${song.own ? '<button class="btn soft" style="width:100%;min-height:44px;margin-top:8px" data-act="song-weg">Diesen Song vom Gerät entfernen</button>' : ''}<input type="file" id="songFile" hidden></div>
       </section>
         <div class="keys">Note antippen: hinspringen · Über Takte ziehen: Loop · <kbd>Leertaste</kbd> Play · <kbd>←</kbd><kbd>→</kbd> Takt · <kbd>A</kbd><kbd>B</kbd> Loop setzen · <kbd>L</kbd> Loop an/aus · <kbd>R</kbd> Loop-Anfang · <kbd>+</kbd><kbd>−</kbd> Tempo · <kbd>1</kbd><kbd>2</kbd><kbd>3</kbd> Bewerten · <kbd>F</kbd> Vollbild · <kbd>?</kbd> Alle Kürzel</div>
       </aside>
@@ -795,7 +802,7 @@ async function showStudio(id, passageId, params = new URLSearchParams()) {
     const bars = totalBarCount();
     const p = currentPassage();
     $('#meta').innerHTML = p ? `${esc(p.name)} · <span class="mono">${span(p)}</span>${p.safe ? ` · sicher bis ${p.safe}` : ''}`
-      : esc([versionOf(song.id), bars ? `${bars} Takte` : null, song.orig ? `Original ${song.orig} BPM` : target ? `Original ${target} BPM` : null].filter(Boolean).join(' · '));
+      : esc([song.own ? song.artist : versionOf(song.id), bars ? `${bars} Takte` : null, song.orig ? `Original ${song.orig} BPM` : target ? `Original ${target} BPM` : null].filter(Boolean).join(' · '));
   }
 
   // Songstruktur-Leiste
@@ -891,6 +898,7 @@ async function showStudio(id, passageId, params = new URLSearchParams()) {
     if (ld) ld.textContent = 'lädt …';
     try {
       let file = await db.get('files', track.fileId);
+      if (!file && song.own) { if (ld) ld.textContent = 'Track fehlt'; trackError = 'Der Backing-Track fehlt auf diesem Gerät. Lade die Song-Datei noch einmal.'; toast(trackError); return; }
       if (!file) { // vom Gerät gelöscht, zum Beispiel bei wenig Speicher: neu holen
         toast('Der Backing-Track fehlt auf diesem Gerät und wird neu geladen …');
         await seedPack();
@@ -1065,6 +1073,12 @@ async function showStudio(id, passageId, params = new URLSearchParams()) {
         break;
       }
       case 'own-new': $('#ownFile').click(); break;
+      case 'song-neu': $('#songFile').click(); break;
+      case 'song-weg':
+        if (!confirm(`„${song.title}“ mit Tab, Tracks und Passagen von diesem Gerät entfernen?`)) break;
+        engine.pause(); cleanup(); cleanup = null; // erst abbauen, sonst speichert das Studio den Song wieder
+        reihe.then(() => removeSong(id)).then(() => { localStorage.removeItem('riff.punkt'); toast('Der Song ist entfernt.'); location.hash = '#/studio'; });
+        break;
       case 'extra': getExtra(); break;
       case 'own-back': engine.pause(); restoreTab(id).then(() => { toast('Das ursprüngliche Solo ist zurück.'); if (alive) route(); }); break;
       case 'rate': rate(b.dataset.r); break;
@@ -1203,6 +1217,16 @@ async function showStudio(id, passageId, params = new URLSearchParams()) {
       // Wurde die Seite während der Dateiauswahl neu aufgebaut, trotzdem den neuen Stand zeigen
       if (!alive && !location.hash.startsWith(`#/song/${id}/`)) return;
       toast(ownTab ? 'Deine Tab ist eingestellt.' : 'Dein Track ist eingestellt.'); route();
+    } catch (x) { toast(x.plain ? x.message : 'Das hat nicht geklappt. Ist auf dem Gerät noch genug Speicher frei?'); }
+  };
+  $('#songFile').onchange = async (e) => {
+    const f = e.target.files[0]; e.target.value = '';
+    if (!f) return;
+    engine.pause(); toast('Der Song wird geladen …');
+    try {
+      const neu = await importSong(f);
+      toast('Der Song ist da.');
+      if (location.hash.startsWith(`#/song/${neu}/`)) route(); else location.hash = `#/song/${neu}/ueben`;
     } catch (x) { toast(x.plain ? x.message : 'Das hat nicht geklappt. Ist auf dem Gerät noch genug Speicher frei?'); }
   };
   $('.ver-pick select').onchange = (e) => { location.hash = `#/song/${e.target.value}/ueben`; };

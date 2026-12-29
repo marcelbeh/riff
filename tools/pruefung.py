@@ -39,6 +39,7 @@ TESTS = {
     'profile': (45, [py('profile')], {}),
     'eingabe': (120, [py('eingabe')], {}),
     'eigene': (5, [py('eigene')], {}),
+    'songdatei': (20, [py('songdatei')], {}),
     'trennung': (35, [py('trennung')], {}),
     'zurueck': (45, [py('zurueck')], {}),
     'kidsablauf': (250, [py('kidsablauf')], {}),
@@ -65,7 +66,7 @@ TESTS = {
 GRUPPEN = 6  # gleichzeitig laufende Gruppen bei „alles“
 
 # Bereiche, die klar abgegrenzt sind. Alles, was hier nicht steht, gilt als gemeinsam genutzt: dann alles.
-KINDER = [t for t in TESTS if t not in ('kurse', 'tracks', 'eigene', 'haende', 'haltung')]
+KINDER = [t for t in TESTS if t not in ('kurse', 'tracks', 'eigene', 'songdatei', 'haende', 'haltung')]
 BEREICHE = [
     (['*.md'], []),
     (['pianova/handbuch.html', 'pianova/css/handbuch.css', 'pianova/js/handbuch.js', 'pianova/js/knoepfe.js'],
