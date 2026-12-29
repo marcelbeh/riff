@@ -26,9 +26,10 @@ import { save, readBackup, restore, lastSave } from './sicherung.js';
 import { punkt } from './instrument.js';
 import { passagenMischen } from './abgleich.js';
 import { fragen as zurueckFragen, angebot, holenFragen } from './zurueck.js';
+import { SCIENTIST_TAB, SCIENTIST_SECTIONS } from './scientist-data.js';
 
-export const APP_VERSION = '204'; // Build, zählt nur für die Technik
-export const APP_NAME = '2.19.1'; // Version, die man sieht (vergibt tools/release.py beim Livestellen)
+export const APP_VERSION = '205'; // Build, zählt nur für die Technik
+export const APP_NAME = '2.20'; // Version, die man sieht (vergibt tools/release.py beim Livestellen)
 const app = document.getElementById('app');
 const engine = new Engine();
 let cleanup = null;
@@ -37,11 +38,13 @@ const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '
 const span = (p) => (p.from === p.to ? `T. ${p.from}` : `T. ${p.from}–${p.to}`);
 const pad2 = (n) => String(n).padStart(2, '0');
 const sortTracks = (tracks) => [...(tracks || [])].sort((a, b) => a.bpm - b.bpm);
+const SCIENTIST_ID = 'the-scientist';
+const SCIENTIST_VERSION = { id: SCIENTIST_ID, name: 'The Scientist', sub: 'Coldplay · Melodie' };
 // Nur die festen Versionen, in fester Reihenfolge
 const allSongs = async () => { const l = await db.getAll('songs'); return VERSIONS.map((v) => l.find((x) => x.id === v.id)).filter(Boolean); };
 // Selbst geladene Songs stehen nach den festen Versionen
 const eigeneSongs = async () => (await db.getAll('songs')).filter((s) => s.own && EIGENER_SONG.test(s.id)).sort((a, b) => a.createdAt - b.createdAt);
-const versionOf = (id, song) => (song && song.own ? song.title : (VERSIONS.find((v) => v.id === id) || VERSIONS[0]).name);
+const versionOf = (id, song) => (song && song.own ? song.title : (id === 'the-scientist' ? 'The Scientist' : (VERSIONS.find((v) => v.id === id) || VERSIONS[0]).name));
 const clampZoom = (z) => Math.round(Math.min(3, Math.max(0.5, z)) * 20) / 20;
 const tabOf = (song) => song.tab;
 const barsOf = (song) => { const t = tabOf(song); return t ? t.bars.length : null; };
@@ -663,8 +666,12 @@ async function showLocked(id) {
 // ---------- Practice Studio ----------
 async function showStudio(id, passageId, params = new URLSearchParams()) {
   if (id === 'sdiabr-outro') { location.replace('#/song/sdiabr-zero/ueben'); return; }
-  const song = await db.get('songs', id);
-  if (!song || !song.tab || !(song.own || VERSIONS.some((v) => v.id === id))) { if (VERSIONS.some((v) => v.id === id)) await showLocked(id); else location.replace('#/home'); return; }
+  let song = await db.get('songs', id);
+  if (id === SCIENTIST_ID && !song) {
+    song = { id, title: 'The Scientist', artist: 'Coldplay', beatsPerBar: 4, orig: 72, tab: SCIENTIST_TAB, sections: SCIENTIST_SECTIONS, passages: [], tracks: [{ id: `${SCIENTIST_ID}-72`, name: 'Tab + Metronom', bpm: 72, offset: 0 }], view: { guide: 0, click: 0.25 }, createdAt: Date.now() };
+    await db.put('songs', song);
+  }
+  if (!song || !song.tab || !(song.own || id === SCIENTIST_ID || VERSIONS.some((v) => v.id === id))) { if (VERSIONS.some((v) => v.id === id)) await showLocked(id); else location.replace('#/home'); return; }
   song.passages = song.passages || [];
   song.view = { zoom: 1, max: false, backing: false, ...(song.view || {}) };
   song.lastOpenedAt = Date.now();
@@ -692,7 +699,7 @@ async function showStudio(id, passageId, params = new URLSearchParams()) {
   let loopTo = Math.min(4, barsOf(song) || 4);
   let sheetOpen = false;
   const songTab = tabOf(song);
-  const wahl = [...VERSIONS, ...(await eigeneSongs()).map((s) => ({ id: s.id, name: s.title, sub: s.artist || 'Eigener Song' }))];
+  const wahl = [...VERSIONS, SCIENTIST_VERSION, ...(await eigeneSongs()).map((s) => ({ id: s.id, name: s.title, sub: s.artist || 'Eigener Song' }))];
   const jetzt = wahl.find((v) => v.id === song.id);
   let follow = null;
   let alive = true;
@@ -708,7 +715,7 @@ async function showStudio(id, passageId, params = new URLSearchParams()) {
     <div class="studio">
       <header class="s-head">
         <a class="round" href="#/home" aria-label="Zurück zur Übersicht">${I.back}</a>
-        <div class="s-title"><div class="t">${song.own ? esc(song.title) : 'Slow Dancing in a Burning Room'}</div><div class="m" id="meta"></div></div>
+        <div class="s-title"><div class="t">${esc(song.title || 'Slow Dancing in a Burning Room')}</div><div class="m" id="meta"></div></div>
         <nav class="ver" aria-label="Tab wählen">${wahl.map((v) => `<a href="#/song/${v.id}/ueben" ${v.id === song.id ? 'aria-current="page"' : ''}><b>${esc(v.name)}</b><small>${esc(v.sub)}</small></a>`).join('')}</nav>
         <label class="ver-pick"><span><b>${esc(jetzt.name)}</b><small>${esc(jetzt.sub)}</small></span><select aria-label="Tab wählen">${wahl.map((v) => `<option value="${v.id}" ${v.id === song.id ? 'selected' : ''}>${esc(v.name)} – ${esc(v.sub)}</option>`).join('')}</select></label>
         <span class="grow"></span>
@@ -897,6 +904,21 @@ async function showStudio(id, passageId, params = new URLSearchParams()) {
     const ld = $('#loading');
     if (ld) ld.textContent = 'lädt …';
     try {
+      if (id === SCIENTIST_ID) {
+        const sampleRate = 8000;
+        const duration = bpb * 60 * song.tab.bars.length / track.bpm + 0.25;
+        const buf = new AudioBuffer({ length: Math.ceil(duration * sampleRate), numberOfChannels: 1, sampleRate });
+        if (!alive) return;
+        engine.setTrack(track, buf);
+        engine.setVolume(song.view.vol ?? 1);
+        engine.setClick((song.view.click || 0) * 1.4);
+        song.lastTrackId = track.id;
+        save();
+        if (ld) ld.textContent = '';
+        buildRibbon();
+        syncUI();
+        return;
+      }
       let file = await db.get('files', track.fileId);
       if (!file && song.own) { if (ld) ld.textContent = 'Track fehlt'; trackError = 'Der Backing-Track fehlt auf diesem Gerät. Lade die Song-Datei noch einmal.'; toast(trackError); return; }
       if (!file) { // vom Gerät gelöscht, zum Beispiel bei wenig Speicher: neu holen
