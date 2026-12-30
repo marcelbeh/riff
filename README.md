@@ -50,6 +50,7 @@ Lokal: `python3 -m http.server 8000` im Projektordner, dann `http://localhost:80
 | `js/pack.js` | verschlüsselte Tabs und Tracks freischalten und laden |
 | `js/tabplay.js` | interaktive Tab-Anzeige |
 | `js/guitar.js` | Mitspiel-Gitarre |
+| `assets/klang/` | Aufnahmen für die Mitspiel-Gitarre: FreePats „FSBS Electric Guitar Clean #1“, Lizenz CC0, https://freepats.zenvoid.org, gekürzt und in der Lautstärke angeglichen |
 | `js/urlaub.js`, `js/ohr.js` | Urlaubsmodus (Tagesplan ohne Gitarre) und Hör-Training |
 | `js/eigen.js` | eigenen Backing-Track oder eigene Tab als Paket auf dem Gerät einspielen |
 | `pianova/` | Keyboard-Bereich, eigenständig: Kurse, Songs, Übungen, Studio mit fallenden Tönen. Teilt nur `riff.practice` und die Sicherung mit PLAY 01 |

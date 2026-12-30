@@ -77,6 +77,8 @@ def referenced():
         refs.add(js.relative_to(ROOT).as_posix())
         for r in re.findall(r"""['"`](bilder/[\w-]+\.webp)['"`]""", read(js)):
             refs.add('pianova/' + r)
+    for ton in sorted((ROOT / 'assets/klang').glob('*.flac')):
+        refs.add(ton.relative_to(ROOT).as_posix())
     for css in ['styles.css', 'wer.css', 'pianova/css/app.css', 'pianova/css/handbuch.css']:
         refs.add(css)
     return refs

@@ -39,6 +39,7 @@ TESTS = {
     'profile': (45, [py('profile')], {}),
     'eingabe': (120, [py('eingabe')], {}),
     'eigene': (5, [py('eigene')], {}),
+    'gitarrenklang': (30, [py('gitarrenklang')], {}),
     'songdatei': (20, [py('songdatei')], {}),
     'trennung': (35, [py('trennung')], {}),
     'zurueck': (45, [py('zurueck')], {}),
@@ -66,7 +67,7 @@ TESTS = {
 GRUPPEN = 6  # gleichzeitig laufende Gruppen bei „alles“
 
 # Bereiche, die klar abgegrenzt sind. Alles, was hier nicht steht, gilt als gemeinsam genutzt: dann alles.
-KINDER = [t for t in TESTS if t not in ('kurse', 'tracks', 'eigene', 'songdatei', 'haende', 'haltung')]
+KINDER = [t for t in TESTS if t not in ('kurse', 'tracks', 'eigene', 'songdatei', 'gitarrenklang', 'haende', 'haltung')]
 BEREICHE = [
     (['*.md'], []),
     (['pianova/handbuch.html', 'pianova/css/handbuch.css', 'pianova/js/handbuch.js', 'pianova/js/knoepfe.js'],
@@ -78,6 +79,7 @@ BEREICHE = [
       'pianova/js/wolken.js', 'pianova/js/sterne.js', 'pianova/js/stimme.js', 'pianova/stimme/*',
       'pianova/assets/worldmap/*', 'pianova/bilder/pico-*'], KINDER),
     (['assets/images/*', 'pianova/bilder/*'], ['thema', 'offline', 'handbuch']),
+    (['js/guitar.js', 'assets/klang/*'], ['gitarrenklang', 'tracks', 'smoke', 'offline']),
     (['server/*', 'tools/online-server.mjs'], ['online']),
 ]
 # Tests, die eine andere Testdatei mitbenutzen
