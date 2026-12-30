@@ -125,7 +125,12 @@ async def main():
                 t.pop('bar', None)
             await pg.evaluate(DB, ['setzen', alt])
             await pg.goto(BASE + 'index.html#/song/the-scientist/ueben')
-            ok(await spielt() and 'undefined' not in await pg.text_content('#tab') and await pg.locator('#tab .tp-bar.now').count() == 1, f'{name}: ohne Taktnummern gespeicherter Song wird geheilt, Markierung läuft')
+            lief = await spielt()
+            try:  # erst nach dem Einzähler wird ein Takt markiert
+                await pg.wait_for_selector('#tab .tp-ev.on', state='attached', timeout=12000)
+            except Exception:
+                lief = False
+            ok(lief and 'undefined' not in await pg.text_content('#tab'), f'{name}: ohne Taktnummern gespeicherter Song wird geheilt, Markierung läuft')
             await oeffnen()
             await pg.wait_for_selector('.s-title .t', state='attached')
             ok(await pg.text_content('.s-title .t') == 'Slow Dancing in a Burning Room', f'{name}: Slow Dancing behält seinen Titel')
