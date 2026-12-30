@@ -17,6 +17,10 @@ export const packKey = () => { try { return localStorage.getItem(KEY) || ''; } c
 export const extraKey = () => { try { return localStorage.getItem(KEY2) || ''; } catch (e) { return ''; } };
 export const unlockLink = () => `${location.origin}${location.pathname}#/frei/${[packKey(), extraKey()].filter(Boolean).join('.')}`;
 
+// Fehlen Taktnummern oder Akkordliste, ergänzt sie die App. Ohne Nummern stehen Markierung und Mitspiel-Gitarre still.
+// Gilt auch beim Öffnen: Eine ältere App-Version kann den Song ohne Nummern gespeichert haben
+export const mitTakten = (tab) => (tab && tab.bars.some((b) => !b.bar) ? { ...tab, bars: tab.bars.map((b, i) => ({ ch: [], fit: 0, ...b, bar: i + 1 })) } : tab);
+
 async function open(code, url) {
   const raw = Uint8Array.from(atob(code.replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0));
   const key = await crypto.subtle.importKey('raw', raw, 'AES-GCM', false, ['decrypt']);
@@ -96,8 +100,7 @@ async function load() {
     const old = await db.get('songs', m.id);
     if (old && old.before) continue; // eigene Tab eingespielt
     if (old && (old.tab || !m.tab) && old.rev === m.rev && old.tracks.length === m.tracks.length && (await komplett(old.tracks))) continue;
-    // Fehlen im Paket Taktnummern oder Akkordliste, ergänzt sie die App
-    const tab = m.tab && { ...m.tab, bars: m.tab.bars.map((b, i) => ({ bar: i + 1, ch: [], fit: 0, ...b })) };
+    const tab = mitTakten(m.tab);
     const tracks = [];
     const store = async () => {
       const now = (await db.get('songs', m.id)) || { id: m.id, createdAt: Date.now(), passages: await adopt(m), view: { guide: 0 } };

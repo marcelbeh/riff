@@ -16,7 +16,7 @@ import { renderHeute, renderAbschnitte, markPause, upNext, SDIABR } from './boot
 import { mountTimer, resting } from './timer.js';
 import { logo, FULL_NAME } from './logo.js';
 import { loadSong } from './phrase.js';
-import { VERSIONS, packKey, extraKey, seedExtra, unlockLink, unlock, seedPack, offen } from './pack.js';
+import { VERSIONS, packKey, extraKey, seedExtra, unlockLink, unlock, seedPack, offen, mitTakten } from './pack.js';
 import { zeige as offlineZeige } from './offline.js';
 import { renderPenta } from './penta.js';
 import { renderSound, toolTabs } from './sound.js';
@@ -27,8 +27,8 @@ import { punkt } from './instrument.js';
 import { passagenMischen } from './abgleich.js';
 import { fragen as zurueckFragen, angebot, holenFragen } from './zurueck.js';
 
-export const APP_VERSION = '205'; // Build, zählt nur für die Technik
-export const APP_NAME = '2.20'; // Version, die man sieht (vergibt tools/release.py beim Livestellen)
+export const APP_VERSION = '206'; // Build, zählt nur für die Technik
+export const APP_NAME = '2.20.1'; // Version, die man sieht (vergibt tools/release.py beim Livestellen)
 const app = document.getElementById('app');
 const engine = new Engine();
 let cleanup = null;
@@ -665,6 +665,7 @@ async function showStudio(id, passageId, params = new URLSearchParams()) {
   if (id === 'sdiabr-outro') { location.replace('#/song/sdiabr-zero/ueben'); return; }
   const song = await db.get('songs', id);
   if (!song || !song.tab || !(song.own || VERSIONS.some((v) => v.id === id))) { if (VERSIONS.some((v) => v.id === id)) await showLocked(id); else location.replace('#/home'); return; }
+  song.tab = mitTakten(song.tab);
   song.passages = song.passages || [];
   song.view = { zoom: 1, max: false, backing: false, ...(song.view || {}) };
   song.lastOpenedAt = Date.now();

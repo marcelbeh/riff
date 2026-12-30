@@ -118,6 +118,14 @@ async def main():
             await pg.goto(BASE + 'index.html#/song/the-scientist/ueben')
             ok(await spielt() and await pg.text_content('.s-title .t') == 'The Scientist' and await pg.locator('.ver-pick option[value=the-scientist]').count() == 1, f'{name}: The Scientist spielt mit demselben Code und zeigt seinen Titel')
             ok('undefined' not in await pg.text_content('#tab'), f'{name}: fehlende Taktnummern werden ergänzt')
+            # Eine ältere App hat den Song ohne Taktnummern gespeichert: Beim Öffnen heilen, Markierung läuft mit
+            await pg.goto(BASE + 'wer.html')
+            alt = await pg.evaluate(DB, ['song', 'the-scientist'])
+            for t in alt['tab']['bars']:
+                t.pop('bar', None)
+            await pg.evaluate(DB, ['setzen', alt])
+            await pg.goto(BASE + 'index.html#/song/the-scientist/ueben')
+            ok(await spielt() and 'undefined' not in await pg.text_content('#tab') and await pg.locator('#tab .tp-bar.now').count() == 1, f'{name}: ohne Taktnummern gespeicherter Song wird geheilt, Markierung läuft')
             await oeffnen()
             await pg.wait_for_selector('.s-title .t', state='attached')
             ok(await pg.text_content('.s-title .t') == 'Slow Dancing in a Burning Room', f'{name}: Slow Dancing behält seinen Titel')
