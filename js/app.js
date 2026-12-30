@@ -27,7 +27,7 @@ import { punkt } from './instrument.js';
 import { passagenMischen } from './abgleich.js';
 import { fragen as zurueckFragen, angebot, holenFragen } from './zurueck.js';
 
-export const APP_VERSION = '204'; // Build, zählt nur für die Technik
+export const APP_VERSION = '205'; // Build, zählt nur für die Technik
 export const APP_NAME = '2.19.1'; // Version, die man sieht (vergibt tools/release.py beim Livestellen)
 const app = document.getElementById('app');
 const engine = new Engine();
@@ -708,7 +708,7 @@ async function showStudio(id, passageId, params = new URLSearchParams()) {
     <div class="studio">
       <header class="s-head">
         <a class="round" href="#/home" aria-label="Zurück zur Übersicht">${I.back}</a>
-        <div class="s-title"><div class="t">${song.own ? esc(song.title) : 'Slow Dancing in a Burning Room'}</div><div class="m" id="meta"></div></div>
+        <div class="s-title"><div class="t">${esc(song.own ? song.title : jetzt.song || 'Slow Dancing in a Burning Room')}</div><div class="m" id="meta"></div></div>
         <nav class="ver" aria-label="Tab wählen">${wahl.map((v) => `<a href="#/song/${v.id}/ueben" ${v.id === song.id ? 'aria-current="page"' : ''}><b>${esc(v.name)}</b><small>${esc(v.sub)}</small></a>`).join('')}</nav>
         <label class="ver-pick"><span><b>${esc(jetzt.name)}</b><small>${esc(jetzt.sub)}</small></span><select aria-label="Tab wählen">${wahl.map((v) => `<option value="${v.id}" ${v.id === song.id ? 'selected' : ''}>${esc(v.name)} – ${esc(v.sub)}</option>`).join('')}</select></label>
         <span class="grow"></span>
@@ -802,7 +802,7 @@ async function showStudio(id, passageId, params = new URLSearchParams()) {
     const bars = totalBarCount();
     const p = currentPassage();
     $('#meta').innerHTML = p ? `${esc(p.name)} · <span class="mono">${span(p)}</span>${p.safe ? ` · sicher bis ${p.safe}` : ''}`
-      : esc([song.own ? song.artist : versionOf(song.id), bars ? `${bars} Takte` : null, song.orig ? `Original ${song.orig} BPM` : target ? `Original ${target} BPM` : null].filter(Boolean).join(' · '));
+      : esc([song.own || jetzt.song ? song.artist : versionOf(song.id), bars ? `${bars} Takte` : null, song.orig ? `Original ${song.orig} BPM` : target ? `Original ${target} BPM` : null].filter(Boolean).join(' · '));
   }
 
   // Songstruktur-Leiste

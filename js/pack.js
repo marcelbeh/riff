@@ -10,7 +10,8 @@ export const VERSIONS = [
   { id: 'sdiabr-take2', name: 'Take 2', sub: 'Emanuel Hedberg' },
   { id: 'sdiabr-solo', name: 'Solo', sub: 'Mitte des Songs' },
   { id: 'sdiabr-rhythmus', name: 'iSlash', sub: 'Rhythmusgitarre' },
-  { id: 'sdiabr-zero', name: 'Zero2Hero', sub: 'Kompletter Song' }
+  { id: 'sdiabr-zero', name: 'Zero2Hero', sub: 'Kompletter Song' },
+  { id: 'the-scientist', name: 'The Scientist', sub: 'Coldplay · Melodie', song: 'The Scientist' } // song: eigener Songtitel, sonst Slow Dancing
 ];
 export const packKey = () => { try { return localStorage.getItem(KEY) || ''; } catch (e) { return ''; } };
 export const extraKey = () => { try { return localStorage.getItem(KEY2) || ''; } catch (e) { return ''; } };
@@ -95,10 +96,12 @@ async function load() {
     const old = await db.get('songs', m.id);
     if (old && old.before) continue; // eigene Tab eingespielt
     if (old && (old.tab || !m.tab) && old.rev === m.rev && old.tracks.length === m.tracks.length && (await komplett(old.tracks))) continue;
+    // Fehlen im Paket Taktnummern oder Akkordliste, ergänzt sie die App
+    const tab = m.tab && { ...m.tab, bars: m.tab.bars.map((b, i) => ({ bar: i + 1, ch: [], fit: 0, ...b })) };
     const tracks = [];
     const store = async () => {
       const now = (await db.get('songs', m.id)) || { id: m.id, createdAt: Date.now(), passages: await adopt(m), view: { guide: 0 } };
-      await db.put('songs', { ...now, title: m.title, artist: m.artist, beatsPerBar: 4, sections: m.sections, tab: m.tab, orig: m.orig, rev: m.rev, tracks: [...tracks], updatedAt: Date.now() });
+      await db.put('songs', { ...now, title: m.title, artist: m.artist, beatsPerBar: 4, sections: m.sections, tab, orig: m.orig, rev: m.rev, tracks: [...tracks], updatedAt: Date.now() });
     };
     for (const t of m.tracks) {
       try {

@@ -62,7 +62,7 @@ async def main():
         if os.environ.get('CHROME'):
             kw['executable_path'] = os.environ['CHROME']
         b = await p.chromium.launch(**kw)
-        roh = {'pack/index.bin': (K1, json.dumps([song('sdiabr', 'a')]).encode())}
+        roh = {'pack/index.bin': (K1, json.dumps([song('sdiabr', 'a'), {**song('the-scientist', 'a'), 'title': 'The Scientist', 'tab': {'bars': [{'ev': t['ev']} for t in song('x', 'a')['tab']['bars']]}}]).encode())}
         for bpm in (50, 67):
             roh[f'pack/a{bpm}.bin'] = (K1, ton(200 + bpm))
         m = ton(220)
@@ -113,6 +113,14 @@ async def main():
 
             await oeffnen()
             ok(await spielt(), f'{name}: Track spielt nach dem Freischalten')
+            # Zweiter Song mit demselben Code: eigener Titel, in der Auswahl, spielbar
+            await pg.goto(BASE + 'wer.html')
+            await pg.goto(BASE + 'index.html#/song/the-scientist/ueben')
+            ok(await spielt() and await pg.text_content('.s-title .t') == 'The Scientist' and await pg.locator('.ver-pick option[value=the-scientist]').count() == 1, f'{name}: The Scientist spielt mit demselben Code und zeigt seinen Titel')
+            ok('undefined' not in await pg.text_content('#tab'), f'{name}: fehlende Taktnummern werden ergänzt')
+            await oeffnen()
+            await pg.wait_for_selector('.s-title .t', state='attached')
+            ok(await pg.text_content('.s-title .t') == 'Slow Dancing in a Burning Room', f'{name}: Slow Dancing behält seinen Titel')
             s = await pg.evaluate(DB, ['song', 'sdiabr'])
             s['passages'][0]['safe'] = 50
             await pg.goto(BASE + 'wer.html')
