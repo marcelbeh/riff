@@ -99,7 +99,7 @@ async def main():
         # Freigeschaltet, aber Songs noch nicht da
         await J("localStorage.setItem('riff.key', 'A'.repeat(22))")
         await q.reload()
-        await bis("() => /fehlen noch 5 Songs/.test((document.querySelector('.offline-text') || {}).textContent)", 'Fehlende Songs werden gezählt')
+        await bis("() => /fehlen noch 6 Songs/.test((document.querySelector('.offline-text') || {}).textContent)", 'Fehlende Songs werden gezählt')
         await J("localStorage.removeItem('riff.key')")
 
         # Fehlt etwas im Speicher, steht es da und lässt sich nachladen
