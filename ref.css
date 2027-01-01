@@ -1,0 +1,13 @@
+html{background:var(--grund)}body{margin:0;color:var(--schrift);font-family:"DM Sans",system-ui,sans-serif}
+main{max-width:1000px;margin:0 auto;padding:calc(16px + env(safe-area-inset-top)) 16px 60px}
+.zur{display:inline-flex;min-height:44px;align-items:center;color:var(--schrift-2);text-decoration:none;font-weight:700}
+h1{margin:6px 0 16px;font-size:30px}h2{margin:22px 0 8px;font-size:24px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.chips button{min-height:44px;min-width:44px;padding:0 14px;border-radius:999px;border:1px solid var(--ton-3);background:none;color:var(--schrift);font:600 15px "DM Sans",sans-serif;cursor:pointer}
+.chips button[aria-pressed=true]{background:var(--kupfer);border-color:var(--kupfer);color:#0B0B0F}
+.formel{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}.formel span{min-width:44px;padding:6px 8px;border-radius:10px;background:var(--flaeche-1);text-align:center}.formel b{display:block}.formel small{color:var(--schrift-3)}
+.scroll{overflow-x:auto;background:var(--flaeche-1);border-radius:16px;padding:10px 6px}.scroll svg{display:block;width:100%;height:auto}
+.kl{display:block;width:100%;max-width:640px;height:auto}
+.raster{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}.raster.breit{grid-template-columns:repeat(auto-fill,minmax(300px,1fr))}
+figure{margin:0;padding:12px;border-radius:16px;background:var(--flaeche-1);text-align:center}figure svg{display:block;width:100%;height:auto}figcaption{margin-top:8px;color:var(--schrift-2);font-size:14px}
+.hint{color:var(--schrift-3);font-size:14px}.hint a{color:var(--kupfer)}

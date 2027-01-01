@@ -27,7 +27,7 @@ import { punkt } from './instrument.js';
 import { passagenMischen } from './abgleich.js';
 import { fragen as zurueckFragen, angebot, holenFragen } from './zurueck.js';
 
-export const APP_VERSION = '208'; // Build, zählt nur für die Technik
+export const APP_VERSION = '209'; // Build, zählt nur für die Technik
 export const APP_NAME = '2.21'; // Version, die man sieht (vergibt tools/release.py beim Livestellen)
 const app = document.getElementById('app');
 const engine = new Engine();
@@ -193,7 +193,7 @@ async function showShell(page, render) {
         <a class="brand" href="#/home" aria-label="${FULL_NAME}">${logo()}</a>
         ${WERK()}
         ${INSTR}
-        ${groups.map(([g, items]) => `<div class="nav-group"><span>${g}</span>${items.map(([k, n, ic]) => `<a class="nav" href="#/${k}" ${cur(k)}>${ic}${n}</a>`).join('')}</div>`).join('')}
+        ${groups.map(([g, items]) => `<div class="nav-group"><span>${g}</span>${items.map(([k, n, ic]) => `<a class="nav" href="#/${k}" ${cur(k)}>${ic}${n}</a>`).join('')}${g === 'Mehr' ? `<a class="nav" href="reference.html?von=gitarre">${I.school}Reference</a>` : ''}</div>`).join('')}
       </nav>
       ${`<header class="mtop">${WERK()}${INSTR}<a class="round mgear" href="#/einstellungen" aria-label="Einstellungen"${page === 'einstellungen' ? ' aria-current="page"' : ''}>${I.gear}</a></header>`}
       <main class="main ${page === 'home' ? 'main-home' : ''}" id="main"></main>

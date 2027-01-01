@@ -1,7 +1,7 @@
 // Sound: Startwerte für die ToneX-Software. Eigene Einstellungen bleiben je Gitarre und Preset gespeichert.
 const KEY = 'riff.sound';
 // Umschalter zwischen den beiden Werkzeug-Seiten
-export const toolTabs = (cur) => `<nav class="seg tool-tabs" aria-label="Werkzeuge">${[['tools', 'Stimmen & Metronom'], ['sound', 'Sound']].map(([k, n]) => `<a href="#/${k}" ${k === cur ? 'aria-current="page"' : ''}>${n.replace('&', '&amp;')}</a>`).join('')}</nav>`;
+export const toolTabs = (cur) => `<nav class="seg tool-tabs" aria-label="Werkzeuge">${[['tools', 'Stimmen & Metronom'], ['sound', 'Sound']].map(([k, n]) => `<a href="#/${k}" ${k === cur ? 'aria-current="page"' : ''}>${n.replace('&', '&amp;')}</a>`).join('')}<a href="reference.html?von=gitarre">Reference</a></nav>`;
 const AMP = ['Gain', 'Bass', 'Mid', 'Treble', 'Presence'];
 const PRESETS = {
   clean: { name: 'Clean', amp: [3.5, 4, 6, 6, 5], vol: '7–8', tone: '7–8',

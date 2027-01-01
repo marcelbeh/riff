@@ -33,6 +33,7 @@ def py(datei, *args):
 TESTS = {
     'smoke': (80, [py('smoke')], {}),
     'kurse': (35, [py('kurse')], {}),
+    'reference': (20, [py('reference')], {}),
     'tracks': (25, [py('tracks')], {}),
     'thema': (55, [py('thema')], {}),
     'daten': (30, [py('daten')], {}),
@@ -67,7 +68,7 @@ TESTS = {
 GRUPPEN = 6  # gleichzeitig laufende Gruppen bei „alles“
 
 # Bereiche, die klar abgegrenzt sind. Alles, was hier nicht steht, gilt als gemeinsam genutzt: dann alles.
-KINDER = [t for t in TESTS if t not in ('kurse', 'tracks', 'eigene', 'songdatei', 'gitarrenklang', 'haende', 'haltung')]
+KINDER = [t for t in TESTS if t not in ('reference', 'kurse', 'tracks', 'eigene', 'songdatei', 'gitarrenklang', 'haende', 'haltung')]
 BEREICHE = [
     (['*.md'], []),
     (['pianova/handbuch.html', 'pianova/css/handbuch.css', 'pianova/js/handbuch.js', 'pianova/js/knoepfe.js'],
