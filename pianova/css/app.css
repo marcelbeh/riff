@@ -630,3 +630,4 @@ html[data-thema=hell] .wk-himmel .wk-karte{background:linear-gradient(180deg,#9C
 @media(max-width:560px){.kres .row{flex-wrap:wrap}.kres .row button{flex:1 0 auto;padding:0 14px}}
 /* Akkordblatt */
 .akblatt{list-style:none;padding:0;margin:0;display:grid;gap:var(--abstand-3);grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}.akblatt li{padding:12px;text-align:center}.akblatt h2{margin:0 0 8px;font-size:var(--text-xl,21px)}.akblatt svg{display:block;width:100%;height:auto}.akblatt p{margin-top:8px;font-size:var(--text-m);color:var(--schrift-2)}
+.hd>.zur{display:inline-flex;align-items:center;gap:6px;min-height:44px;color:var(--schrift-3);font-weight:600}

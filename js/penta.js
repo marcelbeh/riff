@@ -5,6 +5,8 @@ import { LICKS } from './licks.js';
 import { Guitar } from './synth.js';
 import { packKey } from './pack.js';
 import { mountPhrase } from './phrase.js';
+import { halsCard } from './hals.js';
+import { ohrLink } from './ohr.js';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const KEY = 'riff.licks';
@@ -12,7 +14,12 @@ const LEVEL = { 1: 'Leicht', 2: 'Mittel', 3: 'Schwer' };
 const JAMS = [[2, 'C♯m · A · E', 'Intro'], [14, 'B · C♯m7 · A', 'Badd11-Teil'], [20, 'C♯m · A · E', 'Lead-Teil']];
 const CHECK = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>';
 
-export function renderPenta(main, { getCtx }) {
+const TEILE = [['licks', 'Licks', '#/pentatonik'], ['hals', 'Hals-Trainer', '#/pentatonik?hals'], ['ohr', 'Gehör', '#/pentatonik?ohr']];
+const kopf = (teil) => `<div class="page-head"><div><h1>Trainieren</h1><div class="sub">Kurze Übungen für Finger, Griffbrett und Ohren</div></div></div>
+    <nav class="seg tool-tabs tr-teile" aria-label="Was willst du trainieren?">${TEILE.map(([k, n, h]) => `<a href="${h}" ${k === teil ? 'aria-current="page"' : ''}>${n}</a>`).join('')}</nav>`;
+
+export function renderPenta(main, { getCtx, teil = 'licks' }) {
+  if (teil !== 'licks') { main.innerHTML = `<div class="wrap sc">${kopf(teil)}${teil === 'hals' ? halsCard() : ohrLink()}</div>`; return () => {}; }
   const guitar = new Guitar(getCtx);
   let done = {}; try { done = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { done = {}; }
   let level = 0;
@@ -64,8 +71,7 @@ export function renderPenta(main, { getCtx }) {
   }
 
   main.innerHTML = `<div class="wrap sc">
-    <div class="page-head"><div><h1>Trainieren</h1><div class="sub">Riffs &amp; Licks, Hals-Trainer, Gehör und Werkzeuge</div></div></div>
-    <nav class="tr-mehr" aria-label="Weitere Trainings"><a href="#/schule?hals">Hals-Trainer</a><a href="#/schule/hoeren">Gehör</a><a href="#/tools">Stimmgerät &amp; Metronom</a></nav>
+    ${kopf('licks')}
     <h2 class="tr-h">Riffs &amp; Licks</h2><p class="muted tr-sub">${LICKS.length} vollständige Licks für „Slow Dancing in a Burning Room“. Jedes dauert zwei Takte.</p>
     <div class="lk-bar"><div class="seg" role="group" aria-label="Schwierigkeit">${[[0, 'Alle'], [1, 'Leicht'], [2, 'Mittel'], [3, 'Schwer']].map(([k, n]) => `<button data-l="${k}" aria-pressed="${k === level}">${n}</button>`).join('')}</div><span id="lkN" aria-live="polite"></span></div>
     <div id="lk" class="lk-list"></div>

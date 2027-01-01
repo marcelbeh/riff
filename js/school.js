@@ -1,4 +1,4 @@
-// Kurse der Gitarre: Theorie (verstehen, was du spielst) und Praxis (besser klingen), dazu der Check, der Zusatz und der Hals-Trainer.
+// Kurse der Gitarre: Theorie (verstehen, was du spielst) und Praxis (besser klingen), dazu der Check und der Zusatz.
 // Jede Einheit: Lernen (Verstehen, Üben) und Prüfung (Wissen, Spielen). Bewusst ohne Superkräfte, Konfetti und Klingelton.
 import { KURSE, ZUSATZ, WEG, LESSONS, OPEN } from './lessons.js';
 import { noteName } from './pitch.js';
@@ -8,8 +8,6 @@ import { runExam } from './exam.js';
 import { FORMEN } from './kurs-theorie.js';
 import { PRAXIS } from './kurs-praxis.js';
 import * as mess from './messung.js';
-import { halsCard } from './hals.js';
-import { ohrLink } from './ohr.js';
 import { urlaub, setUrlaub } from './urlaub.js';
 import { dayMin, setDay, schoolMin } from './plan.js';
 
@@ -191,7 +189,7 @@ const CHECK = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" strok
 
 // ---------- Übersicht ----------
 const OPENED = 'riff.schule.offen'; // welche Kapitel aufgeklappt sind (nur für diese Sitzung)
-export function renderSchool(main, _songs, toHals) {
+export function renderSchool(main, _songs) {
   const all = progress.all();
   const away = urlaub();
   const n = schoolCount().n;
@@ -222,12 +220,9 @@ export function renderSchool(main, _songs, toHals) {
     ${away ? '' : `<section class="sc-plan" aria-label="Zeitplan"><div><h2>Dein Zeitplan</h2><span>${n === order.length ? 'Fertig' : `Noch etwa ${dur(r5(rest))}`}</span></div>
       <p class="sc-tag">Du übst ${dayMin() < 60 ? dayMin() + ' Minuten' : String(dayMin() / 60).replace('.', ',') + ' Std.'} am Tag. <a href="#/home">Auf der Startseite ändern</a></p>
       <p id="plan" aria-live="polite">${planText(rest, dayMin())}</p><small>Gerechnet ist ein Durchgang pro Einheit. Für schwere Stellen darfst du ruhig mehrere Tage einplanen.</small></section>`}
-    ${halsCard()}
-    ${ohrLink()}
     <section aria-labelledby="ku-zus"><h2 class="ku-zh" id="ku-zus">Zusatz</h2><p class="muted ku-zs">Freiwillig. Zählt nicht zum Fortschritt.</p><div class="sc-caps">${ZUSATZ.map(zusatz).join('')}</div></section>
   </div>`;
-  if (away) main.querySelector('#urOff').onclick = () => { setUrlaub(false); renderSchool(main, _songs, toHals); };
-  if (toHals) requestAnimationFrame(() => main.querySelector('.hs-card').scrollIntoView());
+  if (away) main.querySelector('#urOff').onclick = () => { setUrlaub(false); renderSchool(main, _songs); };
   main.querySelectorAll('details[data-id]').forEach((el) => el.addEventListener('toggle', () => { try { sessionStorage.setItem(OPENED, JSON.stringify([...main.querySelectorAll('details[data-id][open]')].map((x) => x.dataset.id))); } catch (e) { /* privat */ } }));
 }
 

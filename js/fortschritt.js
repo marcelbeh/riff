@@ -1,4 +1,5 @@
 // Fortschritt: Übungszeit, Kurse, Sterne, Licks, Takte, Meilensteine und eigene Notizen auf einer Seite
+import { zur } from './menue.js';
 import * as stats from './stats.js';
 import { schoolCount } from './school.js';
 import { starCount } from './hals.js';
@@ -39,7 +40,7 @@ export function renderFortschritt(main, passages, saved, erf = []) {
   const sc = schoolCount();
   const bars = knownBars();
   let sits = {}; try { sits = JSON.parse(localStorage.getItem('riff.licks')) || {}; } catch (e) { /* leer */ }
-  const goals = [['Sterne im Hals-Trainer', starCount(), 75, '#/schule?hals'], ['Licks, die sitzen', LICKS.filter((x) => sits[x.id]).length, LICKS.length, '#/pentatonik']];
+  const goals = [['Sterne im Hals-Trainer', starCount(), 75, '#/pentatonik?hals'], ['Licks, die sitzen', LICKS.filter((x) => sits[x.id]).length, LICKS.length, '#/pentatonik']];
   const hist = stats.days(84);
   const year = stats.days(730);
   const total = year.reduce((x, d) => x + d.minutes, 0), inst = stats.byInstrument(730);
@@ -49,6 +50,7 @@ export function renderFortschritt(main, passages, saved, erf = []) {
   const n = note();
   const old = !saved ? 'Dein Fortschritt ist noch nicht gesichert.' : Date.now() - saved > 21 * 864e5 ? `Die letzte Sicherung ist vom ${day(saved)}.` : '';
   main.innerHTML = `<div class="wrap fo">
+    ${zur('#/home', 'Start')}
     <div class="fo-hd"><h1>Dein Fortschritt</h1><p>Sieh, wie du dich entwickelst.</p></div>
     <div class="fo-g2"><a class="card fo-big" href="#/schule">${ring(pct(sc.n, sc.all), 112)}<span><b>Kurse</b><p>${sc.n} von ${sc.all} Lektionen</p></span>${CHEV}</a><a class="card fo-big" href="#/abschnitte">${ring(pct(bars.known, bars.all), 112)}<span><b>Song</b><p>${bars.known} von ${bars.all} Takten sicher</p></span>${CHEV}</a></div>
     <div class="fo-g3 fo-st"><div class="card"><span class="or">${IC.uhr}</span><div><b>${total}</b><p>${total === 1 ? 'Minute' : 'Minuten'} geübt, beide Instrumente</p>${inst.keyboard ? `<small class="fo-davon">davon Gitarre ${inst.gitarre}, Keyboard ${inst.keyboard}</small>` : ''}</div></div><div class="card"><span class="or">${IC.feuer}</span><div><b>${streak === 1 ? '1 Tag' : streak + ' Tage'}</b><p>in Folge</p></div></div><div class="card"><span class="or">${IC.bars}</span><div><b>${sc.n}</b><p>${sc.n === 1 ? 'Lektion' : 'Lektionen'} geschafft</p></div></div></div>

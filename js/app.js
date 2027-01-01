@@ -19,7 +19,8 @@ import { loadSong } from './phrase.js';
 import { VERSIONS, packKey, extraKey, seedExtra, unlockLink, unlock, seedPack, offen, mitTakten } from './pack.js';
 import { zeige as offlineZeige } from './offline.js';
 import { renderPenta } from './penta.js';
-import { renderSound, toolTabs } from './sound.js';
+import { renderSound } from './sound.js';
+import { renderWerkzeuge, renderSongs, zur, SCHLUESSEL } from './menue.js';
 import { Guitar } from './synth.js';
 import { renderFortschritt } from './fortschritt.js';
 import { save, readBackup, restore, lastSave } from './sicherung.js';
@@ -27,7 +28,7 @@ import { punkt } from './instrument.js';
 import { passagenMischen } from './abgleich.js';
 import { fragen as zurueckFragen, angebot, holenFragen } from './zurueck.js';
 
-export const APP_VERSION = '209'; // Build, zählt nur für die Technik
+export const APP_VERSION = '210'; // Build, zählt nur für die Technik
 export const APP_NAME = '2.22'; // Version, die man sieht (vergibt tools/release.py beim Livestellen)
 const app = document.getElementById('app');
 const engine = new Engine();
@@ -92,7 +93,7 @@ const I = {
   sound: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 4v16M12 4v16M19 4v16" opacity=".45"/><circle cx="5" cy="15" r="2.4" fill="currentColor"/><circle cx="12" cy="8" r="2.4" fill="currentColor"/><circle cx="19" cy="13" r="2.4" fill="currentColor"/></svg>',
   home: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg>',
   progress: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 20v-7M10 20V9M15 20V4M20 20v-9" stroke-linecap="round"/></svg>',
-  tools: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
+  tools: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true">${SCHLUESSEL}</svg>`,
   gear: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg>',
   penta: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 5h18M3 9.5h18M3 14h18M3 18.5h18" opacity=".45"/><circle cx="7" cy="9.5" r="2" fill="currentColor"/><circle cx="13" cy="14" r="2" fill="currentColor"/><circle cx="17" cy="5" r="2" fill="currentColor"/></svg>',
   school: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c3 2.5 9 2.5 12 0v-5M22 9v6"/></svg>'
@@ -127,6 +128,7 @@ mountTimer({
 // ---------- Router ----------
 // Seitenwechsel laufen nacheinander, damit keiner den anderen überholt
 let routing = Promise.resolve();
+let woher = '#/songs'; // dahin führt der Pfeil im Studio: die Seite, von der man kam
 function route() { routing = routing.then(go).catch((e) => console.error(e)); return routing; }
 async function go() {
   if (cleanup) { try { cleanup(); } catch (e) { console.warn(e); } cleanup = null; }
@@ -134,9 +136,11 @@ async function go() {
   const [path, query] = hash.slice(1).split('?');
   const params = new URLSearchParams(query || '');
   const parts = path.split('/').filter(Boolean);
-  const alias = { heute: 'home', bibliothek: 'studio', songs: 'studio', songbook: 'studio', buehne: 'studio', tagebuch: 'fortschritt', theorie: 'schule', 'bc-plan': 'home' };
+  const alias = { heute: 'home', bibliothek: 'songs', songbook: 'songs', buehne: 'studio', tagebuch: 'fortschritt', theorie: 'schule', 'bc-plan': 'home' };
   let page = alias[parts[0]] || parts[0] || 'home';
-  area = page === 'schule' && parts[1] ? (parts[1].startsWith('hals-') ? 'hals' : parts[1] === 'hoeren' ? 'ohr' : 'schule') : { pentatonik: 'licks', tools: 'werkzeug' }[page] || null;
+  area = page === 'schule' && parts[1] ? (parts[1].startsWith('hals-') ? 'hals' : parts[1] === 'hoeren' ? 'ohr' : 'schule') : { pentatonik: params.has('hals') ? 'hals' : params.has('ohr') ? 'ohr' : 'licks', tools: 'werkzeug' }[page] || null;
+  if (!['song', 'studio', 'frei', 'einstellungen'].includes(page)) woher = hash;
+  if (page === 'schule' && !parts[1] && params.has('hals')) { location.replace('#/pentatonik?hals'); return; } // alte Adresse
   if (page === 'song' && parts[1]) {
     const id = decodeURIComponent(parts[1]);
     await showStudio(id, params.get('p'), params);
@@ -153,7 +157,7 @@ async function go() {
   if (page === 'schule' || page === 'pentatonik') await loadSong();
   if (page === 'schule' && parts[1]) {
     const hals = parts[1].startsWith('hals-');
-    await showShell(page, (main) => {
+    await showShell(hals || parts[1] === 'hoeren' ? 'pentatonik' : page, (main) => {
       if (hals) { cleanup = renderHals(main, parts[1].slice(5), { getCtx: audioCtx, board, confetti }); return; }
       if (parts[1] === 'check') { renderCheck(main); return; }
       if (parts[1] === 'hoeren') { cleanup = renderOhr(main, { getCtx: audioCtx, confetti }); return; }
@@ -170,7 +174,7 @@ async function go() {
     location.replace(`#/song/${SDIABR}/ueben`);
     return;
   }
-  const views = { sound: renderSound, pentatonik: (main) => { cleanup = renderPenta(main, { getCtx: audioCtx }); }, home: renderHeute, abschnitte: renderAbschnitte, schule: (main, songs) => renderSchool(main, songs, params.has('hals')), fortschritt: renderProgress, tools: renderTools, einstellungen: renderSettings };
+  const views = { sound: renderSound, werkzeuge: renderWerkzeuge, songs: async (main, songs) => renderSongs(main, songs, await eigeneSongs(), toast), pentatonik: (main) => { cleanup = renderPenta(main, { getCtx: audioCtx, teil: params.has('hals') ? 'hals' : params.has('ohr') ? 'ohr' : 'licks' }); }, home: renderHeute, abschnitte: renderAbschnitte, schule: (main, songs) => renderSchool(main, songs), fortschritt: renderProgress, tools: (main) => { renderTools(main); if (params.has('metronom')) requestAnimationFrame(() => { const m = main.querySelector('#bpm'); if (m) m.closest('.card').scrollIntoView({ block: 'center' }); }); }, einstellungen: renderSettings };
   if (!views[page]) page = 'home';
   await showShell(page, views[page]);
 }
@@ -180,12 +184,11 @@ window.addEventListener('hashchange', route);
 async function showShell(page, render) {
   const songs = await allSongs();
   const groups = [
-    ['Üben', [['home', 'Start', I.home], ['schule', 'Kurse', I.school], ['studio', 'Songs', I.studio], ['pentatonik', 'Trainieren', I.penta]]],
-    
-    ['Mehr', [['fortschritt', 'Fortschritt', I.progress], ['tools', 'Werkzeuge', I.tools], ['einstellungen', 'Einstellungen', I.gear]]]
+    ['Üben', [['home', 'Start', I.home], ['schule', 'Kurse', I.school], ['songs', 'Songs', I.studio], ['pentatonik', 'Trainieren', I.penta], ['werkzeuge', 'Werkzeuge', I.tools]]],
+    ['Mehr', [['einstellungen', 'Einstellungen', I.gear]]]
   ];
-  const tabs = [['home', 'Start', I.home], ['schule', 'Kurse', I.school], ['studio', 'Songs', I.play('currentColor', 20)], ['pentatonik', 'Trainieren', I.penta], ['fortschritt', 'Fortschritt', I.progress]];
-  const at = { abschnitte: 'studio', sound: 'tools' }[page] || page; // Unterseiten gehören zu diesem Menüpunkt
+  const tabs = [['home', 'Start', I.home], ['schule', 'Kurse', I.school], ['songs', 'Songs', I.play('currentColor', 20)], ['pentatonik', 'Trainieren', I.penta], ['werkzeuge', 'Werkzeuge', I.tools]];
+  const at = { studio: 'songs', abschnitte: 'songs', sound: 'werkzeuge', tools: 'werkzeuge', fortschritt: 'home' }[page] || page; // Unterseiten gehören zu diesem Menüpunkt
   const cur = (k) => (k === at ? 'aria-current="page"' : '');
   app.innerHTML = `
     <div class="shell">
@@ -193,11 +196,11 @@ async function showShell(page, render) {
         <a class="brand" href="#/home" aria-label="${FULL_NAME}">${logo()}</a>
         ${WERK()}
         ${INSTR}
-        ${groups.map(([g, items]) => `<div class="nav-group"><span>${g}</span>${items.map(([k, n, ic]) => `<a class="nav" href="#/${k}" ${cur(k)}>${ic}${n}</a>`).join('')}${g === 'Mehr' ? `<a class="nav" href="reference.html?von=gitarre">${I.school}Reference</a>` : ''}</div>`).join('')}
+        ${groups.map(([g, items]) => `<div class="nav-group"><span>${g}</span>${items.map(([k, n, ic]) => `<a class="nav" href="#/${k}" ${cur(k)}>${ic}${n}</a>`).join('')}</div>`).join('')}
       </nav>
       ${`<header class="mtop">${WERK()}${INSTR}<a class="round mgear" href="#/einstellungen" aria-label="Einstellungen"${page === 'einstellungen' ? ' aria-current="page"' : ''}>${I.gear}</a></header>`}
       <main class="main ${page === 'home' ? 'main-home' : ''}" id="main"></main>
-      <nav class="tabbar" aria-label="Hauptnavigation">${tabs.map(([k, n, ic]) => `<a class="${k === 'studio' ? 'studio-link' : ''}" href="#/${k}" ${k === 'pentatonik' && at === 'tools' ? 'aria-current="page"' : cur(k)}><span>${ic}</span>${n}</a>`).join('')}</nav>
+      <nav class="tabbar" aria-label="Hauptnavigation">${tabs.map(([k, n, ic]) => `<a class="${k === 'songs' ? 'studio-link' : ''}" href="#/${k}" ${cur(k)}><span>${ic}</span>${n}</a>`).join('')}</nav>
     </div>`;
   await render(app.querySelector('#main'), songs);
 }
@@ -241,7 +244,7 @@ function renderTools(main) {
   let a4 = Number(localStorage.getItem('riff.a4')) || 440;
   const STRINGS = [['E', 40], ['A', 45], ['D', 50], ['G', 55], ['B', 59], ['e', 64]];
   main.innerHTML = `<div class="wrap">
-    <div class="page-head"><div><h1>Werkzeuge</h1><div class="sub">Stimmgerät, Bending-Check und Metronom</div></div>${toolTabs('tools')}</div>
+    ${zur('#/werkzeuge', 'Werkzeuge')}<div class="page-head"><div><h1>Stimmen und Metronom</h1><div class="sub">Stimmgerät, Bending-Check und Metronom</div></div></div>
     <section class="card mic-bar">
       <span class="mic-dot" id="micDot"></span>
       <div style="flex:1;min-width:0"><div style="font-weight:700" id="micState">Mikrofon aus</div>
@@ -708,7 +711,7 @@ async function showStudio(id, passageId, params = new URLSearchParams()) {
   app.innerHTML = `
     <div class="studio">
       <header class="s-head">
-        <a class="round" href="#/home" aria-label="Zurück zur Übersicht">${I.back}</a>
+        <a class="round" href="${esc(woher)}" aria-label="Zurück zur Übersicht">${I.back}</a>
         <div class="s-title"><div class="t">${esc(song.own ? song.title : jetzt.song || 'Slow Dancing in a Burning Room')}</div><div class="m" id="meta"></div></div>
         <nav class="ver" aria-label="Tab wählen">${wahl.map((v) => `<a href="#/song/${v.id}/ueben" ${v.id === song.id ? 'aria-current="page"' : ''}><b>${esc(v.name)}</b><small>${esc(v.sub)}</small></a>`).join('')}</nav>
         <label class="ver-pick"><span><b>${esc(jetzt.name)}</b><small>${esc(jetzt.sub)}</small></span><select aria-label="Tab wählen">${wahl.map((v) => `<option value="${v.id}" ${v.id === song.id ? 'selected' : ''}>${esc(v.name)} – ${esc(v.sub)}</option>`).join('')}</select></label>
@@ -1078,7 +1081,7 @@ async function showStudio(id, passageId, params = new URLSearchParams()) {
       case 'song-weg':
         if (!confirm(`„${song.title}“ mit Tab, Tracks und Passagen von diesem Gerät entfernen?`)) break;
         engine.pause(); cleanup(); cleanup = null; // erst abbauen, sonst speichert das Studio den Song wieder
-        reihe.then(() => removeSong(id)).then(() => { localStorage.removeItem('riff.punkt'); toast('Der Song ist entfernt.'); location.hash = '#/studio'; });
+        reihe.then(() => removeSong(id)).then(() => { localStorage.removeItem('riff.punkt'); toast('Der Song ist entfernt.'); location.hash = '#/songs'; });
         break;
       case 'extra': getExtra(); break;
       case 'own-back': engine.pause(); restoreTab(id).then(() => { toast('Das ursprüngliche Solo ist zurück.'); if (alive) route(); }); break;
@@ -1292,4 +1295,4 @@ if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
 }
 route();
-seedPack().then((changed) => { if (changed && !engine.playing && (app.querySelector('.ph-lock') || (location.hash || '#/home').match(/^#\/(home|heute|studio|song\/.*)?$/))) route(); });
+seedPack().then((changed) => { if (changed && !engine.playing && (app.querySelector('.ph-lock') || (location.hash || '#/home').match(/^#\/(home|heute|studio|songs|song\/.*)?$/))) route(); });

@@ -147,13 +147,13 @@ export function halsCard() {
 // ---------- Spiel ----------
 export function renderHals(main, id, { getCtx, board, confetti }) {
   const S = SKILLS.find((s) => s.id === id);
-  if (!S) { location.replace('#/schule'); return () => {}; }
+  if (!S) { location.replace('#/pentatonik?hals'); return () => {}; }
   const guitar = new Guitar(getCtx);
   const timers = new Set();
   const later = (fn, ms) => { const t = setTimeout(() => { timers.delete(t); fn(); }, ms); timers.add(t); };
   const clear = () => { timers.forEach(clearTimeout); timers.clear(); guitar.stop(); };
   const frame = (html) => {
-    main.innerHTML = `<div class="wrap lesson hs" style="--c:${S.c};--d:${S.d}"><div class="lesson-top"><a class="round" href="#/schule" aria-label="Zur Übersicht"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a><div><h1 class="lesson-title">${S.name}</h1><div class="lesson-goal">${S.sub}</div></div></div>${html}</div>`;
+    main.innerHTML = `<div class="wrap lesson hs" style="--c:${S.c};--d:${S.d}"><div class="lesson-top"><a class="round" href="#/pentatonik?hals" aria-label="Zur Übersicht"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a><div><h1 class="lesson-title">${S.name}</h1><div class="lesson-goal">${S.sub}</div></div></div>${html}</div>`;
   };
 
   function menu() {

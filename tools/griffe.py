@@ -161,7 +161,7 @@ async def main():
         ok(await J("P.input.want.every((m) => document.querySelector('.keys [data-m=\"' + m + '\"]'))"), 'Alle Tasten der Übung sind zu sehen')
 
         # Akkordblatt: 36 Griffe, richtige Töne, dieselben Lagen und Finger wie in griffe.js
-        await seite('#uebungen'); ok(await J("!!document.querySelector('a[href=\\'#akkorde\\']')"), 'Akkordblatt steht unter Trainieren')
+        await seite('#werkzeuge'); ok(await J("!!document.querySelector('a[href=\\'#akkorde\\']')"), 'Akkordblatt steht unter Werkzeuge')
         await seite('#akkorde'); ok(await J("document.querySelectorAll('.akblatt li').length") == 12, 'Akkordblatt zeigt 12 Dur-Griffe')
         falsch = await J("""() => { const out = [], S = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
           for (const [art, iv] of [['dur', [0, 4, 7]], ['moll', [0, 3, 7]], ['sept', [0, 4, 7, 10]]]) for (let r = 0; r < 12; r++) {

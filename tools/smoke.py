@@ -17,8 +17,8 @@ from playwright.async_api import async_playwright
 
 BASE = (sys.argv[1] if len(sys.argv) > 1 else 'http://localhost:8123/riff/').rstrip('/') + '/'
 
-GITARRE = ['#/home', '#/schule', '#/tools', '#/sound', '#/abschnitte', '#/pentatonik', '#/fortschritt', '#/einstellungen']
-KEYBOARD = ['#start', '#lektion-n9', '#lektion-n10', '#uebung-blitz2', '#uebung-gemischt', '#kurse', '#songs', '#uebungen', '#fortschritt', '#einstellungen', '#song-ode1']
+GITARRE = ['#/home', '#/schule', '#/songs', '#/werkzeuge', '#/tools', '#/sound', '#/abschnitte', '#/pentatonik', '#/fortschritt', '#/einstellungen']
+KEYBOARD = ['#start', '#lektion-n9', '#lektion-n10', '#uebung-blitz2', '#uebung-gemischt', '#kurse', '#songs', '#uebungen', '#werkzeuge', '#akkorde', '#fortschritt', '#einstellungen', '#song-ode1']
 KIDS = ['#start', '#k-frei', '#k-spiel-mini', '#k-spiel-noten', '#weltkarte', '#k-welt-toninsel', '#k-welt-songuniversum', '#lieder', '#k-lied-haenschen1',
         '#k-spiel-finden', '#k-spiel-finde-cde', '#spiele', '#eltern']
 

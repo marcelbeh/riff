@@ -1125,8 +1125,6 @@ body::before{background:var(--bg)}
   .mtop .mgear { width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; flex: none; }
   .mtop + .main { padding-top: 16px; }
 }
-.tr-mehr { display: flex; flex-wrap: wrap; gap: var(--abstand-2); margin: 4px 0 22px; }
-.tr-mehr a { min-height: 44px; display: inline-flex; align-items: center; padding: 0 16px; border-radius: var(--radius-rund); background: var(--flaeche-1); border: 1px solid var(--line); font-weight: 600; font-size: var(--text-m); color: var(--ivory); }
 .tr-h { margin: 0 0 4px; font-size: var(--titel-s); }
 .tr-sub { margin: 0 0 16px; font-size: var(--text-m); }
 .fo-davon { display: block; margin-top: 4px; font-size: var(--text-xs); color: var(--muted); }
@@ -1235,3 +1233,14 @@ body:has(.main-home) .tabbar { background: var(--glas-leiste); -webkit-backdrop-
 .ku-zh { margin: 0; } .ku-zs { margin: 4px 0 12px; }
 .dr-plan { display: flex; flex-direction: column; gap: 12px; align-items: flex-start; padding: 16px; border-radius: var(--radius); background: var(--panel-2); } .dr-plan ol { margin: 0; padding-left: 22px; display: grid; gap: 8px; } .dr-plan li { font-size: var(--text-m); line-height: 1.5; } .dr-plan li b { display: block; } .dr-plan li span { color: var(--ivory-2); }
 @media (max-width: 900px) { .ku-zwei { grid-template-columns: 1fr; } }
+/* Menü: Werkzeuge, Songliste, Weg zurück */
+.mz-zur { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; margin-bottom: 4px; color: var(--muted); font-size: var(--text-m); font-weight: 600; }
+.mz-w { display: flex; flex-direction: column; gap: 26px; } .mz-w > .page-head { margin-bottom: 0; }
+.mz-g > h2 { margin: 0 0 12px; font-size: 20px; }
+.mz-l { display: grid; gap: var(--abstand-3); grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.card.mz { display: flex; align-items: center; gap: 14px; min-height: 72px; padding: 14px 16px; color: var(--ivory); }
+.mz svg { flex: none; color: var(--kupfer-schrift); } .mz > svg:last-child { width: 20px; color: var(--muted); }
+.mz > span { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; } .mz b { font-size: 17px; font-weight: 600; } .mz small { font-size: var(--text-s); color: var(--muted); }
+.mz em { font-style: normal; font-size: var(--text-xs); color: var(--muted); } .card.mz-jetzt { border-color: var(--kupfer); box-shadow: inset 0 0 0 1px var(--kupfer); } .mz-neu { min-height: 72px; }
+.tr-teile { margin: 0 0 22px; }
+@media (max-width: 760px) { .mz-l { grid-template-columns: minmax(0, 1fr); gap: 10px; } .mz-w { gap: 22px; } }

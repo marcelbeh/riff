@@ -41,7 +41,7 @@ export function ohrLink() { const lv = stars().filter(Boolean).length; return `<
 
 export function renderOhr(main, { getCtx, confetti }) {
   const guitar = new Guitar(getCtx);
-  const frame = (html) => { main.innerHTML = `<div class="wrap lesson hs" style="--c:var(--violett-schrift);--d:var(--hoeren-tief)"><div class="lesson-top"><a class="round" href="#/schule" aria-label="Zur Übersicht"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a><div><h1 class="lesson-title">Hör-Training</h1><div class="lesson-goal">Hören, was passiert. Ganz ohne Gitarre.</div></div></div>${html}</div>`; };
+  const frame = (html) => { main.innerHTML = `<div class="wrap lesson hs" style="--c:var(--violett-schrift);--d:var(--hoeren-tief)"><div class="lesson-top"><a class="round" href="#/pentatonik?ohr" aria-label="Zur Übersicht"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a><div><h1 class="lesson-title">Hör-Training</h1><div class="lesson-goal">Hören, was passiert. Ganz ohne Gitarre.</div></div></div>${html}</div>`; };
   const $ = (q) => main.querySelector(q);
 
   function menu() {

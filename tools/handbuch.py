@@ -56,7 +56,7 @@ async def main():
         ok(await J("document.documentElement.dataset.p") == 'k', 'Auswahl führt zurück ins Handbuch, Leni sieht die Kinderansicht')
 
         # Einstiege und Rückweg
-        for n, ansicht, weg in (('emma', 'k', '.kwahl a[href="handbuch.html"]'), ('leni', 'k', '.kwahl a[href="handbuch.html"]'), ('caro', 'e', 'nav a.n-handbuch'), ('marcel', 'e', 'nav a.n-handbuch')):
+        for n, ansicht, weg in (('emma', 'k', '.kwahl a[href="handbuch.html"]'), ('leni', 'k', '.kwahl a[href="handbuch.html"]'), ('caro', 'e', 'a.ex[href^="handbuch.html"]'), ('marcel', 'e', 'a.ex[href^="handbuch.html"]')):
             await wer(n)
             await q.goto(BASE + 'pianova/#start')
             await q.wait_for_timeout(500)
@@ -67,8 +67,10 @@ async def main():
             ok(await q.locator('#feldk .kt').count() == 53 and await J("document.documentElement.dataset.p") == ansicht, f'{n}: Knopf auf dem Start führt zu den Knöpfen')
             await q.goto(BASE + 'pianova/#start')
             await q.wait_for_timeout(300)
+            if ansicht == 'e':  # Erwachsene: Handbuch steht unter Werkzeuge
+                await q.goto(BASE + 'pianova/#werkzeuge')
             await q.click(weg)
-            await q.wait_for_url('**/handbuch.html')
+            await q.wait_for_url('**/handbuch.html*')
             await q.wait_for_selector('h1')
             ok(await J("document.documentElement.dataset.p") == ansicht, f'{n}: Einstieg und Ansicht')
             await q.click('#rail .zur')

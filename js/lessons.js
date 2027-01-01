@@ -11,7 +11,7 @@ export const OPEN = { 1: 64, 2: 59, 3: 55, 4: 50, 5: 45, 6: 40 };
 // Zwei Kurse, jedes Thema einmal. Dazu Zusatz zum Nachschlagen, freiwillig und ohne Einfluss auf den Fortschritt.
 export const KURSE = [THEORIE, PRAXIS];
 export const ZUSATZ = [
-  { id: 'nach', title: 'Nachschlagen', sub: 'Grundlagen, falls dir etwas fehlt', lessons: ['t-saiten', 't-ton', 't-ueben', 't-zufall'] },
+  { id: 'nach', title: 'Grundlagen auffrischen', sub: 'Falls dir etwas fehlt', lessons: ['t-saiten', 't-ton', 't-ueben', 't-zufall'] },
   { id: 'song', title: 'Hilfen zum Song', sub: '„Slow Dancing in a Burning Room“, Kurzfassung mit 35 Takten', lessons: ['s-intro', 's-badd', 's-lead', 's-ganz'] },
   { id: 'spaeter', title: 'Für später', sub: 'Wenn du die Theorie durchhast und mehr willst', lessons: ['t-durlage', 't-septakkorde', 't-tausch', 't-kirchentoene'] }
 ];

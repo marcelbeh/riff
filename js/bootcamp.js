@@ -1,4 +1,5 @@
 // Startseite („Heute“), Songabschnitte und Meilensteine. Der Lernweg selbst sind die beiden Kurse.
+import { zur } from './menue.js';
 import { logo } from './logo.js';
 import { passedToday, openLessons, reviewLesson, theoryToday, theoryOpen, theoryCount } from './school.js';
 import { ohrNext } from './ohr.js';
@@ -108,7 +109,7 @@ const chev = svg('<path d="M9 6l6 6-6 6"/>');
 const play = '<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>';
 const gear = svg('<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/>', 22);
 const MODULES = [
-  { img: 'riff-notizbuch', t: 'Hals-Trainer', s: 'Töne und Formen als Spiel', href: '#/schule?hals' },
+  { img: 'riff-notizbuch', t: 'Hals-Trainer', s: 'Töne und Formen als Spiel', href: '#/pentatonik?hals' },
   { img: 'technik-metronom', t: 'Stimmen & Metronom', s: 'Dazu der Bending-Check', href: '#/tools' },
   { img: 'sound-amp', t: 'Sound', s: 'ToneX-Werte für Clean und Lead', href: '#/sound' },
   { img: 'songcover', t: 'Songabschnitte', s: 'Alle 132 Takte im Überblick', href: '#/abschnitte' }
@@ -201,6 +202,7 @@ export function renderAbschnitte(main) {
   const here = partBars(s, s.part);
   const { known } = knownBars();
   main.innerHTML = `<div class="wrap bc-song">
+    ${zur('#/songs', 'Songs')}
     <div class="page-head"><div><h1>Songabschnitte</h1><div class="sub">„Slow Dancing in a Burning Room“, kompletter Song mit ${BARS} Takten</div></div></div>
     <p class="bc-total" aria-live="polite"><b>${known} von ${BARS}</b> Takten spielst du schon</p>
     ${strip(s)}

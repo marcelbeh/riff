@@ -81,7 +81,8 @@ async def main():
         await q.evaluate("() => document.querySelector('[data-act=song-weg]').click()"); await q.wait_for_timeout(1500)
         s = await q.evaluate(STAND)
         ok(s['song'] is None and not s['files'], 'Entfernen löscht Song und Dateien', s)
-        ok(await q.inner_text('.s-title .t') == 'Slow Dancing in a Burning Room', 'Danach wieder die feste Fassung')
+        await q.wait_for_selector('.mz-w')
+        ok(q.url.endswith('#/songs') and await q.locator(f'a.mz[href*="{SONG}"]').count() == 0 and await q.locator('a.mz[href*="/song/sdiabr/"]').count() >= 1, 'Danach die Songliste: eigener Song weg, feste Fassung da')
         await b.close()
     print('\nAlles in Ordnung.' if not FEHLER else f'\n{len(FEHLER)} Fehler'); sys.exit(bool(FEHLER))
 

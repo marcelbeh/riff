@@ -3,9 +3,10 @@
   if (window.WER && WER.halt) return;
   if (window.WER && WER.kids) { location.replace('pianova/'); return; }
   const R = window.REF, app = document.getElementById('ref');
-  const von = new URLSearchParams(location.search).get('von') === 'keyboard' ? 'keyboard' : 'gitarre';
-  document.getElementById('zurueck').href = von === 'keyboard' ? 'pianova/' : './';
-  const s = { tab: 'brett', root: 'A', ansicht: 'noten', skala: 'mpent', akkord: 'dur', inst: von, pos: -1, hand: 'l' };
+  const frage = new URLSearchParams(location.search), von = frage.get('von') === 'keyboard' ? 'keyboard' : 'gitarre';
+  document.getElementById('zurueck').href = von === 'keyboard' ? 'pianova/#werkzeuge' : './#/werkzeuge';
+  const TABS = [['akkorde', 'Akkorde'], ['skalen', 'Skalen'], ...(von === 'gitarre' ? [['brett', 'Griffbrett']] : [])];
+  const s = { tab: (TABS.find(([k]) => k === frage.get('tab')) || TABS[0])[0], root: von === 'keyboard' ? 'C' : 'A', ansicht: 'noten', skala: von === 'keyboard' ? 'dur' : 'mpent', akkord: 'dur', inst: von, pos: -1, hand: 'l' };
   const chips = (key, liste, titel) => `<div class="chips" role="group" aria-label="${titel}">${liste.map(([k, t]) => `<button type="button" data-k="${key}" data-v="${k}" aria-pressed="${String(s[key]) === String(k)}">${t}</button>`).join('')}</div>`;
   const grundtoene = () => { const moll = s.tab === 'skalen' ? R.SKALEN[s.skala].moll : s.tab === 'akkorde' ? R.AKKORDE[s.akkord].moll : 0, l = R.ROOTS[moll ? 'moll' : 'dur']; s.root = l.find((w) => R.pcVon(w) === R.pcVon(s.root)); return chips('root', l.map((w) => [w, R.name(w)]), 'Grundton'); };
   const text = (x, y, t, c = 'var(--schrift)', g = 12) => `<text x="${x}" y="${y}" text-anchor="middle" font-size="${g}" font-weight="700" fill="${c}">${t}</text>`;
@@ -76,7 +77,8 @@
   };
   function zeig() {
     const alt = app.querySelector('.scroll'), links = alt ? alt.scrollLeft : 0;
-    app.innerHTML = chips('tab', [['brett', 'Griffbrett'], ['skalen', 'Skalen'], ['akkorde', 'Akkorde']], 'Bereich') + ansicht[s.tab]();
+    app.innerHTML = chips('tab', TABS, 'Bereich') + ansicht[s.tab]();
+    document.getElementById('titel').textContent = TABS.find(([k]) => k === s.tab)[1];
     const neu = app.querySelector('.scroll'); if (neu) neu.scrollLeft = links;
   }
   app.onclick = (e) => { const b = e.target.closest('[data-k]'); if (!b) return; const k = b.dataset.k; s[k] = k === 'pos' ? +b.dataset.v : b.dataset.v; if (k === 'tab' || k === 'skala' || k === 'root') s.pos = -1; zeig(); };

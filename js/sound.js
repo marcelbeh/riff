@@ -1,7 +1,6 @@
 // Sound: Startwerte für die ToneX-Software. Eigene Einstellungen bleiben je Gitarre und Preset gespeichert.
+import { zur } from './menue.js';
 const KEY = 'riff.sound';
-// Umschalter zwischen den beiden Werkzeug-Seiten
-export const toolTabs = (cur) => `<nav class="seg tool-tabs" aria-label="Werkzeuge">${[['tools', 'Stimmen & Metronom'], ['sound', 'Sound']].map(([k, n]) => `<a href="#/${k}" ${k === cur ? 'aria-current="page"' : ''}>${n.replace('&', '&amp;')}</a>`).join('')}<a href="reference.html?von=gitarre">Reference</a></nav>`;
 const AMP = ['Gain', 'Bass', 'Mid', 'Treble', 'Presence'];
 const PRESETS = {
   clean: { name: 'Clean', amp: [3.5, 4, 6, 6, 5], vol: '7–8', tone: '7–8',
@@ -33,7 +32,7 @@ export function renderSound(main) {
     const vals = s.own[k] || p.amp;
     const seg = (act, list, cur, label) => `<div class="seg" role="group" aria-label="${label}">${Object.entries(list).map(([id, o]) => `<button data-${act}="${id}" aria-pressed="${id === cur}">${o.name}</button>`).join('')}</div>`;
     main.innerHTML = `<div class="wrap">
-      <div class="page-head"><div><h1>Werkzeuge</h1><div class="sub">Sound für „Slow Dancing“: Startwerte für die ToneX-Software am Mac</div></div>${toolTabs('sound')}</div>
+      ${zur('#/werkzeuge', 'Werkzeuge')}<div class="page-head"><div><h1>Sound</h1><div class="sub">Startwerte für „Slow Dancing“ in der ToneX-Software am Mac</div></div></div>
       <div class="sd-pick">${seg('g', GUITARS, s.guitar, 'Gitarre wählen')}${seg('p', PRESETS, s.preset, 'Preset wählen')}</div>
       <div class="sd-top">
         <section class="sd-amp">
