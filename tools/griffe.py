@@ -160,6 +160,20 @@ async def main():
         await seite('#uebung-griffel'); ok(await J("P.input.want.length") == 3 and await J("Math.max(...P.input.want)") < 54, 'Übung „Griffe links“ fragt Griffe im Akkordbereich')
         ok(await J("P.input.want.every((m) => document.querySelector('.keys [data-m=\"' + m + '\"]'))"), 'Alle Tasten der Übung sind zu sehen')
 
+        # Akkordblatt: 36 Griffe, richtige Töne, dieselben Lagen und Finger wie in griffe.js
+        await seite('#uebungen'); ok(await J("!!document.querySelector('a[href=\\'#akkorde\\']')"), 'Akkordblatt steht unter Trainieren')
+        await seite('#akkorde'); ok(await J("document.querySelectorAll('.akblatt li').length") == 12, 'Akkordblatt zeigt 12 Dur-Griffe')
+        falsch = await J("""() => { const out = [], S = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
+          for (const [art, iv] of [['dur', [0, 4, 7]], ['moll', [0, 3, 7]], ['sept', [0, 4, 7, 10]]]) for (let r = 0; r < 12; r++) {
+            const w = (art === 'moll' ? 'C C# D Eb E F F# G G# A Bb B' : 'C C# D Eb E F F# G Ab A Bb B').split(' ')[r], a = P.akkord(w, art), m = a.toene.map((x) => x.m);
+            if (m.map((x) => x % 12).sort().join() !== iv.map((x) => (x + r) % 12).sort().join()) out.push(a.name + ': Töne');
+            if (Math.min(...m) < 42 || Math.max(...m) > 53) out.push(a.name + ': Lage');
+            if (a.toene.some((x) => (S[x.n[0]] + (x.n[1] === '#' ? 1 : x.n[1] === 'b' ? 11 : 0)) % 12 !== x.m % 12)) out.push(a.name + ': Tonname');
+            if (P.GRIFFE_L[a.name]) { const g = P.griffToene(a.name); if (g.map((x) => x.m + '/' + x.f).join() !== a.toene.map((x) => x.m + '/' + x.f).join()) out.push(a.name + ': anders als im Song'); } }
+          return out; }""")
+        ok(not falsch, 'Akkordblatt: alle 36 Griffe stimmen', falsch)
+        await J("() => document.querySelector('[data-ak=moll]').click()"); ok(await J("document.querySelector('.akblatt h2').textContent") == 'Cm', 'Umschalten auf Moll')
+
         # Kinder: nichts verändert
         await waehle('emma', '#start'); ok(await J("P.SONGS.every((s) => !P.spielart(s))"), 'Kinderbereich ohne neue Griffe')
         await b.close()

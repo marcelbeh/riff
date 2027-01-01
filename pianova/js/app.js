@@ -187,6 +187,34 @@
     if (alt && live.punkt()) P.toast(`Weiter ${live.punkt().wo}. „Von vorn“ startet neu.`);
   }
 
+  /* ---------- Akkordblatt ---------- */
+  // Alle Griffe für die linke Hand. Zwischen Taste 42 (F♯) und 53 (F) liegt jeder Ton genau einmal, so entsteht je Akkord eine Lage, dieselbe wie in griffe.js
+  const ART_AK = { dur: ['Dur', '', [0, 4, 7]], moll: ['Moll', 'm', [0, 3, 7]], sept: ['Septakkord', '7', [0, 4, 7, 10]] };
+  const WURZEL = { dur: ['C', 'C#', 'D', 'Eb', 'E', 'F', 'F#', 'G', 'Ab', 'A', 'Bb', 'B'], moll: ['C', 'C#', 'D', 'Eb', 'E', 'F', 'F#', 'G', 'G#', 'A', 'Bb', 'B'] }; WURZEL.sept = WURZEL.dur;
+  const HALB = [0, 2, 4, 5, 7, 9, 11], BUCHST = 'CDEFGAB';
+  P.akkord = (w, art) => {
+    const i = BUCHST.indexOf(w[0]), r = (HALB[i] + (w[1] === '#' ? 1 : w[1] === 'b' ? 11 : 0)) % 12;
+    const t = ART_AK[art][2].map((iv, k) => { const j = (i + k * 2) % 7, pc = (r + iv) % 12, v = (pc - HALB[j] + 18) % 12 - 6; return { m: 42 + (pc + 6) % 12, n: BUCHST[j] + (v > 0 ? '#' : v < 0 ? 'b' : '') }; }).sort((a, b) => a.m - b.m);
+    const f = t.length === 4 ? [5, 3, 2, 1] : t[1].m - t[0].m >= 5 ? [5, 2, 1] : [5, 3, 1];
+    return { name: w + ART_AK[art][1], toene: t.map((x, k) => ({ ...x, f: f[k] })) };
+  };
+  const griffBild = (a) => {
+    const an = new Map(a.toene.map((x) => [x.m, x.f])); let w = '', s = '', x = 0;
+    for (let m = 41; m <= 53; m++) {
+      const weiss = P.isWhite(m), f = an.get(m), cx = weiss ? x + 11 : x;
+      const r = weiss ? `<rect x="${x + .5}" y=".5" width="21" height="71" rx="3" fill="${f ? 'var(--l)' : '#F5F2ED'}" stroke="#0B0B0F"/>` : `<rect x="${x - 7}" y=".5" width="14" height="44" rx="2" fill="${f ? 'var(--l)' : '#151519'}" stroke="#0B0B0F"/>`;
+      const z = f ? `<text x="${cx}" y="${weiss ? 64 : 37}" text-anchor="middle" font-size="12" font-weight="800" fill="#0B0B0F">${f}</text>` : '';
+      if (weiss) { w += r + z; x += 22; } else s += r + z;
+    }
+    return `<svg viewBox="0 0 ${x} 72" aria-hidden="true">${w}${s}</svg>`;
+  };
+  let akArt = 'dur';
+  function akkorde() {
+    const karte = (w) => { const a = P.akkord(w, akArt); return `<li class="card"><h2>${P.chordName(a.name)}</h2>${griffBild(a)}<p>${a.toene.map((x) => P.chordName(x.n)).join(' · ')}</p></li>`; };
+    shell('uebungen', `<div class="hd"><h1>Akkordblatt</h1><p>Griffe für die linke Hand. Die Zahlen sind die Finger: 1 ist der Daumen, 5 der kleine Finger.</p></div><div class="chips" role="group" aria-label="Akkordart">${Object.entries(ART_AK).map(([k, v]) => `<button type="button" class="chip" data-ak="${k}" aria-pressed="${k === akArt}">${v[0]}</button>`).join('')}</div><ul class="akblatt">${WURZEL[akArt].map(karte).join('')}</ul>`);
+    app.querySelector('.chips').onclick = (e) => { const b = e.target.closest('[data-ak]'); if (b) { akArt = b.dataset.ak; akkorde(); } };
+  }
+
   /* ---------- Übungen ---------- */
   const UMK = { C: [[60, 64, 67], [64, 67, 72], [55, 60, 64]], F: [[53, 57, 60], [57, 60, 65], [60, 65, 69]], G: [[55, 59, 62], [59, 62, 67], [62, 67, 71]], Am: [[57, 60, 64], [60, 64, 69], [64, 69, 72]] };
   const rnd = (a) => a[Math.floor(Math.random() * a.length)], CH = { C: [60, 64, 67], G: [59, 62, 67], Am: [60, 64, 69], F: [60, 65, 69], Dm: [62, 65, 69], Em: [59, 64, 67] };
@@ -212,7 +240,7 @@
   ];
   function uebungen() {
     const row = (href, ic, t, s, b) => `<a class="card ex" href="${href}"><span class="or">${I(ic, 30)}</span><span><b>${t}</b><p>${s}</p></span>${b ? `<span class="tag dim">${b}</span>` : ''}${I('weiter', 22)}</a>`;
-    shell('uebungen', `<div class="hd"><h1>Trainieren</h1><p>Kurze Übungen für Finger, Takt, Noten und Ohren. Zwei Minuten reichen.</p></div><h2 class="sec">Finger und Takt</h2><div class="g2e">${RUN.map((r) => row('#uebung-' + r.id, r.flow ? 'uhr' : 'tipp', r.title, r.sub, P.s.drills[r.id] ? P.s.drills[r.id] + ' %' : '')).join('')}</div><h2 class="sec">Tasten, Noten, Ohren</h2><div class="g2e">${DR.map((r) => row('#uebung-' + r.id, r.icon, r.title, r.sub, P.s.drills[r.id] != null ? P.s.drills[r.id] + ' von 10' : '')).join('')}</div>`);
+    shell('uebungen', `<div class="hd"><h1>Trainieren</h1><p>Kurze Übungen für Finger, Takt, Noten und Ohren. Zwei Minuten reichen.</p></div><h2 class="sec">Nachschlagen</h2><div class="g2e">${row('#akkorde', 'keyboard', 'Akkordblatt', 'Alle Griffe für die linke Hand')}</div><h2 class="sec">Finger und Takt</h2><div class="g2e">${RUN.map((r) => row('#uebung-' + r.id, r.flow ? 'uhr' : 'tipp', r.title, r.sub, P.s.drills[r.id] ? P.s.drills[r.id] + ' %' : '')).join('')}</div><h2 class="sec">Tasten, Noten, Ohren</h2><div class="g2e">${DR.map((r) => row('#uebung-' + r.id, r.icon, r.title, r.sub, P.s.drills[r.id] != null ? P.s.drills[r.id] + ' von 10' : '')).join('')}</div>`);
   }
   function uebung(id) {
     const r = RUN.find((x) => x.id === id), d = DR.find((x) => x.id === id); app.innerHTML = '<div class="full"></div>'; const root = app.firstElementChild, back = () => { location.hash = '#uebungen'; };
@@ -310,7 +338,7 @@
   };
 
   const KR = P.kids && P.kidsInit({ shell, app, setLive: (x) => { live = x; } });
-  const V = { start, kurse, songs, uebungen, fortschritt, einstellungen };
+  const V = { start, kurse, songs, uebungen, akkorde, fortschritt, einstellungen };
   // Übungsstelle sichern: beim Verlassen, beim Wegwischen und beim Profilwechsel
   let hier = '';
   const merke = () => P.merke(hier, live);
