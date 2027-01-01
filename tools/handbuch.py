@@ -74,7 +74,7 @@ async def main():
             await q.wait_for_selector('h1')
             ok(await J("document.documentElement.dataset.p") == ansicht, f'{n}: Einstieg und Ansicht')
             await q.click('#rail .zur')
-            await q.wait_for_url('**/pianova/#start')
+            await q.wait_for_url('**/pianova/#werkzeuge' if ansicht == 'e' else '**/pianova/#start')
             ok(await J("WER.id") == n, f'{n}: zurück in die App')
         await q.goto(BASE + 'pianova/#einstellungen')
         ok(await q.locator('main a[href="handbuch.html"]').is_visible(), 'Einstellungen: Link zum Handbuch')
